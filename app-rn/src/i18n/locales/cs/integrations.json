@@ -1,0 +1,20 @@
+{
+  "integrations": {
+    "abrp_desc": "Posílejte živá data o baterii a trase do ABRP pro odhad nabíjení.",
+    "byd_cloud_desc": "Připojte svůj účet aplikace BYD a povolte vzdálené příkazy jako zamykání dveří, bliknutí světly a houkání klaksonem.",
+    "configure_button": "Konfigurace",
+    "hero_connected_count": "Připojeno: {connected} z {total}",
+    "hero_subtitle": "Připojit Overdrive ke svým službám.",
+    "mqtt_desc": "Publikujte telemetrii vozidla do Home Assistant nebo libovolného MQTT brokera.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "Asistent",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Přehrávač videa",
+    "status_configured": "Konfigurováno",
+    "status_not_set_up": "Není nastaveno",
+    "status_unknown": "Klepnutím nastavíte",
+    "telegram_desc": "Odesílejte souhrny jízd, pohybová upozornění a SOS notifikace do svého soukromého bota na Telegramu."
+  }
+}

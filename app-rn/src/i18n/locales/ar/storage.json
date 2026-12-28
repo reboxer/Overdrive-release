@@ -1,0 +1,18 @@
+{
+  "storage": {
+    "no_limit": "بلا حد",
+    "unit_mb": "{n} MB",
+    "unit_gb": "{n} GB",
+    "unit_gb_approx": "~{n} GB",
+    "list_and": "و",
+    "category_recordings": "تسجيلات كاميرا القيادة",
+    "category_surveillance": "أحداث المراقبة",
+    "category_proximity": "مقاطع القرب",
+    "category_trips": "سجلات الرحلات",
+    "category_other": "ميزات أخرى",
+    "budget_over_capacity": "مجموع حدود التخزين لديك {total} على {volume}، وهو لا يتسع إلا لـ{capacity}. اخفض أحد الحدود، وإلا قد تُحذف أقدم المقاطع في {others} أسرع مما تعد به حدودك.",
+    "budget_over_capacity_solo": "حد التخزين لديك {total} أكبر من {volume} الذي لا يتسع إلا لـ{capacity}. ستُحذف أقدم المقاطع أسرع مما يعد به حدك.",
+    "budget_over_free": "مجموع حدود التخزين لديك {total} على {volume}، لكن المتاح هناك {capacity} فقط. اخفض أحد الحدود أو حرّر مساحة، وإلا قد تُحذف أقدم المقاطع في {others} أسرع مما تعد به حدودك.",
+    "budget_over_free_solo": "حد التخزين لديك {total} يتجاوز المتاح على {volume} وهو {capacity}. اخفض الحد أو حرّر مساحة، وإلا ستُحذف أقدم المقاطع أسرع مما يعد به حدك."
+  }
+}

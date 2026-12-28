@@ -1,0 +1,19 @@
+{
+  "integrations": {
+    "abrp_desc": "Trykk live-batteri og rutedata til en bedre Routeplanner for å lader prognoser.",
+    "byd_cloud_desc": "Koble din BYD app konto for å aktivere eksterne kommandoer som dørlås, lommelykt og horn.",
+    "configure_button": "Konfigurer",
+    "hero_connected_count": "{connected} av {total} tilkoblet",
+    "hero_subtitle": "Koble overdriver til tjenestene dine.",
+    "mqtt_desc": "Publiser kjøretøyetelemetri til Home Assistant or any MQTT broker.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Video Spiller",
+    "status_configured": "Konfigurert",
+    "status_not_set_up": "Ikke konfigurert",
+    "status_unknown": "Trykk for å konfigurere",
+    "telegram_desc": "Send drive sammendrag, bevegelsesvarsler og SOS varsler til din private Telegram-bot."
+  }
+}

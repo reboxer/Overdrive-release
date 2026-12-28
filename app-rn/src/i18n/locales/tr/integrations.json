@@ -1,0 +1,20 @@
+{
+  "integrations": {
+    "abrp_desc": "Şarj tahminleri için canlı batarya ve rota verilerini A Better Routeplanner'a gönderin.",
+    "byd_cloud_desc": "Kapı kilidi, far yanıp sönmesi ve korna gibi uzaktan komutları etkinleştirmek için BYD uygulama hesabınızı bağlayın.",
+    "configure_button": "Yapılandır",
+    "hero_connected_count": "Bağlı: {connected} / {total}",
+    "hero_subtitle": "Overdrive'ı hizmetlerinize bağlayın.",
+    "mqtt_desc": "Araç telemetrisini Home Assistant'a veya herhangi bir MQTT broker'ına gönderin.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "Asistan",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Video oynatıcı",
+    "status_configured": "Yapılandırılmış",
+    "status_not_set_up": "Yapılandırılmamış",
+    "status_unknown": "Yapılandırmak için dokun",
+    "telegram_desc": "Sürüş özetleri, hareket uyarıları ve SOS bildirimlerini özel Telegram botunuza gönderin."
+  }
+}

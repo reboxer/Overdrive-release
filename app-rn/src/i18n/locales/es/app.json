@@ -1,0 +1,37 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Sistema de vigilancia",
+    "live_view_title": "Vista en directo - OverDrive",
+    "events_title": "Eventos - OverDrive",
+    "surveillance_title": "Vigilancia - OverDrive",
+    "recordings_title": "Grabaciones - OverDrive",
+    "performance_title": "Rendimiento - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "Viajes - OverDrive",
+    "charging_title": "Carga - OverDrive",
+    "automations_title": "Automatizaciones - OverDrive",
+    "notifications_title": "Notificaciones - OverDrive",
+    "vehicle_control_title": "Control del vehículo - OverDrive",
+    "login_title": "Inicio de sesión - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Panel - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "key_mapping_title": "Asignación de teclas - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "Posiciones del asiento - OverDrive",
+    "widgets_title": "Widgets - OverDrive",
+    "network_title": "Red y punto de acceso - OverDrive",
+    "communicate_title": "Comunicar - OverDrive",
+    "assistant_title": "Asistente - OverDrive",
+    "parking_title": "Estacionamiento - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive"
+  },
+  "theme": {
+    "dark": "Oscuro",
+    "light": "Claro",
+    "auto": "Automático"
+  }
+}

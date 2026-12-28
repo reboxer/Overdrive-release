@@ -1,0 +1,31 @@
+{
+  "telegram": {
+    "tab_preferences": "Předvolby",
+    "token_keep": "Ponechte prázdné pro zachování aktuálního",
+    "token_required": "Nejprve zadejte token",
+    "connect_test": "Připojit & otestovat",
+    "clear_token": "Vymazat token",
+    "connected": "Bot připojen",
+    "connect_failed": "Nelze se připojit — zkontrolujte token + síť",
+    "cleared": "Konfigurace Telegram vymazána",
+    "confirm_clear": "Vymazat token, spárovaný účet a nastavení?",
+    "pair_title": "Párujte Telegram",
+    "pair_empty": "Nejprve nastavte token bota na kartě Bot a vraťte se sem a spárujte si účet Telegram.",
+    "generate_pin": "Vygenerovat PIN",
+    "pin_failed": "PIN nelze vygenerovat",
+    "pin_expires_in": "Vyprší za {time}",
+    "pin_expired": "Platnost PIN vypršela — vygenerovat nový kód",
+    "pair_success": "Telegram spárován",
+    "owner_title": "Spárovaný účet",
+    "owner_chat_id": "ID chatu",
+    "unpair": "Zrušit párování",
+    "unpaired": "Telegram nespárován",
+    "prefs_title": "Předvolby doručení",
+    "video_uploads": "Odeslat videa",
+    "prefs_saved": "Nastavení uloženo",
+    "prefs_save_failed": "Předvolby nelze uložit",
+    "load_failed": "Nelze načíst status Telegram",
+    "critical_alerts": "Kritické výstrahy",
+    "connectivity_updates": "Aktualizace připojení"
+  }
+}

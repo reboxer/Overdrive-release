@@ -1,0 +1,355 @@
+{
+  "trip": {
+    "tab_trips": "주행 기록",
+    "tab_stats": "스탯",
+    "tab_storage": "저장",
+    "tier": {
+      "excellent": "훌륭한 운전자",
+      "good": "좋은 운전자",
+      "average": "평균 운전자",
+      "poor": "가난한 운전자",
+      "needs_improvement": "개선 의 필요성"
+    },
+    "tier_desc": {
+      "excellent": "뛰어난 운전 습관. 당신은 비를 극대화하고, 페달 출력을 원활하게 유지하며, 일정한 속도를 유지합니다.",
+      "good": "튼튼한 운전, 성장할 수 있는 공간, 가끔씩 단단한 브레이킹이나 속도 변동이 점수를 낮추게 합니다.",
+      "average": "적당한 효율성, 빈번한 속도 변화 또는 부적절한 페달 사용은 범위를 비용이 많이 든다.",
+      "poor": "공격적인 패턴이 감지됐습니다. 가속과 늦은 브레이킹은"
+    },
+    "score_summary": "{label}  {score}/100",
+    "weakest_tip": "가장 약한 지역: {area} ({val}/100). {tip}",
+    "drive_more_for_tips": "개인 맞춤형 개선 제안 을 받기 위해 더 많은 여행 을 진행 하십시오.",
+    "score_descriptors": {
+      "excellent_zone": "039 가난한 사람",
+      "average_zone": "4059 평균",
+      "good_zone": "6079 좋은",
+      "high_zone": "80100 훌륭합니다"
+    },
+    "criteria": {
+      "anticipation": {
+        "label": "예상",
+        "desc": "앞으로의 교통을 잘 파악하고 브레이킹하기 전에 가속기를 일찍 꺼내야 합니다.",
+        "tip": "빨간색 전등보다 더 빨리 페달을 꺼내세요."
+      },
+      "smoothness": {
+        "label": "부드러움",
+        "desc": "가속기와 브레이크 페달을 얼마나 점진적으로 적용하고 풀어주는가?",
+        "tip": "래시보드 위에 물이 있는 척 해"
+      },
+      "speed_discipline": {
+        "label": "속도 징계",
+        "desc": "얼마나 자주 가속을 가리지 않고 적절한 속도를 유지하는지",
+        "tip": "고속도로에서 크루즈 컨트롤을 사용하세요. {limit}의 한계 내에서 유지하면 에너지를 절약할 수 있습니다."
+      },
+      "efficiency": {
+        "label": "효율성",
+        "desc": "차량, 노선 지형 및 조건에 대한 최적의 기본 기준에 비해 1km당 에너지 소비량",
+        "tip": "전면으로 연결되는 동안 기숙사를 미리 정비하세요. 지형에 맞는 점수를  언덕은 불공평하게 처벌하지 않습니다."
+      },
+      "consistency": {
+        "label": "일관성",
+        "desc": "여정 내내 운전 방식이 얼마나 일정한지 알 수 있습니다.",
+        "tip": "운전 방식 을 선택 하고 그 에 충실 하라. 일관 한 습관 은 근육 기억 을 키워 준다."
+      }
+    },
+    "speed_label": {
+      "city": "도시",
+      "suburban": "시외",
+      "highway": "고속도로"
+    },
+    "stored_one": "{count} 여행 저장",
+    "stored_other": "저장된 {count} 여행",
+    "no_trips_yet": "아직 기록된 여행은 없습니다",
+    "no_trips_hint": "여행 분석을 활성화하고 운전을 시작하여 여정을 볼 수 있습니다",
+    "summary": {
+      "trips": "주행 기록",
+      "avg_score": "AVG 점수",
+      "kwh": "kWh",
+      "litres": "가솔린",
+      "cost": "비용",
+      "hours": "시간"
+    },
+    "card": {
+      "driver_score": "운전자 점수",
+      "personalized_range": "개인화된 범위",
+      "cost_per_km": "1km 당 비용은",
+      "cost_per": "비용당",
+      "score_tooltip": "전체 운전 효율성 점수는 5가지 기준을 기반으로 합니다. 예견, 부드러움, 속도 징계, 효율성, 일관성.",
+      "score_tip": "가장 큰 발전을 보기 위해 가장 약한 범위에 집중하세요.",
+      "drive_more_to_calc": "계산을 하기 위해 더 많은 여행을 운전",
+      "cost_formula": "{kwh} kWh/km × {rate}/kWh"
+    },
+    "filter": {
+      "days_7": "7일",
+      "days_14": "14일",
+      "days_30": "30일",
+      "select_date": "날짜를 선택",
+      "custom": "사용자 지정"
+    },
+    "settings": {
+      "title": "여행 분석",
+      "trip_storage_title": "여행 저장소",
+      "auto_record": "자동으로 여행을 기록하고 운전 점수를 계산",
+      "elec_rate_label": "전기 요금",
+      "rate_help": "여행 비용 계산에 대한 kWh 당 비용은",
+      "tank_capacity_label": "연료 탱크 용량",
+      "tank_capacity_help": "연료 탱크 크기는 BYD의 % 가량에서 연소된 리터를 계산하는데 필요한",
+      "fuel_unit_l": "L",
+      "fuel_unit_gal": "갤런",
+      "fuel_price_label": "연료 가격",
+      "fuel_price_help": "연료 비용 계산에 대한 리터 (또는 갤런) 당 가격은",
+      "distance_unit": "거리 단위",
+      "distance_unit_desc": "km 또는 마일로 표시된 거리 및 속도",
+      "unit_km": "km",
+      "unit_miles": "마일",
+      "storage_location": "저장 장소",
+      "storage_location_desc": "여행 텔레메트리를 저장할 곳을 선택하세요",
+      "storage_internal": "내부",
+      "storage_sd": "SD 카드",
+      "storage_usb": "USB",
+      "sd_available": "SD 카드: 사용 가능",
+      "sd_unavailable": "SD 카드: 감지되지 않았습니다",
+      "sd_checking": "SD 카드: 확인...",
+      "usb_checking": "USB: 확인...",
+      "storage_usage": "저장용",
+      "storage_path_default": "텔레메트리가 Overdrive/trips에 저장됨",
+      "storage_limit": "저장 제한",
+      "storage_limit_desc": "제한이 도달되면 가장 오래된 것을 자동으로 삭제합니다",
+      "not_loaded": "저장된 주행 설정을 읽을 수 없습니다 — 변경하기 전에 페이지를 다시 불러오세요."
+    },
+    "cdr": {
+      "delete_confirm": "오래된 BYD 대시캠 파일을 자유롭게 삭제하세요?",
+      "files_deleted_one": "{count} 파일 삭제",
+      "files_deleted_other": "삭제된 {count} 파일",
+      "title": "BYD Dashcam 자동 청소",
+      "auto_delete": "오래된 Dashcam 파일을 자동 삭제",
+      "auto_delete_desc": "가장 오래된 BYD 대시캠 녹화를 제거함으로써 SD 카드 공간을 확보하십시오",
+      "recommend_label": "추천",
+      "recommend_text": "Overdrive는 SD를 사용합니다 — 공간을 확보하려면 정리를 활성화하세요",
+      "path": "대시캠 경로",
+      "usage": "대시캠 사용",
+      "files": "파일",
+      "protected": "보호",
+      "deletable": "삭제 가능",
+      "bg_monitor": "배경 모니터",
+      "last_cleanup": "마지막 청소",
+      "reserved": "Overdrive를 위한 예약 공간",
+      "reserved_desc": "SD 카드에 이 많은 것을 자유롭게 보관하십시오",
+      "protect_recent": "최근 파일 보호",
+      "protect_recent_desc": "이보다 더 새로운 DASHCAM 파일을 삭제하지 마십시오.",
+      "min_keep": "최소 파일 을 보관 하십시오",
+      "min_keep_desc": "항상 최소한 이렇게 많은 최신 파일을 보관하세요",
+      "cleanup_now": "이제 청소해",
+      "total_freed": "전체 자유",
+      "files_deleted_label": "파일 삭제"
+    },
+    "detail": {
+      "back": "여행 으로 돌아",
+      "duration": "기간",
+      "soc_used": "사용 된 SOC",
+      "energy": "에너지",
+      "avg_kmh": "AVG km/h",
+      "max_kmh": "맥스 km/h",
+      "start_soc": "SOC를 시작",
+      "start_fuel": "연료 시작",
+      "end_fuel": "연료를 마감",
+      "litres_used": "가솔린 사용",
+      "temp_c": "온도 °C",
+      "cost": "비용",
+      "elev_up": "에레브 ↑",
+      "elev_down": "에레브 ↓",
+      "delete_trip": "트립을 삭제",
+      "end_soc": "종료 SOC",
+      "start_odo": "시작 주행거리계",
+      "end_odo": "종료 주행거리계"
+    },
+    "timeline": {
+      "title": "여행 시간표",
+      "speed": "속도",
+      "accel": "가속",
+      "brake": "브레이크",
+      "soc": "SOC",
+      "speed_pedal_title": "스피드 & 페달 타임라인",
+      "legend_speed": "속도",
+      "legend_accel": "가속",
+      "legend_brake": "브레이크",
+      "legend_soc": "SOC%",
+      "accelerating": "가속화",
+      "coasting": "해안",
+      "braking": "브레이킹"
+    },
+    "route": {
+      "title": "경로",
+      "speed_low": "<40 km/h",
+      "speed_mid": "4080 km/h",
+      "speed_high": ">80 km/h"
+    },
+    "speed_dist": {
+      "title": "속도 분포",
+      "low": "낮은 (<40)",
+      "normal": "정상 (4080)",
+      "high": "높은 (>80)"
+    },
+    "micro": {
+      "title": "미세 순간",
+      "launch_events": "급출발",
+      "launch_events_tip": "정지 상태에서의 급가속 횟수(0→30+ km/h). 적을수록 효율적인 출발입니다.",
+      "coast_brake_events": "타력 주행 후 제동",
+      "coast_brake_events_tip": "타력 주행에서 바로 제동으로 넘어간 횟수. 많을수록 정지를 덜 예측한 것입니다.",
+      "avg_coast_gap": "평균 타력 주행 시간",
+      "avg_coast_gap_tip": "가속 페달을 뗀 후 브레이크를 밟기까지의 평균 시간. 길수록 예측 운전이 좋습니다.",
+      "pedal_smoothness": "페달 부드러움(σ)",
+      "pedal_smoothness_tip": "페달 입력 변화의 표준편차. σ가 낮을수록 더 부드럽고 일관된 페달 조작입니다."
+    },
+    "route_compare": {
+      "title": "경로 비교",
+      "less_energy": "평소보다 에너지를 {pct}% 적게 사용",
+      "more_energy": "평소보다 에너지를 {pct}% 많이 사용",
+      "rank": "이 경로 {total}회 중 {rank}위",
+      "this_trip": "이번 주행",
+      "route_avg": "경로 평균",
+      "energy_trend": "에너지 추이 (오래된 순 → 최신)",
+      "compare_map": "지도에서 비교",
+      "trips_on_route": "이 경로의 주행 ({count})"
+    },
+    "scores": {
+      "breakdown_title": "DNA 분해를 주도하는 방법",
+      "tap_for_coaching": "코치링을 위한 라인을",
+      "anticipation": "예상",
+      "smoothness": "부드러움",
+      "speed_discipline": "속도 징계",
+      "efficiency": "효율성",
+      "consistency": "일관성",
+      "anticipation_text": "앞으로의 트래픽을 얼마나 잘 파악하고 브레이킹하기 전에 가속기를 일찍 들어올리는지를 측정합니다. 더 높은 점수는 갑작스러운 정지 때 더 적은 에너지를 낭비한다는 것을 의미합니다.",
+      "anticipation_tip": "팁: 빨간색 전등과 교통 속도가 느려지기 전에 더 많이 해안하십시오. 평소보다 3~5초 일찍 페달을 꺼내십시오.",
+      "smoothness_text": "가속기와 브레이크 페달을 얼마나 점진적으로 적용하는지 추적합니다. 제키는 에너지를 낭비하고 편안함을 줄입니다.",
+      "smoothness_tip": "팁: 래시보드 위에 물 한 잔이 있는 것처럼 상상해 보세요. 부드러운 페달 전환은 물이 흘리지 않도록 합니다.",
+      "speed_disc_text": "적절한 속도를 얼마나 꾸준히 유지하는지 평가합니다. 빈번한 속도와 큰 속도 변동은 이 점수를 감소시킵니다.",
+      "speed_disc_tip": "팁: 고속도로에서 크루즈 컨트롤을 사용하세요. 제한 5 km/h 내에서 유지하면 상당한 에너지를 절약합니다.",
+      "efficiency_text": "차량, 노선 및 조건에 대한 최적의 기본 기준과 km당 에너지 소비를 비교합니다.",
+      "efficiency_tip": "팁: 잠입할 때 기내를 미리 정비하고 정류장에서 전동 발사를 피하십시오.",
+      "consistency_text": "여행 도중 운전 방식 이 얼마나 일정한지 측정 합니다.",
+      "consistency_tip": "팁: 운전 방식 을 선택 하고 그 에 충실 하라. 일관 한 습관 은 효율성 을 위해 근육 기억 을 키워 준다."
+    },
+    "dna": {
+      "title": "운전자 DNA"
+    },
+    "period_summary": "기간 요약",
+    "load_more": "더 많은 여행 을 로드 하십시오",
+    "unlock_range": "개인화된 범위 추정치를 열기 위해 더 많은 여행을 실행하십시오",
+    "cost_hint": "전기 요금은 설정 → 전기 요금에서 설정하세요",
+    "cost_breakdown_title": "비용 분배",
+    "cost_electric_line": "전기 · {kwh} kWh × {rate}",
+    "cost_petrol_line": "가솔린 · {litres} L × {rate}",
+    "cost_total_line": "전체",
+    "cost_set_tank_hint": "연료 비용을 추적하기 위해 탱크 용량을 설정",
+    "consumption_l_per_100km": "{value} l/100 km",
+    "ice_share_label": "HEV 모드 {pct}%",
+    "range_petrol_label": "연료 범위 · {km} {unit}",
+    "range_total_label": "결합 · {km} {unit}",
+    "page_title_short": "주행 기록",
+    "delete_confirm": "이 여행을 삭제하면 안 돼",
+    "speed_legend": {
+      "low": "<{threshold}",
+      "mid": "{lo}{hi}",
+      "high": ">{threshold}"
+    },
+    "elev": {
+      "gain": "+{m}m",
+      "loss": "-{m}m"
+    },
+    "range": {
+      "samples": "{count} 샘플",
+      "low_label": "{value} 범위"
+    },
+    "aggressive_warning": "공격적인 패턴이 감지됐습니다. 가속과 늦은 브레이킹은",
+    "sd_path_default": "SD 카드 / Overdrive / trips",
+    "usb_path_default": "USB / Overdrive / trips",
+    "internal_path_default": "내부 / Overdrive / trips",
+    "sd_card_available": "SD 카드: 사용 가능",
+    "sd_card_not_detected": "SD 카드: 감지되지 않았습니다",
+    "apply_changes": "변경 사항 적용",
+    "applying": "적용하는 것...",
+    "applied_check": "✓ 적용",
+    "select_date": "날짜를 선택",
+    "loading_routes": "로딩 라이트...",
+    "no_gps_data": "GPS 자료가 없습니다",
+    "map_unavailable": "지도 라이브러리가 사용되지 않습니다",
+    "routes_load_failed": "로드를 로드하지 못했습니다.",
+    "route_legend_current": "전류",
+    "route_legend_best": "가장 좋은 것",
+    "route_legend_worst": "최악의 경우",
+    "marker_start": "시작",
+    "marker_end": "끝",
+    "delete_trip_title": "여행 삭제",
+    "drive_more_unlock": "개인화된 범위를 열기 위해 더 많은 여행을 운전",
+    "no_micro_data": "마이크로 모멘트 데이터가 없습니다",
+    "range_tooltip_title": "범위 세부 사항",
+    "range_cal": {
+      "button": "보정",
+      "adjust": "조정",
+      "chip": "직접 보정함",
+      "title": "주행 가능 거리 보정",
+      "prompt": "{soc}%에서 시작하면 보통 얼마나 갈 수 있나요?",
+      "your_trips": "내 주행 기준: {value}",
+      "car_shows": "차량 표시: {value}",
+      "car_outside": "차량 표시: {value}. 하지만 내 주행 데이터는 이를 뒷받침하지 않습니다.",
+      "driving_note": "주행 가능 거리에는 현재 주행도 반영됩니다. 슬라이더는 지난 주행만을 기준으로 합니다.",
+      "explain": "설정은 바로 적용됩니다. 이후 주행이 추정치를 계속 다듬으므로, 시간이 지날수록 설정의 영향은 줄어듭니다.",
+      "share": "현재 추정치의 {pct}%가 내 설정에서 나옵니다.",
+      "remove": "보정 삭제",
+      "saved": "주행 가능 거리를 보정했습니다",
+      "removed": "보정을 삭제했습니다",
+      "failed": "보정을 저장하지 못했습니다",
+      "stale": "주행 가능 거리가 방금 바뀌었습니다. 새 값을 확인하고 다시 시도하세요.",
+      "expected_use": "예상 소비량",
+      "calibration_row": "내 설정 반영",
+      "live_row": "이번 주행 반영",
+      "temp_adjust": "외부 기온 {temp} 기준으로 조정됨",
+      "basis": "{count}회 주행, 총 {km} 기준",
+      "aria_slider": "실제 주행 가능 거리"
+    },
+    "range_confidence": "자신감",
+    "range_current_conditions": "현재 조건",
+    "range_based_on": "비슷한 조건의 {count} 여행에 기초한",
+    "range_mode_blend": "주변 환경으로부터 혼합된",
+    "range_mode_profile": "속도 프로파일만  이 온도/스타일에 대한 제한된 데이터",
+    "range_mode_overall": "전체 평균  현재 조건에 대한 데이터가 아직 충분하지 않습니다",
+    "temp_label": {
+      "cold": "추운",
+      "mild": "가벼운",
+      "hot": "뜨거운"
+    },
+    "style_label": {
+      "low": "진정해",
+      "mid": "균형 잡힌",
+      "high": "한"
+    },
+    "grad_profile": {
+      "flat": "평면",
+      "hilly": "힐리",
+      "climb": "오르는",
+      "descent": "내려가기"
+    },
+    "recover": {
+      "button": "주행 기록 스캔 및 복구",
+      "scanning": "스캔 중…",
+      "failed": "복구에 실패했습니다.",
+      "action": "저장소에서 재구성",
+      "desc": "SD 카드가 잠시 인식되지 않은 후 주행 기록이 사라졌다면, 디스크에 남아 있는 텔레메트리 파일에서 이를 재구성합니다. 거리, 속도, 경로, 고도는 복원되지만, 복구된 주행 기록에는 에너지, 비용, 주행 점수는 제공되지 않습니다. 언제든 안전하게 실행할 수 있습니다.",
+      "done": "복구가 완료되었습니다.",
+      "timeout": "복구에 시간이 너무 오래 걸립니다. 잠시 후 주행 기록 탭을 확인하세요.",
+      "title": "누락된 주행 기록 복구"
+    },
+    "recovered": {
+      "tag": "복구됨",
+      "badge_title": "텔레메트리에서 복구됨 — 주행 점수 없음",
+      "detail_note": "텔레메트리에서 복구되었습니다. 거리, 속도, 고도는 GPS로 재구성됩니다. 이 주행에 대해 배터리, 에너지, 비용, 주행 점수는 기록되지 않았습니다."
+    },
+    "daterange": {
+      "from": "시작",
+      "to": "종료",
+      "apply": "적용"
+    }
+  }
+}

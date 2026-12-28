@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "감시 시스템",
+    "live_view_title": "라이브 뷰 - OverDrive",
+    "events_title": "이벤트 - OverDrive",
+    "surveillance_title": "감시 - OverDrive",
+    "recordings_title": "녹음 - OverDrive",
+    "performance_title": "성능 - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "여행 - OverDrive",
+    "notifications_title": "통지 - OverDrive",
+    "vehicle_control_title": "차량 제어 - OverDrive",
+    "login_title": "로그인 - OverDrive",
+    "byd_cloud_title": "BYD 클라우드 - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "대시보드 - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "charging_title": "충전 - OverDrive",
+    "automations_title": "자동화 - OverDrive",
+    "key_mapping_title": "키 매핑 - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "시트 위치 - OverDrive",
+    "widgets_title": "위젯 - OverDrive",
+    "network_title": "네트워크 및 핫스팟 - OverDrive",
+    "communicate_title": "통신 - OverDrive",
+    "assistant_title": "어시스턴트 - OverDrive",
+    "parking_title": "주차 - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "factory_dvr_title": "순정 블랙박스(DVR) - OverDrive"
+  },
+  "theme": {
+    "dark": "다크",
+    "light": "라이트",
+    "auto": "자동"
+  }
+}

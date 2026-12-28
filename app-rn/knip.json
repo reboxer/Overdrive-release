@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": ["web/main.tsx", "tools/*.js", "src/**/*.{android,web}.{ts,tsx}"],
+  "project": ["App.tsx", "src/**/*.{ts,tsx,js}", "web/**/*.{ts,tsx}"],
+  "ignore": ["src/pages/widgetBuilder/web/engine.*"],
+  "ignoreDependencies": [
+    "@babel/preset-env",
+    "@types/react-test-renderer",
+    "react-test-renderer"
+  ]
+}

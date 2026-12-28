@@ -1,0 +1,29 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "監視システム",
+    "live_view_title": "ライブビュー - OverDrive",
+    "events_title": "イベント - OverDrive",
+    "surveillance_title": "監視 - OverDrive",
+    "recordings_title": "記録 - OverDrive",
+    "performance_title": "性能 - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "旅行 - OverDrive",
+    "charging_title": "充電中 - OverDrive",
+    "automations_title": "オートメーション - OverDrive",
+    "notifications_title": "通知 - OverDrive",
+    "vehicle_control_title": "車両制御 - OverDrive",
+    "login_title": "ログイン - OverDrive",
+    "byd_cloud_title": "BYD クラウド - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "デッシュボード - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "key_mapping_title": "キー割り当て - OverDrive"
+  },
+  "theme": {
+    "dark": "ダーク",
+    "light": "ライト",
+    "auto": "自動"
+  }
+}

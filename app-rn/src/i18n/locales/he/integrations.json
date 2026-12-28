@@ -1,0 +1,24 @@
+{
+  "integrations": {
+    "abrp_desc": "שליחת נתוני סוללה ומסלול בזמן אמת ל-A Better Routeplanner לתחזיות טעינה מדויקות.",
+    "byd_cloud_desc": "חיבור חשבון אפליקציית BYD להפעלת פקודות מרחוק, כגון נעילת דלתות, הבהוב אורות וצופר.",
+    "configure_button": "הגדרה",
+    "hero_connected_count": "{connected} מתוך {total} מחוברים",
+    "hero_subtitle": "חיבור Overdrive לשירותים חיצוניים.",
+    "mqtt_desc": "פרסום נתוני טלמטריה מהרכב ל-Home Assistant או לכל שרת MQTT.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "עוזר",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_notifications": "התראות",
+    "nav_page_remote_access": "קרבה",
+    "nav_page_safekeep": "SafeKeep",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "נגן וידאו",
+    "safekeep_desc": "שמור עותק בטוח של קליפי שמירה, הקלטות מצלמת דרך ונסיעות ב־Google Drive,‏ OneDrive,‏ NAS או אחסון S3 משלך.",
+    "status_configured": "מוגדר",
+    "status_not_set_up": "לא מוגדר",
+    "status_unknown": "הקש להגדרה",
+    "telegram_desc": "שליחת סיכומי נסיעה, התרעות תנועה והודעות חירום (SOS) לבוט Telegram הפרטי שלך."
+  }
+}

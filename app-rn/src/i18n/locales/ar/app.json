@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "نظام المراقبة",
+    "live_view_title": "عرض مباشر - OverDrive",
+    "events_title": "الأحداث - OverDrive",
+    "surveillance_title": "المراقبة - OverDrive",
+    "recordings_title": "التسجيلات - OverDrive",
+    "performance_title": "الأداء - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "رحلات - OverDrive",
+    "notifications_title": "الإشعارات - OverDrive",
+    "vehicle_control_title": "التحكم بالمركبة - OverDrive",
+    "login_title": "تسجيل الدخول - OverDrive",
+    "byd_cloud_title": "سحابة BYD - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "لوحة التحكم - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "charging_title": "الشحن - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "مواضع المقاعد - OverDrive",
+    "automations_title": "الأتمتة - OverDrive",
+    "widgets_title": "الودجات - OverDrive",
+    "key_mapping_title": "ربط الأزرار - OverDrive",
+    "network_title": "الشبكة ونقطة الاتصال - OverDrive",
+    "communicate_title": "التواصل - OverDrive",
+    "assistant_title": "المساعد - OverDrive",
+    "parking_title": "الركن - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "factory_dvr_title": "كاميرا القيادة الأصلية - OverDrive"
+  },
+  "theme": {
+    "dark": "داكن",
+    "light": "فاتح",
+    "auto": "تلقائي"
+  }
+}

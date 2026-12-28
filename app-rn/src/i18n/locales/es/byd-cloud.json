@@ -1,0 +1,28 @@
+{
+  "byd_cloud": {
+    "page_title": "BYD Cloud",
+    "tab_account": "Cuenta",
+    "tab_status": "Estado",
+    "tab_advanced": "Avanzado",
+    "account_title": "Cuenta de BYD Cloud",
+    "account_info_title": "Conexión",
+    "country": "País",
+    "country_supporting": "Usa el país con el que se registró tu cuenta de la app de BYD.",
+    "region_derived_default": "Se selecciona automáticamente a partir del código de país.",
+    "region_derived": "El código de país {country} usa el servidor de BYD de {region}.",
+    "empty_status": "Conéctate en la pestaña Cuenta para ver aquí tu VIN y el último envío de la nube.",
+    "empty_advanced": "No hay acciones avanzadas disponibles hasta que guardes las credenciales en la pestaña Cuenta.",
+    "danger_zone": "Zona de peligro",
+    "clear_hint": "Elimina las credenciales guardadas de este dispositivo. Tendrás que volver a introducir tu usuario y PIN de la app de BYD para usar de nuevo los comandos de la nube.",
+    "recommend_title": "Usa un perfil de autorización de vehículo alternativo",
+    "recommend_sub": "Recomendado: mantiene aislada tu cuenta principal de BYD. Toca para ver los pasos.",
+    "recommend_step_1": "Abre la app oficial de BYD en tu teléfono.",
+    "recommend_step_2": "Ve a Autorización del vehículo.",
+    "recommend_step_3": "Toca Nueva autorización.",
+    "recommend_step_4": "Introduce un correo secundario, que debe ser distinto del de tu cuenta principal.",
+    "recommend_step_5": "Elige un periodo de autorización acorde con el tiempo que quieras mantener activo este perfil.",
+    "recommend_step_6": "Cierra sesión en la app de BYD y regístrate con el correo secundario usando el código de verificación; crea una contraseña.",
+    "recommend_step_7": "Toca Bloquear o Desbloquear en la app de BYD: te pedirá definir un PIN de control.",
+    "recommend_step_8": "Introduce aquí, en OverDrive, el correo secundario, la contraseña y el PIN de control."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Bewakingssysteem",
+    "live_view_title": "Livebeeld - OverDrive",
+    "events_title": "Gebeurtenissen - OverDrive",
+    "surveillance_title": "Bewaking - OverDrive",
+    "recordings_title": "Opnames - OverDrive",
+    "performance_title": "Prestaties - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "Ritten - OverDrive",
+    "charging_title": "Opladen - OverDrive",
+    "automations_title": "Automatiseringen - OverDrive",
+    "notifications_title": "Meldingen - OverDrive",
+    "vehicle_control_title": "Voertuigbediening - OverDrive",
+    "login_title": "Inlog - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Dashboard - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "key_mapping_title": "Knoptoewijzing - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "Stoelposities - OverDrive",
+    "widgets_title": "Widgets - OverDrive",
+    "network_title": "Netwerk en hotspot - OverDrive",
+    "communicate_title": "Communicatie - OverDrive",
+    "assistant_title": "Assistent - OverDrive",
+    "parking_title": "Parkeren - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "factory_dvr_title": "Fabrieksdashcam - OverDrive"
+  },
+  "theme": {
+    "dark": "Donker",
+    "light": "Licht",
+    "auto": "Auto"
+  }
+}

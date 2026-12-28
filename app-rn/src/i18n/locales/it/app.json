@@ -1,0 +1,40 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Sistema di sorveglianza",
+    "live_view_title": "Vista dal vivo - OverDrive",
+    "events_title": "Eventi - OverDrive",
+    "surveillance_title": "Sorveglianza - OverDrive",
+    "recordings_title": "Registrazioni - OverDrive",
+    "performance_title": "Prestazioni - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "Viaggi - OverDrive",
+    "charging_title": "Ricarica - OverDrive",
+    "automations_title": "Automazioni - OverDrive",
+    "notifications_title": "Notifiche - OverDrive",
+    "vehicle_control_title": "Controllo veicolo - OverDrive",
+    "login_title": "Accesso - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Dispositivo di controllo - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "key_mapping_title": "Mappatura tasti - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "Posizioni sedile - OverDrive",
+    "widgets_title": "Widget - OverDrive",
+    "network_title": "Rete e hotspot - OverDrive",
+    "communicate_title": "Comunica - OverDrive",
+    "assistant_title": "Assistente - OverDrive",
+    "parking_title": "Parcheggio - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "factory_dvr_title": "DVR di fabbrica - OverDrive",
+    "service_mode_title": "Modalità servizio - OverDrive"
+  },
+  "theme": {
+    "dark": "Scuro",
+    "light": "Chiaro",
+    "auto": "Auto",
+    "picker_aria": "Tema"
+  }
+}

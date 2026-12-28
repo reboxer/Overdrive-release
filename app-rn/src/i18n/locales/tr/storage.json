@@ -1,0 +1,17 @@
+{
+  "storage": {
+    "unit_mb": "{n} MB",
+    "unit_gb": "{n} GB",
+    "unit_gb_approx": "~{n} GB",
+    "list_and": "ve",
+    "category_recordings": "dashcam kayıtları",
+    "category_surveillance": "gözetim olayları",
+    "category_proximity": "yakınlık klipleri",
+    "category_trips": "yolculuk günlükleri",
+    "category_other": "diğer özellikler",
+    "budget_over_capacity": "Depolama sınırlarınızın toplamı {total}, ancak {volume} kapasitesi yalnızca {capacity}. Bir sınırı düşürün; aksi hâlde {others} genelindeki en eski klipler, sınırlarınızın öngördüğünden daha erken silinebilir.",
+    "budget_over_capacity_solo": "Depolama sınırınız ({total}), {volume} kapasitesinden ({capacity}) büyük. En eski klipler, sınırınızın öngördüğünden daha erken silinecek.",
+    "budget_over_free": "Depolama sınırlarınızın toplamı {total}, ancak {volume} üzerinde yalnızca {capacity} boş alan var. Bir sınırı düşürün veya yer açın; aksi hâlde {others} genelindeki en eski klipler, sınırlarınızın öngördüğünden daha erken silinebilir.",
+    "budget_over_free_solo": "Depolama sınırınız ({total}), {volume} üzerindeki {capacity} boş alandan fazla. Sınırı düşürün veya yer açın; aksi hâlde en eski klipler, sınırınızın öngördüğünden daha erken silinecek."
+  }
+}

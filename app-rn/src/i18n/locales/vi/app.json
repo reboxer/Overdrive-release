@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Hệ thống giám sát",
+    "live_view_title": "Xem trực tiếp - OverDrive",
+    "events_title": "Các sự kiện - OverDrive",
+    "surveillance_title": "Giám sát - OverDrive",
+    "recordings_title": "Bản ghi - OverDrive",
+    "performance_title": "Hiệu suất - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "Chuyến đi - OverDrive",
+    "notifications_title": "Thông báo - OverDrive",
+    "vehicle_control_title": "Kiểm soát xe - OverDrive",
+    "login_title": "Đăng nhập - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Bảng điều khiển - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "charging_title": "Sạc - OverDrive",
+    "automations_title": "Tự động hóa - OverDrive",
+    "key_mapping_title": "Ánh xạ phím - OverDrive",
+    "seat_positions_title": "Vị trí ghế - OverDrive",
+    "network_title": "Mạng & Điểm phát - OverDrive",
+    "communicate_title": "Liên lạc - OverDrive",
+    "assistant_title": "Trợ lý - OverDrive",
+    "parking_title": "Đỗ xe - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "widgets_title": "Tiện ích - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "factory_dvr_title": "Camera hành trình nguyên bản - OverDrive"
+  },
+  "theme": {
+    "dark": "Tối",
+    "light": "Sáng",
+    "auto": "Tự động"
+  }
+}

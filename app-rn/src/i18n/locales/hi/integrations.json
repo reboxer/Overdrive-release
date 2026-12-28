@@ -1,0 +1,19 @@
+{
+  "integrations": {
+    "abrp_desc": "चार्जिंग भविष्यवाणियों के लिए एक बेहतर मार्ग योजनाकार के लिए लाइव बैटरी और मार्ग डेटा धक्का।",
+    "byd_cloud_desc": "दरवाजे का लॉक, हेडलाइट फ्लैश और हॉर्न जैसी रिमोट कमांड सक्षम करने के लिए अपना BYD ऐप अकाउंट कनेक्ट करें।",
+    "configure_button": "विन्यास",
+    "hero_connected_count": "{total} में से {connected} कनेक्ट हैं",
+    "hero_subtitle": "Overdrive को अपनी सेवाओं से कनेक्ट करें।",
+    "mqtt_desc": "होम असिस्टेंट या किसी MQTT ब्रोकर को वाहन टेलीमेट्री प्रकाशित करें।",
+    "nav_page_abrp": "ABRP",
+    "nav_page_byd_cloud": "BYD क्लाउड",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "वीडियो प्लेयर",
+    "status_configured": "कॉन्फ़िगर किया गया",
+    "status_not_set_up": "स्थापित नहीं",
+    "status_unknown": "कॉन्फ़िगर करने के लिए टैप करें",
+    "telegram_desc": "अपने निजी Telegram बॉट को ड्राइव सारांश, गति अलर्ट, और एसओएस सूचनाएं भेजें।"
+  }
+}

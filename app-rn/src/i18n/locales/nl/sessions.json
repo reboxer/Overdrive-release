@@ -1,0 +1,28 @@
+{
+  "sessions": {
+    "this_browser_title": "Deze browser",
+    "others_title": "Andere browsers",
+    "untracked_desc": "Ingelogd vóór deze update en daarom hier nog niet te beheren. Log opnieuw in om deze browser toe te voegen.",
+    "sign_in_again": "Opnieuw inloggen",
+    "sign_out_all": "Alle browsers uitloggen",
+    "sign_out_others_desc": "Ze hebben de toegangscode nodig om opnieuw in te loggen.",
+    "nav": "Ingelogde browsers",
+    "page_title": "Ingelogde browsers",
+    "subtitle": "Browsers die zijn ingelogd bij de webapp van deze auto. Log browsers uit die je niet herkent.",
+    "current": "Deze browser",
+    "unknown_device": "Browser",
+    "created": "Ingelogd op {date}",
+    "expires": "Verloopt op {date}",
+    "last_seen": "Laatst gebruikt op {date}",
+    "sign_out": "Uitloggen",
+    "sign_out_others": "Alle andere browsers uitloggen",
+    "confirm_sign_out": "Deze browser uitloggen?",
+    "confirm_sign_out_others": "Alle andere browsers uitloggen?",
+    "signed_out": "Uitgelogd",
+    "empty": "Er zijn geen andere browsers ingelogd.",
+    "legacy_note": "Browsers die vóór deze update zijn ingelogd, staan niet in de lijst. Gebruik 'Token opnieuw genereren' op de head-unit om alles uit te loggen.",
+    "load_failed": "De lijst kon niet worden geladen.",
+    "action_failed": "Uitloggen is mislukt. Probeer het opnieuw.",
+    "refresh": "Verversen"
+  }
+}

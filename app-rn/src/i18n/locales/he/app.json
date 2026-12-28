@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "מערכת אבטחה ומעקב",
+    "live_view_title": "תצוגה חיה - OverDrive",
+    "events_title": "אירועים - OverDrive",
+    "surveillance_title": "אבטחה - OverDrive",
+    "recordings_title": "הקלטות - OverDrive",
+    "performance_title": "ביצועים - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "נסיעות - OverDrive",
+    "charging_title": "טעינה - OverDrive",
+    "seat_positions_title": "מצבי מושב - OverDrive",
+    "automations_title": "אוטומציות - OverDrive",
+    "notifications_title": "התראות - OverDrive",
+    "vehicle_control_title": "שליטה ברכב - OverDrive",
+    "login_title": "התחברות - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "לוח מחוונים - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "widgets_title": "ווידג'טים - OverDrive",
+    "key_mapping_title": "מיפוי מקשים - OverDrive",
+    "network_title": "רשת ונקודה חמה - OverDrive",
+    "communicate_title": "תקשורת - OverDrive",
+    "assistant_title": "עוזר - OverDrive",
+    "parking_title": "חניה - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "service_mode_title": "מצב שירות - OverDrive",
+    "factory_dvr_title": "מצלמת הדרך של היצרן - OverDrive"
+  },
+  "theme": {
+    "dark": "כהה",
+    "light": "בהיר",
+    "auto": "אוטומטי",
+    "picker_aria": "ערכת נושא"
+  },
+  "ui_mode": {
+    "new_interface": "ממשק חדש (ניסיוני)",
+    "back_to_classic": "חזרה לקלאסי",
+    "show_advanced": "הצג אפשרויות מתקדמות"
+  }
+}

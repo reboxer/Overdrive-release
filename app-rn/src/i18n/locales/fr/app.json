@@ -1,0 +1,45 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Système de surveillance",
+    "live_view_title": "Vue en direct - OverDrive",
+    "events_title": "Événements - OverDrive",
+    "surveillance_title": "Surveillance - OverDrive",
+    "recordings_title": "Enregistrements - OverDrive",
+    "performance_title": "Performances - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "Trajets - OverDrive",
+    "charging_title": "Recharge - OverDrive",
+    "automations_title": "Automatisations - OverDrive",
+    "notifications_title": "Notifications - OverDrive",
+    "vehicle_control_title": "Contrôle du véhicule - OverDrive",
+    "login_title": "Connexion - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Tableau de bord - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "key_mapping_title": "Mappage des touches - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "Positions des sièges - OverDrive",
+    "widgets_title": "Widgets - OverDrive",
+    "network_title": "Réseau et point d'accès - OverDrive",
+    "communicate_title": "Communiquer - OverDrive",
+    "assistant_title": "Assistant - OverDrive",
+    "parking_title": "Stationnement - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "service_mode_title": "Mode atelier - OverDrive",
+    "factory_dvr_title": "DVR d'origine - OverDrive"
+  },
+  "theme": {
+    "dark": "Sombre",
+    "light": "Clair",
+    "auto": "Auto",
+    "picker_aria": "Thème"
+  },
+  "ui_mode": {
+    "new_interface": "Nouvelle interface (expérimentale)",
+    "back_to_classic": "Interface classique",
+    "show_advanced": "Afficher les options avancées"
+  }
+}

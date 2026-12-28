@@ -1,0 +1,29 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "निगरानी प्रणाली",
+    "live_view_title": "लाइव दृश्य - OverDrive",
+    "events_title": "घटनाएँ - OverDrive",
+    "surveillance_title": "निगरानी - OverDrive",
+    "recordings_title": "रिकॉर्डिंग - OverDrive",
+    "performance_title": "प्रदर्शन - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "यात्राएँ - OverDrive",
+    "notifications_title": "अधिसूचनाएँ - OverDrive",
+    "vehicle_control_title": "वाहन नियंत्रण - OverDrive",
+    "login_title": "लॉगिन - OverDrive",
+    "byd_cloud_title": "BYD क्लाउड - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "डैशबोर्ड - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "charging_title": "चार्जिंग - OverDrive",
+    "automations_title": "ऑटोमेशन - OverDrive",
+    "key_mapping_title": "की मैपिंग - OverDrive"
+  },
+  "theme": {
+    "dark": "डार्क",
+    "light": "लाइट",
+    "auto": "ऑटो"
+  }
+}

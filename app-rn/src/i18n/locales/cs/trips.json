@@ -1,0 +1,235 @@
+{
+  "trip": {
+    "range_cal": {
+      "button": "Kalibrovat",
+      "adjust": "Upravit",
+      "chip": "Kalibrováno vámi",
+      "title": "Kalibrace dojezdu",
+      "prompt": "Jak daleko od {soc} % obvykle dojedete?",
+      "your_trips": "Podle vašich jízd: {value}",
+      "car_shows": "Auto ukazuje {value}.",
+      "car_outside": "Auto ukazuje {value}, ale vaše jízdy to nepotvrzují.",
+      "driving_note": "Dojezd zohledňuje i aktuální jízdu. Posuvník vychází jen z dřívějších jízd.",
+      "explain": "Vaše nastavení platí hned. Další jízdy odhad dál zpřesňují, takže s časem váží méně.",
+      "share": "Vaše nastavení nyní tvoří {pct} % odhadu.",
+      "remove": "Odebrat kalibraci",
+      "saved": "Dojezd zkalibrován",
+      "removed": "Kalibrace odebrána",
+      "failed": "Kalibraci se nepodařilo uložit",
+      "stale": "Dojezd se právě změnil. Zkontrolujte novou hodnotu a zkuste to znovu.",
+      "expected_use": "Očekávaná spotřeba",
+      "calibration_row": "Z vašeho nastavení",
+      "live_row": "Z této jízdy",
+      "temp_adjust": "Upraveno pro venkovní teplotu {temp}",
+      "basis": "Na základě {km} jízdy (počet jízd: {count})",
+      "aria_slider": "Váš skutečný dojezd"
+    },
+    "tab_stats": "Statistiky",
+    "tab_storage": "Úložiště",
+    "tier": {
+      "excellent": "Vynikající řidič",
+      "good": "Dobrý řidič",
+      "average": "Průměrný řidič",
+      "needs_improvement": "Vyžaduje zlepšení"
+    },
+    "weakest_tip": "Nejhorší oblast: {area} ({val}/100). {tip}",
+    "drive_more_for_tips": "Jezděte více jízd a získejte osobní návrhy na zlepšení.",
+    "score_descriptors": {
+      "good_zone": "60–79 Dobré",
+      "high_zone": "80–100 Vynikající"
+    },
+    "criteria": {
+      "smoothness": {
+        "label": "Hladkost",
+        "desc": "Jak postupně používáte a uvolňujete akcelerátor a brzdové pedály."
+      },
+      "efficiency": {
+        "label": "Účinnost",
+        "desc": "Vaše spotřeba energie na kilometr v porovnání s optimální výchozí úrovní pro vaše vozidlo, trasový terén a podmínky."
+      }
+    },
+    "speed_label": {
+      "city": "Město",
+      "suburban": "Příměstský",
+      "highway": "Dálnice"
+    },
+    "stored_one": "Uložena {count} jízda",
+    "stored_few": "Uloženy {count} jízdy",
+    "stored_many": "Uloženo {count} jízd",
+    "stored_other": "Uloženo {count} jízd",
+    "no_trips_yet": "Zatím nezaznamenány žádné jízdy",
+    "no_trips_hint": "Povolte analytiku trasy a začněte řídit pro zobrazení vašich jízd zde",
+    "summary": {
+      "avg_score": "Prům. skóre",
+      "litres": "Benzin",
+      "cost": "Náklady",
+      "hours": "Hodiny"
+    },
+    "card": {
+      "driver_score": "Skóre řidiče",
+      "cost_per": "Náklady za",
+      "score_tip": "Zaměřte se na vaši nejslabší kategorii, abyste viděli největší vylepšení.",
+      "drive_more_to_calc": "Jezděte více jízd pro výpočet"
+    },
+    "filter": {
+      "days_7": "7 dní",
+      "days_14": "14 dní",
+      "days_30": "30 dní",
+      "custom": "Vlastní",
+      "select_date": "Vybrat datum"
+    },
+    "daterange": {
+      "from": "Od",
+      "apply": "Použít"
+    },
+    "settings": {
+      "title": "Analýza jízdy",
+      "auto_record": "Automaticky zaznamenávat jízdy a počítat skóre jízdy",
+      "rate_help": "Náklady na kWh pro výpočet nákladů na jízdu",
+      "tank_capacity_label": "Kapacita nádrže",
+      "fuel_price_label": "Cena paliva",
+      "fuel_price_help": "Cena za litr (nebo galon) pro výpočet nákladů na benzín",
+      "distance_unit": "Jednotka vzdálenosti",
+      "unit_miles": "míle",
+      "storage_location": "Umístění úložiště",
+      "storage_internal": "Interní",
+      "storage_sd": "SD karta",
+      "sd_available": "SD karta: Dostupné",
+      "sd_unavailable": "SD karta: Nezjištěno",
+      "usb_checking": "USB: Kontrola...",
+      "storage_usage": "Využití úložiště",
+      "storage_limit": "Limit úložiště",
+      "storage_limit_desc": "Automaticky odstranit nejstarší při dosažení limitu",
+      "elec_rate_label": "Cena elektřiny",
+      "not_loaded": "Uložená nastavení jízd se nepodařilo načíst — před změnou stránku znovu načtěte."
+    },
+    "recover": {
+      "title": "Obnovit chybějící jízdy",
+      "action": "Znovu vytvořit z úložiště",
+      "scanning": "Skenování…",
+      "done": "Obnovení dokončeno.",
+      "failed": "Obnovení se nezdařilo.",
+      "timeout": "Obnovení trvá příliš dlouho. Brzy se podívejte na záložku Jízdy."
+    },
+    "recovered": {
+      "tag": "Obnoveno",
+      "badge_title": "Obnoveno z telemetrie – není k dispozici žádné skóre jízdy"
+    },
+    "cdr": {
+      "delete_confirm": "Smazat staré BYD dashcam soubory pro uvolnění místa?",
+      "files_deleted_one": "Smazán {count} soubor",
+      "files_deleted_few": "Smazány {count} soubory",
+      "files_deleted_many": "Smazáno {count} souborů",
+      "files_deleted_other": "Smazáno {count} souborů",
+      "title": "BYD Dashcam automatické čištění",
+      "auto_delete": "Automaticky odstranit staré soubory Dashcam",
+      "auto_delete_desc": "Uvolněte místo na SD kartě odstraněním nejstarších BYD nahrávek",
+      "recommend_label": "Doporučeno",
+      "files": "Soubory",
+      "protected": "Chráněné",
+      "last_cleanup": "Poslední čištění",
+      "protect_recent": "Chránit nedávné soubory",
+      "protect_recent_desc": "Neodstraňovat dashcam soubory novější než toto",
+      "min_keep_desc": "Vždy uchovávat alespoň toto množství nejnovějších souborů",
+      "cleanup_now": "Vyčistit nyní",
+      "total_freed": "Celkem uvolněno",
+      "files_deleted_label": "Odstraněné soubory"
+    },
+    "detail": {
+      "back": "Zpět na jízdy",
+      "duration": "Doba trvání",
+      "soc_used": "Použité SoC",
+      "energy": "Energie",
+      "temp_c": "Teplota °C",
+      "cost": "Náklady",
+      "delete_trip": "Odstranit jízdu"
+    },
+    "timeline": {
+      "title": "Časová osa jízdy",
+      "speed": "Rychlost",
+      "brake": "Brzda",
+      "speed_pedal_title": "Rychlost a časová osa pedálu",
+      "legend_speed": "Rychlost",
+      "legend_brake": "Brzda",
+      "accelerating": "Zrychlování",
+      "braking": "Brzdění"
+    },
+    "route": {
+      "title": "Trasa"
+    },
+    "speed_dist": {
+      "title": "Rozložení rychlosti",
+      "low": "Nízká (<40)",
+      "normal": "Normální (40–80)",
+      "high": "Vysoká (> 80)"
+    },
+    "micro": {
+      "title": "Mikromomenty",
+      "launch_events": "Prudké rozjezdy",
+      "launch_events_tip": "Počet prudkých zrychlení z místa (0→30+ km/h). Méně = úspornější rozjezdy.",
+      "coast_brake_events": "Z dojíždění do brzdění",
+      "coast_brake_events_tip": "Kolikrát jste přešli přímo z dojíždění do brzdění. Více = horší předvídání zastavení.",
+      "avg_coast_gap": "Prům. doba dojíždění",
+      "avg_coast_gap_tip": "Průměrná doba mezi uvolněním plynu a sešlápnutím brzdy. Delší = lepší předvídání.",
+      "pedal_smoothness": "Plynulost pedálu (σ)",
+      "pedal_smoothness_tip": "Směrodatná odchylka změn pedálu. Nižší σ = plynulejší a vyrovnanější práce s pedálem."
+    },
+    "route_compare": {
+      "title": "Srovnání tras",
+      "less_energy": "Spotřeba o {pct} % nižší než obvykle",
+      "more_energy": "Spotřeba o {pct} % vyšší než obvykle",
+      "rank": "{rank}. z {total} jízd na této trase",
+      "this_trip": "Tato jízda",
+      "route_avg": "Průměr trasy",
+      "energy_trend": "Vývoj spotřeby (nejstarší → nejnovější)",
+      "compare_map": "Porovnat na mapě",
+      "trips_on_route": "Jízdy na této trase ({count})"
+    },
+    "scores": {
+      "tap_for_coaching": "Klepněte na řádky pro trénink",
+      "smoothness": "Hladkost",
+      "efficiency": "Účinnost",
+      "efficiency_text": "Porovnává vaši spotřebu energie za km s optimální výchozí úrovní pro vaše vozidlo, trasu a podmínky.",
+      "consistency_text": "Měří, jak jednotný je váš jízdní styl po celou jízdu. Erratické chování (střídavé agresivní a klidné) toto skóre snižuje."
+    },
+    "period_summary": "Shrnutí období",
+    "load_more": "Načíst více jízd",
+    "cost_breakdown_title": "Členění nákladů",
+    "cost_electric_line": "Elektrická · {kwh} kWh × {rate}",
+    "cost_total_line": "Celkem",
+    "cost_set_tank_hint": "Nastavte kapacitu nádrže pro sledování nákladů na benzin",
+    "ice_share_label": "Režim HEV {pct}%",
+    "range_total_label": "Kombinované · {km} {unit}",
+    "delete_confirm": "Smazat tuto jízdu? Tuto akci nelze vrátit zpět.",
+    "range": {
+      "samples": "Vzorky {count}"
+    },
+    "sd_card_available": "SD karta: Dostupné",
+    "sd_card_not_detected": "SD karta: Nezjištěno",
+    "apply_changes": "Použít změny",
+    "applying": "Aplikuji...",
+    "applied_check": "✓ Použito",
+    "select_date": "Vybrat datum",
+    "loading_routes": "Načítání tras...",
+    "no_gps_data": "Nejsou k dispozici žádná GPS data",
+    "map_unavailable": "Knihovna map není k dispozici",
+    "routes_load_failed": "Nepodařilo se načíst trasy",
+    "route_legend_current": "Aktuální",
+    "route_legend_best": "Nejlepší",
+    "route_legend_worst": "Nejhorší",
+    "no_micro_data": "Nejsou k dispozici žádná data o mikromomentu",
+    "range_current_conditions": "Současné podmínky",
+    "range_based_on": "Na základě {count} jízd v podobných podmínkách",
+    "range_mode_blend": "Smíchané ze sousedních podmínek",
+    "range_mode_profile": "Pouze profil rychlosti – omezené údaje pro tuto teplotu/styl",
+    "range_mode_overall": "Celkový průměr – zatím není dostatek údajů pro aktuální podmínky",
+    "temp_label": {
+      "cold": "Chladné",
+      "mild": "Mírný"
+    },
+    "style_label": {
+      "mid": "Vyvážená"
+    },
+    "cost_hint": "Cenu elektřiny nastavíte v Nastavení → Cena elektřiny"
+  }
+}

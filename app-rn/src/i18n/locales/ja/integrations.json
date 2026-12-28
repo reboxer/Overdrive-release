@@ -1,0 +1,19 @@
+{
+  "integrations": {
+    "abrp_desc": "充電予測のために A Better Routeplannerに 蓄電池と路線データを押します",
+    "byd_cloud_desc": "BYDアプリアカウントを接続して、ドアロック、ヘッドライト点滅、クラクションなどのリモートコマンドを有効にします。",
+    "configure_button": "設定",
+    "hero_connected_count": "{total} 件中 {connected} 件接続済み",
+    "hero_subtitle": "Overdrive をお使いのサービスに接続します。",
+    "mqtt_desc": "車両のテレメトリをホームアシスタントまたはMQTTの仲介者に公開する.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "ビデオプレーヤー",
+    "status_configured": "構成",
+    "status_not_set_up": "設置されていない",
+    "status_unknown": "設定をタップする",
+    "telegram_desc": "ドライブ概要,動きの警告,SOS通知を Telegramボットに送信する."
+  }
+}

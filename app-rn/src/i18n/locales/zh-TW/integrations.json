@@ -1,0 +1,23 @@
+{
+  "integrations": {
+    "abrp_desc": "請將電池與路線數據推至更好的路線規劃器,",
+    "byd_cloud_desc": "連接您的BYD應用帳戶以啟用遠程命令，如車門鎖定、閃燈和喇叭。",
+    "configure_button": "設定方式",
+    "hero_connected_count": "已連線 {connected}/{total}",
+    "hero_subtitle": "聯繫Overdrive與您的服務.",
+    "mqtt_desc": "發表車輛遠隔測量資料給家庭助理或任何MQTT經紀人.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "助手",
+    "nav_page_byd_cloud": "BYD 雲端",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_remote_access": "近距離",
+    "nav_page_safekeep": "SafeKeep",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "影片播放器",
+    "safekeep_desc": "將哨兵片段、行車記錄器錄影和行程的安全副本儲存到你自己的 Google Drive、OneDrive、NAS 或 S3 儲存中。",
+    "status_configured": "配置",
+    "status_not_set_up": "沒有設置",
+    "status_unknown": "點擊設定",
+    "telegram_desc": "發送驅動總結,動作警報和SOS通知給您的私人Telegram機器人."
+  }
+}

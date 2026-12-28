@@ -1,0 +1,25 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    // Car build: "./Foo" resolves to Foo.android.tsx, then Foo.tsx (like Metro).
+    "moduleSuffixes": [".android", ""],
+    // The same list as aliases.js.
+    "paths": {
+      "@api/*": ["./src/api/*"],
+      "@app/*": ["./src/app/*"],
+      "@auth/*": ["./src/auth/*"],
+      "@components/*": ["./src/components/*"],
+      "@features/*": ["./src/features/*"],
+      "@generated/*": ["./src/generated/*"],
+      "@hooks/*": ["./src/hooks/*"],
+      "@i18n/*": ["./src/i18n/*"],
+      "@i18n": ["./src/i18n"],
+      "@lib/*": ["./src/lib/*"],
+      "@pages/*": ["./src/pages/*"],
+      "@platform/*": ["./src/platform/*"],
+      "@theme/*": ["./src/theme/*"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["**/node_modules", "**/Pods", "web", "web-dist", "src/**/*.web.ts", "src/**/*.web.tsx", "src/pages/*/web", "src/app/web"]
+}

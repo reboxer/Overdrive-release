@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "監控系統",
+    "live_view_title": "在線觀看 - OverDrive",
+    "events_title": "事件 - OverDrive",
+    "surveillance_title": "監控 - OverDrive",
+    "recordings_title": "錄影 - OverDrive",
+    "performance_title": "性能 - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "行程 - OverDrive",
+    "notifications_title": "公告 - OverDrive",
+    "vehicle_control_title": "汽車控制 - OverDrive",
+    "login_title": "登入 - OverDrive",
+    "byd_cloud_title": "BYD 雲 - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "控制板 - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "charging_title": "充電 - OverDrive",
+    "automations_title": "自動化 - OverDrive",
+    "key_mapping_title": "按鍵對應 - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "座椅位置 - OverDrive",
+    "widgets_title": "小工具 - OverDrive",
+    "network_title": "網路與熱點 - OverDrive",
+    "communicate_title": "通信 - OverDrive",
+    "assistant_title": "助手 - OverDrive",
+    "parking_title": "停車 - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "factory_dvr_title": "原廠行車記錄器 - OverDrive"
+  },
+  "theme": {
+    "dark": "深色",
+    "light": "淺色",
+    "auto": "自動"
+  }
+}

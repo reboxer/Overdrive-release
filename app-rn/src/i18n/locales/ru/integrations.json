@@ -1,0 +1,22 @@
+{
+  "integrations": {
+    "abrp_desc": "Передай живую батарею и маршрутные данные в A Better Routeplanner для предсказаний зарядки.",
+    "byd_cloud_desc": "Подключите свой аккаунт приложения BYD для включения удаленных команд, таких как блокировка двери, мигание фар и сигнал.",
+    "configure_button": "Конфигурация",
+    "hero_connected_count": "Подключено: {connected} из {total}",
+    "hero_subtitle": "Подключите Overdrive к вашим услугам.",
+    "mqtt_desc": "Публикуйте телеметрию транспортного средства домашнему ассистенту или любому брокеру MQTT.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "Ассистент",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_remote_access": "Доступ по приближению",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Видеоплейер",
+    "safekeep_desc": "Сохраняйте резервные копии событий охраны, записей видеорегистратора и поездок в Google Drive, OneDrive, на NAS или в хранилище S3.",
+    "status_configured": "Конфигурированные",
+    "status_not_set_up": "Не установлено",
+    "status_unknown": "Нажмите на настройку",
+    "telegram_desc": "Пошлите резюме дисков, сигналы о движении и SOS-уведомления в свой частный бот Telegram."
+  }
+}

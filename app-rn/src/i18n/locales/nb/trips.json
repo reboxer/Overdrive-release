@@ -1,0 +1,362 @@
+{
+  "trip": {
+    "tab_trips": "Reiser",
+    "tab_stats": "Statistikk",
+    "tab_storage": "Lagring",
+    "tier": {
+      "excellent": "Utmerket driver",
+      "good": "God Sjåfør",
+      "average": "Gjennomsnittlig driver",
+      "poor": "Dårlig Sjåfør",
+      "needs_improvement": "Trenger forbedring"
+    },
+    "tier_desc": {
+      "excellent": "Utstående kjørevaner. Du maksimerer regenerering, vedlikeholder pedale innganger og holder regelmessige hastigheter.",
+      "good": "Solid kjøring med rom for å vokse. Tilboende harde bremser eller hastighetsbevegelser bidrar til å senke prisen.",
+      "average": "Moderat effektivitet. Hyppige endringer i hastighet eller pedalbruk koster deg som standard.",
+      "poor": "Aggressive mønstre oppdaget. Sterk akselerasjon og sen bremsing reduserer rekkevidden betydelig."
+    },
+    "score_summary": "{label} – {score}/100",
+    "weakest_tip": "Svakeste area: {area} ({val}/100). {tip}",
+    "drive_more_for_tips": "Driv flere reiser for å få tilpasset forbedringsforslag.",
+    "score_descriptors": {
+      "excellent_zone": "0–39 Dårlig",
+      "average_zone": "40-59 Gjennomsnitt",
+      "good_zone": "60–79 bra",
+      "high_zone": "80–100 Fremragende"
+    },
+    "criteria": {
+      "anticipation": {
+        "label": "Forventning",
+        "desc": "Hvor godt du leste trafikken foran og løft akseleratoren tidlig av før den går i stykker.",
+        "tip": "Kystverket er mer før røde lys. Løft vekk 3-5 sekunder tidligere enn vanlig."
+      },
+      "smoothness": {
+        "label": "Mykhet",
+        "desc": "Hvordan du påfører og frigjør akseleratoren og bremseklossene.",
+        "tip": "Glød det ut et glass vann på dashbordet. Røyk overgangene holder seg stødig."
+      },
+      "speed_discipline": {
+        "label": "Discipline fart",
+        "desc": "Hvor konsekvent vil du opprettholde passende hastigheter uten hyppig hastighet.",
+        "tip": "Bruk cruise-kontroll på motorveier. Fortsett innen {limit} av grensen lagrer energi."
+      },
+      "efficiency": {
+        "label": "Effektivitet",
+        "desc": "Strømforbruket ditt per km sammenlignet med det optimale grunnlaget for kjøretøyet, rutestjernen og forholdene.",
+        "tip": "Forutsi førerhuset mens koblet inn. Poengene korrigerer for terreng – vil ikke straffe deg urettferdig."
+      },
+      "consistency": {
+        "label": "Konsistens",
+        "desc": "Hvor uniform din kjørestil er gjennom hele turen. Erratic behavior senker dette.",
+        "tip": "Velg en kjøring stil og fest med den. Konsistente vaner bygger muskelminne."
+      }
+    },
+    "speed_label": {
+      "city": "By",
+      "suburban": "Forstad",
+      "highway": "Motorvei"
+    },
+    "stored_one": "{count} tur lagret",
+    "stored_other": "{count} reiser lagret",
+    "no_trips_yet": "Ingen reiser registrert ennå",
+    "no_trips_hint": "Aktiver reise-analyser og start å kjøre for å se turene dine her",
+    "summary": {
+      "trips": "Reiser",
+      "avg_score": "Gj.snittlig poengsum",
+      "kwh": "kWh",
+      "litres": "Drivstoff",
+      "cost": "Kostnad",
+      "hours": "Timer"
+    },
+    "card": {
+      "driver_score": "Sjåfør Poengsum",
+      "personalized_range": "Personlig område",
+      "cost_per_km": "Kostnad per km",
+      "cost_per": "Kostnad per",
+      "score_tooltip": "Generell effektivitetsskår for kjøring er basert på 5 kriterier: forventing, glatthet, hastighet, disiplin i hastighet, effektivitet og konsistens.",
+      "score_tip": "Fokus på din svakeste kategori for å se den største forbedringen.",
+      "drive_more_to_calc": "Driv flere turer for å beregne",
+      "cost_formula": "{kwh} kWh/km × {rate}/kWh"
+    },
+    "filter": {
+      "days_7": "7 dager",
+      "days_14": "14 dager",
+      "days_30": "30 dager",
+      "select_date": "Velg dato",
+      "custom": "Egendefinert"
+    },
+    "settings": {
+      "title": "Reise analyser",
+      "trip_storage_title": "Oppbevaring av tur",
+      "auto_record": "Registrer turer og beregner skårene for kjøring automatisk",
+      "elec_rate_label": "Strømpris",
+      "rate_help": "Kostnad per kWh for beregning av reisekostnader",
+      "tank_capacity_label": "Stridsvogn kapasitet",
+      "tank_capacity_help": "Drivstofftankstørrelse – nødvendig for å beregne liter brent ut fra BYDs % avlesning",
+      "fuel_unit_l": "L",
+      "fuel_unit_gal": "GLL",
+      "fuel_price_label": "Pris på drivstoff",
+      "fuel_price_help": "Pris per liter (eller gallon) for beregning av bensinkostnader",
+      "distance_unit": "Distanse enhet",
+      "distance_unit_desc": "Vis distanser og hastigheter i km eller miles",
+      "unit_km": "km",
+      "unit_miles": "miles",
+      "storage_location": "Lagringssted",
+      "storage_location_desc": "Velg hvor du vil lagre reisetelefon",
+      "storage_internal": "Intern",
+      "storage_sd": "SD-kort",
+      "storage_usb": "USB",
+      "sd_available": "SD-kort: Tilgjengelig",
+      "sd_unavailable": "SD-kort: ikke funnet",
+      "sd_checking": "SD-kort: kontroll ...",
+      "usb_checking": "USB: Sjekker...",
+      "storage_usage": "Bruk av lagringsplass",
+      "storage_path_default": "Telemetri lagret i Overføring/reiser",
+      "storage_limit": "Grense for lagring",
+      "storage_limit_desc": "Auto-slett eldste når grensen er nådd",
+      "rate_source_note": "Reiser beregnes etter hastigheten av din siste lade på en lagret takstplassering. Denne prisen gjelder frem til da.",
+      "rate_from_charge": "Reiser kodes ved ditt siste kostnad: {rate}/kWh.",
+      "rate_from_charge_named": "Reiser kodes ved din siste faktura: {rate}/kWh ({label}).",
+      "not_loaded": "Kunne ikke lese de lagrede turinnstillingene — last inn siden på nytt før du endrer dem."
+    },
+    "cdr": {
+      "delete_confirm": "Slett gamle BYD dashbord for å frigjøre verdensrommet?",
+      "files_deleted_one": "{count} fil slettet",
+      "files_deleted_other": "{count} filer slettet",
+      "title": "Batch Dashkam Auto-opprydding",
+      "auto_delete": "Auto-slett gamle dashbordfiler",
+      "auto_delete_desc": "Frigjør plass på SD-kortet ved å fjerne eldste BYD dashbord opptak",
+      "recommend_label": "Anbefalt",
+      "recommend_text": "Overkjørt med SD - aktiver opprydding for å beholde ledig plass",
+      "path": "Dashcam sti",
+      "usage": "Dashkam bruk",
+      "files": "Filer",
+      "protected": "Beskyttet",
+      "deletable": "Slettbar",
+      "bg_monitor": "Bakgrunnsskjerm",
+      "last_cleanup": "Siste opprydding",
+      "reserved": "Reservert område for overdrive",
+      "reserved_desc": "Behold så mye gratis på SD-kort",
+      "protect_recent": "Beskytt Siste Filer",
+      "protect_recent_desc": "Ikke slett dashcam filer nyere enn dette",
+      "min_keep": "Behold minimale filer",
+      "min_keep_desc": "Alltid hold minst så mange nyeste filer",
+      "cleanup_now": "Rydd opp nå",
+      "total_freed": "Totalt gratis",
+      "files_deleted_label": "Filene er slettet"
+    },
+    "detail": {
+      "back": "Tilbake til turer",
+      "duration": "Varighet",
+      "soc_used": "SoC brukt",
+      "energy": "Energi",
+      "avg_kmh": "Gj.sn. km/t",
+      "max_kmh": "Max km/h",
+      "start_soc": "Start SoC",
+      "start_fuel": "Start brensel",
+      "end_fuel": "Avslutt brensel",
+      "litres_used": "Bensin brukt",
+      "temp_c": "Temperatur",
+      "cost": "Kostnad",
+      "elev_up": "Elev ↑",
+      "elev_down": "Elev ↓",
+      "delete_trip": "Slett reise",
+      "end_soc": "Avslutt SoC",
+      "start_odo": "Start Odometeren",
+      "end_odo": "Slutt Odometer"
+    },
+    "timeline": {
+      "title": "Reise tidslinje",
+      "speed": "Hastighet",
+      "accel": "Aksel",
+      "brake": "Brems",
+      "soc": "SoC",
+      "speed_pedal_title": "Hastighet og hovedtid tidslinje",
+      "legend_speed": "Hastighet",
+      "legend_accel": "Aksel",
+      "legend_brake": "Brems",
+      "legend_soc": "Snart",
+      "accelerating": "Akselererer",
+      "coasting": "Kystverk",
+      "braking": "Bremser"
+    },
+    "route": {
+      "title": "Rute",
+      "speed_low": "< 40 km/h",
+      "speed_mid": "40-80 km/t",
+      "speed_high": "> 80 km/h"
+    },
+    "speed_dist": {
+      "title": "Hastighet distribusjon",
+      "low": "Lav (<40)",
+      "normal": "Normal (40 – 80)",
+      "high": "Høy (>80)"
+    },
+    "micro": {
+      "title": "Mikro-Moments",
+      "launch_events": "Kraftige starter",
+      "launch_events_tip": "Antall kraftige akselerasjoner fra stillestående (0→30+ km/t). Færre = mer effektive starter.",
+      "coast_brake_events": "Fra friløp til brems",
+      "coast_brake_events_tip": "Hvor ofte du gikk rett fra friløp til bremsing. Flere = mindre forutseende ved stopp.",
+      "avg_coast_gap": "Snitt friløpstid",
+      "avg_coast_gap_tip": "Gjennomsnittlig tid mellom du slipper gassen og bremser. Lengre = bedre forutseenhet.",
+      "pedal_smoothness": "Jevn pedalbruk (σ)",
+      "pedal_smoothness_tip": "Standardavvik for pedalendringer. Lavere σ = jevnere, mer stabil pedalbruk."
+    },
+    "route_compare": {
+      "title": "Rute sammenligning",
+      "less_energy": "Brukte {pct} % mindre energi enn vanlig",
+      "more_energy": "Brukte {pct} % mer energi enn vanlig",
+      "rank": "Nr. {rank} av {total} turer på denne ruten",
+      "this_trip": "Denne turen",
+      "route_avg": "Rutegjennomsnitt",
+      "energy_trend": "Energitrend (eldste → nyeste)",
+      "compare_map": "Sammenlign på kartet",
+      "trips_on_route": "Turer på denne ruten ({count})"
+    },
+    "scores": {
+      "breakdown_title": "Kjøring av DNA-nedbrytning",
+      "tap_for_coaching": "Trykk på rader for coaching",
+      "anticipation": "Forventning",
+      "smoothness": "Mykhet",
+      "speed_discipline": "Discipline fart",
+      "efficiency": "Effektivitet",
+      "consistency": "Konsistens",
+      "anticipation_text": "Mål hvor godt du leser trafikk foran og løft akseleratoren tidlig før oppbremsing. Høyere skår betyr mindre energi som går til spille på brå stopp.",
+      "anticipation_tip": "Tips: Forsterket større før røde lys og langsom trafikk. Løft 3 - 5 sekunder tidligere enn vanlig.",
+      "smoothness_text": "Sporer hvor gradvis du søker og frigjør akseleratoren og bremsepedalene. Jerky input energy and reduce comfort.",
+      "smoothness_tip": "Tips: Bølg det er et glass vann på dashbordet. Røykalovergangene holder søl.",
+      "speed_disc_text": "Vurdere hvor konsekvent du har passende hastigheter. Hyppig hastighet og store hastighetsvariasjoner reduserer poengsumet.",
+      "speed_disc_tip": "Tips: Bruk cruisekontroll på motorveier. Holde deg innen 5 km/h av grensen for betydelig energi.",
+      "efficiency_text": "Sammenlign ditt strømforbruk per km mot optimal basislinje for kjøretøyet, veien og forholdene.",
+      "efficiency_tip": "Tips: Forhåndsbestem førerhuset når førerhuset er koblet til. Unngå at fullbrudd stikkes fra stopper.",
+      "consistency_text": "Måler hvor ensartet din kjøringstil er gjennom hele turen. Erratic behavior (alternerende aggressive and calm) senker denne scoren.",
+      "consistency_tip": "Tips: Velg en kjørestil og hold fast på den. Konsistente vaner bygger muskelminne for effektivitet."
+    },
+    "dna": {
+      "title": "Påkjøring av DNA"
+    },
+    "period_summary": "Sammendrag av periode",
+    "load_more": "Last flere reiser",
+    "unlock_range": "Få flere reiser for å låse opp personaliserte rekkeviddeestimater",
+    "cost_hint": "Angi strømprisen under Innstillinger → Strømpris",
+    "cost_breakdown_title": "Oppdeling av kostnader",
+    "cost_electric_line": "Elektrisk · {kwh} kWh × {rate}",
+    "cost_petrol_line": "Bensin · {litres} L × {rate}",
+    "cost_total_line": "Totalt",
+    "cost_set_tank_hint": "Sett tankens kapasitet til å spore bensinkostnad",
+    "consumption_l_per_100km": "{value} l/100 km",
+    "ice_share_label": "HEV-modus {pct}%",
+    "range_petrol_label": "Brensel rekkevidde · {km} {unit}",
+    "range_total_label": "Kombinert · {km} {unit}",
+    "page_title_short": "Reiser",
+    "delete_confirm": "Slett denne turen? Dette kan ikke angres.",
+    "speed_legend": {
+      "low": "\"{threshold}\"",
+      "mid": "{lo}{hi}",
+      "high": ">{threshold}"
+    },
+    "elev": {
+      "gain": "+{m}m",
+      "loss": "-{m}m"
+    },
+    "range": {
+      "samples": "{count} prøver",
+      "low_label": "{value} rekkevidde"
+    },
+    "aggressive_warning": "Aggressive mønstre oppdaget. Sterk akselerasjon og sen bremsing reduserer rekkevidden betydelig.",
+    "sd_path_default": "SD-kort / Overdisk / turer",
+    "usb_path_default": "USB / Overdisk / turer",
+    "internal_path_default": "Innvendig / Overkjøring / turer",
+    "sd_card_available": "SD-kort: Tilgjengelig",
+    "sd_card_not_detected": "SD-kort: ikke funnet",
+    "apply_changes": "Bruk endringer",
+    "applying": "Aktiverer...",
+    "applied_check": "✓ Brukt",
+    "select_date": "Velg dato",
+    "loading_routes": "Laster ruter...",
+    "no_gps_data": "Ingen GPS data tilgjengelig",
+    "map_unavailable": "Kartbiblioteket er ikke tilgjengelig",
+    "routes_load_failed": "Laddingsruter mislykkes",
+    "route_legend_current": "Nåværende",
+    "route_legend_best": "Beste",
+    "route_legend_worst": "Verste",
+    "marker_start": "Begynn",
+    "marker_end": "Slutt",
+    "delete_trip_title": "Slett tur",
+    "drive_more_unlock": "Driv flere reiser for å låse opp personlig område",
+    "no_micro_data": "Ingen mikromoment-data tilgjengelig",
+    "range_tooltip_title": "Område detaljer",
+    "range_cal": {
+      "button": "Kalibrer",
+      "adjust": "Juster",
+      "chip": "Kalibrert av deg",
+      "title": "Kalibrer rekkevidden",
+      "prompt": "Fra {soc} %, hvor langt kommer du vanligvis?",
+      "your_trips": "Ifølge turene dine: {value}",
+      "car_shows": "Bilen viser {value}.",
+      "car_outside": "Bilen viser {value}, men turene dine støtter ikke det.",
+      "driving_note": "Rekkevidden tar også med den pågående turen. Glidebryteren bygger bare på tidligere turer.",
+      "explain": "Innstillingen din gjelder med en gang. De neste turene dine finjusterer anslaget videre, så den teller mindre over tid.",
+      "share": "Innstillingen din utgjør nå {pct} % av anslaget.",
+      "remove": "Fjern kalibrering",
+      "saved": "Rekkevidden er kalibrert",
+      "removed": "Kalibreringen er fjernet",
+      "failed": "Kunne ikke lagre kalibreringen",
+      "stale": "Rekkevidden din endret seg nettopp. Sjekk den nye rekkevidden og prøv igjen.",
+      "expected_use": "Forventet forbruk",
+      "calibration_row": "Fra innstillingen din",
+      "live_row": "Fra denne turen",
+      "temp_adjust": "Justert for {temp} ute",
+      "basis": "Basert på {km} kjøring fordelt på {count} turer",
+      "aria_slider": "Den faktiske rekkevidden din"
+    },
+    "range_confidence": "Tillit",
+    "range_current_conditions": "Gjeldende forhold",
+    "range_based_on": "Basert på turer fra {count} under lignende forhold",
+    "range_mode_blend": "Blindet fra nærliggende forhold",
+    "range_mode_profile": "Fartsprofil bare – begrensede data for denne temperatur/stilen",
+    "range_mode_overall": "Gjennomsnitt – ikke nok data for driftsforhold ennå",
+    "temp_label": {
+      "cold": "Kaldt",
+      "mild": "Lett",
+      "hot": "Varmt"
+    },
+    "style_label": {
+      "low": "Ren",
+      "mid": "Balansert",
+      "high": "Spiralisert"
+    },
+    "grad_profile": {
+      "flat": "Flatt",
+      "hilly": "Hilly",
+      "climb": "Klatre",
+      "descent": "Nedstigning"
+    },
+    "daterange": {
+      "from": "Fra",
+      "to": "Til",
+      "apply": "Bruk"
+    },
+    "recover": {
+      "title": "Gjenopprett manglende turer",
+      "action": "Gjenoppbygg fra lagring",
+      "desc": "Hvis reisene forsvant fra loggen etter at et SD-kort var kort avdekket, bygger dette opp på nytt fra telemetrifilene fortsatt på harddisken. Avstand, hastighet, rute og elevasjon er gjenopprettet, energi, kostnader og kjøringspoeng er ikke tilgjengelige før gjenvunnede turer. Trygt å kjøre når som helst.",
+      "button": "Skann og ta imot reiser",
+      "scanning": "Skanner…",
+      "done": "Gjenoppretting fullført.",
+      "failed": "Gjenoppretting mislyktes.",
+      "timeout": "Recovery tar for lang tid. Sjekk reisefanen snart."
+    },
+    "recovered": {
+      "tag": "Gjenopprettet",
+      "badge_title": "Gjenvunnet fra telemetri – ingen tilgjengelig kjøreskår",
+      "detail_note": "Gjenopprettet fra telemediet. Avstand, fart og høyde er ombygget fra GPS, batteri, energi, kostnader og kjøring ble ikke registrert på denne turen."
+    },
+    "enable_now": "Slå på reiseopptak",
+    "rate_from_charge_title": "Prioritert for hvor mye du har betalt",
+    "cost_ev_label": "EV",
+    "cost_petrol_label": "Drivstoff"
+  }
+}

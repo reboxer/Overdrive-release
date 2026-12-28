@@ -1,0 +1,269 @@
+// Shared: the Recording page's Capture tab (mode, Proximity Guard, layout, place tagging, storage link).
+import React from 'react';
+import { StyleSheet, Text, View, Platform } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
+import type { RecMode } from '@api/endpoints/recordingSettings';
+import { sizes } from '@theme/sizes';
+import ChoiceCards from '@components/forms/ChoiceCards';
+import InfoNote from '@components/feedback/InfoNote';
+import { useNarrow } from '@components/layout/layout';
+import LinkCard from '@components/cards/LinkCard';
+import ModeCards, { type ModeOption } from '@components/forms/ModeCards';
+import SettingRow from '@components/rows/SettingRow';
+import TextInputField from '@components/forms/TextInputField';
+import WCard from '@components/cards/WCard';
+import { useWebTokens } from '@theme/webTokens';
+import { ICONS } from '@features/dashcam/recordingIcons';
+import { useShallow } from 'zustand/react/shallow';
+import { LayoutCard } from '@features/dashcam/cards';
+import { recording } from './store/recording';
+import { useRecording } from './store/state';
+import { MODE_DESCS, MODE_NAMES } from './labelKeys';
+import { tr } from '@i18n/useT';
+import { usePageWidth } from '@components/layout/pageSize';
+import { SliderRow, SwitchRow } from '@components/rows/controlRows';
+import type { LineArt } from '@components/icons/LineIcon';
+
+const MODES: RecMode[] = [
+  'NONE',
+  'CONTINUOUS',
+  'DRIVE_MODE',
+  'PROXIMITY_GUARD',
+];
+const MODE_ICONS: Record<RecMode, LineArt> = {
+  NONE: ICONS.off,
+  CONTINUOUS: ICONS.camcorder,
+  DRIVE_MODE: ICONS.wheel,
+  PROXIMITY_GUARD: ICONS.shieldRadar,
+};
+
+function ZoneIcon({ yellow }: { yellow: boolean }) {
+  const t = useWebTokens();
+  const size = sizes.button.height > 48 ? 24 : 20;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle
+        cx={12}
+        cy={12}
+        r={10.5}
+        fill="none"
+        stroke={t.outline}
+        strokeWidth={1.5}
+      />
+      {yellow ? (
+        <Circle cx={12} cy={12} r={7} fill="#F5B13D" />
+      ) : (
+        <Circle
+          cx={12}
+          cy={12}
+          r={7}
+          fill="none"
+          stroke={t.outline}
+          strokeWidth={1.5}
+          strokeDasharray="2 2"
+        />
+      )}
+      <Circle cx={12} cy={12} r={4} fill="#F2564B" />
+    </Svg>
+  );
+}
+
+function Timeline({ pre, post }: { pre: number; post: number }) {
+  const t = useWebTokens();
+  const narrow = useNarrow();
+  const label = (color: string) => [
+    styles.tlLabel,
+    { color, fontSize: sizes.fs.caption },
+  ];
+  return (
+    <View style={styles.timeline}>
+      <View
+        style={[styles.seg, styles.pre, { backgroundColor: t.tertiarySoft }]}
+      >
+        <Text style={label(t.tertiary)}>{`${tr('recording.timeline_pre')} ${tr(
+          'recording.unit_seconds',
+          { n: pre },
+        )}`}</Text>
+      </View>
+      <View
+        style={[
+          styles.seg,
+          { backgroundColor: t.warningSoft, minWidth: narrow ? 0 : 100 },
+        ]}
+      >
+        <Text style={label(t.warning)}>{tr('recording.timeline_event')}</Text>
+      </View>
+      <View
+        style={[styles.seg, styles.post, { backgroundColor: t.primarySoft }]}
+      >
+        <Text style={label(t.primary)}>{`${tr('recording.timeline_post')} ${tr(
+          'recording.unit_seconds',
+          { n: post },
+        )}`}</Text>
+      </View>
+    </View>
+  );
+}
+
+export default function CaptureTab({ onStorage }: { onStorage: () => void }) {
+  const width = usePageWidth();
+  const {
+    config: c,
+    layout: lay,
+    geo,
+  } = useRecording(
+    useShallow(s => ({ config: s.config, layout: s.layout, geo: s.geo })),
+  );
+  const pg = c.proximityGuard;
+  const modes: ModeOption<RecMode>[] = MODES.map(m => ({
+    value: m,
+    name: tr(MODE_NAMES[m]),
+    desc: tr(MODE_DESCS[m]),
+    icon: MODE_ICONS[m],
+  }));
+  return (
+    <>
+      <WCard icon={ICONS.video} title={tr('recording.mode_title')}>
+        <SettingRow
+          name={tr('recording.select_mode')}
+          desc={tr('recording.select_mode_desc')}
+          last
+        />
+        <ModeCards
+          tiles
+          columns={Platform.OS === 'web' && width >= 1024 ? 4 : 2}
+          options={modes}
+          value={c.recordingMode}
+          onChange={m => recording.setMode(m)}
+        />
+      </WCard>
+
+      {c.recordingMode === 'PROXIMITY_GUARD' && (
+        <WCard
+          icon={ICONS.shield}
+          title={tr('recording.proximity_settings_title')}
+        >
+          <SettingRow
+            name={tr('recording.trigger_sensitivity')}
+            desc={tr('recording.trigger_sensitivity_desc')}
+            stack
+            control={
+              <ChoiceCards
+                options={[
+                  {
+                    value: 'RED',
+                    label: tr('recording.trigger_red'),
+                    icon: <ZoneIcon yellow={false} />,
+                  },
+                  {
+                    value: 'YELLOW_RED',
+                    label: tr('recording.trigger_yellow_red'),
+                    icon: <ZoneIcon yellow />,
+                  },
+                ]}
+                value={pg.triggerLevel}
+                onChange={v => recording.setGuard({ triggerLevel: v })}
+              />
+            }
+          />
+          <SwitchRow
+            name={tr('recording.trigger_blind_spot')}
+            desc={tr('recording.trigger_blind_spot_desc')}
+            value={pg.blindSpotTrigger}
+            onChange={v => recording.setGuard({ blindSpotTrigger: v })}
+          />
+          <SliderRow
+            name={tr('recording.pre_event_buffer')}
+            desc={tr('recording.pre_event_buffer_desc')}
+            min={2}
+            max={15}
+            value={pg.preRecordSeconds}
+            label={tr('recording.unit_seconds', { n: pg.preRecordSeconds })}
+            onChange={v => recording.setGuard({ preRecordSeconds: v })}
+          />
+          <SliderRow
+            name={tr('recording.post_event_buffer')}
+            desc={tr('recording.post_event_buffer_desc')}
+            last
+            min={5}
+            max={30}
+            value={pg.postRecordSeconds}
+            label={tr('recording.unit_seconds', {
+              n: pg.postRecordSeconds,
+            })}
+            onChange={v => recording.setGuard({ postRecordSeconds: v })}
+          />
+          <Timeline pre={pg.preRecordSeconds} post={pg.postRecordSeconds} />
+          <InfoNote text={tr('recording.timeline_note')} />
+        </WCard>
+      )}
+
+      <LayoutCard
+        value={lay}
+        hint={tr('recording.layout_dashcam_hint')}
+        ruled={lay.layout !== 'dashcam'}
+        onChange={recording.saveLayout}
+      />
+
+      <WCard icon={ICONS.pin} title={tr('recording.geocoding_title')}>
+        <SwitchRow
+          name={tr('recording.geocoding_enabled_name')}
+          desc={tr('recording.geocoding_enabled_desc')}
+          value={geo.enabled}
+          disabled={geo.busy}
+          onChange={v => recording.toggleGeoEnabled(v)}
+        />
+        <SwitchRow
+          sub
+          name={tr('recording.geocoding_online_name')}
+          desc={tr('recording.geocoding_online_desc')}
+          value={geo.allowOnline}
+          disabled={!geo.enabled || geo.busy}
+          onChange={v => recording.toggleGeoOnline(v)}
+        />
+        <SettingRow
+          sub
+          last
+          name={tr('recording.geocoding_custom_url_name')}
+          desc={tr('recording.geocoding_custom_url_desc')}
+          control={
+            <TextInputField
+              keyboardType="url"
+              value={geo.url}
+              placeholder="https://nominatim.example.com"
+              disabled={!geo.enabled || geo.busy}
+              onCommit={v => recording.saveGeoUrl(v)}
+            />
+          }
+        />
+      </WCard>
+
+      <LinkCard
+        icon={ICONS.storage}
+        title={tr('recording.tab_storage')}
+        desc={tr('recording.storage_location_desc')}
+        onPress={onStorage}
+      />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  timeline: {
+    flexDirection: 'row',
+    minHeight: 40,
+    marginTop: 16,
+    marginBottom: 4,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
+  seg: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 8,
+  },
+  pre: { flex: 1 },
+  post: { flex: 2 },
+  tlLabel: { fontWeight: '700', letterSpacing: 0.5, textAlign: 'center' },
+});

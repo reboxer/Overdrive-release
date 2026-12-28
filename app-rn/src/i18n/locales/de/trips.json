@@ -1,0 +1,362 @@
+{
+  "trip": {
+    "tab_trips": "Fahrten",
+    "tab_stats": "Statistik",
+    "tab_storage": "Storage",
+    "tier": {
+      "excellent": "Ausgezeichnete Fahrerin",
+      "good": "Ein guter Fahrer .",
+      "average": "Durchschnittsfahrer",
+      "poor": "Armer Fahrer",
+      "needs_improvement": "Verbesserungsbedürfnisse"
+    },
+    "tier_desc": {
+      "excellent": "Sie maximieren Regen, halten einen reibungslosen Pedaleingang und halten eine gleichmäßige Geschwindigkeit.",
+      "good": "Ständige Fahrt mit Platz zum Wachsen, gelegentliche harte Bremsen oder Geschwindigkeitsschwankungen bringen die Punktzahl nach unten.",
+      "average": "Mittelmäßige Effizienz, häufige Geschwindigkeitsänderungen oder unkonforme Pedalnutzung kosten die Reichweite.",
+      "poor": "Schwere Beschleunigung und spätes Bremsen reduzieren Ihre Reichweite."
+    },
+    "score_summary": "{label}  {score}/100",
+    "weakest_tip": "Schwächste Fläche: {area} ({val}/100). {tip}",
+    "drive_more_for_tips": "Fahren Sie mehr Reisen, um persönliche Verbesserungsvorschläge zu erhalten.",
+    "score_descriptors": {
+      "excellent_zone": "039 Arme",
+      "average_zone": "4059 Durchschnitt",
+      "good_zone": "6079 Gut",
+      "high_zone": "80  100 Ausgezeichnet"
+    },
+    "criteria": {
+      "anticipation": {
+        "label": "Vorwegnahme",
+        "desc": "Wie gut Sie den Verkehr vor sich sehen und den Beschleuniger früh vor dem Bremsen abheben.",
+        "tip": "Legen Sie das Pedal 3 bis 5 Sekunden früher ab als üblich."
+      },
+      "smoothness": {
+        "label": "Glatte",
+        "desc": "Wie schrittweise Sie die Beschleunigungs- und Bremspedale anwenden und freisetzen.",
+        "tip": "Stellen Sie sich vor, es gibt ein Glas Wasser auf dem Dashboard."
+      },
+      "speed_discipline": {
+        "label": "Geschwindigkeitsdisziplin",
+        "desc": "Wie konsequent halten Sie angemessene Geschwindigkeiten ohne häufige Geschwindigkeit.",
+        "tip": "Wenn Sie innerhalb der Grenze {limit} bleiben, sparen Sie Energie."
+      },
+      "efficiency": {
+        "label": "Wirksamkeit",
+        "desc": "Ihr Energieverbrauch pro Kilometer verglichen mit der optimalen Ausgangslinie für Ihr Fahrzeug, dem Route-Terrain und den Bedingungen.",
+        "tip": "Wenn Sie die Kabine vorbereiten, werden Sie nicht ungerecht bestraft."
+      },
+      "consistency": {
+        "label": "Konsistenz",
+        "desc": "Wie einheitlich dein Fahrstil während der Reise ist, verringert das Unregelmäßigkeitsverhalten.",
+        "tip": "Wählen Sie einen Fahrstil aus und halten Sie sich daran."
+      }
+    },
+    "speed_label": {
+      "city": "Stadt",
+      "suburban": "Vorstädte",
+      "highway": "Autobahn"
+    },
+    "stored_one": "{count} Reise gespeichert",
+    "stored_other": "Aufbewahrte {count}-Reisen",
+    "no_trips_yet": "Noch keine Reisen aufgezeichnet.",
+    "no_trips_hint": "Aktivieren Sie Reise-Analysen und fahren Sie, um Ihre Reisen hier zu sehen",
+    "summary": {
+      "trips": "Fahrten",
+      "avg_score": "Avg-Score",
+      "kwh": "kWh",
+      "litres": "Benzin",
+      "cost": "Kosten",
+      "hours": "Stunden"
+    },
+    "card": {
+      "driver_score": "Fahrer-Score",
+      "personalized_range": "Personalisierte Reichweite",
+      "cost_per_km": "Kosten pro km",
+      "cost_per": "Kosten pro",
+      "score_tooltip": "Ihre Gesamtleistungsschätzung basiert auf 5 Kriterien: Vorfreude, Glattigkeit, Geschwindigkeitsdisziplin, Effizienz und Konsistenz.",
+      "score_tip": "Konzentrieren Sie sich auf Ihre schwächste Kategorie, um die größte Verbesserung zu sehen.",
+      "drive_more_to_calc": "Fahren Sie mehr Reisen, um zu berechnen.",
+      "cost_formula": "{kwh} kWh/km × {rate}/kWh"
+    },
+    "filter": {
+      "days_7": "7 Tage",
+      "days_14": "14 Tage",
+      "days_30": "30 Tage",
+      "custom": "Eigene",
+      "select_date": "Datum auswählen"
+    },
+    "daterange": {
+      "from": "Von",
+      "to": "An",
+      "apply": "Anwenden"
+    },
+    "settings": {
+      "title": "Reise-Analysen",
+      "trip_storage_title": "Aufbewahrung",
+      "auto_record": "Automatische Aufzeichnung von Fahrten und Berechnung von Fahrpunkten",
+      "elec_rate_label": "Strompreis",
+      "rate_help": "Kosten pro kWh für die Berechnung der Reisekosten",
+      "tank_capacity_label": "Tankvolumen",
+      "tank_capacity_help": "Brennstofftanksgröße  zur Berechnung der verbrannten Liter aus der %-Lese von BYD",
+      "fuel_unit_l": "L",
+      "fuel_unit_gal": "gal",
+      "fuel_price_label": "Kraftstoffpreise",
+      "fuel_price_help": "Preis pro Liter (oder Gallon) für die Berechnung der Benzinkosten",
+      "distance_unit": "Entfernungseinheit",
+      "distance_unit_desc": "Fernstände und Geschwindigkeiten in Kilometern oder Meilen anzeigen",
+      "unit_km": "km",
+      "unit_miles": "Meilen",
+      "storage_location": "Speicherort",
+      "storage_location_desc": "Wählen Sie, wo Sie die Reise-Telemetrie speichern",
+      "storage_internal": "Inneres",
+      "storage_sd": "SD-Karte",
+      "storage_usb": "USB",
+      "sd_available": "SD-Karte: Verfügbar",
+      "sd_unavailable": "SD-Karte: Nicht erkannt",
+      "sd_checking": "SD Karte: Überprüfen...",
+      "usb_checking": "USB: Überprüfen...",
+      "storage_usage": "Speicherverwendung",
+      "storage_path_default": "Telemetrie gespeichert auf Overdrive/trips",
+      "storage_limit": "Speicherbegrenzung",
+      "storage_limit_desc": "Automatisierte Löschung der ältesten, wenn die Grenze erreicht wurde",
+      "rate_source_note": "Reisen werden nach dem Tarif Ihrer letzten Gebühr zu einem gespeicherten Tarif berechnet. Dieser Tarif gilt bis dato als vereinbart.",
+      "rate_from_charge": "Fahrten werden auf Ihre letzte Gebühr berechnet: {rate}/kWh.",
+      "rate_from_charge_named": "Fahrten werden auf Ihre letzte Gebühr berechnet: {rate}/kWh ({label}).",
+      "not_loaded": "Die gespeicherten Fahrteneinstellungen konnten nicht gelesen werden — laden Sie die Seite neu, bevor Sie sie ändern."
+    },
+    "recover": {
+      "title": "Fehlende Reisen wiederherstellen",
+      "action": "Vom Speicher neu aufbauen",
+      "desc": "Wenn Trips aus deinem Verlauf verschwunden sind, nachdem eine SD-Karte kurz nicht erkannt wurde, baut dies sie aus den noch auf der Festplatte befindlichen Telemetrie-Dateien neu auf. Entfernung, Geschwindigkeit, Route und Höhe werden wiederhergestellt; Energie, Kosten und Fahrergebnisse stehen nicht für wiedergewonnene Reisen zur Verfügung.",
+      "button": "Scan & Recovery-Trips",
+      "scanning": "Scanne…",
+      "done": "Wiederherstellung abgeschlossen.",
+      "failed": "Wiederherstellung fehlgeschlagen.",
+      "timeout": "Die Wiederherstellung dauert zu lange. Schauen Sie in Kürze auf die Registerkarte Reisen."
+    },
+    "recovered": {
+      "tag": "Wiederhergestellt",
+      "badge_title": "Aus der Telemetrie zurückgewonnen — kein Driving Score verfügbar",
+      "detail_note": "Aus der Telemetrie wiederhergestellt: Entfernung, Geschwindigkeit und Höhe werden aus GPS rekonstruiert; Batterie, Energie, Kosten und Fahrergebnisse wurden für diese Reise nicht aufgezeichnet."
+    },
+    "cdr": {
+      "delete_confirm": "Alte BYD Dashcam-Dateien zu löschen, um Platz frei zu machen?",
+      "files_deleted_one": "Datei {count} gelöscht",
+      "files_deleted_other": "Löschte {count}-Dateien",
+      "title": "BYD Dashcam Auto-Reinigung",
+      "auto_delete": "Automatisches Löschen alter Dashcam-Dateien",
+      "auto_delete_desc": "Befreien Sie Platz für SD-Karten, indem Sie die ältesten BYD-Dashcam-Aufnahmen entfernen",
+      "recommend_label": "empfohlen",
+      "recommend_text": "Overdrive nutzt die SD-Karte — aktiviere die Bereinigung, um Platz frei zu halten",
+      "path": "Dashcam-Pfad",
+      "usage": "Dashcam-Nutzung",
+      "files": "Dateien",
+      "protected": "Schützt",
+      "deletable": "Löschbar",
+      "bg_monitor": "Hintergrundmonitor",
+      "last_cleanup": "Letzte Reinigung",
+      "reserved": "Reservierter Speicher für Overdrive",
+      "reserved_desc": "Halten Sie das viel frei auf SD Karte",
+      "protect_recent": "Schützen Sie jüngste Dateien",
+      "protect_recent_desc": "Löschen Sie nicht Dashcam-Dateien neuere als diese",
+      "min_keep": "Speichern Sie Mindestdateien",
+      "min_keep_desc": "Behalten Sie immer mindestens so viele neueste Dateien",
+      "cleanup_now": "Reinigen Sie jetzt",
+      "total_freed": "Vollständige Befreiung",
+      "files_deleted_label": "Dateien gelöscht"
+    },
+    "detail": {
+      "back": "Zurück zu den Reisen",
+      "duration": "Dauer",
+      "soc_used": "SoC verwendet",
+      "energy": "Energie",
+      "avg_kmh": "Abg km/h",
+      "max_kmh": "Max km/h",
+      "start_soc": "Starten Sie SoC",
+      "end_soc": "SoC beenden",
+      "start_odo": "Odometer starten",
+      "end_odo": "Ende Odometer",
+      "start_fuel": "Start-Fuel",
+      "end_fuel": "Endbrennstoff",
+      "litres_used": "Benzin verwendet",
+      "temp_c": "Temperatur °C",
+      "cost": "Kosten",
+      "elev_up": "Elev ↑",
+      "elev_down": "Elev ↓",
+      "delete_trip": "Strecken Sie Trip"
+    },
+    "timeline": {
+      "title": "Zeitplan der Reise",
+      "speed": "Geschwindigkeit",
+      "accel": "Beschleunigung",
+      "brake": "Bremsen",
+      "soc": "SoC",
+      "speed_pedal_title": "Geschwindigkeit & Pedal Zeitlinie",
+      "legend_speed": "Geschwindigkeit",
+      "legend_accel": "Beschleunigung",
+      "legend_brake": "Bremsen",
+      "legend_soc": "SoC%",
+      "accelerating": "Beschleunigung",
+      "coasting": "Küstenverkehr",
+      "braking": "Bremsen"
+    },
+    "route": {
+      "title": "Route",
+      "speed_low": "< 40 km/h",
+      "speed_mid": "4080 km/h",
+      "speed_high": "> 80 km/h"
+    },
+    "speed_dist": {
+      "title": "Geschwindigkeitsverteilung",
+      "low": "Niedrig (<40)",
+      "normal": "Normal (4080)",
+      "high": "Hohe (> 80)"
+    },
+    "micro": {
+      "title": "Mikromomente",
+      "launch_events": "Kräftige Anfahrten",
+      "launch_events_tip": "Anzahl starker Beschleunigungen aus dem Stand (0→30+ km/h). Weniger = effizientere Anfahrten.",
+      "coast_brake_events": "Rollen, dann Bremsen",
+      "coast_brake_events_tip": "Wie oft Sie direkt vom Rollen ins Bremsen gewechselt haben. Mehr = Stopps weniger vorausgesehen.",
+      "avg_coast_gap": "Ø Rollzeit vor dem Bremsen",
+      "avg_coast_gap_tip": "Durchschnittliche Zeit zwischen Gaswegnehmen und Bremsen. Länger = bessere Vorausschau.",
+      "pedal_smoothness": "Pedalruhe (σ)",
+      "pedal_smoothness_tip": "Standardabweichung der Pedaländerungen. Niedrigeres σ = ruhigere, gleichmäßigere Pedalarbeit."
+    },
+    "route_compare": {
+      "title": "Vergleiche der Strecke",
+      "less_energy": "{pct} % weniger Energie als üblich verbraucht",
+      "more_energy": "{pct} % mehr Energie als üblich verbraucht",
+      "rank": "Nr. {rank} von {total} Fahrten auf dieser Strecke",
+      "this_trip": "Diese Fahrt",
+      "route_avg": "Streckendurchschnitt",
+      "energy_trend": "Energieverlauf (älteste → neueste)",
+      "compare_map": "Auf der Karte vergleichen",
+      "trips_on_route": "Fahrten auf dieser Strecke ({count})"
+    },
+    "scores": {
+      "breakdown_title": "Die Fahrt der DNA-Auflösung",
+      "tap_for_coaching": "Tippen Sie auf Reihen für das Training",
+      "anticipation": "Vorwegnahme",
+      "smoothness": "Glatte",
+      "speed_discipline": "Geschwindigkeitsdisziplin",
+      "efficiency": "Wirksamkeit",
+      "consistency": "Konsistenz",
+      "anticipation_text": "Er misst, wie gut Sie den Verkehr vor sich sehen und den Beschleuniger früh abheben, bevor Sie bremsen.",
+      "anticipation_tip": "Tipp: Strand mehr vor roten Lichtern und langsamem Verkehr.",
+      "smoothness_text": "Er verfolgt, wie schrittweise Sie den Beschleunigungs- und Bremspedale anwenden und freisetzen.",
+      "smoothness_tip": "Tipp: Stellen Sie sich vor, es gebe ein Glas Wasser auf dem Dashboard.",
+      "speed_disc_text": "Es bewertet, wie konsequent Sie die richtige Geschwindigkeit aufrechterhalten.",
+      "speed_disc_tip": "Tipp: Verwenden Sie Kreuzfahrtsteuerung auf Autobahnen.",
+      "efficiency_text": "Vergleicht den Energieverbrauch pro Kilometer mit dem optimalen Ausgangswert für Ihr Fahrzeug, die Route und die Bedingungen.",
+      "efficiency_tip": "Tipp: Bevor die Kabine angeschlossen ist, konditionieren Sie sie.",
+      "consistency_text": "Es misst, wie einheitlich der Fahrstil während der gesamten Fahrt ist. Unregelmäßiges Verhalten (alternativ aggressiv und ruhig) senkt diese Punktzahl.",
+      "consistency_tip": "Tipp: Wählen Sie einen Fahrstil aus und halten Sie sich daran."
+    },
+    "dna": {
+      "title": "Fahrer-DNA"
+    },
+    "period_summary": "Zusammenfassung der Perioden",
+    "load_more": "Lade mehr Reisen",
+    "unlock_range": "Führen Sie mehr Reisen durch , um personalisierte Reichweitsschätzungen freizuschalten",
+    "cost_hint": "Strompreis festlegen unter Einstellungen → Strompreis",
+    "cost_breakdown_title": "Aufgliederung der Kosten",
+    "cost_electric_line": "Elektrische · {kwh} kWh × {rate}",
+    "cost_petrol_line": "Benzin · {litres} L × {rate}",
+    "cost_total_line": "Gesamtheit",
+    "cost_set_tank_hint": "Setzen Sie die Tankkapazität, um die Benzinkosten zu verfolgen",
+    "consumption_l_per_100km": "{value} l/100 km",
+    "ice_share_label": "HeV-Modus {pct}%",
+    "range_petrol_label": "Benzinbereich · {km} {unit}",
+    "range_total_label": "Zusammengesetzt · {km} {unit}",
+    "page_title_short": "Fahrten",
+    "delete_confirm": "Diese Reise zu löschen?",
+    "speed_legend": {
+      "low": "\"{threshold}\"",
+      "mid": "{lo}{hi}",
+      "high": ">{threshold}"
+    },
+    "elev": {
+      "gain": "+{m}m",
+      "loss": "-{m}m"
+    },
+    "range": {
+      "samples": "Proben von {count}",
+      "low_label": "Bereich {value}"
+    },
+    "aggressive_warning": "Schwere Beschleunigung und spätes Bremsen reduzieren Ihre Reichweite.",
+    "sd_path_default": "SD-Karte / Overdrive / trips",
+    "usb_path_default": "USB / Overdrive / trips",
+    "internal_path_default": "Intern / Overdrive / trips",
+    "sd_card_available": "SD-Karte: Verfügbar",
+    "sd_card_not_detected": "SD-Karte: Nicht erkannt",
+    "apply_changes": "Änderungen anwenden",
+    "applying": "Ich habe...",
+    "applied_check": "✓ angewendet",
+    "select_date": "Datum auswählen",
+    "loading_routes": "Ladewege...",
+    "no_gps_data": "Keine GPS-Daten verfügbar",
+    "map_unavailable": "Kartenbibliothek nicht verfügbar",
+    "routes_load_failed": "Nicht geladenen Routen",
+    "route_legend_current": "Strom",
+    "route_legend_best": "Das Beste .",
+    "route_legend_worst": "Das Schlimmste",
+    "marker_start": "Starten",
+    "marker_end": "Ende",
+    "delete_trip_title": "Auslöschen von Reise",
+    "drive_more_unlock": "Fahren Sie mehr Reisen, um die personalisierte Reichweite freizuschalten",
+    "no_micro_data": "Keine Mikromomentdaten verfügbar",
+    "range_tooltip_title": "Details über den Bereich",
+    "range_cal": {
+      "button": "Kalibrieren",
+      "adjust": "Anpassen",
+      "chip": "Von Ihnen kalibriert",
+      "title": "Reichweite kalibrieren",
+      "prompt": "Wie weit kommen Sie ab {soc} % normalerweise?",
+      "your_trips": "Laut Ihren Fahrten: {value}",
+      "car_shows": "Das Auto zeigt {value}.",
+      "car_outside": "Das Auto zeigt {value}, aber Ihre Fahrten belegen das nicht.",
+      "driving_note": "Die Reichweite berücksichtigt auch Ihre aktuelle Fahrt. Der Regler beruht nur auf früheren Fahrten.",
+      "explain": "Ihre Einstellung gilt sofort. Ihre nächsten Fahrten verfeinern die Schätzung weiter, sodass sie mit der Zeit weniger zählt.",
+      "share": "Ihre Einstellung macht derzeit {pct} % der Schätzung aus.",
+      "remove": "Kalibrierung entfernen",
+      "saved": "Reichweite kalibriert",
+      "removed": "Kalibrierung entfernt",
+      "failed": "Die Kalibrierung konnte nicht gespeichert werden",
+      "stale": "Ihre Reichweite hat sich gerade geändert. Prüfen Sie die neue Reichweite und versuchen Sie es erneut.",
+      "expected_use": "Erwarteter Verbrauch",
+      "calibration_row": "Aus Ihrer Einstellung",
+      "live_row": "Aus dieser Fahrt",
+      "temp_adjust": "Angepasst an {temp} Außentemperatur",
+      "basis": "Basierend auf {km} Fahrstrecke aus {count} Fahrten",
+      "aria_slider": "Ihre tatsächliche Reichweite"
+    },
+    "range_confidence": "Vertrauen",
+    "range_current_conditions": "Aktuelle Bedingungen",
+    "range_based_on": "Auf Basis von {count}-Reisen unter ähnlichen Bedingungen",
+    "range_mode_blend": "Gemischt aus benachbarten Bedingungen",
+    "range_mode_profile": "Geschwindigkeitsprofil nur  begrenzte Daten für diese Temperatur/Stil",
+    "range_mode_overall": "Gesamtdurchschnitt  Noch nicht ausreichend Daten für die aktuellen Bedingungen",
+    "temp_label": {
+      "cold": "Kälte",
+      "mild": "Leichter",
+      "hot": "Heiß ."
+    },
+    "style_label": {
+      "low": "Ruhe!",
+      "mid": "Ausgeglichen",
+      "high": "Geistig"
+    },
+    "grad_profile": {
+      "flat": "Flach",
+      "hilly": "Hilly",
+      "climb": "Klettern",
+      "descent": "Abstieg"
+    },
+    "enable_now": "Trip Aufnahme einschalten",
+    "rate_from_charge_title": "Preis zum Preis Ihrer letzten Gebühr",
+    "cost_ev_label": "MV",
+    "cost_petrol_label": "Benzin"
+  }
+}

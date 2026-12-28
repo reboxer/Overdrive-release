@@ -1,0 +1,28 @@
+{
+  "sessions": {
+    "this_browser_title": "Trình duyệt này",
+    "others_title": "Các trình duyệt khác",
+    "untracked_desc": "Đã đăng nhập trước bản cập nhật này nên chưa thể quản lý tại đây. Hãy đăng nhập lại để thêm vào danh sách.",
+    "sign_in_again": "Đăng nhập lại",
+    "sign_out_all": "Đăng xuất tất cả",
+    "sign_out_others_desc": "Các trình duyệt này sẽ cần mã truy cập để đăng nhập lại.",
+    "nav": "Trình duyệt đã đăng nhập",
+    "page_title": "Trình duyệt đã đăng nhập",
+    "subtitle": "Các trình duyệt đã đăng nhập vào ứng dụng web của xe này. Hãy đăng xuất những trình duyệt bạn không nhận ra.",
+    "current": "Trình duyệt này",
+    "unknown_device": "Trình duyệt",
+    "created": "Đăng nhập vào {date}",
+    "expires": "Hết hạn vào {date}",
+    "last_seen": "Sử dụng lần cuối vào {date}",
+    "sign_out": "Đăng xuất",
+    "sign_out_others": "Đăng xuất tất cả trình duyệt khác",
+    "confirm_sign_out": "Đăng xuất trình duyệt này?",
+    "confirm_sign_out_others": "Đăng xuất tất cả trình duyệt khác?",
+    "signed_out": "Đã đăng xuất",
+    "empty": "Không có trình duyệt nào khác đang đăng nhập.",
+    "legacy_note": "Các trình duyệt đăng nhập trước bản cập nhật này không xuất hiện trong danh sách. Để đăng xuất tất cả, hãy dùng Tạo lại token trên màn hình trung tâm.",
+    "load_failed": "Không thể tải danh sách.",
+    "action_failed": "Không thể đăng xuất. Hãy thử lại.",
+    "refresh": "Làm mới"
+  }
+}

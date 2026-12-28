@@ -1,0 +1,27 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Overvåking System",
+    "live_view_title": "Livevisning - OverDrive",
+    "events_title": "Eventer - OverDrive",
+    "surveillance_title": "Overvåkning - OverDrive",
+    "recordings_title": "Opptagelser - OverDrive",
+    "performance_title": "Prestasjon - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "Reiser - OverDrive",
+    "notifications_title": "Notifikasjoner - OverDrive",
+    "vehicle_control_title": "Køretøystyring - OverDrive",
+    "login_title": "Logging - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Kontrolleringsbord - OverDrive",
+    "automations_title": "Automatiseringer - OverDrive",
+    "key_mapping_title": "Tastetilordning - OverDrive"
+  },
+  "theme": {
+    "dark": "Mørk",
+    "light": "Lys",
+    "auto": "Automatisk"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "byd_cloud": {
+    "page_title": "BYD クラウド",
+    "tab_account": "口座",
+    "tab_status": "状態",
+    "tab_advanced": "進歩した",
+    "account_title": "BYD クラウド アカウント",
+    "account_info_title": "接続",
+    "country": "国",
+    "country_supporting": "BYDアプリのアカウントが登録された国を使用します.",
+    "region_derived_default": "国のコードから自動的に選択されます.",
+    "region_derived": "国のコード{country}は {region} BYDサーバを使用しています.",
+    "empty_status": "VINと最後のクラウドをここに押すためにアカウントタブに接続します",
+    "empty_advanced": "アカウントタブに認証が保存されるまで,進行的なアクションはありません.",
+    "danger_zone": "危険地帯",
+    "clear_hint": "BYD アプリのログイン + PIN を再入力してクラウドコマンドを使用します.",
+    "recommend_title": "代替車両許可プロフィールを使用する",
+    "recommend_sub": "推奨  は BYD の 主なアカウントを隔離します.設定手順を表示するにはタップします.",
+    "recommend_step_1": "BYDの公式アプリを携帯で開きます",
+    "recommend_step_2": "車両認証へ",
+    "recommend_step_3": "新しい許可をタップします.",
+    "recommend_step_4": "副次元のメールを入力します メールは主アカウントのメールとは異なる必要があります.",
+    "recommend_step_5": "このプロフィールがどれ位有効に維持されることを望むかに対応する許可期間を選択してください.",
+    "recommend_step_6": "BYDアプリからログアウトして 確認コードを使用して 副次元のメールでサインアップし パスワードを作成します",
+    "recommend_step_7": "BYD アプリのロックまたはロックをタップすると,コントロールピンを設定します.",
+    "recommend_step_8": "OverDriveで次元のメール,パスワード,コントロールピンを入力します."
+  }
+}

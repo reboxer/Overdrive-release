@@ -1,0 +1,355 @@
+// Shared: what happens when a phone or the key comes and goes (.ra-rules-card). Nothing applies until Save rules,
+// except the shared Bluetooth setting.
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import { useShallow } from 'zustand/react/shallow';
+import SelectField from '@components/forms/SelectField';
+import { useWebTokens } from '@theme/webTokens';
+import WButton from '@components/buttons/WButton';
+import { ICON } from './icons';
+import KeyFobPanel from './KeyFobPanel';
+import {
+  Card,
+  ErrorBox,
+  Field,
+  Hint,
+  NumberField,
+  Pair,
+  Rule,
+  useWidth,
+} from './parts';
+import { actionsLocked, controls, say, type Draft } from './proximityDraft';
+import {
+  edit,
+  setKeepBluetooth,
+  setKeyFob,
+  useProximity,
+  type ProximityState,
+} from './proximityStore';
+import { ruleTexts } from './view/rules';
+import SafeZones from './SafeZones';
+import { useProximityLive } from './useProximityLive';
+import type { LineArt } from '@components/icons/LineIcon';
+
+const SAVE_NOTE: Record<ProximityState['saveNote'], string> = {
+  stored: 'settings_stored',
+  saved: 'saved_on_vehicle',
+  unsaved: 'unsaved',
+  failed: 'save_failed',
+};
+
+type Flag = {
+  [K in keyof Draft]: Draft[K] extends boolean ? K : never;
+}[keyof Draft];
+
+export default function RulesCard({
+  onSave,
+  onZones,
+}: {
+  onSave: () => void;
+  /** Where the safe locations start in this card. */
+  onZones: (y: number) => void;
+}) {
+  const t = useWebTokens();
+  const { phone } = useWidth();
+  const navigation = useNavigation();
+  const live = useProximityLive();
+  const { saving, saveNote, saveError } = useProximity(
+    useShallow(s => ({
+      saving: s.saving,
+      saveNote: s.saveNote,
+      saveError: s.saveError,
+    })),
+  );
+  if (!live) return null;
+  const { draft: d, status } = live;
+  const can = controls(d, status, saving);
+  const texts = ruleTexts(live);
+  const rule = (
+    key: Flag,
+    icon: LineArt,
+    title: string,
+    desc: string,
+    enabled: boolean,
+    onChange = (v: boolean) => edit({ [key]: v }),
+  ) => (
+    <Rule
+      icon={icon}
+      title={say(title)}
+      desc={desc}
+      value={d[key]}
+      disabled={!enabled}
+      onChange={onChange}
+    />
+  );
+  const link = (key: string, route: string) => (
+    <Text
+      accessibilityRole="link"
+      onPress={() => navigation.navigate(route as never)}
+      style={[styles.link, { color: t.primary }]}
+    >
+      {say(key)}
+    </Text>
+  );
+  const line = [styles.section, { borderTopColor: t.outlineVariant }];
+  return (
+    <Card eyebrow="eyebrow_actions" title={say('rules_title')}>
+      <View style={styles.body}>
+        <View
+          style={[
+            styles.preview,
+            { backgroundColor: t.card, borderColor: t.outlineVariant },
+          ]}
+        >
+          {rule(
+            'preview',
+            ICON.chart,
+            'monitor_preview',
+            say('monitor_preview_desc'),
+            can.any,
+          )}
+        </View>
+        {actionsLocked(status) && (
+          <ErrorBox text={say('actions_locked_warning')} />
+        )}
+        <Pair>
+          {rule(
+            'unlock',
+            ICON.unlock,
+            'automatic_unlock',
+            texts.unlock,
+            can.action,
+          )}
+          {rule('lock', ICON.lock, 'automatic_lock', texts.lock, can.action)}
+        </Pair>
+        {d.advanced && (
+          <>
+            <Field label={say('unlock_trigger')} style={styles.narrow}>
+              <SelectField
+                stretch
+                label={say('unlock_trigger')}
+                disabled={!can.unlockTrigger}
+                value={d.unlockWhenNear ? 'near' : 'away_to_near'}
+                onChange={v => edit({ unlockWhenNear: v === 'near' })}
+                options={['away_to_near', 'near'].map(value => ({
+                  value,
+                  label: say(`unlock_trigger_${value}`),
+                }))}
+              />
+            </Field>
+            <Hint text={texts.trigger} />
+            {rule(
+              'confirmWithVehicle',
+              ICON.check,
+              'confirm_with_vehicle',
+              say('confirm_with_vehicle_desc'),
+              can.action,
+            )}
+          </>
+        )}
+        {rule(
+          'cloudFallback',
+          ICON.cloud,
+          'cloud_fallback',
+          say('cloud_fallback_desc'),
+          can.action,
+        )}
+        <View style={line}>
+          {rule(
+            'keyFob',
+            ICON.key,
+            'keyfob_approach',
+            say('keyfob_priority_approach_desc'),
+            can.keyFob,
+            setKeyFob,
+          )}
+        </View>
+        {texts.d50f && (
+          <>
+            {rule(
+              'd50f',
+              ICON.flask,
+              'keyfob_d50f_experiment',
+              say('keyfob_d50f_experiment_desc'),
+              can.any,
+            )}
+            {rule(
+              'd50fLock',
+              ICON.smallLock,
+              'keyfob_d50f_lock',
+              say('keyfob_d50f_lock_desc'),
+              can.d50fLock,
+            )}
+          </>
+        )}
+        {d.advanced &&
+          rule(
+            'keyFobUnlockNear',
+            ICON.smallUnlock,
+            'keyfob_unlock_on_detection',
+            say('keyfob_unlock_on_detection_desc'),
+            can.keyFobUnlockNear,
+          )}
+        {rule(
+          'keyFobLock',
+          ICON.smallLock,
+          'keyfob_lock',
+          texts.keyFobLock,
+          can.keyFobLock,
+        )}
+        {d.advanced &&
+          rule(
+            'lockWaits',
+            ICON.clock,
+            'lock_waits_for_key_absence',
+            say('lock_waits_for_key_absence_desc'),
+            can.keyFobLockDetail,
+          )}
+        {rule(
+          'phonePriority',
+          ICON.phone,
+          'phone_priority',
+          say('phone_priority_desc'),
+          can.phonePriority,
+        )}
+        {rule(
+          'lockWithKeyInside',
+          ICON.keyhole,
+          'lock_with_key_inside',
+          say('lock_with_key_inside_desc'),
+          can.lockWithKeyInside,
+        )}
+        {d.advanced && (
+          <>
+            <NumberField
+              label={say('keyfob_lock_window')}
+              value={d.keyFobWindow}
+              disabled={!can.keyFobLockDetail}
+              onChange={v => edit({ keyFobWindow: v })}
+              style={styles.narrow}
+            />
+            <Hint text={say('keyfob_lock_window_hint')} />
+            <Field label={say('keyfob_lock_samples')} style={styles.narrow}>
+              <SelectField
+                stretch
+                label={say('keyfob_lock_samples')}
+                disabled={!can.keyFobLockDetail}
+                value={d.keyFobSamples}
+                onChange={v => edit({ keyFobSamples: v })}
+                options={[1, 2, 3].map(value => ({
+                  value,
+                  label: String(value),
+                }))}
+              />
+            </Field>
+            <Hint text={say('keyfob_lock_samples_hint')} />
+          </>
+        )}
+        <KeyFobPanel />
+        <View onLayout={e => onZones(e.nativeEvent.layout.y)}>
+          <SafeZones />
+        </View>
+        <View style={line}>
+          <Rule
+            icon={ICON.bluetooth}
+            title={say('bluetooth_shared')}
+            desc={say('bluetooth_shared_keyfob_desc')}
+            more={say('parked_bluetooth_audio_warning')}
+            value={status.config?.keepBluetoothOn === true}
+            disabled={saving}
+            onChange={setKeepBluetooth}
+          />
+        </View>
+        {rule(
+          'audioOnPhone',
+          ICON.callOff,
+          'parked_phone_audio_off',
+          say('parked_phone_audio_off_desc'),
+          can.any,
+        )}
+        <View style={line}>
+          <Text style={[styles.title, { color: t.onSurface }]}>
+            {say('alerts_title')}
+          </Text>
+          <Hint text={say('alerts_desc')} />
+        </View>
+        <Pair>
+          {rule(
+            'notifyPush',
+            ICON.bell,
+            'priority_push',
+            say('priority_push_desc'),
+            can.action,
+          )}
+          {rule(
+            'notifyTelegram',
+            ICON.send,
+            'priority_telegram',
+            say('priority_telegram_desc'),
+            can.action,
+          )}
+        </Pair>
+        <View style={styles.links}>
+          {link('notification_settings_link', 'notifications')}
+          {link('telegram_settings_link', 'telegram')}
+          <Hint text={say('alerts_master_off')} style={styles.end} />
+        </View>
+        <Text
+          style={[
+            styles.summary,
+            { color: t.tertiary, backgroundColor: t.tertiarySoft },
+          ]}
+        >
+          {texts.summary}
+        </Text>
+        <View style={[styles.save, phone && styles.savePhone]}>
+          <View style={styles.saveText}>
+            <Hint text={say(SAVE_NOTE[saveNote])} />
+            {!!saveError && (
+              <Text
+                accessibilityRole="alert"
+                style={[styles.saveError, { color: t.bad }]}
+              >
+                {saveError}
+              </Text>
+            )}
+          </View>
+          <WButton
+            label={say('save_rules')}
+            disabled={saving}
+            onPress={onSave}
+          />
+        </View>
+      </View>
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  body: { gap: 16, marginTop: 20 },
+  preview: { padding: 16, borderWidth: 1, borderRadius: 12 },
+  narrow: { width: '100%', maxWidth: 360 },
+  section: { gap: 6, paddingTop: 16, borderTopWidth: 1 },
+  title: { fontSize: 12, fontWeight: '500' },
+  links: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 20,
+  },
+  link: { fontSize: 10, paddingVertical: 4 },
+  end: { marginStart: 'auto' },
+  summary: {
+    paddingVertical: 11,
+    paddingHorizontal: 13,
+    borderRadius: 8,
+    overflow: 'hidden',
+    fontSize: 10,
+    lineHeight: 16,
+  },
+  save: { flexDirection: 'row', alignItems: 'center', gap: 20 },
+  savePhone: { alignItems: 'flex-start', gap: 12 },
+  saveText: { flex: 1, gap: 6 },
+  saveError: { fontSize: 12, lineHeight: 18 },
+});

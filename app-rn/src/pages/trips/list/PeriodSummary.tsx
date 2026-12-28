@@ -1,0 +1,92 @@
+// Shared: the Period Summary tiles above the list (its title is for screen readers only).
+import React, { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '@theme/colors';
+import { sizes } from '@theme/sizes';
+import type { SummaryTile } from '@lib/tripFormat';
+import type { TripLayout } from '../tripLayoutTypes';
+import { tr } from '@i18n/useT';
+
+const GAP = 10;
+
+interface Props {
+  tiles: SummaryTile[];
+  layout: TripLayout;
+}
+
+export default function PeriodSummary({ tiles, layout: L }: Props) {
+  const t = useTheme().web;
+  const [width, setWidth] = useState(0);
+  // CSS grid auto-fit with minmax(100px, 1fr): as many 100px tiles as fit, stretched.
+  // One row until measured: a tall first draw would push the trips off the screen.
+  const fit = width
+    ? Math.max(1, Math.floor((width + GAP) / (100 + GAP)))
+    : tiles.length;
+  const cols = L.summaryCols || Math.max(1, Math.min(tiles.length, fit));
+  const rows: (SummaryTile | null)[][] = [];
+  for (let i = 0; i < tiles.length; i += cols) {
+    const row: (SummaryTile | null)[] = tiles.slice(i, i + cols);
+    while (row.length < cols) row.push(null);
+    rows.push(row);
+  }
+  return (
+    <View
+      accessibilityLabel={tr('trip.period_summary')}
+      onLayout={e => setWidth(e.nativeEvent.layout.width)}
+      style={[styles.card, { marginHorizontal: sizes.pagePadH }]}
+    >
+      {rows.map((row, r) => (
+        <View key={r} style={[styles.row, r > 0 && styles.rowGap]}>
+          {row.map((tile, c) =>
+            tile ? (
+              <View
+                key={tile.key}
+                style={[
+                  styles.tile,
+                  {
+                    backgroundColor: t.tile,
+                    paddingVertical: L.summaryPad.v,
+                    paddingHorizontal: L.summaryPad.h,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.label,
+                    { color: t.sub, fontSize: sizes.fs.caption },
+                  ]}
+                >
+                  {tile.label}
+                </Text>
+                <Text
+                  style={[
+                    styles.value,
+                    {
+                      color: t.text,
+                      fontSize: L.summaryValueFs,
+                      lineHeight: Math.ceil(L.summaryValueFs * 1.2),
+                    },
+                  ]}
+                >
+                  {tile.value}
+                </Text>
+              </View>
+            ) : (
+              <View key={`empty-${c}`} style={styles.spacer} />
+            ),
+          )}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { marginBottom: 24 },
+  row: { flexDirection: 'row', columnGap: GAP },
+  rowGap: { marginTop: GAP },
+  tile: { flex: 1, flexBasis: 0, minWidth: 0, borderRadius: 14 },
+  spacer: { flex: 1, flexBasis: 0 },
+  label: { fontWeight: '500', lineHeight: 16 },
+  value: { paddingTop: 6, fontWeight: '700' },
+});

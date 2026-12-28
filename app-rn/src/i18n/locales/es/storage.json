@@ -1,0 +1,17 @@
+{
+  "storage": {
+    "unit_mb": "{n} MB",
+    "unit_gb": "{n} GB",
+    "unit_gb_approx": "~{n} GB",
+    "list_and": "y",
+    "category_recordings": "grabaciones de la dashcam",
+    "category_surveillance": "eventos de vigilancia",
+    "category_proximity": "clips de proximidad",
+    "category_trips": "registros de viajes",
+    "category_other": "otras funciones",
+    "budget_over_capacity": "Tus límites de almacenamiento suman {total} en {volume}, que solo tiene capacidad para {capacity}. Reduce algún límite; de lo contrario, los clips más antiguos de {others} podrían borrarse antes de lo que indican tus límites.",
+    "budget_over_capacity_solo": "Tu límite de almacenamiento de {total} es mayor que {volume}, que solo tiene capacidad para {capacity}. Los clips más antiguos se borrarán antes de lo que indica tu límite.",
+    "budget_over_free": "Tus límites de almacenamiento suman {total} en {volume}, pero allí solo hay {capacity} disponibles. Reduce algún límite o libera espacio; de lo contrario, los clips más antiguos de {others} podrían borrarse antes de lo que indican tus límites.",
+    "budget_over_free_solo": "Tu límite de almacenamiento de {total} supera los {capacity} disponibles en {volume}. Reduce el límite o libera espacio; de lo contrario, los clips más antiguos se borrarán antes de lo que indica tu límite."
+  }
+}

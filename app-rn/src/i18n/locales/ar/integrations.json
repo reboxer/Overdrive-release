@@ -1,0 +1,19 @@
+{
+  "integrations": {
+    "abrp_desc": "دفع البطارية الحية وبيانات المسار إلى جهاز تخطيط طرق أفضل لشحن التنبؤات.",
+    "byd_cloud_desc": "قم بتوصيل حساب تطبيق BYD الخاص بك لتمكين الأوامر البعيدة مثل قفل الأبواب، مصابيح الفلاش والقرن.",
+    "configure_button": "تكوين",
+    "hero_connected_count": "متصل: {connected} من {total}",
+    "hero_subtitle": "قم بتوصيل فائض القرص بخدماتك.",
+    "mqtt_desc": "نشر القياس عن بعد للمركبات إلى مساعد منزلي أو أي وسيط MQTT.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQT",
+    "nav_page_telegram": "تيليجرام",
+    "nav_page_video_player": "مشغل الفيديو",
+    "status_configured": "التكوين",
+    "status_not_set_up": "لم يتم الإعداد",
+    "status_unknown": "انقر للتكوين",
+    "telegram_desc": "إرسال ملخصات محرك الأقراص، وتنبيهات الحركة، وإشعارات الاستغاثة إلى بوت تيليجرام الخاص بك."
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "监控系统",
+    "live_view_title": "实时画面 - OverDrive",
+    "events_title": "事件 - OverDrive",
+    "surveillance_title": "监视 - OverDrive",
+    "recordings_title": "记录 - OverDrive",
+    "performance_title": "性能 - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "旅行 - OverDrive",
+    "charging_title": "充电 - OverDrive",
+    "automations_title": "自动化 - OverDrive",
+    "notifications_title": "通知 - OverDrive",
+    "vehicle_control_title": "车辆控制 - OverDrive",
+    "login_title": "登录 - OverDrive",
+    "byd_cloud_title": "比亚迪云 - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "仪表板 - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "key_mapping_title": "按键映射 - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "座椅位置 - OverDrive",
+    "widgets_title": "小组件 - OverDrive",
+    "network_title": "网络与热点 - OverDrive",
+    "communicate_title": "通信 - OverDrive",
+    "assistant_title": "助手 - OverDrive",
+    "parking_title": "停车 - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "factory_dvr_title": "原厂行车记录仪 - OverDrive"
+  },
+  "theme": {
+    "dark": "深色",
+    "light": "浅色",
+    "auto": "自动"
+  }
+}

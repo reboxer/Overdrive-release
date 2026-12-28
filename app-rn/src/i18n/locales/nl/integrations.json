@@ -1,0 +1,23 @@
+{
+  "integrations": {
+    "abrp_desc": "Stuur actuele accu- en routegegevens naar A Better Routeplanner voor laadvoorspellingen.",
+    "byd_cloud_desc": "Koppel je BYD-appaccount om de auto op afstand te vergrendelen, de lichten te laten knipperen en te claxonneren.",
+    "configure_button": "Configureren",
+    "hero_connected_count": "{connected} van {total} verbonden",
+    "hero_subtitle": "Koppel Overdrive aan je services.",
+    "mqtt_desc": "Publiceer voertuigtelemetrie naar Home Assistant of een andere MQTT-broker.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "Assistent",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_remote_access": "Nabijheid",
+    "nav_page_safekeep": "SafeKeep",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Videospeler",
+    "safekeep_desc": "Bewaar een veilige kopie van bewakingsclips, dashcamopnames en ritten in je eigen Google Drive, OneDrive, NAS of S3-opslag.",
+    "status_configured": "Geconfigureerd",
+    "status_not_set_up": "Niet ingesteld",
+    "status_unknown": "Tik om te configureren",
+    "telegram_desc": "Verstuur ritsamenvattingen, bewegingsmeldingen en SOS-meldingen naar je eigen Telegram-bot."
+  }
+}

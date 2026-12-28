@@ -1,0 +1,18 @@
+{
+  "storage": {
+    "unit_mb": "{n} MB",
+    "unit_gb": "{n} GB",
+    "unit_gb_approx": "~{n} GB",
+    "list_and": "và",
+    "category_recordings": "bản ghi camera hành trình",
+    "category_surveillance": "sự kiện giám sát",
+    "category_proximity": "clip tiếp cận",
+    "category_trips": "nhật ký chuyến đi",
+    "category_other": "tính năng khác",
+    "budget_over_capacity": "Các giới hạn lưu trữ của bạn cộng lại thành {total} trên {volume}, vốn chỉ chứa được {capacity}. Hãy hạ một giới hạn, nếu không các clip cũ nhất trong {others} có thể bị xóa sớm hơn mức các giới hạn của bạn hứa hẹn.",
+    "budget_over_capacity_solo": "Giới hạn lưu trữ {total} của bạn lớn hơn {volume}, vốn chỉ chứa được {capacity}. Các clip cũ nhất sẽ bị xóa sớm hơn mức giới hạn của bạn hứa hẹn.",
+    "budget_over_free": "Các giới hạn lưu trữ của bạn cộng lại thành {total} trên {volume}, nhưng chỉ còn {capacity} khả dụng ở đó. Hãy hạ một giới hạn hoặc giải phóng dung lượng, nếu không các clip cũ nhất trong {others} có thể bị xóa sớm hơn mức các giới hạn của bạn hứa hẹn.",
+    "budget_over_free_solo": "Giới hạn lưu trữ {total} của bạn vượt quá {capacity} khả dụng trên {volume}. Hãy hạ giới hạn hoặc giải phóng dung lượng, nếu không các clip cũ nhất sẽ bị xóa sớm hơn mức giới hạn của bạn hứa hẹn.",
+    "no_limit": "không giới hạn"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Система наблюдения",
+    "live_view_title": "Камеры — OverDrive",
+    "events_title": "События - OverDrive",
+    "surveillance_title": "Наблюдение - OverDrive",
+    "recordings_title": "Записи - OverDrive",
+    "performance_title": "Производительность - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "Поездки — OverDrive",
+    "charging_title": "Зарядка — OverDrive",
+    "automations_title": "Автоматизации — OverDrive",
+    "notifications_title": "Уведомления - OverDrive",
+    "vehicle_control_title": "Управление транспортным средством - OverDrive",
+    "login_title": "Вход - OverDrive",
+    "byd_cloud_title": "Облако BYD - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Панель управления — OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "key_mapping_title": "Назначение клавиш - OverDrive",
+    "seat_positions_title": "Положения сидений — OverDrive",
+    "network_title": "Сеть и точка доступа — OverDrive",
+    "communicate_title": "Связь — OverDrive",
+    "assistant_title": "Ассистент — OverDrive",
+    "wireguard_title": "WireGuard — OverDrive",
+    "widgets_title": "Виджеты — OverDrive",
+    "parking_title": "Стоянка — OverDrive",
+    "safekeep_title": "SafeKeep — OverDrive"
+  },
+  "theme": {
+    "dark": "Тёмная",
+    "light": "Светлая",
+    "auto": "Авто"
+  }
+}

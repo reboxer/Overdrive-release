@@ -1,0 +1,18 @@
+{
+  "storage": {
+    "no_limit": "无限制",
+    "unit_mb": "{n} MB",
+    "unit_gb": "{n} GB",
+    "unit_gb_approx": "约 {n} GB",
+    "list_and": "和",
+    "category_recordings": "行车记录仪录像",
+    "category_surveillance": "监控事件",
+    "category_proximity": "近距离片段",
+    "category_trips": "行程日志",
+    "category_other": "其他功能",
+    "budget_over_capacity": "你的存储限制合计为 {total}（位于 {volume}），但该设备容量仅为 {capacity}。请降低某项限制，否则 {others} 中最旧的片段可能会比你设定的限制更早被删除。",
+    "budget_over_capacity_solo": "你的存储限制 {total} 大于 {volume} 的容量（仅 {capacity}）。最旧的片段会比你设定的限制更早被删除。",
+    "budget_over_free": "你的存储限制合计为 {total}（位于 {volume}），但该设备上仅有 {capacity} 可用空间。请降低某项限制或释放空间，否则 {others} 中最旧的片段可能会比你设定的限制更早被删除。",
+    "budget_over_free_solo": "你的存储限制 {total} 超过了 {volume} 上可用的 {capacity}。请降低限制或释放空间，否则最旧的片段会比你设定的限制更早被删除。"
+  }
+}

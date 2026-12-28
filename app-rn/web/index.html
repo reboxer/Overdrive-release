@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OverDrive RN</title>
+  <link rel="icon" href="/shared/app-icon-dark.webp" />
+  <style>:root { color-scheme: dark; } html, body, #root { height: 100%; margin: 0; } #root { display: flex; } body { overflow: hidden; font-family: Roboto, system-ui, sans-serif; }</style>
+  <script>
+    // The chosen look before the first paint; src/theme/scheme.web.ts takes over.
+    try {
+      var look = localStorage.getItem('overdrive_theme');
+      if (look === 'light' || (look === 'auto' && matchMedia('(prefers-color-scheme: light)').matches))
+        document.documentElement.style.colorScheme = 'light';
+    } catch (e) {}
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="./main.tsx"></script>
+</body>
+</html>

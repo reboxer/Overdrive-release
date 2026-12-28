@@ -1,0 +1,24 @@
+{
+  "byd_cloud": {
+    "tab_account": "Účet",
+    "tab_status": "Stav",
+    "tab_advanced": "Rozšířené",
+    "account_title": "BYD Cloud účet",
+    "account_info_title": "Připojení",
+    "country_supporting": "Používejte zemi, ve které byl váš účet BYD zaregistrován.",
+    "region_derived_default": "Vybráno automaticky z kódu země.",
+    "region_derived": "Kód země {country} používá BYD server {region}.",
+    "empty_status": "Připojte se na kartě Účet a uvidíte vaše VIN a poslední cloud push zde.",
+    "empty_advanced": "Nejsou k dispozici žádné pokročilé akce, dokud nebudou na kartě Účet uloženy přihlašovací údaje.",
+    "danger_zone": "Nebezpečná zóna",
+    "clear_hint": "Odstraní uložené přihlašovací údaje z tohoto zařízení. Budete muset znovu zadat přihlašovací jméno a PIN kód vaší BYD aplikace, abyste mohli znovu použít cloudové příkazy.",
+    "recommend_title": "Použít alternativní autorizační profil vozidla",
+    "recommend_sub": "Doporučeno - udržuje váš hlavní účet BYD izolovaný. Klepnutím zobrazíte kroky nastavení.",
+    "recommend_step_1": "Otevřete oficiální aplikaci BYD v telefonu.",
+    "recommend_step_2": "Přejděte na autorizaci vozidla.",
+    "recommend_step_3": "Klepněte na novou autorizaci.",
+    "recommend_step_4": "Zadejte sekundární e-mail - musí se lišit od e-mailu vašeho hlavního účtu.",
+    "recommend_step_6": "Odhlaste se z aplikace BYD, poté se zaregistrujte pomocí sekundárního e-mailu pomocí ověřovacího kódu a vytvořte heslo.",
+    "recommend_step_7": "Klepněte na Zamknout nebo odemknout v BYD aplikaci - vyzve vás k nastavení ovládacího kódu."
+  }
+}

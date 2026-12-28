@@ -1,0 +1,310 @@
+// Shared: the tabs under the car, and the open one's controls above them.
+import React, { useEffect, useRef } from 'react';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { useShallow } from 'zustand/react/shallow';
+import { GUARDS } from '@api/endpoints/automation';
+import { tr } from '@i18n/useT';
+import { sizes } from '@theme/sizes';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
+import { useWebTokens } from '@theme/webTokens';
+import { useRead } from '@hooks/useRead';
+import {
+  loadSettings,
+  useAutomations,
+} from '@features/automations/automationsStore';
+import {
+  readCap,
+  readCurrent,
+  readSchedule,
+  readV2l,
+} from './stores/chargingStore';
+import { readBooking } from './stores/climateStore';
+import { readSound } from './stores/commands';
+import { readDiag, useDiag } from './stores/diagStore';
+import { ICON } from './icons';
+import { Adas, Lights } from './panels/driving';
+import { Charging } from './panels/charging';
+import { Climate } from './panels/climate';
+import { Diagnostics, Safety } from './panels/safety';
+import { Seats, Windows } from './panels/cabin';
+import { Security, Trunk } from './panels/access';
+import { Sound, System } from './panels/system';
+import { readStepUp } from './stores/stepUpStore';
+import { useVehicle } from './stores/vehicleStore';
+import { usePageSize } from '@components/layout/pageSize';
+
+const car = sizes.button.height > 48;
+
+const CURRENT_MS = 15000;
+function ChargingTab() {
+  useRead(['vehicle', 'current'], readCurrent, { every: CURRENT_MS });
+  return <Charging />;
+}
+
+interface TabDef {
+  id: string;
+  icon: LineArt;
+  label: string;
+  body: React.ComponentType;
+  tall?: boolean;
+  /** Read when it opens. */
+  read?: () => unknown;
+}
+const TABS: TabDef[] = [
+  {
+    id: 'security',
+    icon: ICON.lock,
+    label: 'vehicle.tab_security',
+    body: Security,
+  },
+  {
+    id: 'trunk',
+    icon: ICON.trunkOpen,
+    label: 'vehicle.tab_trunk',
+    body: Trunk,
+  },
+  {
+    id: 'climate',
+    icon: ICON.climate,
+    label: 'vehicle.tab_climate',
+    body: Climate,
+    tall: true,
+    read: readBooking,
+  },
+  { id: 'seats', icon: ICON.memory, label: 'vehicle.tab_seats', body: Seats },
+  {
+    id: 'windows',
+    icon: ICON.windows,
+    label: 'vehicle.tab_windows',
+    body: Windows,
+    tall: true,
+  },
+  {
+    id: 'lights',
+    icon: ICON.lights,
+    label: 'vehicle.tab_lights',
+    body: Lights,
+  },
+  { id: 'adas', icon: ICON.adas, label: 'vehicle.tab_adas', body: Adas },
+  {
+    id: 'charging',
+    icon: ICON.charging,
+    label: 'vehicle_control.charging_tab',
+    body: ChargingTab,
+    tall: true,
+    read: () => Promise.all([readSchedule(), readCap(), readV2l()]),
+  },
+  {
+    id: 'sound',
+    icon: ICON.sound,
+    label: 'vehicle.tab_sound',
+    body: Sound,
+    read: readSound,
+  },
+  {
+    id: 'system',
+    icon: ICON.reboot,
+    label: 'vehicle.tab_system',
+    body: System,
+  },
+  {
+    id: 'safety',
+    icon: ICON.safety,
+    label: 'automation.tab_safety',
+    body: Safety,
+    tall: true,
+    read: () => Promise.all([loadSettings(), readStepUp()]),
+  },
+  {
+    id: 'diagnostics',
+    icon: ICON.diag,
+    label: 'vehicle.tab_remote_key_diag',
+    body: Diagnostics,
+    tall: true,
+    read: readDiag,
+  },
+];
+
+function useMarks(): Record<string, boolean> {
+  const v = useVehicle(
+    useShallow(s => ({
+      locked: s.locked,
+      lockScope: s.lockScope,
+      trunkOpen: s.trunkOpen,
+      acOn: s.acOn,
+    })),
+  );
+  const guards = useAutomations(s => s.settings?.guards);
+  const diag = useDiag(s => s.diag);
+  return {
+    security: v.locked === true && v.lockScope === 'vehicle',
+    trunk: v.trunkOpen,
+    climate: v.acOn,
+    safety: !!guards && GUARDS.some(g => !guards[g]),
+    diagnostics:
+      !!diag && (diag.frameFormat === 'dynamic' || !diag.mcuReadyGate),
+  };
+}
+
+export default function Dock({
+  open,
+  toEnd,
+  onOpen,
+}: {
+  open: string | null;
+  /** Show the end of the tab: where the climate schedule is. */
+  toEnd?: boolean;
+  onOpen: (id: string | null) => void;
+}) {
+  const t = useWebTokens();
+  const { width, height } = usePageSize();
+  const system = useVehicle(s => s.system);
+  const marks = useMarks();
+  const panel = useRef<ScrollView>(null);
+  const row = useRef<ScrollView>(null);
+  const places = useRef<Record<string, number>>({});
+  const tab = TABS.find(x => x.id === open);
+  const low = height <= 500;
+
+  useEffect(() => {
+    TABS.find(x => x.id === open)?.read?.();
+    if (open)
+      row.current?.scrollTo({
+        x: Math.max(0, (places.current[open] ?? 0) - 80),
+      });
+  }, [open]);
+  useEffect(() => {
+    if (open === 'system' && !system) onOpen(null);
+  }, [open, system, onOpen]);
+  const settle = () => {
+    if (toEnd) panel.current?.scrollToEnd({ animated: false });
+  };
+
+  const Body = tab?.body;
+  return (
+    <View style={[styles.dock, { backgroundColor: t.tile }]}>
+      {Body && (
+        <ScrollView
+          key={open}
+          ref={panel}
+          keyboardShouldPersistTaps="handled"
+          onContentSizeChange={settle}
+          style={[
+            { maxHeight: tab.tall ? (low ? 220 : 390) : low ? 160 : 200 },
+            Platform.OS === 'web' &&
+              ({
+                scrollbarWidth: 'thin',
+                scrollbarColor: `${t.outline} transparent`,
+              } as object),
+          ]}
+          contentContainerStyle={styles.panel}
+        >
+          <Body />
+        </ScrollView>
+      )}
+      <ScrollView
+        ref={row}
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={[
+          styles.tabs,
+          !!Body && { borderTopWidth: 1, borderTopColor: t.outlineVariant },
+        ]}
+        contentContainerStyle={[
+          styles.row,
+          // As wide as the dock, so the tabs share the room there is.
+          { minWidth: Math.min(width, 320) },
+        ]}
+      >
+        {TABS.filter(x => x.id !== 'system' || system).map(x => {
+          const on = x.id === open;
+          const color = on ? t.onSecondaryContainer : t.onSurfaceVariant;
+          return (
+            <Pressable
+              key={x.id}
+              accessibilityRole="tab"
+              accessibilityLabel={tr(x.label)}
+              accessibilityState={{ selected: on, expanded: on }}
+              onLayout={e => {
+                places.current[x.id] = e.nativeEvent.layout.x;
+              }}
+              onPress={() => onOpen(on ? null : x.id)}
+              style={styles.tab}
+            >
+              <View
+                // Drawn anew: Android loses the round corners when the background changes.
+                key={on ? 'on' : 'off'}
+                style={[
+                  styles.chip,
+                  on && { backgroundColor: t.secondaryContainer },
+                ]}
+              >
+                <LineIcon icon={x.icon} size={car ? 22 : 20} color={color} />
+                {marks[x.id] && (
+                  <View
+                    style={[
+                      styles.mark,
+                      {
+                        borderColor: t.tile,
+                        backgroundColor:
+                          x.id === 'safety' ? t.warning : t.primary,
+                      },
+                    ]}
+                  />
+                )}
+              </View>
+              <Text
+                numberOfLines={1}
+                style={[styles.label, { color: on ? t.onSurface : color }]}
+              >
+                {tr(x.label)}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  dock: { borderRadius: 24, overflow: 'hidden' },
+  panel: { paddingVertical: 14, paddingHorizontal: 12 },
+  tabs: { flexGrow: 0 },
+  row: {
+    flexGrow: 1,
+    paddingVertical: 6,
+    paddingHorizontal: 10,
+    gap: 2,
+  },
+  tab: {
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+    minWidth: car ? 72 : 64,
+    minHeight: car ? 56 : 52,
+  },
+  chip: {
+    paddingVertical: car ? 4 : 6,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+  },
+  mark: {
+    position: 'absolute',
+    top: 2,
+    end: 10,
+    width: 10,
+    height: 10,
+    borderRadius: 5,
+    borderWidth: 1,
+  },
+  label: { fontSize: sizes.fs.caption, fontWeight: '600' },
+});

@@ -1,0 +1,28 @@
+{
+  "sessions": {
+    "this_browser_title": "此瀏覽器",
+    "others_title": "其他瀏覽器",
+    "untracked_desc": "在此次更新之前登入，因此暫時無法在此管理。請重新登入以新增。",
+    "sign_in_again": "重新登入",
+    "sign_out_all": "全部登出",
+    "sign_out_others_desc": "它們需要存取碼才能重新登入。",
+    "nav": "已登入的瀏覽器",
+    "page_title": "已登入的瀏覽器",
+    "subtitle": "已登入此車輛網頁應用的瀏覽器。請退出任何你不認識的瀏覽器。",
+    "current": "此瀏覽器",
+    "unknown_device": "瀏覽器",
+    "created": "登入於 {date}",
+    "expires": "到期於 {date}",
+    "last_seen": "上次使用 {date}",
+    "sign_out": "登出",
+    "sign_out_others": "退出所有其他瀏覽器",
+    "confirm_sign_out": "退出此瀏覽器？",
+    "confirm_sign_out_others": "退出所有其他瀏覽器？",
+    "signed_out": "已登出",
+    "empty": "沒有其他已登入的瀏覽器。",
+    "legacy_note": "在此次更新之前登入的瀏覽器不會列出。如需全部退出，請在車機上使用「重新生成令牌」。",
+    "load_failed": "無法載入清單。",
+    "action_failed": "無法登出。請重試。",
+    "refresh": "重新整理"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "byd_cloud": {
+    "page_title": "BYD Sky",
+    "tab_account": "Konto",
+    "tab_status": "Status:",
+    "tab_advanced": "Avansert",
+    "account_title": "BYD Sky-konto",
+    "account_info_title": "Tilkobling",
+    "country": "Land",
+    "country_supporting": "Bruk landet din BYD appkonto ble registrert under.",
+    "region_derived_default": "Valgt automatisk fra landskode.",
+    "region_derived": "Landskoden {country} bruker {region} BYD-server.",
+    "empty_status": "Koble til konto-fanen for å se VIN og siste sky trykk her.",
+    "empty_advanced": "Ingen avanserte handlinger tilgjengelig før legitimasjonen er lagret på konto fanen.",
+    "danger_zone": "Fare sone",
+    "clear_hint": "Fjerner den lagrede legitimasjonen fra denne enheten. Du må angi innlogingsinfo + PIN for å bruke skykommandoer på nytt.",
+    "recommend_title": "Bruk en alternativ kjøretøyautorisasjonsprofil",
+    "recommend_sub": "Anbefalt — holder hovedkontoen din isolert. Trykk for å se oppsettsteg.",
+    "recommend_step_1": "Åpne den offisielle BYD appen på telefonen din.",
+    "recommend_step_2": "Gå til autorisasjon for kjøretøy.",
+    "recommend_step_3": "Trykk på ny godkjenning.",
+    "recommend_step_4": "Angi en sekundær e-post - den må være forskjellig fra din e-postadresse e-postadresse",
+    "recommend_step_5": "Velg en godkjenningsperiode som passer hvor lenge du vil at denne profilen skal være aktiv.",
+    "recommend_step_6": "Logg ut av BYD-appen, registrer deg deretter med den sekundære e-posten ved hjelp av verifiseringskoden og opprett et passord.",
+    "recommend_step_7": "Trykk på lås eller lås opp i BYD-appen - det vil spørre deg om å velge en kontrollpenn.",
+    "recommend_step_8": "Skriv inn den sekundære e-posten, passordet og kontroller PIN her i OverDrive."
+  }
+}

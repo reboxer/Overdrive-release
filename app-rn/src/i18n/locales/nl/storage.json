@@ -1,0 +1,18 @@
+{
+  "storage": {
+    "no_limit": "Geen limiet",
+    "unit_mb": "{n} MB",
+    "unit_gb": "{n} GB",
+    "unit_gb_approx": "~{n} GB",
+    "list_and": "en",
+    "category_recordings": "dashcamopnames",
+    "category_surveillance": "bewakingsgebeurtenissen",
+    "category_proximity": "nabijheidsclips",
+    "category_trips": "ritlogboeken",
+    "category_other": "overige functies",
+    "budget_over_capacity": "Je opslaglimieten bedragen samen {total} op {volume}, dat slechts {capacity} kan bevatten. Verlaag een limiet; anders kunnen de oudste clips van {others} eerder worden verwijderd dan je limieten doen verwachten.",
+    "budget_over_capacity_solo": "Je opslaglimiet van {total} is groter dan {volume}, dat slechts {capacity} kan bevatten. De oudste clips worden eerder verwijderd dan je limiet doet verwachten.",
+    "budget_over_free": "Je opslaglimieten bedragen samen {total} op {volume}, maar daar is slechts {capacity} beschikbaar. Verlaag een limiet of maak ruimte vrij; anders kunnen de oudste clips van {others} eerder worden verwijderd dan je limieten doen verwachten.",
+    "budget_over_free_solo": "Je opslaglimiet van {total} overschrijdt de beschikbare {capacity} op {volume}. Verlaag de limiet of maak ruimte vrij; anders worden de oudste clips eerder verwijderd dan je limiet doet verwachten."
+  }
+}

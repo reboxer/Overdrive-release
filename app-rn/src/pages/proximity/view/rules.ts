@@ -1,0 +1,74 @@
+// Shared: the rules as set, in words.
+import { d50fOffered, say, supports } from '../proximityDraft';
+import type { Live } from './common';
+import { anyPhone } from './phones';
+
+/** The texts beside the rules, for what is chosen on screen. */
+export function ruleTexts({ status, draft: d }: Live) {
+  const fob = d.keyFob && supports(status, 'keyFob');
+  const fobLock = fob && supports(status, 'keyFobLock') && d.keyFobLock;
+  const phones = anyPhone(status, d.phones);
+  const fobHint = say(
+    !d.advanced || d.keyFobUnlockNear
+      ? 'keyfob_near_hint'
+      : 'keyfob_return_hint',
+  );
+  const near = d.unlockWhenNear;
+
+  // Only Advanced mode can make phones wait for the key search.
+  const waits = d.advanced && d.lockWaits;
+  const lockDetail = fobLock
+    ? say(
+        phones
+          ? waits
+            ? 'lock_keyfob_priority_phone_detail'
+            : 'lock_keyfob_priority_phone_nowait_detail'
+          : 'lock_keyfob_priority_detail',
+      )
+    : phones
+    ? say('lock_active_phone_disconnection_detail') +
+      (fob ? ` ${say('lock_keyfob_near_veto_detail')}` : '')
+    : say('lock_no_active_sources');
+
+  let summary: string;
+  if (d.preview) summary = say('preview_note');
+  else if (!d.unlock && !d.lock) summary = say('no_actions');
+  else {
+    const parts: string[] = [];
+    if (d.unlock && fob && !phones)
+      parts.push(fobHint, say('power_closures_checked'));
+    else if (d.unlock) {
+      parts.push(say(near ? 'unlock_near_note' : 'unlock_return_note'));
+      if (fob) parts.push(fobHint);
+    }
+    if (d.lock) parts.push(lockDetail);
+    summary = parts.join(' ');
+  }
+  return {
+    unlock:
+      fob && !phones
+        ? fobHint
+        : say(near ? 'unlock_near_detail' : 'unlock_return_detail') +
+          (fob ? ` ${say('keyfob_unlock_detail')}` : ''),
+    trigger:
+      fob && !phones
+        ? fobHint
+        : `${fob ? `${say('phone_trigger_prefix')} ` : ''}${say(
+            near
+              ? 'unlock_trigger_near_hint'
+              : 'unlock_trigger_away_to_near_hint',
+          )}${fob ? ` ${fobHint}` : ''}`,
+    lock: lockDetail,
+    keyFobLock:
+      !supports(status, 'keyFob') || !supports(status, 'keyFobLock')
+        ? say('keyfob_lock_unsupported')
+        : !d.keyFob
+        ? say('keyfob_lock_requires_detection')
+        : `${say('keyfob_lock_absence_priority_desc')} ${say(
+            'keyfob_lock_priority_window',
+            { n: (d.advanced && d.keyFobWindow) || '5' },
+          )}`,
+    summary,
+    d50f: d50fOffered(status),
+  };
+}

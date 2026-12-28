@@ -1,0 +1,20 @@
+{
+  "integrations": {
+    "abrp_desc": "ส่งข้อมูลสถานะแบตเตอรี่และเส้นทางแบบเรียลไทม์ไปยัง A Better Routeplanner เพื่อประเมินการชาร์จไฟ",
+    "byd_cloud_desc": "เชื่อมต่อกับบัญชีแอปพลิเคชัน BYD เพื่อสั่งงานจากระยะไกล เช่น ล็อกประตูรถ, กระพริบไฟ และบีบแตร",
+    "configure_button": "ตั้งค่า",
+    "hero_connected_count": "เชื่อมต่อแล้ว {connected} จาก {total}",
+    "hero_subtitle": "เชื่อมต่อ Overdrive เข้ากับบริการต่างๆ",
+    "mqtt_desc": "ส่งข้อมูลสถานะรถไปยัง Home Assistant หรือ MQTT Broker รายอื่น",
+    "nav_page_abrp": "ABRP",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_remote_access": "Proximity",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "เครื่องเล่นวิดีโอ",
+    "status_configured": "ตั้งค่าเรียบร้อยแล้ว",
+    "status_not_set_up": "ยังไม่ได้กำหนดการตั้งค่า",
+    "status_unknown": "แตะเพื่อกำหนดการตั้งค่า",
+    "telegram_desc": "ส่งข้อมูลสรุปทริปการเดินทาง, การเตือนเมื่อพบความเคลื่อนไหว และการแจ้งเหตุฉุกเฉินไปยัง Telegram Bot ของคุณ"
+  }
+}

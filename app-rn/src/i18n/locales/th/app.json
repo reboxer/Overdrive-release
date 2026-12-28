@@ -1,0 +1,29 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "ระบบเฝ้าระวัง",
+    "live_view_title": "ภาพสด - OverDrive",
+    "events_title": "เหตุการณ์ - OverDrive",
+    "surveillance_title": "ระบบเฝ้าระวัง - OverDrive",
+    "recordings_title": "ไฟล์วิดีโอ - OverDrive",
+    "performance_title": "ประสิทธิภาพ - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "trips_title": "ทริป - OverDrive",
+    "notifications_title": "การแจ้งเตือน - OverDrive",
+    "vehicle_control_title": "ควบคุมรถ - OverDrive",
+    "login_title": "เข้าสู่ระบบ - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "หน้าหลัก - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "charging_title": "การชาร์จ - OverDrive",
+    "automations_title": "ระบบอัตโนมัติ - OverDrive",
+    "key_mapping_title": "การแมปปุ่ม - OverDrive"
+  },
+  "theme": {
+    "dark": "ธีมมืด",
+    "light": "ธีมสว่าง",
+    "auto": "ปรับอัตโนมัติ"
+  }
+}

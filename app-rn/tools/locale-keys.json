@@ -1,0 +1,6526 @@
+{
+  "about.check_update_value": {
+    "from": "settings_about_check_update_value"
+  },
+  "about.license_title": {
+    "from": "settings_about_license_title"
+  },
+  "about.license_value": {
+    "from": "settings_about_license_value"
+  },
+  "about.open_link_failed": {
+    "from": "settings_about_open_link_failed"
+  },
+  "about.package_label": {
+    "from": "settings_about_package_label"
+  },
+  "about.row_subtitle": {
+    "from": "settings_about_row_subtitle"
+  },
+  "about.settings_about_contributors_title": {
+    "from": "settings_about_contributors_title"
+  },
+  "about.settings_about_thanks_subtitle": {
+    "from": "settings_about_thanks_subtitle"
+  },
+  "about.settings_about_tiers_explainer": {
+    "from": "settings_about_tiers_explainer"
+  },
+  "about.settings_about_vehicle_loading": {
+    "from": "settings_about_vehicle_loading"
+  },
+  "about.settings_about_vehicle_title": {
+    "from": "settings_about_vehicle_title"
+  },
+  "about.settings_about_vehicle_unavailable": {
+    "from": "settings_about_vehicle_unavailable"
+  },
+  "about.settings_action_check_update": {
+    "from": "settings_action_check_update"
+  },
+  "about.settings_auto_update_desc": {
+    "from": "settings_auto_update_desc"
+  },
+  "about.settings_auto_update_save_failed": {
+    "from": "settings_auto_update_save_failed"
+  },
+  "about.settings_auto_update_title": {
+    "from": "settings_auto_update_title"
+  },
+  "about.settings_backup_daemon_down": {
+    "from": "settings_backup_daemon_down"
+  },
+  "about.settings_backup_export_failed": {
+    "from": "settings_backup_export_failed"
+  },
+  "about.settings_backup_export_title": {
+    "from": "settings_backup_export_title"
+  },
+  "about.settings_backup_export_value": {
+    "from": "settings_backup_export_value"
+  },
+  "about.settings_backup_exporting": {
+    "from": "settings_backup_exporting"
+  },
+  "about.settings_backup_import_title": {
+    "from": "settings_backup_import_title"
+  },
+  "about.settings_backup_import_value": {
+    "from": "settings_backup_import_value"
+  },
+  "about.settings_backup_invalid_file": {
+    "from": "settings_backup_invalid_file"
+  },
+  "about.settings_backup_no_files": {
+    "from": "settings_backup_no_files",
+    "args": [
+      "folder"
+    ]
+  },
+  "about.settings_backup_pick_file": {
+    "from": "settings_backup_pick_file"
+  },
+  "about.settings_backup_read_failed": {
+    "from": "settings_backup_read_failed"
+  },
+  "about.settings_backup_restart_hint": {
+    "from": "settings_backup_restart_hint"
+  },
+  "about.settings_backup_restore_confirm_btn": {
+    "from": "settings_backup_restore_confirm_btn"
+  },
+  "about.settings_backup_restore_confirm_msg": {
+    "from": "settings_backup_restore_confirm_msg"
+  },
+  "about.settings_backup_restore_confirm_title": {
+    "from": "settings_backup_restore_confirm_title"
+  },
+  "about.settings_backup_restore_failed": {
+    "from": "settings_backup_restore_failed"
+  },
+  "about.settings_backup_restored": {
+    "from": "settings_backup_restored"
+  },
+  "about.settings_backup_restoring": {
+    "from": "settings_backup_restoring"
+  },
+  "about.settings_backup_save_failed": {
+    "from": "settings_backup_save_failed"
+  },
+  "about.settings_backup_saved": {
+    "from": "settings_backup_saved"
+  },
+  "about.settings_backup_saved_to": {
+    "from": "settings_backup_saved_to",
+    "args": [
+      "path"
+    ]
+  },
+  "about.settings_backup_settings_only": {
+    "from": "settings_backup_settings_only"
+  },
+  "about.settings_backup_trips_prompt": {
+    "from": "settings_backup_trips_prompt"
+  },
+  "about.settings_backup_with_trips": {
+    "from": "settings_backup_with_trips"
+  },
+  "about.settings_react_native_classic_desc": {
+    "from": "settings_react_native_classic_desc"
+  },
+  "about.settings_react_native_classic_title": {
+    "from": "settings_react_native_classic_title"
+  },
+  "about.settings_react_native_desc": {
+    "from": "settings_react_native_desc"
+  },
+  "about.settings_react_native_pending": {
+    "from": "settings_react_native_pending"
+  },
+  "about.settings_react_native_switch_failed": {
+    "from": "settings_react_native_switch_failed"
+  },
+  "about.settings_react_native_title": {
+    "from": "settings_react_native_title"
+  },
+  "about.settings_update_channel_alpha": {
+    "from": "settings_update_channel_alpha"
+  },
+  "about.settings_update_channel_alpha_desc": {
+    "from": "settings_update_channel_alpha_desc"
+  },
+  "about.settings_update_channel_braveheart": {
+    "from": "settings_update_channel_braveheart"
+  },
+  "about.settings_update_channel_braveheart_desc": {
+    "from": "settings_update_channel_braveheart_desc"
+  },
+  "about.settings_update_channel_braveheart_toast": {
+    "from": "settings_update_channel_braveheart_toast"
+  },
+  "about.settings_update_channel_save_failed": {
+    "from": "settings_update_channel_save_failed"
+  },
+  "about.settings_update_channel_title": {
+    "from": "settings_update_channel_title"
+  },
+  "about.source_title": {
+    "from": "settings_about_source_title"
+  },
+  "about.star_title": {
+    "from": "settings_about_star_title"
+  },
+  "about.star_value": {
+    "from": "settings_about_star_value"
+  },
+  "about.support_kofi_title": {
+    "from": "settings_about_support_kofi_title"
+  },
+  "about.support_kofi_value": {
+    "from": "settings_about_support_kofi_value"
+  },
+  "about.support_section": {
+    "from": "settings_about_support_section"
+  },
+  "about.support_share_chooser": {
+    "from": "settings_about_support_share_chooser"
+  },
+  "about.support_share_message": {
+    "from": "settings_about_support_share_message"
+  },
+  "about.support_share_title": {
+    "from": "settings_about_support_share_title"
+  },
+  "about.support_share_value": {
+    "from": "settings_about_support_share_value"
+  },
+  "about.thanks_empty": {
+    "from": "settings_about_thanks_empty"
+  },
+  "about.thanks_title": {
+    "from": "settings_about_thanks_title"
+  },
+  "about.toast_app_up_to_date": {
+    "from": "toast_app_up_to_date",
+    "args": [
+      "version"
+    ]
+  },
+  "about.toast_checking_for_updates": {
+    "from": "toast_checking_for_updates"
+  },
+  "about.toast_update_check_failed": {
+    "from": "toast_update_check_failed",
+    "args": [
+      "error"
+    ]
+  },
+  "about.update_dialog_available_title": {
+    "from": "update_dialog_available_title"
+  },
+  "about.update_dialog_current_label": {
+    "from": "update_dialog_current_label"
+  },
+  "about.update_dialog_install_now": {
+    "from": "update_dialog_install_now"
+  },
+  "about.update_dialog_later": {
+    "from": "update_dialog_later"
+  },
+  "about.update_dialog_new_label": {
+    "from": "update_dialog_new_label"
+  },
+  "about.update_dialog_subtitle": {
+    "from": "update_dialog_subtitle"
+  },
+  "about.update_dialog_whats_new": {
+    "from": "update_dialog_whats_new"
+  },
+  "about.update_error_daemon_down": {
+    "from": "update_error_daemon_down"
+  },
+  "about.update_error_lost_headunit": {
+    "from": "update_error_lost_headunit"
+  },
+  "about.update_error_start_failed": {
+    "from": "update_error_start_failed",
+    "args": [
+      "error"
+    ]
+  },
+  "about.update_hide": {
+    "from": "update_hide"
+  },
+  "about.update_picker_current_suffix": {
+    "from": "update_picker_current_suffix",
+    "args": [
+      "value"
+    ]
+  },
+  "about.update_picker_empty": {
+    "from": "update_picker_empty"
+  },
+  "about.update_picker_older_suffix": {
+    "from": "update_picker_older_suffix",
+    "args": [
+      "value"
+    ]
+  },
+  "about.update_picker_title": {
+    "from": "update_picker_title"
+  },
+  "about.update_progress_title": {
+    "from": "update_progress_title"
+  },
+  "about.update_step_downloading": {
+    "from": "update_step_downloading"
+  },
+  "about.update_step_installing": {
+    "from": "update_step_installing"
+  },
+  "about.update_step_queued": {
+    "from": "update_step_queued"
+  },
+  "about.update_step_stopping": {
+    "from": "update_step_stopping"
+  },
+  "about.update_step_verifying": {
+    "from": "update_step_verifying"
+  },
+  "about.vehicle_android_label": {
+    "from": "settings_about_vehicle_android_label"
+  },
+  "about.vehicle_dsp_label": {
+    "from": "settings_about_vehicle_dsp_label"
+  },
+  "about.vehicle_firmware_label": {
+    "from": "settings_about_vehicle_firmware_label"
+  },
+  "about.vehicle_head_unit_label": {
+    "from": "settings_about_vehicle_head_unit_label"
+  },
+  "about.vehicle_mcu_label": {
+    "from": "settings_about_vehicle_mcu_label"
+  },
+  "about.vehicle_security_patch_label": {
+    "from": "settings_about_vehicle_security_patch_label"
+  },
+  "about.vehicle_subtitle": {
+    "from": "settings_about_vehicle_subtitle"
+  },
+  "about.vehicle_vin_hidden_a11y": {
+    "from": "settings_about_vehicle_vin_hidden_a11y"
+  },
+  "about.vehicle_vin_hide": {
+    "from": "settings_about_vehicle_vin_hide"
+  },
+  "about.vehicle_vin_hide_a11y": {
+    "from": "settings_about_vehicle_vin_hide_a11y"
+  },
+  "about.vehicle_vin_hint": {
+    "from": "settings_about_vehicle_vin_hint"
+  },
+  "about.vehicle_vin_label": {
+    "from": "settings_about_vehicle_vin_label"
+  },
+  "about.vehicle_vin_show": {
+    "from": "settings_about_vehicle_vin_show"
+  },
+  "about.vehicle_vin_show_a11y": {
+    "from": "settings_about_vehicle_vin_show_a11y"
+  },
+  "about.version_label": {
+    "from": "settings_about_version_label"
+  },
+  "about.youtube_title": {
+    "from": "settings_about_youtube_title"
+  },
+  "about.youtube_value": {
+    "from": "settings_about_youtube_value"
+  },
+  "common.action_cancel": {
+    "from": "action_cancel"
+  },
+  "common.action_delete": {
+    "from": "action_delete"
+  },
+  "common.action_select_all": {
+    "from": "action_select_all"
+  },
+  "common.cd_back": {
+    "from": "cd_back"
+  },
+  "common.cd_qr_code": {
+    "from": "cd_qr_code"
+  },
+  "common.dialog_close": {
+    "from": "dialog_close"
+  },
+  "common.dialog_delete": {
+    "from": "dialog_delete"
+  },
+  "common.dialog_enable": {
+    "from": "dialog_enable"
+  },
+  "common.dialog_ok": {
+    "from": "dialog_ok"
+  },
+  "common.dialog_reset": {
+    "from": "dialog_reset"
+  },
+  "common.error_unknown": {
+    "from": "error_unknown"
+  },
+  "common.errors_network": {
+    "from": "errors_network"
+  },
+  "common.toast_failed_to_save_short": {
+    "from": "toast_failed_to_save_short"
+  },
+  "common.toast_url_copied_short": {
+    "from": "toast_url_copied_short"
+  },
+  "daemons.cd_configure": {
+    "from": "cd_configure"
+  },
+  "daemons.cd_download_log": {
+    "from": "cd_download_log"
+  },
+  "daemons.cloudflare_paid_version": {
+    "from": "cloudflare_paid_version"
+  },
+  "daemons.cloudflared_token_hint": {
+    "from": "cloudflared_token_hint"
+  },
+  "daemons.cloudflared_token_storage_note": {
+    "from": "cloudflared_token_storage_note"
+  },
+  "daemons.configuration_required": {
+    "from": "daemon_configuration_required"
+  },
+  "daemons.count": {
+    "from": "daemons_count_fmt",
+    "args": [
+      "running",
+      "total"
+    ]
+  },
+  "daemons.count_pending": {
+    "from": "daemons_count_pending"
+  },
+  "daemons.daemon_card_subprocesses": {
+    "from": "daemon_card_subprocesses"
+  },
+  "daemons.daemons_wifi_auto_enable_title": {
+    "from": "daemons_wifi_auto_enable_title"
+  },
+  "daemons.dialog_cloudflared_settings_message": {
+    "from": "dialog_cloudflared_settings_message"
+  },
+  "daemons.dialog_cloudflared_settings_title": {
+    "from": "dialog_cloudflared_settings_title"
+  },
+  "daemons.dialog_save": {
+    "from": "dialog_save"
+  },
+  "daemons.dialog_tailscale_adb_enable_message": {
+    "from": "dialog_tailscale_adb_enable_message"
+  },
+  "daemons.dialog_tailscale_adb_enable_title": {
+    "from": "dialog_tailscale_adb_enable_title"
+  },
+  "daemons.dialog_tailscale_proxy_enable_message": {
+    "from": "dialog_tailscale_proxy_enable_message"
+  },
+  "daemons.dialog_tailscale_proxy_enable_title": {
+    "from": "dialog_tailscale_proxy_enable_title"
+  },
+  "daemons.dialog_tailscale_reset_message": {
+    "from": "dialog_tailscale_reset_message"
+  },
+  "daemons.dialog_tailscale_reset_title": {
+    "from": "dialog_tailscale_reset_title"
+  },
+  "daemons.dialog_tailscale_settings_message": {
+    "from": "dialog_tailscale_settings_message"
+  },
+  "daemons.dialog_tailscale_settings_title": {
+    "from": "dialog_tailscale_settings_title"
+  },
+  "daemons.dialog_zrok_reset_message": {
+    "from": "dialog_zrok_reset_message"
+  },
+  "daemons.dialog_zrok_reset_title": {
+    "from": "dialog_zrok_reset_title"
+  },
+  "daemons.dialog_zrok_token_message": {
+    "from": "dialog_zrok_token_message"
+  },
+  "daemons.dialog_zrok_token_title": {
+    "from": "dialog_zrok_token_title"
+  },
+  "daemons.hero_title": {
+    "from": "daemons_hero_title"
+  },
+  "daemons.logs_copy_code": {
+    "from": "logs_copy_code"
+  },
+  "daemons.logs_desc_accsentry_component": {
+    "from": "logs_desc_accsentry_component"
+  },
+  "daemons.logs_desc_accsentry_send_when": {
+    "from": "logs_desc_accsentry_send_when"
+  },
+  "daemons.logs_desc_camera_component": {
+    "from": "logs_desc_camera_component"
+  },
+  "daemons.logs_desc_camera_send_when": {
+    "from": "logs_desc_camera_send_when"
+  },
+  "daemons.logs_desc_cloudflared_component": {
+    "from": "logs_desc_cloudflared_component"
+  },
+  "daemons.logs_desc_cloudflared_send_when": {
+    "from": "logs_desc_cloudflared_send_when"
+  },
+  "daemons.logs_desc_sentry_component": {
+    "from": "logs_desc_sentry_component"
+  },
+  "daemons.logs_desc_sentry_send_when": {
+    "from": "logs_desc_sentry_send_when"
+  },
+  "daemons.logs_desc_singbox_component": {
+    "from": "logs_desc_singbox_component"
+  },
+  "daemons.logs_desc_singbox_send_when": {
+    "from": "logs_desc_singbox_send_when"
+  },
+  "daemons.logs_desc_tailscale_component": {
+    "from": "logs_desc_tailscale_component"
+  },
+  "daemons.logs_desc_tailscale_send_when": {
+    "from": "logs_desc_tailscale_send_when"
+  },
+  "daemons.logs_desc_telegram_component": {
+    "from": "logs_desc_telegram_component"
+  },
+  "daemons.logs_desc_telegram_send_when": {
+    "from": "logs_desc_telegram_send_when"
+  },
+  "daemons.logs_desc_wireguard_component": {
+    "from": "logs_desc_wireguard_component"
+  },
+  "daemons.logs_desc_wireguard_send_when": {
+    "from": "logs_desc_wireguard_send_when"
+  },
+  "daemons.logs_desc_zrok_component": {
+    "from": "logs_desc_zrok_component"
+  },
+  "daemons.logs_desc_zrok_send_when": {
+    "from": "logs_desc_zrok_send_when"
+  },
+  "daemons.logs_done": {
+    "from": "logs_done"
+  },
+  "daemons.logs_section_hint": {
+    "from": "logs_section_hint"
+  },
+  "daemons.logs_send_share": {
+    "from": "logs_send_share"
+  },
+  "daemons.logs_send_share_desc": {
+    "from": "logs_send_share_desc"
+  },
+  "daemons.logs_send_subtitle": {
+    "from": "logs_send_subtitle",
+    "args": [
+      "name"
+    ]
+  },
+  "daemons.logs_send_title": {
+    "from": "logs_send_title",
+    "args": [
+      "value"
+    ]
+  },
+  "daemons.logs_send_title_plain": {
+    "from": "logs_send_title_plain"
+  },
+  "daemons.logs_send_upload": {
+    "from": "logs_send_upload"
+  },
+  "daemons.logs_send_upload_desc": {
+    "from": "logs_send_upload_desc"
+  },
+  "daemons.logs_uploaded_instructions": {
+    "from": "logs_uploaded_instructions"
+  },
+  "daemons.logs_uploaded_privacy": {
+    "from": "logs_uploaded_privacy"
+  },
+  "daemons.logs_uploaded_title": {
+    "from": "logs_uploaded_title"
+  },
+  "daemons.logs_uploading_subtitle": {
+    "from": "logs_uploading_subtitle"
+  },
+  "daemons.logs_uploading_title": {
+    "from": "logs_uploading_title"
+  },
+  "daemons.logs_when_to_send_prefix": {
+    "from": "logs_when_to_send_prefix"
+  },
+  "daemons.name_ACC_SENTRY_DAEMON": {
+    "from": "daemon_name_acc_surveillance"
+  },
+  "daemons.name_CAMERA_DAEMON": {
+    "from": "daemon_name_camera"
+  },
+  "daemons.name_CLOUDFLARED_TUNNEL": {
+    "from": "daemon_name_cloudflared"
+  },
+  "daemons.name_SENTRY_DAEMON": {
+    "from": "daemon_name_surveillance"
+  },
+  "daemons.name_SINGBOX_PROXY": {
+    "from": "daemon_name_singbox"
+  },
+  "daemons.name_TAILSCALE_TUNNEL": {
+    "from": "daemon_name_tailscale"
+  },
+  "daemons.name_TELEGRAM_DAEMON": {
+    "from": "daemon_name_telegram"
+  },
+  "daemons.name_WIREGUARD_TUNNEL": {
+    "from": "daemon_name_wireguard"
+  },
+  "daemons.name_ZROK_TUNNEL": {
+    "from": "daemon_name_zrok"
+  },
+  "daemons.status_error": {
+    "from": "daemon_status_error"
+  },
+  "daemons.status_running": {
+    "from": "daemon_status_running"
+  },
+  "daemons.status_running_uptime": {
+    "from": "daemon_status_running_uptime",
+    "args": [
+      "uptime"
+    ]
+  },
+  "daemons.status_starting": {
+    "from": "daemon_status_starting"
+  },
+  "daemons.status_stopped": {
+    "from": "daemon_status_stopped"
+  },
+  "daemons.status_stopping": {
+    "from": "daemon_status_stopping"
+  },
+  "daemons.subprocess_pid": {
+    "from": "daemon_subprocess_pid",
+    "args": [
+      "name",
+      "pid"
+    ]
+  },
+  "daemons.tailscale_adb_endpoint": {
+    "from": "tailscale_adb_endpoint",
+    "args": [
+      "endpoint"
+    ]
+  },
+  "daemons.tailscale_adb_endpoint_copied": {
+    "from": "tailscale_adb_endpoint_copied"
+  },
+  "daemons.tailscale_adb_explainer": {
+    "from": "tailscale_adb_explainer"
+  },
+  "daemons.tailscale_enable_adb": {
+    "from": "tailscale_enable_adb"
+  },
+  "daemons.tailscale_enable_https": {
+    "from": "tailscale_enable_https"
+  },
+  "daemons.tailscale_enable_proxy": {
+    "from": "tailscale_enable_proxy"
+  },
+  "daemons.tailscale_failed_login_url": {
+    "from": "tailscale_failed_login_url"
+  },
+  "daemons.tailscale_generate_login_url": {
+    "from": "tailscale_generate_login_url"
+  },
+  "daemons.tailscale_https_explainer": {
+    "from": "tailscale_https_explainer"
+  },
+  "daemons.tailscale_logged_in_relogin": {
+    "from": "tailscale_logged_in_relogin"
+  },
+  "daemons.tailscale_proxy_explainer": {
+    "from": "tailscale_proxy_explainer"
+  },
+  "daemons.tailscale_proxy_warning": {
+    "from": "tailscale_proxy_warning"
+  },
+  "daemons.tailscale_qr_waiting": {
+    "from": "tailscale_qr_waiting"
+  },
+  "daemons.tailscale_scan_to_login": {
+    "from": "tailscale_scan_to_login"
+  },
+  "daemons.toast_cloudflared_encrypt_failed": {
+    "from": "toast_cloudflared_encrypt_failed"
+  },
+  "daemons.toast_cloudflared_save_failed": {
+    "from": "toast_cloudflared_save_failed"
+  },
+  "daemons.toast_cloudflared_saved_settings": {
+    "from": "toast_cloudflared_saved_settings"
+  },
+  "daemons.toast_cloudflared_token_cannot_be_empty": {
+    "from": "toast_cloudflared_token_cannot_be_empty"
+  },
+  "daemons.toast_cloudflared_token_invalid": {
+    "from": "toast_cloudflared_token_invalid"
+  },
+  "daemons.toast_daemon_manager_unavailable": {
+    "from": "toast_daemon_manager_unavailable"
+  },
+  "daemons.toast_fetching_log": {
+    "from": "toast_fetching_log",
+    "args": [
+      "name"
+    ]
+  },
+  "daemons.toast_log_empty": {
+    "from": "toast_log_empty"
+  },
+  "daemons.toast_log_empty_or_missing": {
+    "from": "toast_log_empty_or_missing"
+  },
+  "daemons.toast_log_not_found": {
+    "from": "toast_log_not_found"
+  },
+  "daemons.toast_log_save_failed": {
+    "from": "toast_log_save_failed",
+    "args": [
+      "error"
+    ]
+  },
+  "daemons.toast_log_upload_failed": {
+    "from": "toast_log_upload_failed",
+    "args": [
+      "error"
+    ]
+  },
+  "daemons.toast_resetting_tailscale": {
+    "from": "toast_resetting_tailscale"
+  },
+  "daemons.toast_resetting_zrok": {
+    "from": "toast_resetting_zrok"
+  },
+  "daemons.toast_tailscale_adb_disabled": {
+    "from": "toast_tailscale_adb_disabled"
+  },
+  "daemons.toast_tailscale_adb_enabled": {
+    "from": "toast_tailscale_adb_enabled"
+  },
+  "daemons.toast_tailscale_adb_save_failed": {
+    "from": "toast_tailscale_adb_save_failed"
+  },
+  "daemons.toast_tailscale_https_disabled": {
+    "from": "toast_tailscale_https_disabled"
+  },
+  "daemons.toast_tailscale_https_enabled": {
+    "from": "toast_tailscale_https_enabled"
+  },
+  "daemons.toast_tailscale_https_save_failed": {
+    "from": "toast_tailscale_https_save_failed"
+  },
+  "daemons.toast_tailscale_proxy_disabled": {
+    "from": "toast_tailscale_proxy_disabled"
+  },
+  "daemons.toast_tailscale_proxy_enabled": {
+    "from": "toast_tailscale_proxy_enabled"
+  },
+  "daemons.toast_tailscale_proxy_save_failed": {
+    "from": "toast_tailscale_proxy_save_failed"
+  },
+  "daemons.toast_tailscale_reset_success": {
+    "from": "toast_tailscale_reset_success"
+  },
+  "daemons.toast_tailscale_reset_warnings": {
+    "from": "toast_tailscale_reset_warnings",
+    "args": [
+      "error"
+    ]
+  },
+  "daemons.toast_token_cannot_be_empty": {
+    "from": "toast_token_cannot_be_empty"
+  },
+  "daemons.toast_zrok_reset_partial": {
+    "from": "toast_zrok_reset_partial"
+  },
+  "daemons.toast_zrok_reset_success": {
+    "from": "toast_zrok_reset_success"
+  },
+  "daemons.toast_zrok_reset_warnings": {
+    "from": "toast_zrok_reset_warnings",
+    "args": [
+      "error"
+    ]
+  },
+  "daemons.toast_zrok_token_delete_failed": {
+    "from": "toast_zrok_token_delete_failed"
+  },
+  "daemons.toast_zrok_token_deleted": {
+    "from": "toast_zrok_token_deleted"
+  },
+  "daemons.toast_zrok_token_save_failed": {
+    "from": "toast_zrok_token_save_failed"
+  },
+  "daemons.toast_zrok_token_saved": {
+    "from": "toast_zrok_token_saved"
+  },
+  "daemons.tunnel_conflict_message": {
+    "from": "dialog_tunnel_conflict_message",
+    "args": [
+      "running",
+      "next"
+    ]
+  },
+  "daemons.tunnel_conflict_run_both": {
+    "from": "dialog_tunnel_conflict_run_both"
+  },
+  "daemons.tunnel_conflict_switch": {
+    "from": "dialog_tunnel_conflict_switch"
+  },
+  "daemons.tunnel_conflict_title": {
+    "from": "dialog_tunnel_conflict_title"
+  },
+  "daemons.uptime": {
+    "from": "daemon_uptime_fmt",
+    "args": [
+      "uptime"
+    ]
+  },
+  "daemons.wgsetup_clipboard_empty": {
+    "from": "wgsetup_clipboard_empty"
+  },
+  "daemons.wgsetup_config_hint": {
+    "from": "wgsetup_config_hint"
+  },
+  "daemons.wgsetup_delete": {
+    "from": "wgsetup_delete"
+  },
+  "daemons.wgsetup_delete_failed": {
+    "from": "wgsetup_delete_failed"
+  },
+  "daemons.wgsetup_delete_message": {
+    "from": "wgsetup_delete_message"
+  },
+  "daemons.wgsetup_delete_title": {
+    "from": "wgsetup_delete_title"
+  },
+  "daemons.wgsetup_deleted": {
+    "from": "wgsetup_deleted"
+  },
+  "daemons.wgsetup_detail_address": {
+    "from": "wgsetup_detail_address",
+    "args": [
+      "addresses"
+    ]
+  },
+  "daemons.wgsetup_detail_routes": {
+    "from": "wgsetup_detail_routes",
+    "args": [
+      "routes"
+    ]
+  },
+  "daemons.wgsetup_empty": {
+    "from": "wgsetup_empty"
+  },
+  "daemons.wgsetup_explainer": {
+    "from": "wgsetup_explainer"
+  },
+  "daemons.wgsetup_expose": {
+    "from": "wgsetup_expose"
+  },
+  "daemons.wgsetup_expose_failed": {
+    "from": "wgsetup_expose_failed"
+  },
+  "daemons.wgsetup_expose_url": {
+    "from": "wgsetup_expose_url",
+    "args": [
+      "url"
+    ]
+  },
+  "daemons.wgsetup_expose_warning": {
+    "from": "wgsetup_expose_warning"
+  },
+  "daemons.wgsetup_handshake_hours": {
+    "from": "wgsetup_handshake_hours",
+    "args": [
+      "n"
+    ]
+  },
+  "daemons.wgsetup_handshake_minutes": {
+    "from": "wgsetup_handshake_minutes",
+    "args": [
+      "n"
+    ]
+  },
+  "daemons.wgsetup_handshake_none": {
+    "from": "wgsetup_handshake_none"
+  },
+  "daemons.wgsetup_handshake_seconds": {
+    "from": "wgsetup_handshake_seconds",
+    "args": [
+      "n"
+    ]
+  },
+  "daemons.wgsetup_import": {
+    "from": "wgsetup_import"
+  },
+  "daemons.wgsetup_import_failed": {
+    "from": "wgsetup_import_failed"
+  },
+  "daemons.wgsetup_import_no_picker": {
+    "from": "wgsetup_import_no_picker"
+  },
+  "daemons.wgsetup_import_no_qr": {
+    "from": "wgsetup_import_no_qr"
+  },
+  "daemons.wgsetup_import_none_found": {
+    "from": "wgsetup_import_none_found"
+  },
+  "daemons.wgsetup_import_pick_title": {
+    "from": "wgsetup_import_pick_title"
+  },
+  "daemons.wgsetup_import_qr_picture": {
+    "from": "wgsetup_import_qr_picture"
+  },
+  "daemons.wgsetup_import_too_large": {
+    "from": "wgsetup_import_too_large"
+  },
+  "daemons.wgsetup_imported": {
+    "from": "wgsetup_imported"
+  },
+  "daemons.wgsetup_key_note": {
+    "from": "wgsetup_key_note"
+  },
+  "daemons.wgsetup_paste": {
+    "from": "wgsetup_paste"
+  },
+  "daemons.wgsetup_phone": {
+    "from": "wgsetup_phone"
+  },
+  "daemons.wgsetup_phone_lan_note": {
+    "from": "wgsetup_phone_lan_note"
+  },
+  "daemons.wgsetup_phone_no_url": {
+    "from": "wgsetup_phone_no_url"
+  },
+  "daemons.wgsetup_phone_steps": {
+    "from": "wgsetup_phone_steps"
+  },
+  "daemons.wgsetup_phone_title": {
+    "from": "wgsetup_phone_title"
+  },
+  "daemons.wgsetup_saved": {
+    "from": "wgsetup_saved"
+  },
+  "daemons.wgsetup_status_connected": {
+    "from": "wgsetup_status_connected",
+    "args": [
+      "endpoint"
+    ]
+  },
+  "daemons.wgsetup_status_connecting": {
+    "from": "wgsetup_status_connecting",
+    "args": [
+      "endpoint"
+    ]
+  },
+  "daemons.wgsetup_status_error": {
+    "from": "wgsetup_status_error",
+    "args": [
+      "error"
+    ]
+  },
+  "daemons.wgsetup_status_loading": {
+    "from": "wgsetup_status_loading"
+  },
+  "daemons.wgsetup_status_none": {
+    "from": "wgsetup_status_none"
+  },
+  "daemons.wgsetup_status_reloading": {
+    "from": "wgsetup_status_reloading"
+  },
+  "daemons.wgsetup_status_stopped": {
+    "from": "wgsetup_status_stopped"
+  },
+  "daemons.wgsetup_status_unavailable": {
+    "from": "wgsetup_status_unavailable"
+  },
+  "daemons.wgsetup_title": {
+    "from": "wgsetup_title"
+  },
+  "daemons.wifi_auto_enable_save_failed": {
+    "from": "daemons_wifi_auto_enable_save_failed"
+  },
+  "daemons.wifi_auto_enable_subtitle": {
+    "from": "daemons_wifi_auto_enable_subtitle"
+  },
+  "daemons.zrok_enable_token_hint": {
+    "from": "zrok_enable_token_hint"
+  },
+  "daemons.zrok_reset_environment": {
+    "from": "zrok_reset_environment"
+  },
+  "daemons.zrok_reset_environment_desc": {
+    "from": "zrok_reset_environment_desc"
+  },
+  "daemons.zrok_token_storage_note": {
+    "from": "zrok_token_storage_note"
+  },
+  "dashboard.access_code": {
+    "from": "dashboard_access_code"
+  },
+  "dashboard.action_live": {
+    "from": "dashboard_action_live"
+  },
+  "dashboard.action_trips": {
+    "from": "dashboard_action_trips"
+  },
+  "dashboard.action_vehicle_control": {
+    "from": "dashboard_action_vehicle_control"
+  },
+  "dashboard.ai_insight_open": {
+    "from": "dashboard_ai_insight_open"
+  },
+  "dashboard.cd_copy_token": {
+    "from": "cd_copy_token"
+  },
+  "dashboard.cd_copy_url": {
+    "from": "cd_copy_url"
+  },
+  "dashboard.cd_show_hide_token": {
+    "from": "cd_show_hide_token"
+  },
+  "dashboard.chip_recording_active": {
+    "from": "dashboard_chip_recording_active"
+  },
+  "dashboard.clip_label_access_code": {
+    "from": "clip_label_access_code"
+  },
+  "dashboard.clip_label_url": {
+    "from": "clip_label_url"
+  },
+  "dashboard.dash_charge_eta_left": {
+    "from": "dash_charge_eta_left",
+    "args": [
+      "time"
+    ]
+  },
+  "dashboard.dash_charge_session_inline": {
+    "from": "dash_charge_session_inline",
+    "args": [
+      "energy"
+    ]
+  },
+  "dashboard.dash_clip_count": {
+    "from": "dash_clip_count",
+    "args": [
+      "count"
+    ]
+  },
+  "dashboard.dash_range_caption": {
+    "from": "dash_range_caption"
+  },
+  "dashboard.dash_services_running": {
+    "from": "dash_services_running",
+    "args": [
+      "running",
+      "total"
+    ]
+  },
+  "dashboard.dash_status_recording_idle": {
+    "from": "dash_status_recording_idle"
+  },
+  "dashboard.dash_status_remote_off": {
+    "from": "dash_status_remote_off"
+  },
+  "dashboard.dash_status_remote_on": {
+    "from": "dash_status_remote_on"
+  },
+  "dashboard.dash_status_remote_state": {
+    "from": "dash_status_remote_state",
+    "args": [
+      "state"
+    ]
+  },
+  "dashboard.dash_status_services": {
+    "from": "dash_status_services",
+    "args": [
+      "running",
+      "total"
+    ]
+  },
+  "dashboard.dash_status_view": {
+    "from": "dash_status_view"
+  },
+  "dashboard.dash_vehicle_line": {
+    "from": "dash_vehicle_line",
+    "args": [
+      "model",
+      "kwh"
+    ]
+  },
+  "dashboard.dashboard_ai_insight_collapse": {
+    "from": "dashboard_ai_insight_collapse"
+  },
+  "dashboard.dashboard_ai_insight_default_title": {
+    "from": "dashboard_ai_insight_default_title"
+  },
+  "dashboard.dashboard_ai_insight_kicker": {
+    "from": "dashboard_ai_insight_kicker"
+  },
+  "dashboard.device_id_loading": {
+    "from": "dashboard_device_id_loading"
+  },
+  "dashboard.dialog_regenerate": {
+    "from": "dialog_regenerate"
+  },
+  "dashboard.dialog_regenerate_token_message": {
+    "from": "dialog_regenerate_token_message"
+  },
+  "dashboard.dialog_regenerate_token_title": {
+    "from": "dialog_regenerate_token_title"
+  },
+  "dashboard.insight_hours": {
+    "from": "dashboard_insight_hours",
+    "args": [
+      "count"
+    ]
+  },
+  "dashboard.insight_hours_minutes": {
+    "from": "dashboard_insight_hours_minutes",
+    "args": [
+      "hours",
+      "minutes"
+    ]
+  },
+  "dashboard.insight_kwh_format": {
+    "from": "dashboard_insight_kwh_format",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.insight_last_alert": {
+    "from": "dashboard_insight_last_alert",
+    "args": [
+      "time"
+    ]
+  },
+  "dashboard.insight_last_charge": {
+    "from": "dashboard_insight_last_charge",
+    "args": [
+      "energy",
+      "duration"
+    ]
+  },
+  "dashboard.insight_minutes": {
+    "from": "dashboard_insight_minutes",
+    "args": [
+      "count"
+    ]
+  },
+  "dashboard.insight_parked_drained": {
+    "from": "dashboard_insight_parked_drained",
+    "args": [
+      "percent"
+    ]
+  },
+  "dashboard.insight_parked_drained_kwh": {
+    "from": "dashboard_insight_parked_drained_kwh",
+    "args": [
+      "percent",
+      "energy"
+    ]
+  },
+  "dashboard.insight_percent_format": {
+    "from": "dashboard_insight_percent_format",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.insight_storage_milestone": {
+    "from": "dashboard_insight_storage_milestone",
+    "args": [
+      "total",
+      "size"
+    ]
+  },
+  "dashboard.insight_today_clips": {
+    "from": "dashboard_insight_today_clips",
+    "args": [
+      "count"
+    ]
+  },
+  "dashboard.metric_recordings": {
+    "from": "dashboard_metric_recordings"
+  },
+  "dashboard.metric_services": {
+    "from": "dashboard_metric_services"
+  },
+  "dashboard.metric_tunnel": {
+    "from": "dashboard_metric_tunnel"
+  },
+  "dashboard.metric_value_pending": {
+    "from": "dashboard_metric_value_pending"
+  },
+  "dashboard.modern_activity_loading": {
+    "from": "dashboard_modern_activity_loading"
+  },
+  "dashboard.modern_activity_unavailable": {
+    "from": "dashboard_modern_activity_unavailable"
+  },
+  "dashboard.modern_breakdown_ev": {
+    "from": "dashboard_modern_breakdown_ev",
+    "args": [
+      "value",
+      "unit"
+    ]
+  },
+  "dashboard.modern_breakdown_fuel": {
+    "from": "dashboard_modern_breakdown_fuel",
+    "args": [
+      "value",
+      "unit"
+    ]
+  },
+  "dashboard.modern_breakdown_fuel_pct": {
+    "from": "dashboard_modern_breakdown_fuel_pct",
+    "args": [
+      "value",
+      "unit",
+      "percent"
+    ]
+  },
+  "dashboard.modern_charge_complete": {
+    "from": "dashboard_modern_charge_complete"
+  },
+  "dashboard.modern_charge_fault": {
+    "from": "dashboard_modern_charge_fault"
+  },
+  "dashboard.modern_charge_power": {
+    "from": "dashboard_modern_charge_power",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.modern_charge_power_estimated": {
+    "from": "dashboard_modern_charge_power_estimated",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.modern_charge_scheduled": {
+    "from": "dashboard_modern_charge_scheduled"
+  },
+  "dashboard.modern_charge_session": {
+    "from": "dashboard_modern_charge_session",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.modern_charge_stopped": {
+    "from": "dashboard_modern_charge_stopped"
+  },
+  "dashboard.modern_charge_timed_out": {
+    "from": "dashboard_modern_charge_timed_out"
+  },
+  "dashboard.modern_charging": {
+    "from": "dashboard_modern_charging"
+  },
+  "dashboard.modern_collapse_remote": {
+    "from": "dashboard_modern_collapse_remote"
+  },
+  "dashboard.modern_discharging": {
+    "from": "dashboard_modern_discharging"
+  },
+  "dashboard.modern_distance": {
+    "from": "dashboard_modern_distance",
+    "args": [
+      "value",
+      "unit"
+    ]
+  },
+  "dashboard.modern_expand_remote": {
+    "from": "dashboard_modern_expand_remote"
+  },
+  "dashboard.modern_hours_minutes": {
+    "from": "dashboard_modern_hours_minutes",
+    "args": [
+      "hours",
+      "minutes"
+    ]
+  },
+  "dashboard.modern_minutes": {
+    "from": "dashboard_modern_minutes",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.modern_no_activity": {
+    "from": "dashboard_modern_no_activity"
+  },
+  "dashboard.modern_percent": {
+    "from": "dashboard_modern_percent",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.modern_personalized_range": {
+    "from": "dashboard_modern_personalized_range"
+  },
+  "dashboard.modern_plugged_in": {
+    "from": "dashboard_modern_plugged_in"
+  },
+  "dashboard.modern_quick_actions": {
+    "from": "dashboard_modern_quick_actions"
+  },
+  "dashboard.modern_recent_activity": {
+    "from": "dashboard_modern_recent_activity"
+  },
+  "dashboard.modern_remote_details": {
+    "from": "dashboard_modern_remote_details"
+  },
+  "dashboard.modern_storage_summary": {
+    "from": "dashboard_modern_storage_summary",
+    "args": [
+      "used",
+      "free"
+    ]
+  },
+  "dashboard.modern_storage_unavailable": {
+    "from": "dashboard_modern_storage_unavailable"
+  },
+  "dashboard.modern_updating": {
+    "from": "dashboard_modern_updating"
+  },
+  "dashboard.modern_vehicle_connected": {
+    "from": "dashboard_modern_vehicle_connected"
+  },
+  "dashboard.modern_vehicle_range": {
+    "from": "dashboard_modern_vehicle_range"
+  },
+  "dashboard.modern_vehicle_unavailable": {
+    "from": "dashboard_modern_vehicle_unavailable"
+  },
+  "dashboard.no_tunnel": {
+    "from": "dashboard_no_tunnel"
+  },
+  "dashboard.recordings_value_live": {
+    "from": "dashboard_recordings_value_live",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.regenerate_token": {
+    "from": "dashboard_regenerate_token"
+  },
+  "dashboard.scan_to_connect": {
+    "from": "dashboard_scan_to_connect"
+  },
+  "dashboard.starting_cloudflared": {
+    "from": "dashboard_starting_cloudflared"
+  },
+  "dashboard.starting_tailscale": {
+    "from": "dashboard_starting_tailscale"
+  },
+  "dashboard.starting_zrok": {
+    "from": "dashboard_starting_zrok"
+  },
+  "dashboard.toast_access_code_copied": {
+    "from": "toast_access_code_copied"
+  },
+  "dashboard.toast_failed_with_message": {
+    "from": "toast_failed_with_message",
+    "args": [
+      "error"
+    ]
+  },
+  "dashboard.toast_token_regenerate_failed": {
+    "from": "toast_token_regenerate_failed"
+  },
+  "dashboard.toast_token_regenerated": {
+    "from": "toast_token_regenerated"
+  },
+  "dashboard.toast_token_regenerated_logged_out": {
+    "from": "toast_token_regenerated_logged_out"
+  },
+  "dashboard.toast_token_regenerated_no_notify": {
+    "from": "toast_token_regenerated_no_notify"
+  },
+  "dashboard.toast_token_regenerated_restart": {
+    "from": "toast_token_regenerated_restart"
+  },
+  "dashboard.token_masked": {
+    "from": "dashboard_token_masked"
+  },
+  "dashboard.tunnel_connecting": {
+    "from": "dashboard_tunnel_connecting"
+  },
+  "dashboard.tunnel_label_cloudflared": {
+    "from": "tunnel_label_cloudflared"
+  },
+  "dashboard.tunnel_label_tailscale": {
+    "from": "tunnel_label_tailscale"
+  },
+  "dashboard.tunnel_label_zrok": {
+    "from": "tunnel_label_zrok"
+  },
+  "dashboard.tunnel_offline": {
+    "from": "dashboard_tunnel_offline"
+  },
+  "dashboard.tunnel_online": {
+    "from": "dashboard_tunnel_online"
+  },
+  "dashboard.tunnel_tile_failed": {
+    "from": "dashboard_tunnel_tile_failed"
+  },
+  "dashboard.vehicle_dialog_capacity_helper": {
+    "from": "vehicle_dialog_capacity_helper"
+  },
+  "dashboard.vehicle_dialog_capacity_label": {
+    "from": "vehicle_dialog_capacity_label"
+  },
+  "dashboard.vehicle_dialog_capacity_suffix": {
+    "from": "vehicle_dialog_capacity_suffix"
+  },
+  "dashboard.vehicle_dialog_detection": {
+    "from": "vehicle_dialog_detection",
+    "args": [
+      "source"
+    ]
+  },
+  "dashboard.vehicle_dialog_detection_auto": {
+    "from": "vehicle_dialog_detection_auto"
+  },
+  "dashboard.vehicle_dialog_detection_manual": {
+    "from": "vehicle_dialog_detection_manual"
+  },
+  "dashboard.vehicle_dialog_invalid_capacity": {
+    "from": "vehicle_dialog_invalid_capacity"
+  },
+  "dashboard.vehicle_dialog_model_label": {
+    "from": "vehicle_dialog_model_label"
+  },
+  "dashboard.vehicle_dialog_reset": {
+    "from": "vehicle_dialog_reset"
+  },
+  "dashboard.vehicle_dialog_save": {
+    "from": "vehicle_dialog_save"
+  },
+  "dashboard.vehicle_dialog_soh_last_charge": {
+    "from": "vehicle_dialog_soh_last_charge",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.vehicle_dialog_soh_live": {
+    "from": "vehicle_dialog_soh_live",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.vehicle_dialog_soh_unavailable": {
+    "from": "vehicle_dialog_soh_unavailable"
+  },
+  "dashboard.vehicle_dialog_soh_vehicle": {
+    "from": "vehicle_dialog_soh_vehicle",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.vehicle_dialog_summary_calibration": {
+    "from": "vehicle_dialog_summary_calibration",
+    "args": [
+      "value",
+      "date"
+    ]
+  },
+  "dashboard.vehicle_dialog_summary_effective": {
+    "from": "vehicle_dialog_summary_effective",
+    "args": [
+      "n"
+    ]
+  },
+  "dashboard.vehicle_dialog_title": {
+    "from": "vehicle_dialog_title"
+  },
+  "dashboard.vehicle_dialog_value_pending": {
+    "from": "vehicle_dialog_value_pending"
+  },
+  "dashboard.vehicle_model_seagull": {
+    "from": "vehicle_model_seagull"
+  },
+  "dashboard.vehicle_tap_to_set": {
+    "from": "dashboard_vehicle_tap_to_set"
+  },
+  "dashboard.waiting_url": {
+    "from": "dashboard_waiting_url"
+  },
+  "diagnostics.action_clear_output": {
+    "from": "action_clear_output"
+  },
+  "diagnostics.action_run": {
+    "from": "action_run"
+  },
+  "diagnostics.adb_command_hint": {
+    "from": "adb_command_hint"
+  },
+  "diagnostics.adb_console_hero_subtitle": {
+    "from": "adb_console_hero_subtitle"
+  },
+  "diagnostics.adb_output_error": {
+    "from": "adb_output_error",
+    "args": [
+      "error"
+    ]
+  },
+  "diagnostics.adb_output_header": {
+    "from": "adb_output_header"
+  },
+  "diagnostics.adb_output_ready": {
+    "from": "adb_output_ready"
+  },
+  "diagnostics.adb_preset_acc_props": {
+    "from": "adb_preset_acc_props"
+  },
+  "diagnostics.adb_preset_battery": {
+    "from": "adb_preset_battery"
+  },
+  "diagnostics.adb_preset_camera_logs": {
+    "from": "adb_preset_camera_logs"
+  },
+  "diagnostics.adb_preset_commands_header": {
+    "from": "adb_preset_commands_header"
+  },
+  "diagnostics.adb_preset_kill_camera": {
+    "from": "adb_preset_kill_camera"
+  },
+  "diagnostics.adb_preset_kill_proxy": {
+    "from": "adb_preset_kill_proxy"
+  },
+  "diagnostics.adb_preset_kill_sentry": {
+    "from": "adb_preset_kill_sentry"
+  },
+  "diagnostics.adb_preset_kill_tunnel": {
+    "from": "adb_preset_kill_tunnel"
+  },
+  "diagnostics.adb_preset_network": {
+    "from": "adb_preset_network"
+  },
+  "diagnostics.adb_preset_ping_test": {
+    "from": "adb_preset_ping_test"
+  },
+  "diagnostics.adb_preset_port_status": {
+    "from": "adb_preset_port_status"
+  },
+  "diagnostics.adb_preset_process_status": {
+    "from": "adb_preset_process_status"
+  },
+  "diagnostics.adb_preset_proxy_logs": {
+    "from": "adb_preset_proxy_logs"
+  },
+  "diagnostics.adb_preset_proxy_settings": {
+    "from": "adb_preset_proxy_settings"
+  },
+  "diagnostics.adb_preset_reset_proxy": {
+    "from": "adb_preset_reset_proxy"
+  },
+  "diagnostics.adb_preset_sentry_logs": {
+    "from": "adb_preset_sentry_logs"
+  },
+  "diagnostics.adb_preset_storage": {
+    "from": "adb_preset_storage"
+  },
+  "diagnostics.adb_preset_tunnel_logs": {
+    "from": "adb_preset_tunnel_logs"
+  },
+  "diagnostics.adb_prompt": {
+    "from": "adb_prompt"
+  },
+  "diagnostics.battery_health_capacity": {
+    "from": "battery_health_capacity"
+  },
+  "diagnostics.battery_health_dashes": {
+    "from": "battery_health_dashes"
+  },
+  "diagnostics.battery_health_last_updated": {
+    "from": "battery_health_last_updated"
+  },
+  "diagnostics.battery_health_method": {
+    "from": "battery_health_method"
+  },
+  "diagnostics.battery_health_reset": {
+    "from": "battery_health_reset"
+  },
+  "diagnostics.battery_health_reset_desc": {
+    "from": "battery_health_reset_desc"
+  },
+  "diagnostics.battery_health_samples": {
+    "from": "battery_health_samples"
+  },
+  "diagnostics.battery_health_source": {
+    "from": "battery_health_source"
+  },
+  "diagnostics.battery_health_subtitle": {
+    "from": "battery_health_subtitle"
+  },
+  "diagnostics.battery_health_title": {
+    "from": "battery_health_title"
+  },
+  "diagnostics.battery_needs_review": {
+    "from": "diagnostics_battery_needs_review"
+  },
+  "diagnostics.battery_value_pending": {
+    "from": "diagnostics_battery_value_pending"
+  },
+  "diagnostics.battery_value_soh": {
+    "from": "diagnostics_battery_value_soh",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera2_order_auto": {
+    "from": "camera2_order_auto"
+  },
+  "diagnostics.camera2_order_current_auto": {
+    "from": "camera2_order_current_auto"
+  },
+  "diagnostics.camera2_order_current_format": {
+    "from": "camera2_order_current_format",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.camera2_order_hint": {
+    "from": "camera2_order_hint"
+  },
+  "diagnostics.camera2_order_opposite": {
+    "from": "camera2_order_opposite"
+  },
+  "diagnostics.camera2_order_standard": {
+    "from": "camera2_order_standard"
+  },
+  "diagnostics.camera2_order_subtitle": {
+    "from": "camera2_order_subtitle"
+  },
+  "diagnostics.camera2_order_title": {
+    "from": "camera2_order_title"
+  },
+  "diagnostics.camera_advanced_ids_toggle": {
+    "from": "camera_advanced_ids_toggle"
+  },
+  "diagnostics.camera_candidate_direct": {
+    "from": "camera_candidate_direct",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera_candidate_next": {
+    "from": "camera_candidate_next"
+  },
+  "diagnostics.camera_candidate_previous": {
+    "from": "camera_candidate_previous"
+  },
+  "diagnostics.camera_candidate_slice": {
+    "from": "camera_candidate_slice",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera_concurrent_probe_label": {
+    "from": "camera_concurrent_probe_label"
+  },
+  "diagnostics.camera_concurrent_probe_subtitle": {
+    "from": "camera_concurrent_probe_subtitle"
+  },
+  "diagnostics.camera_current_auto": {
+    "from": "camera_current_auto"
+  },
+  "diagnostics.camera_decoupled_lane_label": {
+    "from": "camera_decoupled_lane_label"
+  },
+  "diagnostics.camera_decoupled_lane_subtitle": {
+    "from": "camera_decoupled_lane_subtitle"
+  },
+  "diagnostics.camera_dilink4_hint": {
+    "from": "camera_dilink4_hint"
+  },
+  "diagnostics.camera_dilink4_passive_apa_label": {
+    "from": "camera_dilink4_passive_apa_label"
+  },
+  "diagnostics.camera_dilink4_passive_apa_subtitle": {
+    "from": "camera_dilink4_passive_apa_subtitle"
+  },
+  "diagnostics.camera_dilink4_red_mask_label": {
+    "from": "camera_dilink4_red_mask_label"
+  },
+  "diagnostics.camera_dilink4_red_mask_subtitle": {
+    "from": "camera_dilink4_red_mask_subtitle"
+  },
+  "diagnostics.camera_dilink4_save": {
+    "from": "camera_dilink4_save"
+  },
+  "diagnostics.camera_dilink4_tweaks_subtitle": {
+    "from": "camera_dilink4_tweaks_subtitle"
+  },
+  "diagnostics.camera_dilink4_tweaks_title": {
+    "from": "camera_dilink4_tweaks_title"
+  },
+  "diagnostics.camera_dilink5_mapping_auto": {
+    "from": "camera_dilink5_mapping_auto"
+  },
+  "diagnostics.camera_dilink5_mapping_current_auto": {
+    "from": "camera_dilink5_mapping_current_auto"
+  },
+  "diagnostics.camera_dilink5_mapping_current_format": {
+    "from": "camera_dilink5_mapping_current_format",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.camera_dilink5_mapping_hint": {
+    "from": "camera_dilink5_mapping_hint"
+  },
+  "diagnostics.camera_dilink5_mapping_opposite": {
+    "from": "camera_dilink5_mapping_opposite"
+  },
+  "diagnostics.camera_dilink5_mapping_shark": {
+    "from": "camera_dilink5_mapping_shark"
+  },
+  "diagnostics.camera_dilink5_mapping_standard": {
+    "from": "camera_dilink5_mapping_standard"
+  },
+  "diagnostics.camera_dilink5_mapping_subtitle": {
+    "from": "camera_dilink5_mapping_subtitle"
+  },
+  "diagnostics.camera_dilink5_mapping_title": {
+    "from": "camera_dilink5_mapping_title"
+  },
+  "diagnostics.camera_dilink5_mapping_unchanged": {
+    "from": "camera_dilink5_mapping_unchanged"
+  },
+  "diagnostics.camera_ids_oem_caption": {
+    "from": "camera_ids_oem_caption"
+  },
+  "diagnostics.camera_ids_oem_title": {
+    "from": "camera_ids_oem_title"
+  },
+  "diagnostics.camera_ids_pano_caption": {
+    "from": "camera_ids_pano_caption"
+  },
+  "diagnostics.camera_ids_pano_title": {
+    "from": "camera_ids_pano_title"
+  },
+  "diagnostics.camera_mapping_clear": {
+    "from": "camera_mapping_clear"
+  },
+  "diagnostics.camera_mapping_cleared": {
+    "from": "camera_mapping_cleared"
+  },
+  "diagnostics.camera_mapping_current_format": {
+    "from": "camera_mapping_current_format",
+    "args": [
+      "camera"
+    ]
+  },
+  "diagnostics.camera_mapping_current_none": {
+    "from": "camera_mapping_current_none"
+  },
+  "diagnostics.camera_mapping_hint": {
+    "from": "camera_mapping_hint"
+  },
+  "diagnostics.camera_mapping_save": {
+    "from": "camera_mapping_save"
+  },
+  "diagnostics.camera_mapping_saved": {
+    "from": "camera_mapping_saved"
+  },
+  "diagnostics.camera_mapping_summary_format": {
+    "from": "camera_mapping_summary_format",
+    "args": [
+      "camera",
+      "width",
+      "height"
+    ]
+  },
+  "diagnostics.camera_mapping_summary_probing": {
+    "from": "camera_mapping_summary_probing"
+  },
+  "diagnostics.camera_mapping_title": {
+    "from": "camera_mapping_title"
+  },
+  "diagnostics.camera_mode_current_camera2": {
+    "from": "camera_mode_current_camera2"
+  },
+  "diagnostics.camera_mode_current_default": {
+    "from": "camera_mode_current_default"
+  },
+  "diagnostics.camera_mode_current_dilink4": {
+    "from": "camera_mode_current_dilink4"
+  },
+  "diagnostics.camera_mode_current_dilink5": {
+    "from": "camera_mode_current_dilink5"
+  },
+  "diagnostics.camera_mode_current_surfacetexture": {
+    "from": "camera_mode_current_surfacetexture"
+  },
+  "diagnostics.camera_mode_hint": {
+    "from": "camera_mode_hint"
+  },
+  "diagnostics.camera_mode_option_camera2": {
+    "from": "camera_mode_option_camera2"
+  },
+  "diagnostics.camera_mode_option_default": {
+    "from": "camera_mode_option_default"
+  },
+  "diagnostics.camera_mode_option_dilink4": {
+    "from": "camera_mode_option_dilink4"
+  },
+  "diagnostics.camera_mode_option_dilink5": {
+    "from": "camera_mode_option_dilink5"
+  },
+  "diagnostics.camera_mode_option_surfacetexture": {
+    "from": "camera_mode_option_surfacetexture"
+  },
+  "diagnostics.camera_mode_save": {
+    "from": "camera_mode_save"
+  },
+  "diagnostics.camera_mode_subtitle": {
+    "from": "camera_mode_subtitle"
+  },
+  "diagnostics.camera_mode_title": {
+    "from": "camera_mode_title"
+  },
+  "diagnostics.camera_oem_dashcam_auto_resolved": {
+    "from": "camera_oem_dashcam_auto_resolved",
+    "args": [
+      "camera",
+      "pano"
+    ]
+  },
+  "diagnostics.camera_oem_dashcam_auto_unavailable": {
+    "from": "camera_oem_dashcam_auto_unavailable",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera_oem_dashcam_hint": {
+    "from": "camera_oem_dashcam_hint"
+  },
+  "diagnostics.camera_oem_dashcam_save": {
+    "from": "camera_oem_dashcam_save"
+  },
+  "diagnostics.camera_oem_option_0": {
+    "from": "camera_oem_option_0"
+  },
+  "diagnostics.camera_oem_option_1": {
+    "from": "camera_oem_option_1"
+  },
+  "diagnostics.camera_option_0": {
+    "from": "camera_option_0"
+  },
+  "diagnostics.camera_option_1": {
+    "from": "camera_option_1"
+  },
+  "diagnostics.camera_option_2": {
+    "from": "camera_option_2"
+  },
+  "diagnostics.camera_option_3": {
+    "from": "camera_option_3"
+  },
+  "diagnostics.camera_option_4": {
+    "from": "camera_option_4"
+  },
+  "diagnostics.camera_option_5": {
+    "from": "camera_option_5"
+  },
+  "diagnostics.camera_option_auto": {
+    "from": "camera_option_auto"
+  },
+  "diagnostics.camera_pair_dashcam_label": {
+    "from": "camera_pair_dashcam_label"
+  },
+  "diagnostics.camera_pair_hint": {
+    "from": "camera_pair_hint"
+  },
+  "diagnostics.camera_pair_pano_label": {
+    "from": "camera_pair_pano_label"
+  },
+  "diagnostics.camera_pair_swap": {
+    "from": "camera_pair_swap"
+  },
+  "diagnostics.camera_pair_title": {
+    "from": "camera_pair_title"
+  },
+  "diagnostics.camera_pair_value_auto": {
+    "from": "camera_pair_value_auto",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera_pair_value_manual": {
+    "from": "camera_pair_value_manual",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera_preview_unavailable": {
+    "from": "camera_preview_unavailable"
+  },
+  "diagnostics.camera_recording_engine_hint": {
+    "from": "camera_recording_engine_hint"
+  },
+  "diagnostics.camera_recording_engine_in_use_cpu": {
+    "from": "camera_recording_engine_in_use_cpu"
+  },
+  "diagnostics.camera_recording_engine_in_use_gpu": {
+    "from": "camera_recording_engine_in_use_gpu"
+  },
+  "diagnostics.camera_recording_engine_in_use_gpu_reason": {
+    "from": "camera_recording_engine_in_use_gpu_reason",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.camera_recording_engine_in_use_unknown": {
+    "from": "camera_recording_engine_in_use_unknown"
+  },
+  "diagnostics.camera_recording_engine_label": {
+    "from": "camera_recording_engine_label"
+  },
+  "diagnostics.camera_recording_engine_subtitle": {
+    "from": "camera_recording_engine_subtitle"
+  },
+  "diagnostics.camera_recording_engine_title": {
+    "from": "camera_recording_engine_title"
+  },
+  "diagnostics.camera_recording_engine_why_acc_off": {
+    "from": "camera_recording_engine_why_acc_off"
+  },
+  "diagnostics.camera_recording_engine_why_camera_mode": {
+    "from": "camera_recording_engine_why_camera_mode"
+  },
+  "diagnostics.camera_recording_engine_why_codec_rejected": {
+    "from": "camera_recording_engine_why_codec_rejected"
+  },
+  "diagnostics.camera_recording_engine_why_frames_unreadable": {
+    "from": "camera_recording_engine_why_frames_unreadable"
+  },
+  "diagnostics.camera_recording_engine_why_native_missing": {
+    "from": "camera_recording_engine_why_native_missing"
+  },
+  "diagnostics.camera_recording_engine_why_restart_pending": {
+    "from": "camera_recording_engine_why_restart_pending"
+  },
+  "diagnostics.camera_role_cabin": {
+    "from": "camera_role_cabin"
+  },
+  "diagnostics.camera_role_explainer_cabin": {
+    "from": "camera_role_explainer_cabin"
+  },
+  "diagnostics.camera_role_explainer_slice": {
+    "from": "camera_role_explainer_slice"
+  },
+  "diagnostics.camera_role_explainer_windshield": {
+    "from": "camera_role_explainer_windshield"
+  },
+  "diagnostics.camera_role_label": {
+    "from": "camera_role_label"
+  },
+  "diagnostics.camera_role_pano_front": {
+    "from": "camera_role_pano_front"
+  },
+  "diagnostics.camera_role_pano_left": {
+    "from": "camera_role_pano_left"
+  },
+  "diagnostics.camera_role_pano_rear": {
+    "from": "camera_role_pano_rear"
+  },
+  "diagnostics.camera_role_pano_right": {
+    "from": "camera_role_pano_right"
+  },
+  "diagnostics.camera_role_windshield": {
+    "from": "camera_role_windshield"
+  },
+  "diagnostics.camera_section_slice_calibration": {
+    "from": "camera_section_slice_calibration"
+  },
+  "diagnostics.camera_selection_hint": {
+    "from": "camera_selection_hint"
+  },
+  "diagnostics.camera_value_camera_n": {
+    "from": "diagnostics_camera_value_camera_n",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera_value_camera_n_manual": {
+    "from": "diagnostics_camera_value_camera_n_manual",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.camera_value_offline": {
+    "from": "diagnostics_camera_value_offline"
+  },
+  "diagnostics.camera_value_probing": {
+    "from": "diagnostics_camera_value_probing"
+  },
+  "diagnostics.cd_camera": {
+    "from": "cd_camera"
+  },
+  "diagnostics.cd_camera_pair_swap": {
+    "from": "cd_camera_pair_swap"
+  },
+  "diagnostics.dialog_disable": {
+    "from": "dialog_disable"
+  },
+  "diagnostics.dialog_keep_disabled": {
+    "from": "dialog_keep_disabled"
+  },
+  "diagnostics.dialog_keep_enabled": {
+    "from": "dialog_keep_enabled"
+  },
+  "diagnostics.dialog_reset_soh_message": {
+    "from": "dialog_reset_soh_message"
+  },
+  "diagnostics.dialog_reset_soh_title": {
+    "from": "dialog_reset_soh_title"
+  },
+  "diagnostics.dialog_traffic_cannot_check_message": {
+    "from": "dialog_traffic_cannot_check_message"
+  },
+  "diagnostics.dialog_traffic_cannot_check_title": {
+    "from": "dialog_traffic_cannot_check_title"
+  },
+  "diagnostics.dialog_traffic_disable_message": {
+    "from": "dialog_traffic_disable_message"
+  },
+  "diagnostics.dialog_traffic_disable_title": {
+    "from": "dialog_traffic_disable_title"
+  },
+  "diagnostics.dialog_traffic_enable_message": {
+    "from": "dialog_traffic_enable_message"
+  },
+  "diagnostics.dialog_traffic_enable_title": {
+    "from": "dialog_traffic_enable_title"
+  },
+  "diagnostics.dialog_traffic_reboot_message": {
+    "from": "dialog_traffic_reboot_message"
+  },
+  "diagnostics.dialog_traffic_status_disabled": {
+    "from": "dialog_traffic_status_disabled"
+  },
+  "diagnostics.dialog_traffic_status_enabled": {
+    "from": "dialog_traffic_status_enabled"
+  },
+  "diagnostics.health_battery": {
+    "from": "diagnostics_health_battery"
+  },
+  "diagnostics.health_camera": {
+    "from": "diagnostics_health_camera"
+  },
+  "diagnostics.health_network": {
+    "from": "diagnostics_health_network"
+  },
+  "diagnostics.health_section": {
+    "from": "diagnostics_health_section"
+  },
+  "diagnostics.health_storage": {
+    "from": "diagnostics_health_storage"
+  },
+  "diagnostics.hero_subtitle": {
+    "from": "diagnostics_hero_subtitle"
+  },
+  "diagnostics.metric_pending": {
+    "from": "diagnostics_metric_pending"
+  },
+  "diagnostics.module_faults_summary": {
+    "from": "diagnostics_module_faults_summary"
+  },
+  "diagnostics.network_ethernet": {
+    "from": "diagnostics_network_ethernet"
+  },
+  "diagnostics.network_mobile": {
+    "from": "diagnostics_network_mobile"
+  },
+  "diagnostics.network_offline": {
+    "from": "diagnostics_network_offline"
+  },
+  "diagnostics.network_tunnel_label": {
+    "from": "diagnostics_network_tunnel_label",
+    "args": [
+      "state"
+    ]
+  },
+  "diagnostics.scratch_root_confirm_disable": {
+    "from": "scratch_root_confirm_disable"
+  },
+  "diagnostics.scratch_root_confirm_enable": {
+    "from": "scratch_root_confirm_enable"
+  },
+  "diagnostics.scratch_root_confirm_title": {
+    "from": "scratch_root_confirm_title"
+  },
+  "diagnostics.scratch_root_current_folder": {
+    "from": "scratch_root_current_folder",
+    "args": [
+      "folder"
+    ]
+  },
+  "diagnostics.scratch_root_dialog_intro": {
+    "from": "scratch_root_dialog_intro"
+  },
+  "diagnostics.scratch_root_dialog_title": {
+    "from": "scratch_root_dialog_title"
+  },
+  "diagnostics.scratch_root_failed": {
+    "from": "scratch_root_failed",
+    "args": [
+      "reason"
+    ]
+  },
+  "diagnostics.scratch_root_paths": {
+    "from": "scratch_root_paths",
+    "args": [
+      "standard",
+      "alternate"
+    ]
+  },
+  "diagnostics.scratch_root_restart": {
+    "from": "scratch_root_restart"
+  },
+  "diagnostics.scratch_root_switch_label": {
+    "from": "scratch_root_switch_label"
+  },
+  "diagnostics.scratch_root_switch_summary": {
+    "from": "scratch_root_switch_summary"
+  },
+  "diagnostics.scratch_root_working": {
+    "from": "scratch_root_working"
+  },
+  "diagnostics.section_adb_console": {
+    "from": "diagnostics_section_adb_console"
+  },
+  "diagnostics.section_battery": {
+    "from": "diagnostics_section_battery"
+  },
+  "diagnostics.section_camera_probe": {
+    "from": "diagnostics_section_camera_probe"
+  },
+  "diagnostics.section_daemon_storage": {
+    "from": "diagnostics_section_daemon_storage"
+  },
+  "diagnostics.section_module_faults": {
+    "from": "diagnostics_section_module_faults"
+  },
+  "diagnostics.section_traffic": {
+    "from": "diagnostics_section_traffic"
+  },
+  "diagnostics.soh_dialog_calibration_anchor_label": {
+    "from": "soh_dialog_calibration_anchor_label"
+  },
+  "diagnostics.soh_dialog_calibration_format": {
+    "from": "soh_dialog_calibration_format",
+    "args": [
+      "value",
+      "date"
+    ]
+  },
+  "diagnostics.soh_dialog_capacity_not_detected": {
+    "from": "soh_dialog_capacity_not_detected"
+  },
+  "diagnostics.soh_dialog_display_source_calibration": {
+    "from": "soh_dialog_display_source_calibration"
+  },
+  "diagnostics.soh_dialog_display_source_frame_anchor": {
+    "from": "soh_dialog_display_source_frame_anchor"
+  },
+  "diagnostics.soh_dialog_display_source_live": {
+    "from": "soh_dialog_display_source_live"
+  },
+  "diagnostics.soh_dialog_display_source_oem": {
+    "from": "soh_dialog_display_source_oem"
+  },
+  "diagnostics.soh_dialog_estimated_capacity_label": {
+    "from": "soh_dialog_estimated_capacity_label"
+  },
+  "diagnostics.soh_dialog_frame_anchor_format": {
+    "from": "soh_dialog_frame_anchor_format",
+    "args": [
+      "peak",
+      "samples",
+      "required"
+    ]
+  },
+  "diagnostics.soh_dialog_frame_anchor_label": {
+    "from": "soh_dialog_frame_anchor_label"
+  },
+  "diagnostics.soh_dialog_frame_anchor_pending_format": {
+    "from": "soh_dialog_frame_anchor_pending_format",
+    "args": [
+      "peak",
+      "samples",
+      "required"
+    ]
+  },
+  "diagnostics.soh_dialog_frame_mismatch_format": {
+    "from": "soh_dialog_frame_mismatch_format",
+    "args": [
+      "peak",
+      "nominal"
+    ]
+  },
+  "diagnostics.soh_dialog_frame_mismatch_title": {
+    "from": "soh_dialog_frame_mismatch_title"
+  },
+  "diagnostics.soh_dialog_method_estimated": {
+    "from": "soh_dialog_method_estimated"
+  },
+  "diagnostics.soh_dialog_method_vehicle": {
+    "from": "soh_dialog_method_vehicle"
+  },
+  "diagnostics.soh_dialog_model_label": {
+    "from": "soh_dialog_model_label"
+  },
+  "diagnostics.soh_dialog_model_not_selected": {
+    "from": "soh_dialog_model_not_selected"
+  },
+  "diagnostics.soh_dialog_pack_capacity_label": {
+    "from": "soh_dialog_pack_capacity_label"
+  },
+  "diagnostics.soh_dialog_samples_calibration": {
+    "from": "soh_dialog_samples_calibration",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.soh_dialog_source_auto": {
+    "from": "soh_dialog_source_auto"
+  },
+  "diagnostics.soh_dialog_source_user": {
+    "from": "soh_dialog_source_user"
+  },
+  "diagnostics.soh_dialog_use_observed_value": {
+    "from": "soh_dialog_use_observed_value"
+  },
+  "diagnostics.soh_dialog_use_observed_value_pending": {
+    "from": "soh_dialog_use_observed_value_pending"
+  },
+  "diagnostics.soh_estimation_active": {
+    "from": "soh_estimation_active"
+  },
+  "diagnostics.soh_no_estimate_yet": {
+    "from": "soh_no_estimate_yet"
+  },
+  "diagnostics.storage_free_line": {
+    "from": "diagnostics_storage_free_line",
+    "args": [
+      "size"
+    ]
+  },
+  "diagnostics.storage_used_line": {
+    "from": "diagnostics_storage_used_line",
+    "args": [
+      "clips",
+      "size"
+    ]
+  },
+  "diagnostics.toast_camera_settings_restart_failed": {
+    "from": "toast_camera_settings_restart_failed"
+  },
+  "diagnostics.toast_camera_settings_saved_restarting": {
+    "from": "toast_camera_settings_saved_restarting"
+  },
+  "diagnostics.toast_failed_with_message_x": {
+    "from": "toast_failed_with_message_x",
+    "args": [
+      "error"
+    ]
+  },
+  "diagnostics.toast_soh_observed_value_failed": {
+    "from": "toast_soh_observed_value_failed",
+    "args": [
+      "failure"
+    ]
+  },
+  "diagnostics.toast_soh_observed_value_saved": {
+    "from": "toast_soh_observed_value_saved",
+    "args": [
+      "n"
+    ]
+  },
+  "diagnostics.toast_soh_reset_failed_daemon_unreachable": {
+    "from": "toast_soh_reset_failed_daemon_unreachable"
+  },
+  "diagnostics.toast_soh_reset_failed_with_message": {
+    "from": "toast_soh_reset_failed_with_message",
+    "args": [
+      "reason"
+    ]
+  },
+  "diagnostics.toast_soh_reset_slow_reply": {
+    "from": "toast_soh_reset_slow_reply"
+  },
+  "diagnostics.toast_soh_reset_success": {
+    "from": "toast_soh_reset_success"
+  },
+  "diagnostics.toast_traffic_monitor_disabling": {
+    "from": "toast_traffic_monitor_disabling"
+  },
+  "diagnostics.toast_traffic_monitor_enabling": {
+    "from": "toast_traffic_monitor_enabling"
+  },
+  "diagnostics.toast_traffic_monitor_persist_failed": {
+    "from": "toast_traffic_monitor_persist_failed"
+  },
+  "diagnostics.toast_traffic_monitor_state_unknown": {
+    "from": "toast_traffic_monitor_state_unknown"
+  },
+  "diagnostics.toast_traffic_monitor_still_disabled": {
+    "from": "toast_traffic_monitor_still_disabled"
+  },
+  "diagnostics.toast_traffic_monitor_still_enabled": {
+    "from": "toast_traffic_monitor_still_enabled"
+  },
+  "diagnostics.tools_section": {
+    "from": "diagnostics_tools_section"
+  },
+  "diagnostics.traffic_monitor_loading": {
+    "from": "traffic_monitor_loading"
+  },
+  "diagnostics.tunnel_state_connecting": {
+    "from": "diagnostics_tunnel_state_connecting"
+  },
+  "diagnostics.tunnel_state_offline": {
+    "from": "diagnostics_tunnel_state_offline"
+  },
+  "diagnostics.tunnel_state_online": {
+    "from": "diagnostics_tunnel_state_online"
+  },
+  "diagnostics.vehicle_setup_apply": {
+    "from": "vehicle_setup_apply"
+  },
+  "diagnostics.vehicle_setup_apply_subtitle": {
+    "from": "vehicle_setup_apply_subtitle"
+  },
+  "diagnostics.vehicle_setup_apply_title": {
+    "from": "vehicle_setup_apply_title"
+  },
+  "diagnostics.vehicle_setup_back": {
+    "from": "vehicle_setup_back"
+  },
+  "diagnostics.vehicle_setup_camera_choice_title": {
+    "from": "vehicle_setup_camera_choice_title"
+  },
+  "diagnostics.vehicle_setup_change": {
+    "from": "vehicle_setup_change"
+  },
+  "diagnostics.vehicle_setup_checking": {
+    "from": "vehicle_setup_checking"
+  },
+  "diagnostics.vehicle_setup_configured": {
+    "from": "vehicle_setup_configured",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_continue": {
+    "from": "vehicle_setup_continue"
+  },
+  "diagnostics.vehicle_setup_copied": {
+    "from": "vehicle_setup_copied"
+  },
+  "diagnostics.vehicle_setup_copy": {
+    "from": "vehicle_setup_copy"
+  },
+  "diagnostics.vehicle_setup_details_title": {
+    "from": "vehicle_setup_details_title"
+  },
+  "diagnostics.vehicle_setup_detected": {
+    "from": "vehicle_setup_detected",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_detected_badge": {
+    "from": "vehicle_setup_detected_badge"
+  },
+  "diagnostics.vehicle_setup_differs": {
+    "from": "vehicle_setup_differs",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_discard": {
+    "from": "vehicle_setup_discard"
+  },
+  "diagnostics.vehicle_setup_done": {
+    "from": "vehicle_setup_done"
+  },
+  "diagnostics.vehicle_setup_done_subtitle": {
+    "from": "vehicle_setup_done_subtitle"
+  },
+  "diagnostics.vehicle_setup_done_title": {
+    "from": "vehicle_setup_done_title"
+  },
+  "diagnostics.vehicle_setup_fail_camera_save": {
+    "from": "vehicle_setup_fail_camera_save"
+  },
+  "diagnostics.vehicle_setup_fail_camera_switch": {
+    "from": "vehicle_setup_fail_camera_switch"
+  },
+  "diagnostics.vehicle_setup_fail_model": {
+    "from": "vehicle_setup_fail_model"
+  },
+  "diagnostics.vehicle_setup_fail_model_reason": {
+    "from": "vehicle_setup_fail_model_reason",
+    "args": [
+      "error"
+    ]
+  },
+  "diagnostics.vehicle_setup_fail_restart": {
+    "from": "vehicle_setup_fail_restart"
+  },
+  "diagnostics.vehicle_setup_fail_restart_unverifiable": {
+    "from": "vehicle_setup_fail_restart_unverifiable"
+  },
+  "diagnostics.vehicle_setup_fail_service": {
+    "from": "vehicle_setup_fail_service"
+  },
+  "diagnostics.vehicle_setup_fail_storage": {
+    "from": "vehicle_setup_fail_storage",
+    "args": [
+      "error"
+    ]
+  },
+  "diagnostics.vehicle_setup_fail_storage_check": {
+    "from": "vehicle_setup_fail_storage_check"
+  },
+  "diagnostics.vehicle_setup_fail_storage_kept": {
+    "from": "vehicle_setup_fail_storage_kept"
+  },
+  "diagnostics.vehicle_setup_match": {
+    "from": "vehicle_setup_match"
+  },
+  "diagnostics.vehicle_setup_mode_camera2": {
+    "from": "vehicle_setup_mode_camera2"
+  },
+  "diagnostics.vehicle_setup_mode_default": {
+    "from": "vehicle_setup_mode_default"
+  },
+  "diagnostics.vehicle_setup_mode_dilink4": {
+    "from": "vehicle_setup_mode_dilink4"
+  },
+  "diagnostics.vehicle_setup_mode_dilink5": {
+    "from": "vehicle_setup_mode_dilink5"
+  },
+  "diagnostics.vehicle_setup_next": {
+    "from": "vehicle_setup_next"
+  },
+  "diagnostics.vehicle_setup_no_model": {
+    "from": "vehicle_setup_no_model"
+  },
+  "diagnostics.vehicle_setup_not_listed": {
+    "from": "vehicle_setup_not_listed"
+  },
+  "diagnostics.vehicle_setup_not_listed_badge": {
+    "from": "vehicle_setup_not_listed_badge"
+  },
+  "diagnostics.vehicle_setup_pending_hint": {
+    "from": "vehicle_setup_pending_hint"
+  },
+  "diagnostics.vehicle_setup_pick_checking": {
+    "from": "vehicle_setup_pick_checking"
+  },
+  "diagnostics.vehicle_setup_pick_subtitle": {
+    "from": "vehicle_setup_pick_subtitle"
+  },
+  "diagnostics.vehicle_setup_pick_title": {
+    "from": "vehicle_setup_pick_title"
+  },
+  "diagnostics.vehicle_setup_platform_dilink100": {
+    "from": "vehicle_setup_platform_dilink100"
+  },
+  "diagnostics.vehicle_setup_platform_dilink5": {
+    "from": "vehicle_setup_platform_dilink5"
+  },
+  "diagnostics.vehicle_setup_platform_legacy": {
+    "from": "vehicle_setup_platform_legacy"
+  },
+  "diagnostics.vehicle_setup_platform_unknown": {
+    "from": "vehicle_setup_platform_unknown"
+  },
+  "diagnostics.vehicle_setup_resume_subtitle": {
+    "from": "vehicle_setup_resume_subtitle",
+    "args": [
+      "car",
+      "mode"
+    ]
+  },
+  "diagnostics.vehicle_setup_resume_title": {
+    "from": "vehicle_setup_resume_title"
+  },
+  "diagnostics.vehicle_setup_retry": {
+    "from": "vehicle_setup_retry"
+  },
+  "diagnostics.vehicle_setup_review_subtitle": {
+    "from": "vehicle_setup_review_subtitle"
+  },
+  "diagnostics.vehicle_setup_review_title": {
+    "from": "vehicle_setup_review_title"
+  },
+  "diagnostics.vehicle_setup_row_camera": {
+    "from": "vehicle_setup_row_camera",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_row_camera_chosen": {
+    "from": "vehicle_setup_row_camera_chosen"
+  },
+  "diagnostics.vehicle_setup_row_camera_current": {
+    "from": "vehicle_setup_row_camera_current"
+  },
+  "diagnostics.vehicle_setup_row_camera_default": {
+    "from": "vehicle_setup_row_camera_default"
+  },
+  "diagnostics.vehicle_setup_row_camera_detected": {
+    "from": "vehicle_setup_row_camera_detected"
+  },
+  "diagnostics.vehicle_setup_row_camera_model": {
+    "from": "vehicle_setup_row_camera_model"
+  },
+  "diagnostics.vehicle_setup_row_camera_restart": {
+    "from": "vehicle_setup_row_camera_restart"
+  },
+  "diagnostics.vehicle_setup_row_camera_unsupported": {
+    "from": "vehicle_setup_row_camera_unsupported"
+  },
+  "diagnostics.vehicle_setup_row_kwh": {
+    "from": "vehicle_setup_row_kwh",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_row_not_listed": {
+    "from": "vehicle_setup_row_not_listed"
+  },
+  "diagnostics.vehicle_setup_row_not_listed_kept": {
+    "from": "vehicle_setup_row_not_listed_kept",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_row_order": {
+    "from": "vehicle_setup_row_order"
+  },
+  "diagnostics.vehicle_setup_row_order_auto": {
+    "from": "vehicle_setup_row_order_auto"
+  },
+  "diagnostics.vehicle_setup_row_order_kept": {
+    "from": "vehicle_setup_row_order_kept",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_row_storage_check": {
+    "from": "vehicle_setup_row_storage_check"
+  },
+  "diagnostics.vehicle_setup_row_storage_repair": {
+    "from": "vehicle_setup_row_storage_repair"
+  },
+  "diagnostics.vehicle_setup_row_storage_split": {
+    "from": "vehicle_setup_row_storage_split"
+  },
+  "diagnostics.vehicle_setup_row_unchanged": {
+    "from": "vehicle_setup_row_unchanged"
+  },
+  "diagnostics.vehicle_setup_run": {
+    "from": "vehicle_setup_run"
+  },
+  "diagnostics.vehicle_setup_running": {
+    "from": "vehicle_setup_running",
+    "args": [
+      "mode",
+      "running"
+    ]
+  },
+  "diagnostics.vehicle_setup_service_offline": {
+    "from": "vehicle_setup_service_offline"
+  },
+  "diagnostics.vehicle_setup_shared_firmware": {
+    "from": "vehicle_setup_shared_firmware",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_shark_storage_hint": {
+    "from": "vehicle_setup_shark_storage_hint"
+  },
+  "diagnostics.vehicle_setup_start_service": {
+    "from": "vehicle_setup_start_service"
+  },
+  "diagnostics.vehicle_setup_step_camera": {
+    "from": "vehicle_setup_step_camera",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_step_model": {
+    "from": "vehicle_setup_step_model",
+    "args": [
+      "value"
+    ]
+  },
+  "diagnostics.vehicle_setup_step_service": {
+    "from": "vehicle_setup_step_service"
+  },
+  "diagnostics.vehicle_setup_step_storage": {
+    "from": "vehicle_setup_step_storage"
+  },
+  "diagnostics.vehicle_setup_step_storage_check": {
+    "from": "vehicle_setup_step_storage_check"
+  },
+  "diagnostics.vehicle_setup_step_verify": {
+    "from": "vehicle_setup_step_verify"
+  },
+  "diagnostics.vehicle_setup_storage_alternate": {
+    "from": "vehicle_setup_storage_alternate"
+  },
+  "diagnostics.vehicle_setup_storage_busy": {
+    "from": "vehicle_setup_storage_busy"
+  },
+  "diagnostics.vehicle_setup_storage_mismatch": {
+    "from": "vehicle_setup_storage_mismatch"
+  },
+  "diagnostics.vehicle_setup_storage_not_needed": {
+    "from": "vehicle_setup_storage_not_needed"
+  },
+  "diagnostics.vehicle_setup_storage_repair_skipped": {
+    "from": "vehicle_setup_storage_repair_skipped"
+  },
+  "diagnostics.vehicle_setup_storage_split": {
+    "from": "vehicle_setup_storage_split"
+  },
+  "diagnostics.vehicle_setup_storage_standard": {
+    "from": "vehicle_setup_storage_standard"
+  },
+  "diagnostics.vehicle_setup_storage_switched": {
+    "from": "vehicle_setup_storage_switched"
+  },
+  "diagnostics.vehicle_setup_title": {
+    "from": "vehicle_setup_title"
+  },
+  "diagnostics.vehicle_setup_unconfirmed": {
+    "from": "vehicle_setup_unconfirmed",
+    "args": [
+      "value"
+    ]
+  },
+  "integrations.abrp_desc": {
+    "from": "integrations_abrp_desc"
+  },
+  "integrations.byd_cloud_desc": {
+    "from": "integrations_byd_cloud_desc"
+  },
+  "integrations.configure_button": {
+    "from": "integrations_configure_button"
+  },
+  "integrations.hero_connected_count": {
+    "from": "integrations_hero_connected_count",
+    "args": [
+      "connected",
+      "total"
+    ]
+  },
+  "integrations.hero_subtitle": {
+    "from": "integrations_hero_subtitle"
+  },
+  "integrations.mqtt_desc": {
+    "from": "integrations_mqtt_desc"
+  },
+  "integrations.nav_page_abrp": {
+    "from": "nav_page_abrp"
+  },
+  "integrations.nav_page_assistant": {
+    "from": "nav_page_assistant"
+  },
+  "integrations.nav_page_byd_cloud": {
+    "from": "nav_page_byd_cloud"
+  },
+  "integrations.nav_page_mqtt": {
+    "from": "nav_page_mqtt"
+  },
+  "integrations.nav_page_notifications": {
+    "from": "nav_page_notifications"
+  },
+  "integrations.nav_page_remote_access": {
+    "from": "nav_page_remote_access"
+  },
+  "integrations.nav_page_safekeep": {
+    "from": "nav_page_safekeep"
+  },
+  "integrations.nav_page_telegram": {
+    "from": "nav_page_telegram"
+  },
+  "integrations.nav_page_video_player": {
+    "from": "nav_page_video_player"
+  },
+  "integrations.safekeep_desc": {
+    "from": "integrations_safekeep_desc"
+  },
+  "integrations.status_configured": {
+    "from": "integrations_status_configured"
+  },
+  "integrations.status_not_set_up": {
+    "from": "integrations_status_not_set_up"
+  },
+  "integrations.status_unknown": {
+    "from": "integrations_status_unknown"
+  },
+  "integrations.telegram_desc": {
+    "from": "integrations_telegram_desc"
+  },
+  "launcher.body": {
+    "from": "launcher_optin_body"
+  },
+  "launcher.done": {
+    "from": "launcher_optin_done"
+  },
+  "launcher.failed": {
+    "from": "launcher_optin_failed"
+  },
+  "launcher.later": {
+    "from": "launcher_optin_later"
+  },
+  "launcher.not_now": {
+    "from": "launcher_optin_not_now"
+  },
+  "launcher.note": {
+    "from": "launcher_optin_note"
+  },
+  "launcher.on_not_home": {
+    "from": "launcher_optin_on_not_home"
+  },
+  "launcher.point_car": {
+    "from": "launcher_optin_point_car"
+  },
+  "launcher.point_climate": {
+    "from": "launcher_optin_point_climate"
+  },
+  "launcher.point_data": {
+    "from": "launcher_optin_point_data"
+  },
+  "launcher.point_music": {
+    "from": "launcher_optin_point_music"
+  },
+  "launcher.title": {
+    "from": "launcher_optin_title"
+  },
+  "launcher.turn_on": {
+    "from": "launcher_optin_turn_on"
+  },
+  "launcher.working": {
+    "from": "launcher_optin_working"
+  },
+  "network.autostart_title": {
+    "from": "network_autostart_title"
+  },
+  "network.behaviour_section": {
+    "from": "network_behaviour_section"
+  },
+  "network.client_meta": {
+    "from": "network_client_meta_fmt",
+    "args": [
+      "ip",
+      "mac"
+    ]
+  },
+  "network.client_tunnel_desc": {
+    "from": "network_client_tunnel_desc_fmt",
+    "args": [
+      "tunnelPort",
+      "relayPort"
+    ]
+  },
+  "network.clients_section": {
+    "from": "network_clients_section"
+  },
+  "network.hotspot_title": {
+    "from": "network_hotspot_title"
+  },
+  "network.keepalive_title": {
+    "from": "network_keepalive_title"
+  },
+  "network.limit_hint": {
+    "from": "network_limit_hint"
+  },
+  "network.limit_section": {
+    "from": "network_limit_section"
+  },
+  "network.network_autostart_desc": {
+    "from": "network_autostart_desc"
+  },
+  "network.network_client_tunnel_title": {
+    "from": "network_client_tunnel_title"
+  },
+  "network.network_clients_empty": {
+    "from": "network_clients_empty"
+  },
+  "network.network_copied": {
+    "from": "network_copied"
+  },
+  "network.network_credentials_note": {
+    "from": "network_credentials_note"
+  },
+  "network.network_hide": {
+    "from": "network_hide"
+  },
+  "network.network_keepalive_desc": {
+    "from": "network_keepalive_desc"
+  },
+  "network.network_limit_desc": {
+    "from": "network_limit_desc"
+  },
+  "network.network_limit_invalid": {
+    "from": "network_limit_invalid"
+  },
+  "network.network_proxy_clients_desc": {
+    "from": "network_proxy_clients_desc"
+  },
+  "network.network_proxy_clients_title": {
+    "from": "network_proxy_clients_title"
+  },
+  "network.network_proxy_system_desc": {
+    "from": "network_proxy_system_desc"
+  },
+  "network.network_reset_usage": {
+    "from": "network_reset_usage"
+  },
+  "network.network_reveal": {
+    "from": "network_reveal"
+  },
+  "network.network_state_off": {
+    "from": "network_state_off"
+  },
+  "network.network_state_starting": {
+    "from": "network_state_starting"
+  },
+  "network.network_usage_reset": {
+    "from": "network_usage_reset"
+  },
+  "network.network_warn_body": {
+    "from": "network_warn_body"
+  },
+  "network.network_warn_continue": {
+    "from": "network_warn_continue"
+  },
+  "network.network_warn_title": {
+    "from": "network_warn_title"
+  },
+  "network.password_label": {
+    "from": "network_password_label"
+  },
+  "network.proxy_clients_desc_at": {
+    "from": "network_proxy_clients_desc_fmt",
+    "args": [
+      "gateway",
+      "port"
+    ]
+  },
+  "network.proxy_section": {
+    "from": "network_proxy_section"
+  },
+  "network.proxy_system_title": {
+    "from": "network_proxy_system_title"
+  },
+  "network.rx_label": {
+    "from": "network_rx_label"
+  },
+  "network.save": {
+    "from": "network_save"
+  },
+  "network.saved": {
+    "from": "network_saved"
+  },
+  "network.session_section": {
+    "from": "network_session_section"
+  },
+  "network.ssid_label": {
+    "from": "network_ssid_label"
+  },
+  "network.state_on": {
+    "from": "network_state_on"
+  },
+  "network.state_stopping": {
+    "from": "network_state_stopping"
+  },
+  "network.subtitle": {
+    "from": "network_subtitle"
+  },
+  "network.tx_label": {
+    "from": "network_tx_label"
+  },
+  "network.uptime_label": {
+    "from": "network_uptime_label"
+  },
+  "network.usage": {
+    "from": "network_usage_fmt",
+    "args": [
+      "used",
+      "limit"
+    ]
+  },
+  "network.usage_no_limit": {
+    "from": "network_usage_nolimit_fmt",
+    "args": [
+      "used"
+    ]
+  },
+  "network.value_placeholder": {
+    "from": "network_value_placeholder"
+  },
+  "network.warn_cancel": {
+    "from": "network_warn_cancel"
+  },
+  "onboarding.action_done": {
+    "from": "action_done"
+  },
+  "onboarding.action_remind_me_later": {
+    "from": "action_remind_me_later"
+  },
+  "onboarding.authorize_body": {
+    "from": "onboarding_authorize_body"
+  },
+  "onboarding.authorize_button": {
+    "from": "onboarding_authorize_button"
+  },
+  "onboarding.authorize_retry_body": {
+    "from": "onboarding_authorize_retry_body"
+  },
+  "onboarding.authorize_retry_button": {
+    "from": "onboarding_authorize_retry_button"
+  },
+  "onboarding.authorize_retry_title": {
+    "from": "onboarding_authorize_retry_title"
+  },
+  "onboarding.authorize_title": {
+    "from": "onboarding_authorize_title"
+  },
+  "onboarding.authorize_waiting_body": {
+    "from": "onboarding_authorize_waiting_body"
+  },
+  "onboarding.authorize_waiting_title": {
+    "from": "onboarding_authorize_waiting_title"
+  },
+  "onboarding.back": {
+    "from": "onboarding_back"
+  },
+  "onboarding.camera_applying_body": {
+    "from": "onboarding_camera_applying_body"
+  },
+  "onboarding.camera_applying_title": {
+    "from": "onboarding_camera_applying_title"
+  },
+  "onboarding.camera_dashcam_body": {
+    "from": "onboarding_camera_dashcam_body"
+  },
+  "onboarding.camera_dashcam_title": {
+    "from": "onboarding_camera_dashcam_title"
+  },
+  "onboarding.camera_intro_body": {
+    "from": "onboarding_camera_intro_body"
+  },
+  "onboarding.camera_intro_primary": {
+    "from": "onboarding_camera_intro_primary"
+  },
+  "onboarding.camera_intro_title": {
+    "from": "onboarding_camera_intro_title"
+  },
+  "onboarding.camera_opening_body": {
+    "from": "onboarding_camera_opening_body"
+  },
+  "onboarding.camera_opening_title": {
+    "from": "onboarding_camera_opening_title"
+  },
+  "onboarding.camera_pair_body": {
+    "from": "onboarding_camera_pair_body"
+  },
+  "onboarding.camera_pair_primary": {
+    "from": "onboarding_camera_pair_primary"
+  },
+  "onboarding.camera_pair_secondary": {
+    "from": "onboarding_camera_pair_secondary"
+  },
+  "onboarding.camera_pair_title": {
+    "from": "onboarding_camera_pair_title"
+  },
+  "onboarding.camera_pano_body": {
+    "from": "onboarding_camera_pano_body"
+  },
+  "onboarding.camera_pano_title": {
+    "from": "onboarding_camera_pano_title"
+  },
+  "onboarding.camera_pick_body": {
+    "from": "onboarding_camera_pick_body"
+  },
+  "onboarding.camera_pick_dash_body": {
+    "from": "onboarding_camera_pick_dash_body"
+  },
+  "onboarding.camera_pick_dash_title": {
+    "from": "onboarding_camera_pick_dash_title"
+  },
+  "onboarding.camera_pick_primary": {
+    "from": "onboarding_camera_pick_primary"
+  },
+  "onboarding.camera_pick_title": {
+    "from": "onboarding_camera_pick_title"
+  },
+  "onboarding.camera_save_primary": {
+    "from": "onboarding_camera_save_primary"
+  },
+  "onboarding.camera_step_label": {
+    "from": "onboarding_camera_step_label",
+    "args": [
+      "step",
+      "total"
+    ]
+  },
+  "onboarding.camera_verify_body": {
+    "from": "onboarding_camera_verify_body"
+  },
+  "onboarding.camera_verify_ok": {
+    "from": "onboarding_camera_verify_ok"
+  },
+  "onboarding.camera_verify_repick": {
+    "from": "onboarding_camera_verify_repick"
+  },
+  "onboarding.camera_verify_title": {
+    "from": "onboarding_camera_verify_title"
+  },
+  "onboarding.camera_windshield_body": {
+    "from": "onboarding_camera_windshield_body"
+  },
+  "onboarding.camera_windshield_primary": {
+    "from": "onboarding_camera_windshield_primary"
+  },
+  "onboarding.camera_windshield_skip": {
+    "from": "onboarding_camera_windshield_skip"
+  },
+  "onboarding.camera_windshield_title": {
+    "from": "onboarding_camera_windshield_title"
+  },
+  "onboarding.cd_step_completed": {
+    "from": "cd_step_completed"
+  },
+  "onboarding.dash_chips_body": {
+    "from": "onboarding_dash_chips_body"
+  },
+  "onboarding.dash_chips_body_land": {
+    "from": "onboarding_dash_chips_body_land"
+  },
+  "onboarding.dash_chips_title": {
+    "from": "onboarding_dash_chips_title"
+  },
+  "onboarding.dash_tiles_body": {
+    "from": "onboarding_dash_tiles_body"
+  },
+  "onboarding.dash_tiles_title": {
+    "from": "onboarding_dash_tiles_title"
+  },
+  "onboarding.dismiss": {
+    "from": "onboarding_dismiss"
+  },
+  "onboarding.done_body": {
+    "from": "onboarding_done_body"
+  },
+  "onboarding.done_primary": {
+    "from": "onboarding_done_primary"
+  },
+  "onboarding.done_secondary": {
+    "from": "onboarding_done_secondary"
+  },
+  "onboarding.done_short": {
+    "from": "onboarding_done_short"
+  },
+  "onboarding.done_title": {
+    "from": "onboarding_done_title"
+  },
+  "onboarding.exit": {
+    "from": "onboarding_exit"
+  },
+  "onboarding.expert_blindspot_body": {
+    "from": "onboarding_expert_blindspot_body"
+  },
+  "onboarding.expert_blindspot_title": {
+    "from": "onboarding_expert_blindspot_title"
+  },
+  "onboarding.expert_bydcloud_body": {
+    "from": "onboarding_expert_bydcloud_body"
+  },
+  "onboarding.expert_bydcloud_title": {
+    "from": "onboarding_expert_bydcloud_title"
+  },
+  "onboarding.expert_camprobe_body": {
+    "from": "onboarding_expert_camprobe_body"
+  },
+  "onboarding.expert_camprobe_title": {
+    "from": "onboarding_expert_camprobe_title"
+  },
+  "onboarding.expert_chapter_label": {
+    "from": "onboarding_expert_chapter_label",
+    "args": [
+      "chapter",
+      "total"
+    ]
+  },
+  "onboarding.expert_daemons_body": {
+    "from": "onboarding_expert_daemons_body"
+  },
+  "onboarding.expert_daemons_title": {
+    "from": "onboarding_expert_daemons_title"
+  },
+  "onboarding.expert_done_body": {
+    "from": "onboarding_expert_done_body"
+  },
+  "onboarding.expert_done_title": {
+    "from": "onboarding_expert_done_title"
+  },
+  "onboarding.expert_finish": {
+    "from": "onboarding_expert_finish"
+  },
+  "onboarding.expert_integrations_body": {
+    "from": "onboarding_expert_integrations_body"
+  },
+  "onboarding.expert_integrations_title": {
+    "from": "onboarding_expert_integrations_title"
+  },
+  "onboarding.expert_live_body": {
+    "from": "onboarding_expert_live_body"
+  },
+  "onboarding.expert_live_title": {
+    "from": "onboarding_expert_live_title"
+  },
+  "onboarding.expert_maps_body": {
+    "from": "onboarding_expert_maps_body"
+  },
+  "onboarding.expert_maps_title": {
+    "from": "onboarding_expert_maps_title"
+  },
+  "onboarding.expert_menu_body": {
+    "from": "onboarding_expert_menu_body"
+  },
+  "onboarding.expert_menu_start": {
+    "from": "onboarding_expert_menu_start"
+  },
+  "onboarding.expert_menu_title": {
+    "from": "onboarding_expert_menu_title"
+  },
+  "onboarding.expert_recordings_body": {
+    "from": "onboarding_expert_recordings_body"
+  },
+  "onboarding.expert_recordings_timeline_body": {
+    "from": "onboarding_expert_recordings_timeline_body"
+  },
+  "onboarding.expert_recordings_title": {
+    "from": "onboarding_expert_recordings_title"
+  },
+  "onboarding.expert_reset_body": {
+    "from": "onboarding_expert_reset_body"
+  },
+  "onboarding.expert_reset_title": {
+    "from": "onboarding_expert_reset_title"
+  },
+  "onboarding.expert_roadsense_body": {
+    "from": "onboarding_expert_roadsense_body"
+  },
+  "onboarding.expert_roadsense_title": {
+    "from": "onboarding_expert_roadsense_title"
+  },
+  "onboarding.expert_security_body": {
+    "from": "onboarding_expert_security_body"
+  },
+  "onboarding.expert_security_title": {
+    "from": "onboarding_expert_security_title"
+  },
+  "onboarding.expert_surveillance_body": {
+    "from": "onboarding_expert_surveillance_body"
+  },
+  "onboarding.expert_surveillance_title": {
+    "from": "onboarding_expert_surveillance_title"
+  },
+  "onboarding.expert_traffic_body": {
+    "from": "onboarding_expert_traffic_body"
+  },
+  "onboarding.expert_traffic_title": {
+    "from": "onboarding_expert_traffic_title"
+  },
+  "onboarding.expert_trips_body": {
+    "from": "onboarding_expert_trips_body"
+  },
+  "onboarding.expert_trips_title": {
+    "from": "onboarding_expert_trips_title"
+  },
+  "onboarding.expert_vehicle_body": {
+    "from": "onboarding_expert_vehicle_body"
+  },
+  "onboarding.expert_vehicle_title": {
+    "from": "onboarding_expert_vehicle_title"
+  },
+  "onboarding.help_cd": {
+    "from": "onboarding_help_cd"
+  },
+  "onboarding.later": {
+    "from": "onboarding_later"
+  },
+  "onboarding.mode_body": {
+    "from": "onboarding_mode_body"
+  },
+  "onboarding.mode_on_off_button": {
+    "from": "onboarding_mode_on_off_button"
+  },
+  "onboarding.mode_on_only_button": {
+    "from": "onboarding_mode_on_only_button"
+  },
+  "onboarding.mode_title": {
+    "from": "onboarding_mode_title"
+  },
+  "onboarding.next": {
+    "from": "onboarding_next"
+  },
+  "onboarding.reset_toast": {
+    "from": "onboarding_reset_toast"
+  },
+  "onboarding.skip": {
+    "from": "onboarding_skip"
+  },
+  "onboarding.vehicle_body": {
+    "from": "onboarding_vehicle_body"
+  },
+  "onboarding.vehicle_primary": {
+    "from": "onboarding_vehicle_primary"
+  },
+  "onboarding.vehicle_title": {
+    "from": "onboarding_vehicle_title"
+  },
+  "pin_lock.backspace_cd": {
+    "from": "pin_lock_backspace_cd"
+  },
+  "pin_lock.dot_a11y": {
+    "from": "pin_lock_dot_a11y",
+    "args": [
+      "count"
+    ]
+  },
+  "pin_lock.lockout_minutes": {
+    "from": "pin_lock_lockout_minutes",
+    "args": [
+      "minutes",
+      "seconds"
+    ]
+  },
+  "pin_lock.lockout_seconds": {
+    "from": "pin_lock_lockout_seconds",
+    "args": [
+      "n"
+    ]
+  },
+  "pin_lock.recovery_hint_prefix": {
+    "from": "pin_lock_recovery_hint_prefix",
+    "args": [
+      "recoveryCommand"
+    ]
+  },
+  "pin_lock.subtitle_default": {
+    "from": "pin_lock_subtitle_default"
+  },
+  "pin_lock.subtitle_locked_out_countdown": {
+    "from": "pin_lock_subtitle_locked_out_countdown",
+    "args": [
+      "time"
+    ]
+  },
+  "pin_lock.subtitle_wrong": {
+    "from": "pin_lock_subtitle_wrong"
+  },
+  "pin_lock.title": {
+    "from": "pin_lock_title"
+  },
+  "pin_lock.title_unlocked": {
+    "from": "pin_lock_title_unlocked"
+  },
+  "player.buffering": {
+    "from": "video_player_buffering"
+  },
+  "player.error_body": {
+    "from": "video_player_error_body"
+  },
+  "player.error_decoder_hint": {
+    "from": "video_player_error_decoder_hint"
+  },
+  "player.error_title": {
+    "from": "video_player_error_title"
+  },
+  "player.legend_animal": {
+    "from": "video_player_legend_animal",
+    "args": [
+      "count"
+    ]
+  },
+  "player.legend_bike": {
+    "from": "video_player_legend_bike",
+    "args": [
+      "count"
+    ]
+  },
+  "player.legend_car": {
+    "from": "video_player_legend_car",
+    "args": [
+      "count"
+    ]
+  },
+  "player.legend_motion": {
+    "from": "video_player_legend_motion",
+    "args": [
+      "count"
+    ]
+  },
+  "player.legend_person": {
+    "from": "video_player_legend_person",
+    "args": [
+      "count"
+    ]
+  },
+  "player.maximize": {
+    "from": "cd_player_maximize"
+  },
+  "player.minimize": {
+    "from": "cd_player_minimize"
+  },
+  "player.mute_audio": {
+    "from": "cd_player_mute_audio"
+  },
+  "player.next": {
+    "from": "cd_player_next"
+  },
+  "player.no_events": {
+    "from": "video_player_no_events"
+  },
+  "player.pause": {
+    "from": "cd_pause"
+  },
+  "player.play": {
+    "from": "cd_play"
+  },
+  "player.prev": {
+    "from": "cd_player_prev"
+  },
+  "player.quadrant_all": {
+    "from": "cd_player_quadrant_all"
+  },
+  "player.quadrant_front": {
+    "from": "cd_player_quadrant_front"
+  },
+  "player.quadrant_left": {
+    "from": "cd_player_quadrant_left"
+  },
+  "player.quadrant_rear": {
+    "from": "cd_player_quadrant_rear"
+  },
+  "player.quadrant_right": {
+    "from": "cd_player_quadrant_right"
+  },
+  "player.retry": {
+    "from": "video_player_retry"
+  },
+  "player.unmute": {
+    "from": "cd_player_unmute"
+  },
+  "player.video_player_next": {
+    "from": "video_player_next"
+  },
+  "projection.aaos_map_area_button": {
+    "from": "aaos_map_area_button"
+  },
+  "projection.aaos_map_area_center": {
+    "from": "aaos_map_area_center"
+  },
+  "projection.aaos_map_area_change": {
+    "from": "aaos_map_area_change"
+  },
+  "projection.aaos_map_area_checked": {
+    "from": "aaos_map_area_checked"
+  },
+  "projection.aaos_map_area_choose": {
+    "from": "aaos_map_area_choose",
+    "args": [
+      "full",
+      "small",
+      "area"
+    ]
+  },
+  "projection.aaos_map_area_confirm": {
+    "from": "aaos_map_area_confirm"
+  },
+  "projection.aaos_map_area_edges": {
+    "from": "aaos_map_area_edges"
+  },
+  "projection.aaos_map_area_full": {
+    "from": "aaos_map_area_full"
+  },
+  "projection.aaos_map_area_gauges": {
+    "from": "aaos_map_area_gauges"
+  },
+  "projection.aaos_map_area_label": {
+    "from": "aaos_map_area_label"
+  },
+  "projection.aaos_map_area_manual_confirm": {
+    "from": "aaos_map_area_manual_confirm"
+  },
+  "projection.aaos_map_area_manual_message": {
+    "from": "aaos_map_area_manual_message"
+  },
+  "projection.aaos_map_area_manual_title": {
+    "from": "aaos_map_area_manual_title"
+  },
+  "projection.aaos_map_area_map_required": {
+    "from": "aaos_map_area_map_required"
+  },
+  "projection.aaos_map_area_park": {
+    "from": "aaos_map_area_park"
+  },
+  "projection.aaos_map_area_permission": {
+    "from": "aaos_map_area_permission"
+  },
+  "projection.aaos_map_area_result": {
+    "from": "aaos_map_area_result"
+  },
+  "projection.aaos_map_area_right": {
+    "from": "aaos_map_area_right"
+  },
+  "projection.aaos_map_area_small": {
+    "from": "aaos_map_area_small"
+  },
+  "projection.aaos_map_area_unavailable": {
+    "from": "aaos_map_area_unavailable"
+  },
+  "projection.aaos_map_area_unchecked": {
+    "from": "aaos_map_area_unchecked"
+  },
+  "projection.aaos_map_area_unconfirmed": {
+    "from": "aaos_map_area_unconfirmed"
+  },
+  "projection.aaos_map_cast_active": {
+    "from": "aaos_map_cast_active"
+  },
+  "projection.aaos_map_cast_idle": {
+    "from": "aaos_map_cast_idle"
+  },
+  "projection.actions_resize_hint": {
+    "from": "projection_actions_resize_hint"
+  },
+  "projection.actions_tools": {
+    "from": "projection_actions_tools"
+  },
+  "projection.actions_tools_hint": {
+    "from": "projection_actions_tools_hint"
+  },
+  "projection.actions_window_saved": {
+    "from": "projection_actions_window_saved"
+  },
+  "projection.adas_hide_desc": {
+    "from": "projection_adas_hide_desc"
+  },
+  "projection.adas_hide_title": {
+    "from": "projection_adas_hide_title"
+  },
+  "projection.adjust_bounds": {
+    "from": "projection_adjust_bounds"
+  },
+  "projection.advanced_desc": {
+    "from": "projection_advanced_desc"
+  },
+  "projection.advanced_title": {
+    "from": "projection_advanced_title"
+  },
+  "projection.all_apps": {
+    "from": "projection_all_apps"
+  },
+  "projection.app_actions": {
+    "from": "projection_app_actions"
+  },
+  "projection.app_density": {
+    "from": "projection_app_density"
+  },
+  "projection.app_guidance": {
+    "from": "projection_app_guidance"
+  },
+  "projection.app_keyboard": {
+    "from": "projection_app_keyboard"
+  },
+  "projection.app_live_description": {
+    "from": "projection_app_live_description",
+    "args": [
+      "app"
+    ]
+  },
+  "projection.app_more_tools": {
+    "from": "projection_app_more_tools"
+  },
+  "projection.app_uninstalled": {
+    "from": "projection_app_uninstalled"
+  },
+  "projection.apps_empty": {
+    "from": "projection_apps_empty"
+  },
+  "projection.autostart_conflict_body": {
+    "from": "projection_autostart_conflict_body"
+  },
+  "projection.autostart_conflict_confirm": {
+    "from": "projection_autostart_conflict_confirm"
+  },
+  "projection.autostart_conflict_title": {
+    "from": "projection_autostart_conflict_title"
+  },
+  "projection.autostart_desc": {
+    "from": "projection_autostart_desc"
+  },
+  "projection.autostart_need_app": {
+    "from": "projection_autostart_need_app"
+  },
+  "projection.autostart_title": {
+    "from": "projection_autostart_title"
+  },
+  "projection.bounds_hint_idle": {
+    "from": "projection_bounds_hint_idle"
+  },
+  "projection.cast": {
+    "from": "projection_cast"
+  },
+  "projection.cast_failed": {
+    "from": "projection_cast_failed"
+  },
+  "projection.cluster_back": {
+    "from": "projection_cluster_back"
+  },
+  "projection.cluster_control_unavailable": {
+    "from": "projection_cluster_control_unavailable"
+  },
+  "projection.cluster_home": {
+    "from": "projection_cluster_home"
+  },
+  "projection.cluster_label": {
+    "from": "projection_cluster_label"
+  },
+  "projection.cluster_layouts_active": {
+    "from": "cluster_layouts_active",
+    "args": [
+      "name"
+    ]
+  },
+  "projection.cluster_layouts_app_label": {
+    "from": "cluster_layouts_app_label"
+  },
+  "projection.cluster_layouts_app_unavailable": {
+    "from": "cluster_layouts_app_unavailable"
+  },
+  "projection.cluster_layouts_assign_apps": {
+    "from": "cluster_layouts_assign_apps"
+  },
+  "projection.cluster_layouts_busy": {
+    "from": "cluster_layouts_busy",
+    "args": [
+      "state"
+    ]
+  },
+  "projection.cluster_layouts_choose_app": {
+    "from": "cluster_layouts_choose_app"
+  },
+  "projection.cluster_layouts_delete": {
+    "from": "cluster_layouts_delete"
+  },
+  "projection.cluster_layouts_delete_confirm": {
+    "from": "cluster_layouts_delete_confirm",
+    "args": [
+      "name"
+    ]
+  },
+  "projection.cluster_layouts_di5_unavailable": {
+    "from": "cluster_layouts_di5_unavailable"
+  },
+  "projection.cluster_layouts_dpi": {
+    "from": "cluster_layouts_dpi"
+  },
+  "projection.cluster_layouts_dpi_help": {
+    "from": "cluster_layouts_dpi_help"
+  },
+  "projection.cluster_layouts_dpi_range": {
+    "from": "cluster_layouts_dpi_range"
+  },
+  "projection.cluster_layouts_edit": {
+    "from": "cluster_layouts_edit"
+  },
+  "projection.cluster_layouts_editor_intro": {
+    "from": "cluster_layouts_editor_intro"
+  },
+  "projection.cluster_layouts_empty": {
+    "from": "cluster_layouts_empty"
+  },
+  "projection.cluster_layouts_empty_title": {
+    "from": "cluster_layouts_empty_title"
+  },
+  "projection.cluster_layouts_failed": {
+    "from": "cluster_layouts_failed"
+  },
+  "projection.cluster_layouts_idle": {
+    "from": "cluster_layouts_idle"
+  },
+  "projection.cluster_layouts_intro": {
+    "from": "cluster_layouts_intro"
+  },
+  "projection.cluster_layouts_main_two": {
+    "from": "cluster_layouts_main_two"
+  },
+  "projection.cluster_layouts_missing_app": {
+    "from": "cluster_layouts_missing_app",
+    "args": [
+      "app"
+    ]
+  },
+  "projection.cluster_layouts_name": {
+    "from": "cluster_layouts_name"
+  },
+  "projection.cluster_layouts_name_required": {
+    "from": "cluster_layouts_name_required"
+  },
+  "projection.cluster_layouts_new": {
+    "from": "cluster_layouts_new"
+  },
+  "projection.cluster_layouts_no_apps": {
+    "from": "cluster_layouts_no_apps"
+  },
+  "projection.cluster_layouts_pane_app": {
+    "from": "cluster_layouts_pane_app",
+    "args": [
+      "n",
+      "app"
+    ]
+  },
+  "projection.cluster_layouts_preview_description": {
+    "from": "cluster_layouts_preview_description",
+    "args": [
+      "panes"
+    ]
+  },
+  "projection.cluster_layouts_preview_pane": {
+    "from": "cluster_layouts_preview_pane",
+    "args": [
+      "n",
+      "app"
+    ]
+  },
+  "projection.cluster_layouts_preview_title": {
+    "from": "cluster_layouts_preview_title"
+  },
+  "projection.cluster_layouts_ready": {
+    "from": "cluster_layouts_ready"
+  },
+  "projection.cluster_layouts_reason_app_not_shown": {
+    "from": "cluster_layouts_reason_app_not_shown"
+  },
+  "projection.cluster_layouts_reason_app_not_started": {
+    "from": "cluster_layouts_reason_app_not_started"
+  },
+  "projection.cluster_layouts_reason_cancelled": {
+    "from": "cluster_layouts_reason_cancelled"
+  },
+  "projection.cluster_layouts_reason_car_off": {
+    "from": "cluster_layouts_reason_car_off"
+  },
+  "projection.cluster_layouts_reason_display_not_ready": {
+    "from": "cluster_layouts_reason_display_not_ready"
+  },
+  "projection.cluster_layouts_reason_invalid_preset": {
+    "from": "cluster_layouts_reason_invalid_preset"
+  },
+  "projection.cluster_layouts_reason_preparing": {
+    "from": "cluster_layouts_reason_preparing"
+  },
+  "projection.cluster_layouts_reason_preset_not_found": {
+    "from": "cluster_layouts_reason_preset_not_found"
+  },
+  "projection.cluster_layouts_reason_presets_limit": {
+    "from": "cluster_layouts_reason_presets_limit"
+  },
+  "projection.cluster_layouts_reason_previous_pending": {
+    "from": "cluster_layouts_reason_previous_pending"
+  },
+  "projection.cluster_layouts_reason_projection_closed": {
+    "from": "cluster_layouts_reason_projection_closed"
+  },
+  "projection.cluster_layouts_reason_projection_not_open": {
+    "from": "cluster_layouts_reason_projection_not_open"
+  },
+  "projection.cluster_layouts_reason_save_failed": {
+    "from": "cluster_layouts_reason_save_failed"
+  },
+  "projection.cluster_layouts_reason_stopped": {
+    "from": "cluster_layouts_reason_stopped"
+  },
+  "projection.cluster_layouts_reason_target_changed": {
+    "from": "cluster_layouts_reason_target_changed"
+  },
+  "projection.cluster_layouts_reason_unexpected": {
+    "from": "cluster_layouts_reason_unexpected",
+    "args": [
+      "reason"
+    ]
+  },
+  "projection.cluster_layouts_request_failed": {
+    "from": "cluster_layouts_request_failed",
+    "args": [
+      "reason"
+    ]
+  },
+  "projection.cluster_layouts_roadsense": {
+    "from": "cluster_layouts_roadsense"
+  },
+  "projection.cluster_layouts_running": {
+    "from": "cluster_layouts_running"
+  },
+  "projection.cluster_layouts_saved": {
+    "from": "cluster_layouts_saved"
+  },
+  "projection.cluster_layouts_saved_presets": {
+    "from": "cluster_layouts_saved_presets"
+  },
+  "projection.cluster_layouts_slot": {
+    "from": "cluster_layouts_slot",
+    "args": [
+      "n"
+    ]
+  },
+  "projection.cluster_layouts_start": {
+    "from": "cluster_layouts_start"
+  },
+  "projection.cluster_layouts_status": {
+    "from": "cluster_layouts_status",
+    "args": [
+      "state",
+      "detail"
+    ]
+  },
+  "projection.cluster_layouts_stop": {
+    "from": "cluster_layouts_stop"
+  },
+  "projection.cluster_layouts_stop_first": {
+    "from": "cluster_layouts_stop_first"
+  },
+  "projection.cluster_layouts_stop_projection_first": {
+    "from": "cluster_layouts_stop_projection_first"
+  },
+  "projection.cluster_layouts_stop_to_edit": {
+    "from": "cluster_layouts_stop_to_edit"
+  },
+  "projection.cluster_layouts_template_intro": {
+    "from": "cluster_layouts_template_intro"
+  },
+  "projection.cluster_layouts_three_columns": {
+    "from": "cluster_layouts_three_columns"
+  },
+  "projection.cluster_layouts_title": {
+    "from": "cluster_layouts_title"
+  },
+  "projection.cluster_layouts_touch_help": {
+    "from": "cluster_layouts_touch_help"
+  },
+  "projection.cluster_layouts_two_columns": {
+    "from": "cluster_layouts_two_columns"
+  },
+  "projection.cluster_layouts_unavailable": {
+    "from": "cluster_layouts_unavailable"
+  },
+  "projection.cluster_layouts_use_template": {
+    "from": "cluster_layouts_use_template"
+  },
+  "projection.cluster_layouts_wait": {
+    "from": "cluster_layouts_wait"
+  },
+  "projection.cluster_volume_down": {
+    "from": "projection_cluster_volume_down"
+  },
+  "projection.cluster_volume_up": {
+    "from": "projection_cluster_volume_up"
+  },
+  "projection.density_description": {
+    "from": "projection_density_description",
+    "args": [
+      "density"
+    ]
+  },
+  "projection.density_not_applied": {
+    "from": "projection_density_not_applied",
+    "args": [
+      "reason"
+    ]
+  },
+  "projection.density_range": {
+    "from": "projection_density_range"
+  },
+  "projection.density_saved": {
+    "from": "projection_density_saved"
+  },
+  "projection.di5_hdmi_experiment_description": {
+    "from": "projection_di5_hdmi_experiment_description"
+  },
+  "projection.di5_hdmi_experiment_title": {
+    "from": "projection_di5_hdmi_experiment_title"
+  },
+  "projection.dilink5_mode_required": {
+    "from": "projection_dilink5_mode_required"
+  },
+  "projection.direct_scale": {
+    "from": "projection_direct_scale"
+  },
+  "projection.done_adjusting": {
+    "from": "projection_done_adjusting"
+  },
+  "projection.favorite_add": {
+    "from": "projection_favorite_add"
+  },
+  "projection.favorite_remove": {
+    "from": "projection_favorite_remove"
+  },
+  "projection.favorites": {
+    "from": "projection_favorites"
+  },
+  "projection.fullscreen_enter": {
+    "from": "projection_fullscreen_enter"
+  },
+  "projection.fullscreen_exit": {
+    "from": "projection_fullscreen_exit"
+  },
+  "projection.guidance_di3": {
+    "from": "projection_guidance_di3"
+  },
+  "projection.guidance_di5": {
+    "from": "projection_guidance_di5"
+  },
+  "projection.guidance_notifications": {
+    "from": "projection_guidance_notifications"
+  },
+  "projection.guidance_saved": {
+    "from": "projection_guidance_saved"
+  },
+  "projection.guidance_setup": {
+    "from": "projection_guidance_setup"
+  },
+  "projection.guidance_setup_di5": {
+    "from": "projection_guidance_setup_di5"
+  },
+  "projection.hero_subtitle": {
+    "from": "projection_hero_subtitle"
+  },
+  "projection.hero_title": {
+    "from": "projection_hero_title"
+  },
+  "projection.hosted_content_scale": {
+    "from": "projection_hosted_content_scale"
+  },
+  "projection.hosted_geometry_title": {
+    "from": "projection_hosted_geometry_title"
+  },
+  "projection.hosted_height": {
+    "from": "projection_hosted_height"
+  },
+  "projection.hosted_width": {
+    "from": "projection_hosted_width"
+  },
+  "projection.hosted_x_offset": {
+    "from": "projection_hosted_x_offset"
+  },
+  "projection.hosted_y_offset": {
+    "from": "projection_hosted_y_offset"
+  },
+  "projection.keyboard_auto": {
+    "from": "projection_keyboard_auto"
+  },
+  "projection.layouts_desc": {
+    "from": "projection_layouts_desc"
+  },
+  "projection.lock_aspect": {
+    "from": "projection_lock_aspect"
+  },
+  "projection.note_single_app": {
+    "from": "projection_note_single_app"
+  },
+  "projection.now_on_cluster": {
+    "from": "projection_now_on_cluster"
+  },
+  "projection.oem_cluster_takeover": {
+    "from": "projection_oem_cluster_takeover"
+  },
+  "projection.path_active": {
+    "from": "projection_path_active",
+    "args": [
+      "path",
+      "panel",
+      "content"
+    ]
+  },
+  "projection.path_auto": {
+    "from": "projection_path_auto"
+  },
+  "projection.path_desc": {
+    "from": "projection_path_desc"
+  },
+  "projection.path_direct": {
+    "from": "projection_path_direct"
+  },
+  "projection.path_factory_mini": {
+    "from": "projection_path_factory_mini"
+  },
+  "projection.path_factory_mini_hint": {
+    "from": "projection_path_factory_mini_hint"
+  },
+  "projection.path_hosted": {
+    "from": "projection_path_hosted"
+  },
+  "projection.path_title": {
+    "from": "projection_path_title"
+  },
+  "projection.picker_hint": {
+    "from": "projection_picker_hint"
+  },
+  "projection.picker_title": {
+    "from": "projection_picker_title"
+  },
+  "projection.preset_center": {
+    "from": "projection_preset_center"
+  },
+  "projection.preset_full": {
+    "from": "projection_preset_full"
+  },
+  "projection.preset_left": {
+    "from": "projection_preset_left"
+  },
+  "projection.preset_right": {
+    "from": "projection_preset_right"
+  },
+  "projection.resize_not_applied": {
+    "from": "projection_resize_not_applied"
+  },
+  "projection.scale_desc": {
+    "from": "projection_scale_desc"
+  },
+  "projection.scale_fill": {
+    "from": "projection_scale_fill"
+  },
+  "projection.scale_fit": {
+    "from": "projection_scale_fit"
+  },
+  "projection.scale_title": {
+    "from": "projection_scale_title"
+  },
+  "projection.scale_value": {
+    "from": "projection_scale_value",
+    "args": [
+      "label",
+      "value"
+    ]
+  },
+  "projection.scale_zoom": {
+    "from": "projection_scale_zoom"
+  },
+  "projection.sealion7_hdmi_active": {
+    "from": "projection_sealion7_hdmi_active"
+  },
+  "projection.sealion7_hdmi_description": {
+    "from": "projection_sealion7_hdmi_description"
+  },
+  "projection.sealion7_hdmi_idle": {
+    "from": "projection_sealion7_hdmi_idle"
+  },
+  "projection.sealion7_hdmi_title": {
+    "from": "projection_sealion7_hdmi_title"
+  },
+  "projection.setting_save_failed": {
+    "from": "projection_setting_save_failed"
+  },
+  "projection.settings_title": {
+    "from": "projection_settings_title"
+  },
+  "projection.speed_overlay_desc": {
+    "from": "projection_speed_overlay_desc"
+  },
+  "projection.speed_overlay_title": {
+    "from": "projection_speed_overlay_title"
+  },
+  "projection.status_adjust": {
+    "from": "projection_status_adjust"
+  },
+  "projection.status_connecting": {
+    "from": "projection_status_connecting"
+  },
+  "projection.status_idle": {
+    "from": "projection_status_idle"
+  },
+  "projection.status_live": {
+    "from": "projection_status_live"
+  },
+  "projection.status_mirror_unavailable": {
+    "from": "projection_status_mirror_unavailable"
+  },
+  "projection.status_none": {
+    "from": "projection_status_none"
+  },
+  "projection.status_preview": {
+    "from": "projection_status_preview"
+  },
+  "projection.status_service_down": {
+    "from": "projection_status_service_down"
+  },
+  "projection.status_unsupported": {
+    "from": "projection_status_unsupported"
+  },
+  "projection.stop": {
+    "from": "projection_stop"
+  },
+  "projection.stop_casting": {
+    "from": "projection_stop_casting"
+  },
+  "projection.switch_app": {
+    "from": "projection_switch_app"
+  },
+  "projection.target_full": {
+    "from": "projection_target_full"
+  },
+  "projection.target_standard": {
+    "from": "projection_target_standard"
+  },
+  "projection.temporarily_unavailable": {
+    "from": "projection_temporarily_unavailable"
+  },
+  "projection.tools_daemon_unavailable": {
+    "from": "projection_tools_daemon_unavailable"
+  },
+  "projection.tools_density": {
+    "from": "projection_tools_density"
+  },
+  "projection.tools_density_default": {
+    "from": "projection_tools_density_default"
+  },
+  "projection.tools_density_description": {
+    "from": "projection_tools_density_description"
+  },
+  "projection.tools_density_value": {
+    "from": "projection_tools_density_value"
+  },
+  "projection.tools_description": {
+    "from": "projection_tools_description"
+  },
+  "projection.tools_di3_description": {
+    "from": "projection_tools_di3_description"
+  },
+  "projection.tools_di3_only": {
+    "from": "projection_tools_di3_only"
+  },
+  "projection.tools_di3_title": {
+    "from": "projection_tools_di3_title"
+  },
+  "projection.tools_di5_description": {
+    "from": "projection_tools_di5_description"
+  },
+  "projection.tools_di5_only": {
+    "from": "projection_tools_di5_only"
+  },
+  "projection.tools_di5_title": {
+    "from": "projection_tools_di5_title"
+  },
+  "projection.tools_dialog_title": {
+    "from": "projection_tools_dialog_title"
+  },
+  "projection.tools_keyboard_description": {
+    "from": "projection_tools_keyboard_description"
+  },
+  "projection.tools_navigation": {
+    "from": "projection_tools_navigation"
+  },
+  "projection.tools_navigation_description": {
+    "from": "projection_tools_navigation_description"
+  },
+  "projection.tools_save": {
+    "from": "projection_tools_save"
+  },
+  "projection.tools_save_failed": {
+    "from": "projection_tools_save_failed"
+  },
+  "projection.tools_select_app": {
+    "from": "projection_tools_select_app"
+  },
+  "projection.tools_setup": {
+    "from": "projection_tools_setup"
+  },
+  "projection.transport_active": {
+    "from": "projection_transport_active",
+    "args": [
+      "transport",
+      "source"
+    ]
+  },
+  "projection.transport_auto": {
+    "from": "projection_transport_auto"
+  },
+  "projection.transport_desc": {
+    "from": "projection_transport_desc"
+  },
+  "projection.transport_dilink5": {
+    "from": "projection_transport_dilink5"
+  },
+  "projection.transport_legacy": {
+    "from": "projection_transport_legacy"
+  },
+  "projection.transport_restart_required": {
+    "from": "projection_transport_restart_required"
+  },
+  "projection.transport_save_failed": {
+    "from": "projection_transport_save_failed"
+  },
+  "projection.transport_title": {
+    "from": "projection_transport_title"
+  },
+  "projection.window_settings_desc": {
+    "from": "projection_window_settings_desc"
+  },
+  "projection.window_title": {
+    "from": "projection_window_title"
+  },
+  "rail.assistant": {
+    "from": "rail_assistant"
+  },
+  "rail.automations": {
+    "from": "rail_automations"
+  },
+  "rail.charging": {
+    "from": "rail_charging"
+  },
+  "rail.collapse_label": {
+    "from": "rail_collapse_label"
+  },
+  "rail.custom_layouts": {
+    "from": "rail_custom_layouts"
+  },
+  "rail.dashboard": {
+    "from": "rail_dashboard"
+  },
+  "rail.diagnostics": {
+    "from": "rail_diagnostics"
+  },
+  "rail.hazard_map": {
+    "from": "rail_hazard_map"
+  },
+  "rail.integrations": {
+    "from": "rail_integrations"
+  },
+  "rail.key_mapping": {
+    "from": "rail_key_mapping"
+  },
+  "rail.live": {
+    "from": "rail_live"
+  },
+  "rail.network": {
+    "from": "rail_network"
+  },
+  "rail.notifications": {
+    "from": "rail_notifications"
+  },
+  "rail.parking": {
+    "from": "rail_parking"
+  },
+  "rail.projection": {
+    "from": "rail_projection"
+  },
+  "rail.recordings": {
+    "from": "rail_recordings"
+  },
+  "rail.roadsense": {
+    "from": "rail_roadsense"
+  },
+  "rail.seat_positions": {
+    "from": "rail_seat_positions"
+  },
+  "rail.section_automation": {
+    "from": "rail_section_automation"
+  },
+  "rail.section_cameras": {
+    "from": "rail_section_cameras"
+  },
+  "rail.section_controls": {
+    "from": "rail_section_controls"
+  },
+  "rail.section_driving": {
+    "from": "rail_section_driving"
+  },
+  "rail.section_system": {
+    "from": "rail_section_system"
+  },
+  "rail.settings": {
+    "from": "rail_settings"
+  },
+  "rail.settings_section_about": {
+    "from": "settings_section_about"
+  },
+  "rail.trips": {
+    "from": "rail_trips"
+  },
+  "rail.vehicle": {
+    "from": "rail_vehicle"
+  },
+  "rail.widgets": {
+    "from": "rail_widgets"
+  },
+  "recording.size_b": {
+    "from": "recording_size_b",
+    "args": [
+      "n"
+    ]
+  },
+  "recording.size_gb": {
+    "from": "recording_size_gb",
+    "args": [
+      "n"
+    ]
+  },
+  "recording.size_kb": {
+    "from": "recording_size_kb",
+    "args": [
+      "n"
+    ]
+  },
+  "recording.size_mb": {
+    "from": "recording_size_mb",
+    "args": [
+      "n"
+    ]
+  },
+  "recording.size_tb": {
+    "from": "recording_size_tb",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.action_create_evidence_pack": {
+    "from": "action_create_evidence_pack"
+  },
+  "recordings.action_retry": {
+    "from": "action_retry"
+  },
+  "recordings.action_safekeep_lock": {
+    "from": "action_safekeep_lock"
+  },
+  "recordings.action_safekeep_open_cloud": {
+    "from": "action_safekeep_open_cloud"
+  },
+  "recordings.action_safekeep_unlock": {
+    "from": "action_safekeep_unlock"
+  },
+  "recordings.action_safekeep_upload_now": {
+    "from": "action_safekeep_upload_now"
+  },
+  "recordings.action_share": {
+    "from": "action_share"
+  },
+  "recordings.action_share_evidence_pack": {
+    "from": "action_share_evidence_pack"
+  },
+  "recordings.building_index_body": {
+    "from": "recording_lib_building_index_body"
+  },
+  "recordings.building_index_progress": {
+    "from": "recording_lib_building_index_progress",
+    "args": [
+      "done",
+      "total"
+    ]
+  },
+  "recordings.building_index_title": {
+    "from": "recording_lib_building_index_title"
+  },
+  "recordings.cd_clear_date_filter": {
+    "from": "cd_clear_date_filter"
+  },
+  "recordings.cd_clear_filter": {
+    "from": "cd_clear_filter"
+  },
+  "recordings.cd_delete": {
+    "from": "cd_delete"
+  },
+  "recordings.cd_next_day": {
+    "from": "cd_next_day"
+  },
+  "recordings.cd_previous_day": {
+    "from": "cd_previous_day"
+  },
+  "recordings.cd_recording_more_actions": {
+    "from": "cd_recording_more_actions"
+  },
+  "recordings.cd_recording_safekeep_state": {
+    "from": "cd_recording_safekeep_state",
+    "args": [
+      "state"
+    ]
+  },
+  "recordings.cd_share": {
+    "from": "cd_share"
+  },
+  "recordings.chip_alert": {
+    "from": "recording_lib_chip_alert"
+  },
+  "recordings.chip_animal": {
+    "from": "recording_lib_chip_animal"
+  },
+  "recordings.chip_any": {
+    "from": "recording_lib_chip_any"
+  },
+  "recordings.chip_bike": {
+    "from": "recording_lib_chip_bike"
+  },
+  "recordings.chip_critical": {
+    "from": "recording_lib_chip_critical"
+  },
+  "recordings.chip_parking_session": {
+    "from": "recording_lib_chip_parking_session"
+  },
+  "recordings.chip_parking_session_at": {
+    "from": "recording_lib_chip_parking_session_at",
+    "args": [
+      "time"
+    ]
+  },
+  "recordings.chip_person": {
+    "from": "recording_lib_chip_person"
+  },
+  "recordings.chip_type_normal": {
+    "from": "recording_lib_chip_type_normal"
+  },
+  "recordings.chip_type_proximity": {
+    "from": "recording_lib_chip_type_proximity"
+  },
+  "recordings.chip_vehicle": {
+    "from": "recording_lib_chip_vehicle"
+  },
+  "recordings.clip_count": {
+    "from": "recording_lib_clip_count",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.clip_count_one": {
+    "from": "recording_lib_clip_count_one",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.date_all_days": {
+    "from": "recording_lib_date_all_days"
+  },
+  "recordings.date_today": {
+    "from": "recording_lib_date_today"
+  },
+  "recordings.date_yesterday": {
+    "from": "recording_lib_date_yesterday"
+  },
+  "recordings.delete_recordings_message": {
+    "from": "delete_recordings_message",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.delete_recordings_title": {
+    "from": "delete_recordings_title",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.dialog_create_evidence_pack_message": {
+    "from": "dialog_create_evidence_pack_message"
+  },
+  "recordings.dialog_create_evidence_pack_title": {
+    "from": "dialog_create_evidence_pack_title"
+  },
+  "recordings.dialog_delete_recording_message": {
+    "from": "dialog_delete_recording_message",
+    "args": [
+      "name"
+    ]
+  },
+  "recordings.dialog_delete_recording_title": {
+    "from": "dialog_delete_recording_title"
+  },
+  "recordings.empty_body": {
+    "from": "recording_lib_empty_body"
+  },
+  "recordings.empty_clear_filters": {
+    "from": "recording_lib_empty_clear_filters"
+  },
+  "recordings.empty_disk_body": {
+    "from": "recording_lib_empty_disk_body"
+  },
+  "recordings.empty_disk_title": {
+    "from": "recording_lib_empty_disk_title"
+  },
+  "recordings.empty_title": {
+    "from": "recording_lib_empty_title"
+  },
+  "recordings.evidence_pack_error_create": {
+    "from": "evidence_pack_error_create"
+  },
+  "recordings.evidence_pack_error_download": {
+    "from": "evidence_pack_error_download"
+  },
+  "recordings.evidence_pack_error_invalid": {
+    "from": "evidence_pack_error_invalid"
+  },
+  "recordings.evidence_pack_error_storage": {
+    "from": "evidence_pack_error_storage"
+  },
+  "recordings.factory_dvr_empty": {
+    "from": "factory_dvr_empty",
+    "args": [
+      "folder"
+    ]
+  },
+  "recordings.factory_dvr_no_card": {
+    "from": "factory_dvr_no_card"
+  },
+  "recordings.factory_dvr_no_picker": {
+    "from": "factory_dvr_no_picker"
+  },
+  "recordings.factory_dvr_not_found": {
+    "from": "factory_dvr_not_found"
+  },
+  "recordings.factory_dvr_open": {
+    "from": "factory_dvr_open"
+  },
+  "recordings.factory_dvr_partial": {
+    "from": "factory_dvr_partial"
+  },
+  "recordings.factory_dvr_refresh": {
+    "from": "factory_dvr_refresh"
+  },
+  "recordings.factory_dvr_save_busy": {
+    "from": "factory_dvr_save_busy"
+  },
+  "recordings.factory_dvr_save_copy": {
+    "from": "factory_dvr_save_copy"
+  },
+  "recordings.factory_dvr_save_failed": {
+    "from": "factory_dvr_save_failed",
+    "args": [
+      "name"
+    ]
+  },
+  "recordings.factory_dvr_saved": {
+    "from": "factory_dvr_saved",
+    "args": [
+      "name"
+    ]
+  },
+  "recordings.factory_dvr_saving": {
+    "from": "factory_dvr_saving",
+    "args": [
+      "name"
+    ]
+  },
+  "recordings.factory_dvr_scanning": {
+    "from": "factory_dvr_scanning"
+  },
+  "recordings.factory_dvr_summary": {
+    "from": "factory_dvr_summary",
+    "args": [
+      "count",
+      "folder"
+    ]
+  },
+  "recordings.factory_dvr_summary_newest": {
+    "from": "factory_dvr_summary_newest",
+    "args": [
+      "shown",
+      "total",
+      "folder"
+    ]
+  },
+  "recordings.factory_dvr_title": {
+    "from": "factory_dvr_title"
+  },
+  "recordings.factory_dvr_unreadable": {
+    "from": "factory_dvr_unreadable",
+    "args": [
+      "folder"
+    ]
+  },
+  "recordings.filter_apply": {
+    "from": "recording_lib_filter_apply"
+  },
+  "recordings.filter_button": {
+    "from": "recording_lib_filter_button"
+  },
+  "recordings.filter_reset": {
+    "from": "recording_lib_filter_reset"
+  },
+  "recordings.filter_section_place": {
+    "from": "recording_lib_filter_section_place"
+  },
+  "recordings.filter_section_severity": {
+    "from": "recording_lib_filter_section_severity"
+  },
+  "recordings.filter_section_storage": {
+    "from": "recording_lib_filter_section_storage"
+  },
+  "recordings.filter_section_type": {
+    "from": "recording_lib_filter_section_type"
+  },
+  "recordings.filter_section_what": {
+    "from": "recording_lib_filter_section_what"
+  },
+  "recordings.filter_sheet_title": {
+    "from": "recording_lib_filter_sheet_title"
+  },
+  "recordings.index_down_body": {
+    "from": "recording_lib_index_down_body"
+  },
+  "recordings.index_down_title": {
+    "from": "recording_lib_index_down_title"
+  },
+  "recordings.pick_date": {
+    "from": "recording_lib_pick_date"
+  },
+  "recordings.place_search_hint": {
+    "from": "recording_lib_place_search_hint"
+  },
+  "recordings.rec_action_select": {
+    "from": "rec_action_select"
+  },
+  "recordings.recording_actor_animal": {
+    "from": "recording_actor_animal",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_actor_bike": {
+    "from": "recording_actor_bike",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_actor_person": {
+    "from": "recording_actor_person",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_actor_vehicle": {
+    "from": "recording_actor_vehicle",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_distance_close": {
+    "from": "recording_distance_close"
+  },
+  "recordings.recording_distance_far": {
+    "from": "recording_distance_far"
+  },
+  "recordings.recording_distance_mid": {
+    "from": "recording_distance_mid"
+  },
+  "recordings.recording_distance_very_close": {
+    "from": "recording_distance_very_close"
+  },
+  "recordings.recording_headline_activity": {
+    "from": "recording_headline_activity"
+  },
+  "recordings.recording_headline_animal": {
+    "from": "recording_headline_animal",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_headline_bike": {
+    "from": "recording_headline_bike",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_headline_dashcam": {
+    "from": "recording_headline_dashcam"
+  },
+  "recordings.recording_headline_forward_camera": {
+    "from": "recording_headline_forward_camera"
+  },
+  "recordings.recording_headline_motion": {
+    "from": "recording_headline_motion"
+  },
+  "recordings.recording_headline_person": {
+    "from": "recording_headline_person",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_headline_replay": {
+    "from": "recording_headline_replay"
+  },
+  "recordings.recording_headline_vehicle": {
+    "from": "recording_headline_vehicle",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recording_library_clear_search": {
+    "from": "recording_library_clear_search"
+  },
+  "recordings.recording_library_fatal_body": {
+    "from": "recording_library_fatal_body"
+  },
+  "recordings.recording_library_fatal_title": {
+    "from": "recording_library_fatal_title"
+  },
+  "recordings.recording_library_loading": {
+    "from": "recording_library_loading"
+  },
+  "recordings.recording_library_loading_more": {
+    "from": "recording_library_loading_more"
+  },
+  "recordings.recording_library_open_filters": {
+    "from": "recording_library_open_filters"
+  },
+  "recordings.recording_library_page_error": {
+    "from": "recording_library_page_error"
+  },
+  "recordings.recording_library_refresh_error": {
+    "from": "recording_library_refresh_error"
+  },
+  "recordings.recording_library_refreshing": {
+    "from": "recording_library_refreshing"
+  },
+  "recordings.recording_library_select": {
+    "from": "recording_library_select"
+  },
+  "recordings.recording_preview_details": {
+    "from": "recording_preview_details"
+  },
+  "recordings.recording_preview_detected": {
+    "from": "recording_preview_detected"
+  },
+  "recordings.recording_preview_distance": {
+    "from": "recording_preview_distance"
+  },
+  "recordings.recording_preview_duration": {
+    "from": "recording_preview_duration"
+  },
+  "recordings.recording_preview_file_size": {
+    "from": "recording_preview_file_size"
+  },
+  "recordings.recording_preview_no_detection": {
+    "from": "recording_preview_no_detection"
+  },
+  "recordings.recording_preview_not_available": {
+    "from": "recording_preview_not_available"
+  },
+  "recordings.recording_preview_recorded": {
+    "from": "recording_preview_recorded"
+  },
+  "recordings.recording_preview_storage": {
+    "from": "recording_preview_storage"
+  },
+  "recordings.recording_preview_storage_internal": {
+    "from": "recording_preview_storage_internal"
+  },
+  "recordings.recording_preview_storage_sd": {
+    "from": "recording_preview_storage_sd"
+  },
+  "recordings.recording_preview_storage_unknown": {
+    "from": "recording_preview_storage_unknown"
+  },
+  "recordings.recording_preview_storage_usb": {
+    "from": "recording_preview_storage_usb"
+  },
+  "recordings.recording_safekeep_failed": {
+    "from": "recording_safekeep_failed"
+  },
+  "recordings.recording_safekeep_locked": {
+    "from": "recording_safekeep_locked"
+  },
+  "recordings.recording_safekeep_queued": {
+    "from": "recording_safekeep_queued"
+  },
+  "recordings.recording_safekeep_saved": {
+    "from": "recording_safekeep_saved"
+  },
+  "recordings.recording_safekeep_uploading": {
+    "from": "recording_safekeep_uploading",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.recording_safekeep_waiting": {
+    "from": "recording_safekeep_waiting"
+  },
+  "recordings.recordings_action_settings": {
+    "from": "recordings_action_settings"
+  },
+  "recordings.recordings_deleted_count": {
+    "from": "recordings_deleted_count",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.recordings_preview_placeholder_body": {
+    "from": "recordings_preview_placeholder_body"
+  },
+  "recordings.recordings_preview_placeholder_title": {
+    "from": "recordings_preview_placeholder_title"
+  },
+  "recordings.recordings_segment_all": {
+    "from": "recordings_segment_all"
+  },
+  "recordings.recordings_segment_all_count": {
+    "from": "recordings_segment_all_count",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.recordings_segment_dashcam": {
+    "from": "recordings_segment_dashcam"
+  },
+  "recordings.recordings_segment_dashcam_count": {
+    "from": "recordings_segment_dashcam_count",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.recordings_segment_replays": {
+    "from": "recordings_segment_replays"
+  },
+  "recordings.recordings_segment_replays_count": {
+    "from": "recordings_segment_replays_count",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.recordings_segment_surveillance": {
+    "from": "recordings_segment_surveillance"
+  },
+  "recordings.recordings_segment_surveillance_count": {
+    "from": "recordings_segment_surveillance_count",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.recordings_summary_format": {
+    "from": "recordings_summary_format",
+    "args": [
+      "today",
+      "total",
+      "size"
+    ]
+  },
+  "recordings.recordings_summary_index_down": {
+    "from": "recordings_summary_index_down"
+  },
+  "recordings.safekeep_error_clip_not_found": {
+    "from": "safekeep_error_clip_not_found"
+  },
+  "recordings.safekeep_error_save_failed": {
+    "from": "safekeep_error_save_failed"
+  },
+  "recordings.safekeep_error_unreachable": {
+    "from": "safekeep_error_unreachable"
+  },
+  "recordings.safekeep_error_unsupported": {
+    "from": "safekeep_error_unsupported"
+  },
+  "recordings.section_afternoon": {
+    "from": "recording_lib_section_afternoon"
+  },
+  "recordings.section_evening": {
+    "from": "recording_lib_section_evening"
+  },
+  "recordings.section_morning": {
+    "from": "recording_lib_section_morning"
+  },
+  "recordings.section_night": {
+    "from": "recording_lib_section_night"
+  },
+  "recordings.selected_count": {
+    "from": "recording_lib_selected_count",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.storage_filter_internal": {
+    "from": "recording_lib_storage_filter_internal"
+  },
+  "recordings.storage_filter_sd": {
+    "from": "recording_lib_storage_filter_sd"
+  },
+  "recordings.storage_filter_usb": {
+    "from": "recording_lib_storage_filter_usb"
+  },
+  "recordings.storage_internal": {
+    "from": "recording_lib_storage_internal"
+  },
+  "recordings.storage_sd": {
+    "from": "recording_lib_storage_sd"
+  },
+  "recordings.storage_usb": {
+    "from": "recording_lib_storage_usb"
+  },
+  "recordings.timeline_alert": {
+    "from": "timeline_alert"
+  },
+  "recordings.timeline_cd_date": {
+    "from": "timeline_cd_date"
+  },
+  "recordings.timeline_cd_exit_fullscreen": {
+    "from": "timeline_cd_exit_fullscreen"
+  },
+  "recordings.timeline_cd_fullscreen": {
+    "from": "timeline_cd_fullscreen"
+  },
+  "recordings.timeline_cd_next_event": {
+    "from": "timeline_cd_next_event"
+  },
+  "recordings.timeline_cd_pause": {
+    "from": "timeline_cd_pause"
+  },
+  "recordings.timeline_cd_play": {
+    "from": "timeline_cd_play"
+  },
+  "recordings.timeline_cd_prev_event": {
+    "from": "timeline_cd_prev_event"
+  },
+  "recordings.timeline_cd_share": {
+    "from": "timeline_cd_share"
+  },
+  "recordings.timeline_cd_speed": {
+    "from": "timeline_cd_speed",
+    "args": [
+      "rate"
+    ]
+  },
+  "recordings.timeline_continue_desc": {
+    "from": "timeline_continue_desc"
+  },
+  "recordings.timeline_critical": {
+    "from": "timeline_critical"
+  },
+  "recordings.timeline_dashcam_view_desc": {
+    "from": "timeline_dashcam_view_desc"
+  },
+  "recordings.timeline_day_legend_footage": {
+    "from": "timeline_day_legend_footage"
+  },
+  "recordings.timeline_filter_alerts": {
+    "from": "timeline_filter_alerts"
+  },
+  "recordings.timeline_filter_all": {
+    "from": "timeline_filter_all"
+  },
+  "recordings.timeline_filter_people": {
+    "from": "timeline_filter_people"
+  },
+  "recordings.timeline_filter_vehicles": {
+    "from": "timeline_filter_vehicles"
+  },
+  "recordings.timeline_gap_fmt": {
+    "from": "timeline_gap_fmt",
+    "args": [
+      "reason",
+      "source"
+    ]
+  },
+  "recordings.timeline_live": {
+    "from": "timeline_live"
+  },
+  "recordings.timeline_moments": {
+    "from": "timeline_moments"
+  },
+  "recordings.timeline_moments_count": {
+    "from": "timeline_moments_count",
+    "args": [
+      "count"
+    ]
+  },
+  "recordings.timeline_offline": {
+    "from": "timeline_offline"
+  },
+  "recordings.timeline_playing": {
+    "from": "timeline_playing"
+  },
+  "recordings.timeline_retry": {
+    "from": "timeline_retry"
+  },
+  "recordings.timeline_share_failed": {
+    "from": "timeline_share_failed"
+  },
+  "recordings.timeline_share_recording": {
+    "from": "timeline_share_recording"
+  },
+  "recordings.timeline_share_unavailable": {
+    "from": "timeline_share_unavailable"
+  },
+  "recordings.timeline_show_in_timeline": {
+    "from": "timeline_show_in_timeline"
+  },
+  "recordings.timeline_skip_quiet_desc": {
+    "from": "timeline_skip_quiet_desc"
+  },
+  "recordings.timeline_source_switch": {
+    "from": "timeline_source_switch"
+  },
+  "recordings.timeline_speed_auto": {
+    "from": "timeline_speed_auto"
+  },
+  "recordings.timeline_speed_note": {
+    "from": "timeline_speed_note"
+  },
+  "recordings.timeline_speed_title": {
+    "from": "timeline_speed_title"
+  },
+  "recordings.timeline_tab_list": {
+    "from": "timeline_tab_list"
+  },
+  "recordings.timeline_tab_timeline": {
+    "from": "timeline_tab_timeline"
+  },
+  "recordings.timeline_zoom_10m": {
+    "from": "timeline_zoom_10m"
+  },
+  "recordings.timeline_zoom_1h": {
+    "from": "timeline_zoom_1h"
+  },
+  "recordings.timeline_zoom_6h": {
+    "from": "timeline_zoom_6h"
+  },
+  "recordings.timeline_zoom_day": {
+    "from": "timeline_zoom_day"
+  },
+  "recordings.toast_batch_delete_partial": {
+    "from": "toast_batch_delete_partial",
+    "args": [
+      "deleted",
+      "failed"
+    ]
+  },
+  "recordings.toast_evidence_pack_creating": {
+    "from": "toast_evidence_pack_creating"
+  },
+  "recordings.toast_evidence_pack_failed": {
+    "from": "toast_evidence_pack_failed",
+    "args": [
+      "reason"
+    ]
+  },
+  "recordings.toast_evidence_pack_ready": {
+    "from": "toast_evidence_pack_ready"
+  },
+  "recordings.toast_evidence_pack_unavailable": {
+    "from": "toast_evidence_pack_unavailable"
+  },
+  "recordings.toast_recording_delete_failed": {
+    "from": "toast_recording_delete_failed"
+  },
+  "recordings.toast_recording_deleted": {
+    "from": "toast_recording_deleted"
+  },
+  "recordings.toast_safekeep_action_failed": {
+    "from": "toast_safekeep_action_failed",
+    "args": [
+      "reason"
+    ]
+  },
+  "recordings.toast_safekeep_lock_full": {
+    "from": "toast_safekeep_lock_full"
+  },
+  "recordings.toast_safekeep_locked": {
+    "from": "toast_safekeep_locked"
+  },
+  "recordings.toast_safekeep_no_storage": {
+    "from": "toast_safekeep_no_storage"
+  },
+  "recordings.toast_safekeep_unlocked": {
+    "from": "toast_safekeep_unlocked"
+  },
+  "recordings.toast_safekeep_upload_queued": {
+    "from": "toast_safekeep_upload_queued"
+  },
+  "recordings.toast_share_failed": {
+    "from": "toast_share_failed"
+  },
+  "recordings.toast_share_recordings": {
+    "from": "toast_share_recordings",
+    "args": [
+      "n"
+    ]
+  },
+  "recordings.type_event": {
+    "from": "recording_lib_type_event"
+  },
+  "recordings.type_normal": {
+    "from": "recording_lib_type_normal"
+  },
+  "recordings.type_oem": {
+    "from": "recording_lib_type_oem"
+  },
+  "recordings.type_proximity": {
+    "from": "recording_lib_type_proximity"
+  },
+  "recordings.type_replay": {
+    "from": "recording_lib_type_replay"
+  },
+  "settings.action_clear_plain": {
+    "from": "action_clear_plain"
+  },
+  "settings.action_reset_data": {
+    "from": "settings_action_reset_data"
+  },
+  "settings.adb_advanced_description": {
+    "from": "settings_adb_advanced_description"
+  },
+  "settings.adb_advanced_tools": {
+    "from": "settings_adb_advanced_tools"
+  },
+  "settings.adb_automatic_description": {
+    "from": "settings_adb_automatic_description"
+  },
+  "settings.adb_automatic_restore": {
+    "from": "settings_adb_automatic_restore"
+  },
+  "settings.adb_automatic_title": {
+    "from": "settings_adb_automatic_title"
+  },
+  "settings.adb_cancel_recovery": {
+    "from": "settings_adb_cancel_recovery"
+  },
+  "settings.adb_connection_title": {
+    "from": "settings_adb_connection_title"
+  },
+  "settings.adb_details_title": {
+    "from": "settings_adb_details_title"
+  },
+  "settings.adb_developer_page": {
+    "from": "settings_adb_developer_page"
+  },
+  "settings.adb_diagnostics": {
+    "from": "settings_adb_diagnostics"
+  },
+  "settings.adb_dialog_confirm": {
+    "from": "settings_adb_dialog_confirm"
+  },
+  "settings.adb_dialog_confirm_description": {
+    "from": "settings_adb_dialog_confirm_description"
+  },
+  "settings.adb_enable": {
+    "from": "settings_adb_enable"
+  },
+  "settings.adb_export": {
+    "from": "settings_adb_export"
+  },
+  "settings.adb_hide_advanced": {
+    "from": "settings_adb_hide_advanced"
+  },
+  "settings.adb_manual_description": {
+    "from": "settings_adb_manual_description"
+  },
+  "settings.adb_manual_title": {
+    "from": "settings_adb_manual_title"
+  },
+  "settings.adb_open_developer": {
+    "from": "settings_adb_open_developer"
+  },
+  "settings.adb_recover": {
+    "from": "settings_adb_recover"
+  },
+  "settings.adb_recovery_availability": {
+    "from": "settings_adb_recovery_availability"
+  },
+  "settings.adb_recovery_confirm_body": {
+    "from": "settings_adb_recovery_confirm_body"
+  },
+  "settings.adb_recovery_permission_missing": {
+    "from": "settings_adb_recovery_permission_missing"
+  },
+  "settings.adb_recovery_save_failed": {
+    "from": "settings_adb_recovery_save_failed"
+  },
+  "settings.adb_recovery_setting_enabled": {
+    "from": "settings_adb_recovery_setting_enabled"
+  },
+  "settings.adb_recovery_setting_failed": {
+    "from": "settings_adb_recovery_setting_failed"
+  },
+  "settings.adb_restore": {
+    "from": "settings_adb_restore"
+  },
+  "settings.adb_subtitle": {
+    "from": "settings_adb_subtitle"
+  },
+  "settings.adb_tools_unavailable": {
+    "from": "settings_adb_tools_unavailable"
+  },
+  "settings.appearance_subtitle": {
+    "from": "settings_appearance_subtitle"
+  },
+  "settings.bar_margins_add": {
+    "from": "settings_bar_margins_add"
+  },
+  "settings.bar_margins_all": {
+    "from": "settings_bar_margins_all"
+  },
+  "settings.bar_margins_desc": {
+    "from": "settings_bar_margins_desc"
+  },
+  "settings.bar_margins_failed": {
+    "from": "settings_bar_margins_failed"
+  },
+  "settings.bar_margins_less": {
+    "from": "settings_bar_margins_less"
+  },
+  "settings.bar_margins_less_fmt": {
+    "from": "settings_bar_margins_less_fmt",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.bar_margins_less_glyph": {
+    "from": "settings_bar_margins_less_glyph"
+  },
+  "settings.bar_margins_more": {
+    "from": "settings_bar_margins_more"
+  },
+  "settings.bar_margins_more_fmt": {
+    "from": "settings_bar_margins_more_fmt",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.bar_margins_more_glyph": {
+    "from": "settings_bar_margins_more_glyph"
+  },
+  "settings.bar_margins_none_left": {
+    "from": "settings_bar_margins_none_left"
+  },
+  "settings.bar_margins_note": {
+    "from": "settings_bar_margins_note"
+  },
+  "settings.bar_margins_pick": {
+    "from": "settings_bar_margins_pick"
+  },
+  "settings.bar_margins_remove": {
+    "from": "settings_bar_margins_remove"
+  },
+  "settings.bar_margins_same": {
+    "from": "settings_bar_margins_same"
+  },
+  "settings.bar_margins_title": {
+    "from": "settings_bar_margins_title"
+  },
+  "settings.bar_repair_desc": {
+    "from": "settings_bar_repair_desc"
+  },
+  "settings.bar_repair_status_failed": {
+    "from": "settings_bar_repair_status_failed"
+  },
+  "settings.bar_repair_status_fixed": {
+    "from": "settings_bar_repair_status_fixed"
+  },
+  "settings.bar_repair_status_idle": {
+    "from": "settings_bar_repair_status_idle"
+  },
+  "settings.bar_repair_status_nothing": {
+    "from": "settings_bar_repair_status_nothing"
+  },
+  "settings.bar_repair_status_running": {
+    "from": "settings_bar_repair_status_running"
+  },
+  "settings.bar_repair_title": {
+    "from": "settings_bar_repair_title"
+  },
+  "settings.byd_adb_ownership_not_durable": {
+    "from": "settings_byd_adb_ownership_not_durable"
+  },
+  "settings.cd_close": {
+    "from": "cd_close"
+  },
+  "settings.dialog_reset_complete_title": {
+    "from": "dialog_reset_complete_title"
+  },
+  "settings.dialog_reset_following_message": {
+    "from": "dialog_reset_following_message",
+    "args": [
+      "list"
+    ]
+  },
+  "settings.dialog_reset_following_title": {
+    "from": "dialog_reset_following_title"
+  },
+  "settings.dialog_reset_partial_title": {
+    "from": "dialog_reset_partial_title"
+  },
+  "settings.dialog_reset_selected": {
+    "from": "dialog_reset_selected"
+  },
+  "settings.dilink5_adb_authenticated_no": {
+    "from": "settings_dilink5_adb_authenticated_no"
+  },
+  "settings.dilink5_adb_authenticated_yes": {
+    "from": "settings_dilink5_adb_authenticated_yes"
+  },
+  "settings.dilink5_adb_classic_busy": {
+    "from": "settings_dilink5_adb_classic_busy"
+  },
+  "settings.dilink5_adb_classic_confirm_body": {
+    "from": "settings_dilink5_adb_classic_confirm_body"
+  },
+  "settings.dilink5_adb_classic_confirm_title": {
+    "from": "settings_dilink5_adb_classic_confirm_title"
+  },
+  "settings.dilink5_adb_classic_denied": {
+    "from": "settings_dilink5_adb_classic_denied"
+  },
+  "settings.dilink5_adb_classic_description": {
+    "from": "settings_dilink5_adb_classic_description"
+  },
+  "settings.dilink5_adb_classic_failed_logged": {
+    "from": "settings_dilink5_adb_classic_failed_logged"
+  },
+  "settings.dilink5_adb_classic_not_needed": {
+    "from": "settings_dilink5_adb_classic_not_needed"
+  },
+  "settings.dilink5_adb_classic_not_restarted": {
+    "from": "settings_dilink5_adb_classic_not_restarted"
+  },
+  "settings.dilink5_adb_classic_not_verified": {
+    "from": "settings_dilink5_adb_classic_not_verified",
+    "args": [
+      "values"
+    ]
+  },
+  "settings.dilink5_adb_classic_port_closed": {
+    "from": "settings_dilink5_adb_classic_port_closed"
+  },
+  "settings.dilink5_adb_classic_port_open": {
+    "from": "settings_dilink5_adb_classic_port_open"
+  },
+  "settings.dilink5_adb_classic_recording": {
+    "from": "settings_dilink5_adb_classic_recording"
+  },
+  "settings.dilink5_adb_classic_restart": {
+    "from": "settings_dilink5_adb_classic_restart"
+  },
+  "settings.dilink5_adb_classic_restored": {
+    "from": "settings_dilink5_adb_classic_restored"
+  },
+  "settings.dilink5_adb_classic_unavailable": {
+    "from": "settings_dilink5_adb_classic_unavailable"
+  },
+  "settings.dilink5_adb_detail_activity_confirmed": {
+    "from": "settings_dilink5_adb_detail_activity_confirmed"
+  },
+  "settings.dilink5_adb_detail_activity_rejected": {
+    "from": "settings_dilink5_adb_detail_activity_rejected"
+  },
+  "settings.dilink5_adb_detail_activity_unavailable": {
+    "from": "settings_dilink5_adb_detail_activity_unavailable"
+  },
+  "settings.dilink5_adb_detail_activity_unknown": {
+    "from": "settings_dilink5_adb_detail_activity_unknown"
+  },
+  "settings.dilink5_adb_detail_device": {
+    "from": "settings_dilink5_adb_detail_device",
+    "args": [
+      "model",
+      "build",
+      "sdk"
+    ]
+  },
+  "settings.dilink5_adb_detail_flag_restore_unconfirmed": {
+    "from": "settings_dilink5_adb_detail_flag_restore_unconfirmed",
+    "args": [
+      "process",
+      "path"
+    ]
+  },
+  "settings.dilink5_adb_detail_flag_restore_unsupported": {
+    "from": "settings_dilink5_adb_detail_flag_restore_unsupported",
+    "args": [
+      "process",
+      "path"
+    ]
+  },
+  "settings.dilink5_adb_detail_flag_restored": {
+    "from": "settings_dilink5_adb_detail_flag_restored",
+    "args": [
+      "process",
+      "path"
+    ]
+  },
+  "settings.dilink5_adb_detail_late_confirmed": {
+    "from": "settings_dilink5_adb_detail_late_confirmed",
+    "args": [
+      "process",
+      "path"
+    ]
+  },
+  "settings.dilink5_adb_detail_late_uncertain": {
+    "from": "settings_dilink5_adb_detail_late_uncertain",
+    "args": [
+      "process",
+      "path"
+    ]
+  },
+  "settings.dilink5_adb_detail_log_unavailable": {
+    "from": "settings_dilink5_adb_detail_log_unavailable"
+  },
+  "settings.dilink5_adb_detail_no_owned_change": {
+    "from": "settings_dilink5_adb_detail_no_owned_change"
+  },
+  "settings.dilink5_adb_detail_ownership_retained": {
+    "from": "settings_dilink5_adb_detail_ownership_retained",
+    "args": [
+      "process",
+      "path"
+    ]
+  },
+  "settings.dilink5_adb_detail_package_installed": {
+    "from": "settings_dilink5_adb_detail_package_installed",
+    "args": [
+      "app"
+    ]
+  },
+  "settings.dilink5_adb_detail_package_missing": {
+    "from": "settings_dilink5_adb_detail_package_missing",
+    "args": [
+      "app"
+    ]
+  },
+  "settings.dilink5_adb_detail_page_generic": {
+    "from": "settings_dilink5_adb_detail_page_generic"
+  },
+  "settings.dilink5_adb_detail_page_targeted": {
+    "from": "settings_dilink5_adb_detail_page_targeted"
+  },
+  "settings.dilink5_adb_detail_property_confirmed": {
+    "from": "settings_dilink5_adb_detail_property_confirmed"
+  },
+  "settings.dilink5_adb_detail_property_not_restorable": {
+    "from": "settings_dilink5_adb_detail_property_not_restorable"
+  },
+  "settings.dilink5_adb_detail_property_rejected": {
+    "from": "settings_dilink5_adb_detail_property_rejected"
+  },
+  "settings.dilink5_adb_detail_property_sent_unconfirmed": {
+    "from": "settings_dilink5_adb_detail_property_sent_unconfirmed"
+  },
+  "settings.dilink5_adb_detail_property_unavailable": {
+    "from": "settings_dilink5_adb_detail_property_unavailable"
+  },
+  "settings.dilink5_adb_detail_property_unknown": {
+    "from": "settings_dilink5_adb_detail_property_unknown"
+  },
+  "settings.dilink5_adb_detail_strategy_connected_unconfirmed": {
+    "from": "settings_dilink5_adb_detail_strategy_connected_unconfirmed"
+  },
+  "settings.dilink5_adb_detail_strategy_fallback": {
+    "from": "settings_dilink5_adb_detail_strategy_fallback"
+  },
+  "settings.dilink5_adb_detail_strategy_restore_unconfirmed": {
+    "from": "settings_dilink5_adb_detail_strategy_restore_unconfirmed"
+  },
+  "settings.dilink5_adb_detail_strategy_restored": {
+    "from": "settings_dilink5_adb_detail_strategy_restored"
+  },
+  "settings.dilink5_adb_detail_strategy_unavailable": {
+    "from": "settings_dilink5_adb_detail_strategy_unavailable"
+  },
+  "settings.dilink5_adb_detail_worker_result": {
+    "from": "settings_dilink5_adb_detail_worker_result",
+    "args": [
+      "app",
+      "result"
+    ]
+  },
+  "settings.dilink5_adb_detail_worker_timeout": {
+    "from": "settings_dilink5_adb_detail_worker_timeout",
+    "args": [
+      "app"
+    ]
+  },
+  "settings.dilink5_adb_detail_worker_transport_failed": {
+    "from": "settings_dilink5_adb_detail_worker_transport_failed"
+  },
+  "settings.dilink5_adb_detail_worker_write_unconfirmed": {
+    "from": "settings_dilink5_adb_detail_worker_write_unconfirmed"
+  },
+  "settings.dilink5_adb_enable_confirm_body": {
+    "from": "settings_dilink5_adb_enable_confirm_body"
+  },
+  "settings.dilink5_adb_enable_confirm_title": {
+    "from": "settings_dilink5_adb_enable_confirm_title"
+  },
+  "settings.dilink5_adb_export_cleanup_failed": {
+    "from": "settings_dilink5_adb_export_cleanup_failed"
+  },
+  "settings.dilink5_adb_export_complete": {
+    "from": "settings_dilink5_adb_export_complete"
+  },
+  "settings.dilink5_adb_export_failed": {
+    "from": "settings_dilink5_adb_export_failed"
+  },
+  "settings.dilink5_adb_export_package_unavailable": {
+    "from": "settings_dilink5_adb_export_package_unavailable"
+  },
+  "settings.dilink5_adb_export_unsupported": {
+    "from": "settings_dilink5_adb_export_unsupported"
+  },
+  "settings.dilink5_adb_mutation_target": {
+    "from": "settings_dilink5_adb_mutation_target",
+    "args": [
+      "process",
+      "path"
+    ]
+  },
+  "settings.dilink5_adb_no_attempt": {
+    "from": "settings_dilink5_adb_no_attempt"
+  },
+  "settings.dilink5_adb_operation_failed": {
+    "from": "settings_dilink5_adb_operation_failed"
+  },
+  "settings.dilink5_adb_prerequisite": {
+    "from": "settings_dilink5_adb_prerequisite",
+    "args": [
+      "result"
+    ]
+  },
+  "settings.dilink5_adb_recover_confirm_title": {
+    "from": "settings_dilink5_adb_recover_confirm_title"
+  },
+  "settings.dilink5_adb_recovery_auth_rejected": {
+    "from": "settings_dilink5_adb_recovery_auth_rejected"
+  },
+  "settings.dilink5_adb_recovery_cancelled": {
+    "from": "settings_dilink5_adb_recovery_cancelled"
+  },
+  "settings.dilink5_adb_recovery_helper_unhealthy": {
+    "from": "settings_dilink5_adb_recovery_helper_unhealthy"
+  },
+  "settings.dilink5_adb_recovery_missing_permission": {
+    "from": "settings_dilink5_adb_recovery_missing_permission"
+  },
+  "settings.dilink5_adb_recovery_needs_dialog": {
+    "from": "settings_dilink5_adb_recovery_needs_dialog"
+  },
+  "settings.dilink5_adb_recovery_no_listener": {
+    "from": "settings_dilink5_adb_recovery_no_listener"
+  },
+  "settings.dilink5_adb_recovery_no_wifi": {
+    "from": "settings_dilink5_adb_recovery_no_wifi"
+  },
+  "settings.dilink5_adb_recovery_not_needed": {
+    "from": "settings_dilink5_adb_recovery_not_needed"
+  },
+  "settings.dilink5_adb_recovery_restored": {
+    "from": "settings_dilink5_adb_recovery_restored"
+  },
+  "settings.dilink5_adb_recovery_rollback_partial": {
+    "from": "settings_dilink5_adb_recovery_rollback_partial"
+  },
+  "settings.dilink5_adb_recovery_tls_failed": {
+    "from": "settings_dilink5_adb_recovery_tls_failed"
+  },
+  "settings.dilink5_adb_recovery_transport_failed": {
+    "from": "settings_dilink5_adb_recovery_transport_failed"
+  },
+  "settings.dilink5_adb_recovery_unsupported": {
+    "from": "settings_dilink5_adb_recovery_unsupported"
+  },
+  "settings.dilink5_adb_restore_confirm_body": {
+    "from": "settings_dilink5_adb_restore_confirm_body"
+  },
+  "settings.dilink5_adb_restore_confirm_title": {
+    "from": "settings_dilink5_adb_restore_confirm_title"
+  },
+  "settings.dilink5_adb_result_busy": {
+    "from": "settings_dilink5_adb_result_busy"
+  },
+  "settings.dilink5_adb_result_cancelled": {
+    "from": "settings_dilink5_adb_result_cancelled"
+  },
+  "settings.dilink5_adb_result_diagnostics": {
+    "from": "settings_dilink5_adb_result_diagnostics"
+  },
+  "settings.dilink5_adb_result_flag_accepted": {
+    "from": "settings_dilink5_adb_result_flag_accepted"
+  },
+  "settings.dilink5_adb_result_flag_already_enabled": {
+    "from": "settings_dilink5_adb_result_flag_already_enabled"
+  },
+  "settings.dilink5_adb_result_flag_confirmed": {
+    "from": "settings_dilink5_adb_result_flag_confirmed"
+  },
+  "settings.dilink5_adb_result_flag_exists": {
+    "from": "settings_dilink5_adb_result_flag_exists"
+  },
+  "settings.dilink5_adb_result_flag_uncertain": {
+    "from": "settings_dilink5_adb_result_flag_uncertain"
+  },
+  "settings.dilink5_adb_result_flag_zero": {
+    "from": "settings_dilink5_adb_result_flag_zero"
+  },
+  "settings.dilink5_adb_result_log_confirmed": {
+    "from": "settings_dilink5_adb_result_log_confirmed"
+  },
+  "settings.dilink5_adb_result_log_unconfirmed": {
+    "from": "settings_dilink5_adb_result_log_unconfirmed"
+  },
+  "settings.dilink5_adb_result_page_accepted": {
+    "from": "settings_dilink5_adb_result_page_accepted"
+  },
+  "settings.dilink5_adb_result_page_unavailable": {
+    "from": "settings_dilink5_adb_result_page_unavailable"
+  },
+  "settings.dilink5_adb_result_partial_restoration": {
+    "from": "settings_dilink5_adb_result_partial_restoration"
+  },
+  "settings.dilink5_adb_result_restored": {
+    "from": "settings_dilink5_adb_result_restored"
+  },
+  "settings.dilink5_adb_result_strategy_confirmed": {
+    "from": "settings_dilink5_adb_result_strategy_confirmed"
+  },
+  "settings.dilink5_adb_result_strategy_unconfirmed": {
+    "from": "settings_dilink5_adb_result_strategy_unconfirmed"
+  },
+  "settings.dilink5_adb_result_unavailable": {
+    "from": "settings_dilink5_adb_result_unavailable"
+  },
+  "settings.dilink5_adb_running": {
+    "from": "settings_dilink5_adb_running"
+  },
+  "settings.dilink5_adb_status_authorized": {
+    "from": "settings_dilink5_adb_status_authorized"
+  },
+  "settings.dilink5_adb_status_disconnected": {
+    "from": "settings_dilink5_adb_status_disconnected"
+  },
+  "settings.dilink5_adb_status_pending": {
+    "from": "settings_dilink5_adb_status_pending"
+  },
+  "settings.dilink5_adb_status_port_closed": {
+    "from": "settings_dilink5_adb_status_port_closed"
+  },
+  "settings.drive_mode_window_desc": {
+    "from": "settings_drive_mode_window_desc"
+  },
+  "settings.drive_mode_window_status_error": {
+    "from": "settings_drive_mode_window_status_error"
+  },
+  "settings.drive_mode_window_status_failed": {
+    "from": "settings_drive_mode_window_status_failed"
+  },
+  "settings.drive_mode_window_status_floating": {
+    "from": "settings_drive_mode_window_status_floating"
+  },
+  "settings.drive_mode_window_status_off": {
+    "from": "settings_drive_mode_window_status_off"
+  },
+  "settings.drive_mode_window_status_restart": {
+    "from": "settings_drive_mode_window_status_restart"
+  },
+  "settings.drive_mode_window_status_waiting": {
+    "from": "settings_drive_mode_window_status_waiting"
+  },
+  "settings.drive_mode_window_title": {
+    "from": "settings_drive_mode_window_title"
+  },
+  "settings.home_notice_failing_text": {
+    "from": "home_notice_failing_text"
+  },
+  "settings.home_notice_restore": {
+    "from": "home_notice_restore"
+  },
+  "settings.home_notice_taken_text": {
+    "from": "home_notice_taken_text",
+    "args": [
+      "app"
+    ]
+  },
+  "settings.home_notice_taken_text_unset": {
+    "from": "home_notice_taken_text_unset"
+  },
+  "settings.language_auto_subtitle": {
+    "from": "language_auto_subtitle",
+    "args": [
+      "name"
+    ]
+  },
+  "settings.language_auto_title": {
+    "from": "language_auto_title"
+  },
+  "settings.language_card_title": {
+    "from": "settings_language_card_title"
+  },
+  "settings.language_count_format": {
+    "from": "settings_language_count_format",
+    "args": [
+      "n",
+      "n"
+    ]
+  },
+  "settings.language_picker_subtitle": {
+    "from": "language_picker_subtitle_fmt",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.language_picker_title": {
+    "from": "language_picker_title"
+  },
+  "settings.launcher_bundled_label": {
+    "from": "settings_launcher_bundled_label"
+  },
+  "settings.launcher_byd_home": {
+    "from": "settings_launcher_byd_home"
+  },
+  "settings.launcher_checking": {
+    "from": "settings_launcher_checking"
+  },
+  "settings.launcher_core_missing": {
+    "from": "settings_launcher_core_missing"
+  },
+  "settings.launcher_desc": {
+    "from": "settings_launcher_desc"
+  },
+  "settings.launcher_done_checked": {
+    "from": "settings_launcher_done_checked"
+  },
+  "settings.launcher_done_default": {
+    "from": "settings_launcher_done_default"
+  },
+  "settings.launcher_done_installed": {
+    "from": "settings_launcher_done_installed",
+    "args": [
+      "version"
+    ]
+  },
+  "settings.launcher_done_off": {
+    "from": "settings_launcher_done_off",
+    "args": [
+      "app"
+    ]
+  },
+  "settings.launcher_done_on": {
+    "from": "settings_launcher_done_on"
+  },
+  "settings.launcher_done_restored": {
+    "from": "settings_launcher_done_restored",
+    "args": [
+      "app"
+    ]
+  },
+  "settings.launcher_done_restored_bar_failed": {
+    "from": "settings_launcher_done_restored_bar_failed",
+    "args": [
+      "app"
+    ]
+  },
+  "settings.launcher_failed": {
+    "from": "settings_launcher_failed",
+    "args": [
+      "error"
+    ]
+  },
+  "settings.launcher_failed_core": {
+    "from": "settings_launcher_failed_core"
+  },
+  "settings.launcher_failed_default": {
+    "from": "settings_launcher_failed_default"
+  },
+  "settings.launcher_failed_generic": {
+    "from": "settings_launcher_failed_generic"
+  },
+  "settings.launcher_failed_install": {
+    "from": "settings_launcher_failed_install"
+  },
+  "settings.launcher_failed_not_installed": {
+    "from": "settings_launcher_failed_not_installed"
+  },
+  "settings.launcher_failed_off": {
+    "from": "settings_launcher_failed_off"
+  },
+  "settings.launcher_failed_on": {
+    "from": "settings_launcher_failed_on"
+  },
+  "settings.launcher_failed_restore": {
+    "from": "settings_launcher_failed_restore"
+  },
+  "settings.launcher_foreign": {
+    "from": "settings_launcher_foreign"
+  },
+  "settings.launcher_home_desc": {
+    "from": "settings_launcher_home_desc"
+  },
+  "settings.launcher_home_label": {
+    "from": "settings_launcher_home_label"
+  },
+  "settings.launcher_home_ours": {
+    "from": "settings_launcher_home_ours"
+  },
+  "settings.launcher_home_unset": {
+    "from": "settings_launcher_home_unset"
+  },
+  "settings.launcher_install_now": {
+    "from": "settings_launcher_install_now"
+  },
+  "settings.launcher_installed_label": {
+    "from": "settings_launcher_installed_label"
+  },
+  "settings.launcher_installing": {
+    "from": "settings_launcher_installing"
+  },
+  "settings.launcher_make_default": {
+    "from": "settings_launcher_make_default"
+  },
+  "settings.launcher_newer": {
+    "from": "settings_launcher_newer"
+  },
+  "settings.launcher_no_stock": {
+    "from": "settings_launcher_no_stock"
+  },
+  "settings.launcher_none_bundled": {
+    "from": "settings_launcher_none_bundled"
+  },
+  "settings.launcher_not_installed": {
+    "from": "settings_launcher_not_installed"
+  },
+  "settings.launcher_not_yet": {
+    "from": "settings_launcher_not_yet"
+  },
+  "settings.launcher_open_home_settings": {
+    "from": "settings_launcher_open_home_settings"
+  },
+  "settings.launcher_recovery": {
+    "from": "settings_launcher_recovery"
+  },
+  "settings.launcher_refused": {
+    "from": "settings_launcher_refused",
+    "args": [
+      "error"
+    ]
+  },
+  "settings.launcher_refused_plain": {
+    "from": "settings_launcher_refused_plain"
+  },
+  "settings.launcher_restore": {
+    "from": "settings_launcher_restore"
+  },
+  "settings.launcher_retry_at": {
+    "from": "settings_launcher_retry_at",
+    "args": [
+      "time"
+    ]
+  },
+  "settings.launcher_title": {
+    "from": "settings_launcher_title"
+  },
+  "settings.launcher_toggle_desc_off": {
+    "from": "settings_launcher_toggle_desc_off"
+  },
+  "settings.launcher_toggle_desc_on": {
+    "from": "settings_launcher_toggle_desc_on"
+  },
+  "settings.launcher_toggle_title": {
+    "from": "settings_launcher_toggle_title"
+  },
+  "settings.launcher_too_old": {
+    "from": "home_recovery_needs_core"
+  },
+  "settings.launcher_try_again": {
+    "from": "settings_launcher_try_again"
+  },
+  "settings.launcher_unknown": {
+    "from": "settings_launcher_unknown"
+  },
+  "settings.launcher_update_due": {
+    "from": "settings_launcher_update_due",
+    "args": [
+      "version"
+    ]
+  },
+  "settings.launcher_update_now": {
+    "from": "settings_launcher_update_now"
+  },
+  "settings.launcher_version": {
+    "from": "settings_launcher_version",
+    "args": [
+      "name",
+      "code"
+    ]
+  },
+  "settings.launcher_working": {
+    "from": "settings_launcher_working"
+  },
+  "settings.native_vehicle_ac_off": {
+    "from": "settings_native_vehicle_ac_off"
+  },
+  "settings.native_vehicle_ac_on": {
+    "from": "settings_native_vehicle_ac_on"
+  },
+  "settings.native_vehicle_actions_title": {
+    "from": "settings_native_vehicle_actions_title"
+  },
+  "settings.native_vehicle_confirm_body": {
+    "from": "settings_native_vehicle_confirm_body",
+    "args": [
+      "action"
+    ]
+  },
+  "settings.native_vehicle_confirm_title": {
+    "from": "settings_native_vehicle_confirm_title"
+  },
+  "settings.native_vehicle_enable_action": {
+    "from": "settings_native_vehicle_enable_action"
+  },
+  "settings.native_vehicle_enable_body": {
+    "from": "settings_native_vehicle_enable_body"
+  },
+  "settings.native_vehicle_enable_title": {
+    "from": "settings_native_vehicle_enable_title"
+  },
+  "settings.native_vehicle_hazards_off": {
+    "from": "settings_native_vehicle_hazards_off"
+  },
+  "settings.native_vehicle_hazards_on": {
+    "from": "settings_native_vehicle_hazards_on"
+  },
+  "settings.native_vehicle_overline": {
+    "from": "settings_native_vehicle_overline"
+  },
+  "settings.native_vehicle_profile_off": {
+    "from": "settings_native_vehicle_profile_off"
+  },
+  "settings.native_vehicle_profile_on": {
+    "from": "settings_native_vehicle_profile_on"
+  },
+  "settings.native_vehicle_profile_title": {
+    "from": "settings_native_vehicle_profile_title"
+  },
+  "settings.native_vehicle_result_accepted": {
+    "from": "settings_native_vehicle_result_accepted"
+  },
+  "settings.native_vehicle_result_completed": {
+    "from": "settings_native_vehicle_result_completed"
+  },
+  "settings.native_vehicle_result_rejected": {
+    "from": "settings_native_vehicle_result_rejected"
+  },
+  "settings.native_vehicle_result_unknown": {
+    "from": "settings_native_vehicle_result_unknown"
+  },
+  "settings.native_vehicle_save_failed": {
+    "from": "settings_native_vehicle_save_failed"
+  },
+  "settings.native_vehicle_send_action": {
+    "from": "settings_native_vehicle_send_action"
+  },
+  "settings.native_vehicle_sunroof_close": {
+    "from": "settings_native_vehicle_sunroof_close"
+  },
+  "settings.native_vehicle_sunroof_comfort": {
+    "from": "settings_native_vehicle_sunroof_comfort"
+  },
+  "settings.native_vehicle_sunroof_open": {
+    "from": "settings_native_vehicle_sunroof_open"
+  },
+  "settings.native_vehicle_sunroof_stop": {
+    "from": "settings_native_vehicle_sunroof_stop"
+  },
+  "settings.native_vehicle_sunroof_tilt": {
+    "from": "settings_native_vehicle_sunroof_tilt"
+  },
+  "settings.native_vehicle_sunroof_updip": {
+    "from": "settings_native_vehicle_sunroof_updip"
+  },
+  "settings.native_vehicle_sunshade_close": {
+    "from": "settings_native_vehicle_sunshade_close"
+  },
+  "settings.native_vehicle_sunshade_open": {
+    "from": "settings_native_vehicle_sunshade_open"
+  },
+  "settings.native_vehicle_tailgate_close": {
+    "from": "settings_native_vehicle_tailgate_close"
+  },
+  "settings.native_vehicle_tailgate_open": {
+    "from": "settings_native_vehicle_tailgate_open"
+  },
+  "settings.navigation_fixed_hint": {
+    "from": "settings_navigation_fixed_hint"
+  },
+  "settings.navigation_reset": {
+    "from": "settings_navigation_reset"
+  },
+  "settings.navigation_reset_done": {
+    "from": "settings_navigation_reset_done"
+  },
+  "settings.navigation_subtitle": {
+    "from": "settings_navigation_subtitle"
+  },
+  "settings.navigation_title": {
+    "from": "settings_navigation_title"
+  },
+  "settings.new_interface_desc": {
+    "from": "settings_new_interface_desc"
+  },
+  "settings.new_interface_title": {
+    "from": "settings_new_interface_title"
+  },
+  "settings.overlay_camera_subtitle": {
+    "from": "settings_overlay_camera_subtitle"
+  },
+  "settings.overlay_camera_title": {
+    "from": "settings_overlay_camera_title"
+  },
+  "settings.overlay_chip_opacity": {
+    "from": "settings_overlay_chip_opacity"
+  },
+  "settings.overlay_chip_opacity_subtitle": {
+    "from": "settings_overlay_chip_opacity_subtitle"
+  },
+  "settings.overlay_chip_opacity_value": {
+    "from": "settings_overlay_chip_opacity_value",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.overlay_icon_opacity": {
+    "from": "settings_overlay_icon_opacity"
+  },
+  "settings.overlay_icon_opacity_value": {
+    "from": "settings_overlay_icon_opacity_value",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.overlay_icon_size": {
+    "from": "settings_overlay_icon_size"
+  },
+  "settings.overlay_icon_size_value": {
+    "from": "settings_overlay_icon_size_value",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.overlay_replay_subtitle": {
+    "from": "settings_overlay_replay_subtitle"
+  },
+  "settings.overlay_replay_title": {
+    "from": "settings_overlay_replay_title"
+  },
+  "settings.overlay_roadsense_subtitle": {
+    "from": "settings_overlay_roadsense_subtitle"
+  },
+  "settings.overlay_roadsense_title": {
+    "from": "settings_overlay_roadsense_title"
+  },
+  "settings.overlay_subtitle": {
+    "from": "settings_overlay_subtitle"
+  },
+  "settings.overlay_trip_subtitle": {
+    "from": "settings_overlay_trip_subtitle"
+  },
+  "settings.overlay_trip_title": {
+    "from": "settings_overlay_trip_title"
+  },
+  "settings.privacy_body": {
+    "from": "settings_privacy_body"
+  },
+  "settings.privacy_log_level_debug": {
+    "from": "settings_privacy_log_level_debug"
+  },
+  "settings.privacy_log_level_debug_desc": {
+    "from": "settings_privacy_log_level_debug_desc"
+  },
+  "settings.privacy_log_level_error": {
+    "from": "settings_privacy_log_level_error"
+  },
+  "settings.privacy_log_level_error_desc": {
+    "from": "settings_privacy_log_level_error_desc"
+  },
+  "settings.privacy_log_level_info": {
+    "from": "settings_privacy_log_level_info"
+  },
+  "settings.privacy_log_level_info_desc": {
+    "from": "settings_privacy_log_level_info_desc"
+  },
+  "settings.privacy_log_level_label": {
+    "from": "settings_privacy_log_level_label"
+  },
+  "settings.privacy_log_level_note_quiet": {
+    "from": "settings_privacy_log_level_note_quiet"
+  },
+  "settings.privacy_log_level_note_verbose": {
+    "from": "settings_privacy_log_level_note_verbose"
+  },
+  "settings.privacy_log_level_warn": {
+    "from": "settings_privacy_log_level_warn"
+  },
+  "settings.privacy_log_level_warn_desc": {
+    "from": "settings_privacy_log_level_warn_desc"
+  },
+  "settings.privacy_overline_developer_tools": {
+    "from": "settings_privacy_overline_developer_tools"
+  },
+  "settings.privacy_overline_diagnostics": {
+    "from": "settings_privacy_overline_diagnostics"
+  },
+  "settings.privacy_overline_reset": {
+    "from": "settings_privacy_overline_reset"
+  },
+  "settings.privacy_overline_storage": {
+    "from": "settings_privacy_overline_storage"
+  },
+  "settings.privacy_reset_subtitle": {
+    "from": "settings_privacy_reset_subtitle"
+  },
+  "settings.privacy_stance_body": {
+    "from": "settings_privacy_stance_body"
+  },
+  "settings.privacy_stance_title": {
+    "from": "settings_privacy_stance_title"
+  },
+  "settings.privacy_storage_clips_label": {
+    "from": "settings_privacy_storage_clips_label"
+  },
+  "settings.privacy_storage_count": {
+    "from": "settings_privacy_storage_count_format",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.privacy_storage_count_plural": {
+    "from": "settings_privacy_storage_count_format_plural",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.privacy_storage_size_label": {
+    "from": "settings_privacy_storage_size_label"
+  },
+  "settings.privacy_storage_unavailable": {
+    "from": "settings_privacy_storage_unavailable"
+  },
+  "settings.privacy_title": {
+    "from": "settings_privacy_title"
+  },
+  "settings.remote_audio_channel_media": {
+    "from": "settings_remote_audio_channel_media"
+  },
+  "settings.remote_audio_channel_navigation": {
+    "from": "settings_remote_audio_channel_navigation"
+  },
+  "settings.remote_audio_channel_subtitle": {
+    "from": "settings_remote_audio_channel_subtitle"
+  },
+  "settings.remote_audio_channel_title": {
+    "from": "settings_remote_audio_channel_title"
+  },
+  "settings.remote_communication_subtitle": {
+    "from": "settings_remote_communication_subtitle"
+  },
+  "settings.remote_communication_title": {
+    "from": "settings_remote_communication_title"
+  },
+  "settings.remote_emergency_subtitle": {
+    "from": "settings_remote_emergency_subtitle"
+  },
+  "settings.remote_emergency_title": {
+    "from": "settings_remote_emergency_title"
+  },
+  "settings.remote_listener_subtitle": {
+    "from": "settings_remote_listener_subtitle"
+  },
+  "settings.remote_listener_title": {
+    "from": "settings_remote_listener_title"
+  },
+  "settings.remote_messages_title": {
+    "from": "settings_remote_messages_title"
+  },
+  "settings.remote_output_car_volume": {
+    "from": "settings_remote_output_car_volume"
+  },
+  "settings.remote_output_level": {
+    "from": "settings_remote_output_level"
+  },
+  "settings.remote_output_override_subtitle": {
+    "from": "settings_remote_output_override_subtitle"
+  },
+  "settings.remote_output_override_title": {
+    "from": "settings_remote_output_override_title"
+  },
+  "settings.remote_output_value": {
+    "from": "settings_remote_output_value",
+    "args": [
+      "n"
+    ]
+  },
+  "settings.remote_overlay_allowed": {
+    "from": "settings_remote_overlay_allowed"
+  },
+  "settings.remote_overlay_checking": {
+    "from": "settings_remote_overlay_checking"
+  },
+  "settings.remote_overlay_permission": {
+    "from": "settings_remote_overlay_permission"
+  },
+  "settings.remote_overlay_required": {
+    "from": "settings_remote_overlay_required"
+  },
+  "settings.remote_save_failed": {
+    "from": "settings_remote_save_failed"
+  },
+  "settings.remote_speaker_started": {
+    "from": "settings_remote_speaker_started"
+  },
+  "settings.remote_test_message": {
+    "from": "settings_remote_test_message"
+  },
+  "settings.remote_test_speaker": {
+    "from": "settings_remote_test_speaker"
+  },
+  "settings.remote_voice_title": {
+    "from": "settings_remote_voice_title"
+  },
+  "settings.reset_cat_abrp_token": {
+    "from": "reset_cat_abrp_token"
+  },
+  "settings.reset_cat_abrp_token_desc": {
+    "from": "reset_cat_abrp_token_desc"
+  },
+  "settings.reset_cat_byd_cloud": {
+    "from": "reset_cat_byd_cloud"
+  },
+  "settings.reset_cat_byd_cloud_desc": {
+    "from": "reset_cat_byd_cloud_desc"
+  },
+  "settings.reset_cat_proximity": {
+    "from": "reset_cat_proximity"
+  },
+  "settings.reset_cat_proximity_desc": {
+    "from": "reset_cat_proximity_desc"
+  },
+  "settings.reset_cat_recordings": {
+    "from": "reset_cat_recordings"
+  },
+  "settings.reset_cat_recordings_desc": {
+    "from": "reset_cat_recordings_desc"
+  },
+  "settings.reset_cat_sentry_events": {
+    "from": "reset_cat_sentry_events"
+  },
+  "settings.reset_cat_sentry_events_desc": {
+    "from": "reset_cat_sentry_events_desc"
+  },
+  "settings.reset_cat_soc_history": {
+    "from": "reset_cat_soc_history"
+  },
+  "settings.reset_cat_soc_history_desc": {
+    "from": "reset_cat_soc_history_desc"
+  },
+  "settings.reset_cat_soh": {
+    "from": "reset_cat_soh"
+  },
+  "settings.reset_cat_soh_desc": {
+    "from": "reset_cat_soh_desc"
+  },
+  "settings.reset_cat_trip_files": {
+    "from": "reset_cat_trip_files"
+  },
+  "settings.reset_cat_trip_files_desc": {
+    "from": "reset_cat_trip_files_desc"
+  },
+  "settings.reset_cat_trips": {
+    "from": "reset_cat_trips"
+  },
+  "settings.reset_cat_trips_desc": {
+    "from": "reset_cat_trips_desc"
+  },
+  "settings.reset_category_failed": {
+    "from": "reset_category_failed"
+  },
+  "settings.reset_label_abrp_token": {
+    "from": "reset_label_abrp_token"
+  },
+  "settings.reset_label_byd_cloud": {
+    "from": "reset_label_byd_cloud"
+  },
+  "settings.reset_label_proximity": {
+    "from": "reset_label_proximity"
+  },
+  "settings.reset_label_recordings": {
+    "from": "reset_label_recordings"
+  },
+  "settings.reset_label_sentry_events": {
+    "from": "reset_label_sentry_events"
+  },
+  "settings.reset_label_soc_history": {
+    "from": "reset_label_soc_history"
+  },
+  "settings.reset_label_soh": {
+    "from": "reset_label_soh"
+  },
+  "settings.reset_label_trip_files": {
+    "from": "reset_label_trip_files"
+  },
+  "settings.reset_label_trips": {
+    "from": "reset_label_trips"
+  },
+  "settings.reset_result_files": {
+    "from": "reset_result_files",
+    "args": [
+      "count"
+    ]
+  },
+  "settings.reset_result_rows": {
+    "from": "reset_result_rows",
+    "args": [
+      "count"
+    ]
+  },
+  "settings.reset_subtitle": {
+    "from": "reset_subtitle"
+  },
+  "settings.reset_title": {
+    "from": "reset_title"
+  },
+  "settings.reset_warning": {
+    "from": "reset_warning"
+  },
+  "settings.screenshot_privacy_body": {
+    "from": "settings_screenshot_privacy_body"
+  },
+  "settings.screenshot_privacy_save_failed": {
+    "from": "settings_screenshot_privacy_save_failed"
+  },
+  "settings.screenshot_privacy_title": {
+    "from": "settings_screenshot_privacy_title"
+  },
+  "settings.section_adb": {
+    "from": "settings_section_adb"
+  },
+  "settings.section_appearance": {
+    "from": "settings_section_appearance"
+  },
+  "settings.section_overlay": {
+    "from": "settings_section_overlay"
+  },
+  "settings.section_privacy": {
+    "from": "settings_section_privacy"
+  },
+  "settings.section_recording": {
+    "from": "settings_section_recording"
+  },
+  "settings.section_security": {
+    "from": "settings_section_security"
+  },
+  "settings.section_service_mode": {
+    "from": "settings_section_service_mode"
+  },
+  "settings.section_surveillance": {
+    "from": "settings_section_surveillance"
+  },
+  "settings.security_action_continue": {
+    "from": "settings_security_action_continue"
+  },
+  "settings.security_action_disable": {
+    "from": "settings_security_action_disable"
+  },
+  "settings.security_action_set": {
+    "from": "settings_security_action_set"
+  },
+  "settings.security_autolock_15min": {
+    "from": "settings_security_autolock_15min"
+  },
+  "settings.security_autolock_1min": {
+    "from": "settings_security_autolock_1min"
+  },
+  "settings.security_autolock_5min": {
+    "from": "settings_security_autolock_5min"
+  },
+  "settings.security_autolock_immediate": {
+    "from": "settings_security_autolock_immediate"
+  },
+  "settings.security_autolock_never": {
+    "from": "settings_security_autolock_never"
+  },
+  "settings.security_autolock_title": {
+    "from": "settings_security_autolock_title"
+  },
+  "settings.security_byd_adb_unavailable": {
+    "from": "settings_security_byd_adb_unavailable"
+  },
+  "settings.security_byd_tools_description": {
+    "from": "settings_security_byd_tools_description"
+  },
+  "settings.security_byd_tools_title": {
+    "from": "settings_security_byd_tools_title"
+  },
+  "settings.security_change_subtitle": {
+    "from": "settings_security_change_subtitle"
+  },
+  "settings.security_change_title": {
+    "from": "settings_security_change_title"
+  },
+  "settings.security_country_code_open": {
+    "from": "settings_security_country_code_open"
+  },
+  "settings.security_country_code_title": {
+    "from": "settings_security_country_code_title"
+  },
+  "settings.security_country_code_unavailable": {
+    "from": "settings_security_country_code_unavailable"
+  },
+  "settings.security_country_code_warning": {
+    "from": "settings_security_country_code_warning"
+  },
+  "settings.security_dialog_change_step1_body": {
+    "from": "settings_security_dialog_change_step1_body"
+  },
+  "settings.security_dialog_change_step1_title": {
+    "from": "settings_security_dialog_change_step1_title"
+  },
+  "settings.security_dialog_disable_body": {
+    "from": "settings_security_dialog_disable_body"
+  },
+  "settings.security_dialog_disable_title": {
+    "from": "settings_security_dialog_disable_title"
+  },
+  "settings.security_dialog_set_body": {
+    "from": "settings_security_dialog_set_body"
+  },
+  "settings.security_dialog_set_title": {
+    "from": "settings_security_dialog_set_title"
+  },
+  "settings.security_error_length": {
+    "from": "settings_security_error_length"
+  },
+  "settings.security_error_locked_out": {
+    "from": "settings_security_error_locked_out"
+  },
+  "settings.security_error_mismatch": {
+    "from": "settings_security_error_mismatch"
+  },
+  "settings.security_error_numeric": {
+    "from": "settings_security_error_numeric"
+  },
+  "settings.security_error_persist": {
+    "from": "settings_security_error_persist"
+  },
+  "settings.security_error_wrong": {
+    "from": "settings_security_error_wrong"
+  },
+  "settings.security_overline_lock": {
+    "from": "settings_security_overline_lock"
+  },
+  "settings.security_overline_recovery": {
+    "from": "settings_security_overline_recovery"
+  },
+  "settings.security_pin_confirm_hint": {
+    "from": "settings_security_pin_confirm_hint"
+  },
+  "settings.security_pin_hint": {
+    "from": "settings_security_pin_hint"
+  },
+  "settings.security_recovery_body": {
+    "from": "settings_security_recovery_body"
+  },
+  "settings.security_recovery_command": {
+    "from": "settings_security_recovery_command"
+  },
+  "settings.security_recovery_title": {
+    "from": "settings_security_recovery_title"
+  },
+  "settings.security_stance_body": {
+    "from": "settings_security_stance_body"
+  },
+  "settings.security_subtitle": {
+    "from": "settings_security_subtitle"
+  },
+  "settings.security_title": {
+    "from": "settings_security_title"
+  },
+  "settings.security_toast_disable_ok": {
+    "from": "settings_security_toast_disable_ok"
+  },
+  "settings.security_toast_set_ok": {
+    "from": "settings_security_toast_set_ok"
+  },
+  "settings.security_toggle_subtitle_off": {
+    "from": "settings_security_toggle_subtitle_off"
+  },
+  "settings.security_toggle_subtitle_on": {
+    "from": "settings_security_toggle_subtitle_on"
+  },
+  "settings.security_toggle_title": {
+    "from": "settings_security_toggle_title"
+  },
+  "settings.show_advanced_desc": {
+    "from": "settings_show_advanced_desc"
+  },
+  "settings.show_advanced_title": {
+    "from": "settings_show_advanced_title"
+  },
+  "settings.subrail_overline": {
+    "from": "settings_subrail_overline"
+  },
+  "settings.theme_active_auto_caption": {
+    "from": "settings_theme_active_auto_caption"
+  },
+  "settings.theme_active_dark_caption": {
+    "from": "settings_theme_active_dark_caption"
+  },
+  "settings.theme_active_light_caption": {
+    "from": "settings_theme_active_light_caption"
+  },
+  "settings.theme_auto": {
+    "from": "settings_theme_auto"
+  },
+  "settings.theme_auto_short": {
+    "from": "settings_theme_auto_short"
+  },
+  "settings.theme_dark": {
+    "from": "settings_theme_dark"
+  },
+  "settings.theme_label": {
+    "from": "settings_theme_label"
+  },
+  "settings.theme_light": {
+    "from": "settings_theme_light"
+  },
+  "settings.toast_reset_failed_with_error": {
+    "from": "toast_reset_failed_with_error",
+    "args": [
+      "value"
+    ]
+  },
+  "settings.toast_select_at_least_one_category": {
+    "from": "toast_select_at_least_one_category"
+  },
+  "setup_guide.autostart_body": {
+    "from": "setup_autostart_body"
+  },
+  "setup_guide.autostart_button": {
+    "from": "setup_autostart_button"
+  },
+  "setup_guide.autostart_enabled": {
+    "from": "setup_autostart_enabled"
+  },
+  "setup_guide.autostart_enabling": {
+    "from": "setup_autostart_enabling"
+  },
+  "setup_guide.autostart_failed": {
+    "from": "setup_autostart_failed"
+  },
+  "setup_guide.autostart_not_needed": {
+    "from": "setup_autostart_not_needed"
+  },
+  "setup_guide.autostart_reapply": {
+    "from": "setup_autostart_reapply"
+  },
+  "setup_guide.autostart_reapply_hint": {
+    "from": "setup_autostart_reapply_hint"
+  },
+  "setup_guide.autostart_title": {
+    "from": "setup_autostart_title"
+  },
+  "setup_guide.camera_fix_body": {
+    "from": "setup_camera_fix_body"
+  },
+  "setup_guide.camera_fix_title": {
+    "from": "setup_camera_fix_title"
+  },
+  "setup_guide.guide_subtitle": {
+    "from": "setup_guide_subtitle"
+  },
+  "setup_guide.guide_title": {
+    "from": "setup_guide_title"
+  },
+  "setup_guide.language_body": {
+    "from": "setup_language_body"
+  },
+  "setup_guide.language_button": {
+    "from": "setup_language_button"
+  },
+  "setup_guide.language_title": {
+    "from": "setup_language_title"
+  },
+  "setup_guide.overlay_already_granted": {
+    "from": "setup_overlay_already_granted"
+  },
+  "setup_guide.overlay_body": {
+    "from": "setup_overlay_body"
+  },
+  "setup_guide.overlay_button": {
+    "from": "setup_overlay_button"
+  },
+  "setup_guide.overlay_title": {
+    "from": "setup_overlay_title"
+  },
+  "setup_guide.step_one_label": {
+    "from": "setup_step_one_label"
+  },
+  "setup_guide.step_three_label": {
+    "from": "setup_step_three_label"
+  },
+  "setup_guide.step_two_label": {
+    "from": "setup_step_two_label"
+  },
+  "setup_guide.tips_header": {
+    "from": "setup_tips_header"
+  },
+  "setup_guide.traffic_body": {
+    "from": "setup_traffic_body"
+  },
+  "setup_guide.traffic_button": {
+    "from": "setup_traffic_button"
+  },
+  "setup_guide.traffic_title": {
+    "from": "setup_traffic_title"
+  },
+  "setup_guide.version_banner": {
+    "from": "setup_version_banner",
+    "args": [
+      "version"
+    ]
+  }
+}

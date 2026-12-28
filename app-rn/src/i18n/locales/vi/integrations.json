@@ -1,0 +1,23 @@
+{
+  "integrations": {
+    "abrp_desc": "Đẩy dữ liệu pin và lộ trình trực tiếp đến A Better Routeplanner để dự đoán sạc.",
+    "byd_cloud_desc": "Kết nối tài khoản ứng dụng BYD của bạn để bật các lệnh từ xa như khóa cửa, nháy đèn và còi.",
+    "configure_button": "Thiết lập",
+    "hero_connected_count": "Đã kết nối {connected}/{total}",
+    "hero_subtitle": "Kết nối Overdrive với dịch vụ của bạn.",
+    "mqtt_desc": "Đăng telemetry xe lên Home Assistant hoặc bất kỳ MQTT broker nào.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "Trợ lý",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_remote_access": "Tiếp cận",
+    "nav_page_safekeep": "SafeKeep",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Trình phát video",
+    "safekeep_desc": "Lưu bản sao an toàn của video giám sát, bản ghi camera hành trình và chuyến đi trên Google Drive, OneDrive, NAS hoặc bộ nhớ S3 của bạn.",
+    "status_configured": "Đã cấu hình",
+    "status_not_set_up": "Không được thiết lập",
+    "status_unknown": "Nhấn để cấu hình",
+    "telegram_desc": "Gửi tóm tắt chuyến lái, cảnh báo chuyển động và thông báo SOS đến bot Telegram riêng của bạn."
+  }
+}

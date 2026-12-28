@@ -1,0 +1,24 @@
+{
+  "integrations": {
+    "abrp_desc": "Envoyer en direct les données de batterie et d'itinéraire à A Better Routeplanner pour les prévisions de recharge.",
+    "byd_cloud_desc": "Connectez votre compte d'application BYD pour activer les commandes à distance comme le verrouillage de porte, l'appel de phares et le klaxon.",
+    "configure_button": "Configurer",
+    "hero_connected_count": "{connected} sur {total} connectés",
+    "hero_subtitle": "Connectez Overdrive à vos services.",
+    "mqtt_desc": "Publier la télémétrie du véhicule vers Home Assistant ou n'importe quel broker MQTT.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "Assistant",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_notifications": "Notifications",
+    "nav_page_remote_access": "Proximité",
+    "nav_page_safekeep": "SafeKeep",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Lecteur vidéo",
+    "safekeep_desc": "Conservez une copie sûre des clips de surveillance, des enregistrements dashcam et des trajets dans votre propre stockage Google Drive, OneDrive, NAS ou S3.",
+    "status_configured": "Configuré",
+    "status_not_set_up": "Non configuré",
+    "status_unknown": "Appuyez pour configurer",
+    "telegram_desc": "Envoyer les résumés de trajets, les alertes de mouvement et les notifications SOS à votre bot Telegram privé."
+  }
+}

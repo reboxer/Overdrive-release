@@ -1,0 +1,28 @@
+{
+  "byd_cloud": {
+    "page_title": "BYD Wolke",
+    "tab_account": "Konto",
+    "tab_status": "Status",
+    "tab_advanced": "Weiterentwicklung",
+    "account_title": "BYD Cloud Account",
+    "account_info_title": "Verbindungen",
+    "country": "Land",
+    "country_supporting": "Benutzen Sie das Land, in dem Ihr BYD-App-Konto registriert wurde.",
+    "region_derived_default": "Automatisch aus dem Ländercode ausgewählt.",
+    "region_derived": "Der Ländercode {country} verwendet den {region} BYD Server.",
+    "empty_status": "Verbinden Sie sich auf dem Registerkarten Konto, um Ihre VIN und letzte Cloud hier zu sehen.",
+    "empty_advanced": "Keine fortschrittlichen Aktionen sind verfügbar, bis die Anmeldeinformationen im Registerkonto gespeichert sind.",
+    "danger_zone": "Gefährdungszone",
+    "clear_hint": "Sie müssen Ihr BYD-App-Login + PIN erneut eingeben, um Cloud-Befehle wieder zu verwenden.",
+    "recommend_title": "Verwendung eines alternativen Fahrzeuggenehmigungsprofils",
+    "recommend_sub": "empfohlen  hält Ihr Hauptkonto BYD isoliert.",
+    "recommend_step_1": "Öffnen Sie die offizielle BYD-App auf Ihrem Handy.",
+    "recommend_step_2": "Gehen Sie zur Fahrzeuggenehmigung.",
+    "recommend_step_3": "Tippen Sie auf Neue Genehmigung.",
+    "recommend_step_4": "Geben Sie eine Sekundär-E-Mail ein  es muss anders sein als Ihre Haupt-E-Mail-Konto.",
+    "recommend_step_5": "Wählen Sie eine Genehmigungsfrist aus, die entspricht, wie lange Sie möchten, dass dieses Profil aktiv bleibt.",
+    "recommend_step_6": "Melde dich aus der BYD-App ab, registriere dich dann mit der sekundären E-Mail über den Verifizierungscode und erstelle ein Passwort.",
+    "recommend_step_7": "Tippen Sie auf Schließen oder Öffnen in der BYD-App  Sie werden aufgefordert, einen Control Pin einzurichten.",
+    "recommend_step_8": "Geben Sie die sekundäre E-Mail, das Passwort und den Control Pin hier in OverDrive ein."
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "integrations": {
+    "abrp_desc": "将实时电池和路线数据推送到 A Better Routeplanner 以进行充电预测。",
+    "byd_cloud_desc": "关联你的比亚迪 App 账户以启用远程指令，例如车门上锁、闪灯和鸣笛。",
+    "configure_button": "配置",
+    "hero_connected_count": "已连接 {connected}/{total}",
+    "hero_subtitle": "将 Overdrive 连接到你的服务。",
+    "mqtt_desc": "将车辆遥测数据发布到 Home Assistant 或任何 MQTT 代理。",
+    "nav_page_abrp": "ABRP",
+    "nav_page_assistant": "助手",
+    "nav_page_byd_cloud": "比亚迪云",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_remote_access": "近距离",
+    "nav_page_safekeep": "SafeKeep",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "视频播放器",
+    "safekeep_desc": "将哨兵片段、行车记录仪录像和行程的安全副本保存到你自己的 Google Drive、OneDrive、NAS 或 S3 存储中。",
+    "status_configured": "配置",
+    "status_not_set_up": "没有设置",
+    "status_unknown": "按下设置",
+    "telegram_desc": "将驾驶摘要、移动警报和 SOS 通知发送到你的私人 Telegram 机器人。"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "byd_cloud": {
+    "page_title": "BYD Cloud",
+    "tab_account": "Hesap",
+    "tab_status": "Durum",
+    "tab_advanced": "Gelişmiş",
+    "account_title": "BYD Cloud Hesabı",
+    "account_info_title": "Bağlantı",
+    "country": "Ülke",
+    "country_supporting": "BYD uygulaması hesabınızın kayıtlı olduğu ülkeyi seçin.",
+    "region_derived_default": "Ülke kodundan otomatik olarak seçilir.",
+    "region_derived": "{country} ülke kodu, {region} BYD sunucusunu kullanır.",
+    "empty_status": "VIN'inizi ve son bulut gönderimini burada görmek için Hesap sekmesinden bağlanın.",
+    "empty_advanced": "Kimlik bilgileri Hesap sekmesinde kaydedilene kadar gelişmiş işlem yok.",
+    "danger_zone": "Tehlikeli bölge",
+    "clear_hint": "Kayıtlı kimlik bilgilerini bu cihazdan kaldırır. Bulut komutlarını yeniden kullanmak için BYD uygulaması girişinizi ve PIN'inizi yeniden girmeniz gerekir.",
+    "recommend_title": "Alternatif bir araç izin profili kullanın",
+    "recommend_sub": "Önerilen — ana BYD hesabınızı ayrı tutar. Kurulum adımlarını görmek için dokunun.",
+    "recommend_step_1": "Telefonunuzda resmi BYD uygulamasını açın.",
+    "recommend_step_2": "Araç Yetkilendirme bölümüne gidin.",
+    "recommend_step_3": "Yeni yetki düğmesine tıklayın.",
+    "recommend_step_4": "İkincil bir e-posta girin — ana hesabınızın e-postasından farklı olmalıdır.",
+    "recommend_step_5": "Bu profilin ne kadar süre etkin kalmasını istiyorsanız ona uygun bir yetki süresi seçin.",
+    "recommend_step_6": "BYD uygulamasından çıkın, ardından doğrulama kodunu kullanarak ikincil e-postayla kaydolun ve bir parola oluşturun.",
+    "recommend_step_7": "BYD uygulamasında Kilitle veya Kilidi aç'a dokunun — sizden bir Kontrol PIN'i belirlemeniz istenecek.",
+    "recommend_step_8": "İkincil e-postayı, parolayı ve Kontrol PIN'ini burada, OverDrive'da girin."
+  }
+}

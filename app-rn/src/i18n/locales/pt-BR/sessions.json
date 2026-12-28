@@ -1,0 +1,28 @@
+{
+  "sessions": {
+    "this_browser_title": "Este navegador",
+    "others_title": "Outros navegadores",
+    "untracked_desc": "Conectado antes desta atualização, por isso ainda não pode ser gerenciado aqui. Faça login novamente para adicioná-lo.",
+    "sign_in_again": "Fazer login novamente",
+    "sign_out_all": "Sair de todos",
+    "sign_out_others_desc": "Eles vão precisar do código de acesso para entrar novamente.",
+    "nav": "Navegadores conectados",
+    "page_title": "Navegadores conectados",
+    "subtitle": "Navegadores conectados ao aplicativo web deste carro. Desconecte os que você não reconhecer.",
+    "current": "Este navegador",
+    "unknown_device": "Navegador",
+    "created": "Conectado em {date}",
+    "expires": "Expira em {date}",
+    "last_seen": "Usado pela última vez em {date}",
+    "sign_out": "Sair",
+    "sign_out_others": "Desconectar todos os outros navegadores",
+    "confirm_sign_out": "Desconectar este navegador?",
+    "confirm_sign_out_others": "Desconectar todos os outros navegadores?",
+    "signed_out": "Desconectado",
+    "empty": "Nenhum outro navegador está conectado.",
+    "legacy_note": "Navegadores conectados antes desta atualização não aparecem na lista. Para desconectar todos, use Gerar novo token na central multimídia.",
+    "load_failed": "Não foi possível carregar a lista.",
+    "action_failed": "Não foi possível desconectar. Tente novamente.",
+    "refresh": "Atualizar"
+  }
+}

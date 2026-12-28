@@ -1,0 +1,35 @@
+{
+  "app": {
+    "name": "OverDrive",
+    "tagline": "Gözetim Sistemi",
+    "live_view_title": "Canlı görüntü - OverDrive",
+    "events_title": "Olaylar - OverDrive",
+    "surveillance_title": "Gözetim - OverDrive",
+    "recordings_title": "Kayıtlar - OverDrive",
+    "performance_title": "Performans - OverDrive",
+    "abrp_title": "ABRP - OverDrive",
+    "mqtt_title": "MQTT - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "trips_title": "Yolculuklar - OverDrive",
+    "notifications_title": "Bildirimler - OverDrive",
+    "vehicle_control_title": "Araç Kontrolü - OverDrive",
+    "login_title": "Giriş - OverDrive",
+    "byd_cloud_title": "BYD Cloud - OverDrive",
+    "telegram_title": "Telegram - OverDrive",
+    "dashboard_title": "Kontrol paneli - OverDrive",
+    "road_sense_title": "RoadSense - OverDrive",
+    "charging_title": "Şarj - OverDrive",
+    "seat_positions_title": "Koltuk konumları - OverDrive",
+    "automations_title": "Otomasyonlar - OverDrive",
+    "key_mapping_title": "Tuş Eşleme - OverDrive",
+    "network_title": "Ağ ve erişim noktası - OverDrive",
+    "communicate_title": "İletişim - OverDrive",
+    "assistant_title": "Asistan - OverDrive",
+    "parking_title": "Park - OverDrive"
+  },
+  "theme": {
+    "dark": "Koyu",
+    "light": "Açık",
+    "auto": "Otomatik"
+  }
+}

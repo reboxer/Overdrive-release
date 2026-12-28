@@ -1,0 +1,19 @@
+{
+  "integrations": {
+    "abrp_desc": "Schieben Sie die Daten von Akku und der Route an einen besseren Routeplanner für Ladungsprozesse.",
+    "byd_cloud_desc": "Verbinden Sie Ihr BYD-App-Konto, um Fernbefehle wie Türverriegelung, Lichthupe und Hupe zu aktivieren.",
+    "configure_button": "Konfiguration",
+    "hero_connected_count": "{connected} von {total} verbunden",
+    "hero_subtitle": "Verbinden Sie Overdrive mit Ihren Diensten.",
+    "mqtt_desc": "Veröffentlichen Sie die Fahrzeugtelemetrie an Home Assistant oder einen MQTT-Broker.",
+    "nav_page_abrp": "ABRP",
+    "nav_page_byd_cloud": "BYD Cloud",
+    "nav_page_mqtt": "MQTT",
+    "nav_page_telegram": "Telegram",
+    "nav_page_video_player": "Video-Player",
+    "status_configured": "Konfiguration",
+    "status_not_set_up": "Nicht eingerichtet",
+    "status_unknown": "Klicken Sie auf die Konfiguration",
+    "telegram_desc": "Schicken Sie Antriebssammlungen, Bewegungswarnungen und SOS-Benachrichtigungen an Ihren privaten Telegram-Bot."
+  }
+}

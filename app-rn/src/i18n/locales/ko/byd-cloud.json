@@ -1,0 +1,28 @@
+{
+  "byd_cloud": {
+    "page_title": "BYD 클라우드",
+    "tab_account": "회계",
+    "tab_status": "상태",
+    "tab_advanced": "고급",
+    "account_title": "BYD 클라우드 계정",
+    "account_info_title": "연결",
+    "country": "국가",
+    "country_supporting": "BYD 앱 계정이 등록된 국가를 사용하세요.",
+    "region_derived_default": "국가 코드에서 자동으로 선택됩니다.",
+    "region_derived": "국가 코드 {country}는 {region} BYD 서버를 사용합니다.",
+    "empty_status": "계정 탭에 연결하여 VIN 및 마지막 클라우드 누르기를 볼 수 있습니다.",
+    "empty_advanced": "계정 탭에서 자격증이 저장되기 전까지는 고급 작업이 없습니다.",
+    "danger_zone": "위험 구역",
+    "clear_hint": "이 장치에서 저장된 인증서를 제거합니다. 다시 클라우드 명령을 사용하기 위해 BYD 앱 로그인 + PIN를 다시 입력해야합니다.",
+    "recommend_title": "대체 차량 허가 프로파일을 사용",
+    "recommend_sub": "권장되는 은 BYD의 주요 계정을 격리시킵니다. 설정 단계를 보기 위해 누르십시오.",
+    "recommend_step_1": "BYD 공식 앱을 휴대폰으로 열세요.",
+    "recommend_step_2": "차량 승인을 받으세요.",
+    "recommend_step_3": "새로운 권한을 누르세요.",
+    "recommend_step_4": "2차 이메일 입력  그것은 주 계정 이메일과 다를 수 있습니다.",
+    "recommend_step_5": "이 프로파일이 얼마나 오래 활동하기를 원하는지에 맞는 허가 기간을 선택하십시오.",
+    "recommend_step_6": "BYD 앱에서 로그 아웃하고 검증 코드를 사용하여 제2 이메일로 로그 아웃하고 비밀번호를 생성하십시오.",
+    "recommend_step_7": "BYD 앱에서 잠금 또는 잠금 열기를 누르면 제어 핀을 설정하도록 요청합니다.",
+    "recommend_step_8": "OverDrive에서 이차 이메일, 비밀번호, 제어 핀을 입력하세요."
+  }
+}
