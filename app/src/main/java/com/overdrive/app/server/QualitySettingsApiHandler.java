@@ -180,6 +180,7 @@ public class QualitySettingsApiHandler {
         response.put("locale", app.optString("locale", "auto"));
         response.put("newInterface", app.optBoolean("newInterface", false));
         response.put("advanced", app.optBoolean("advanced", false));
+        response.put("reactNative", app.optBoolean("reactNative", false));
         HttpResponse.sendJson(out, response.toString());
     }
 
@@ -238,7 +239,8 @@ public class QualitySettingsApiHandler {
         HttpResponse.sendJson(out, response.toString());
     }
 
-    private static final String[] INTERFACE_FLAGS = { "newInterface", "advanced" };
+    // reactNative: the experimental React Native interface (app-rn) replaces the whole UI.
+    private static final String[] INTERFACE_FLAGS = { "newInterface", "advanced", "reactNative" };
 
     /**
      * Copy the opt-in interface flags into an appearance patch. Package-visible

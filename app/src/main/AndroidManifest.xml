@@ -345,6 +345,15 @@
             </intent-filter>
         </activity>
 
+        <!-- Experimental React Native interface; MainActivity hands launches here while it is switched on. -->
+        <activity
+            android:name="com.overdrive.app.rn.ReactNativeActivity"
+            android:exported="false"
+            android:screenOrientation="unspecified"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|locale|layoutDirection"
+            android:windowSoftInputMode="adjustResize"
+            android:launchMode="singleTop" />
+
         <!-- Private-display instance used only by authenticated Remote Dev View. -->
         <activity
             android:name="com.overdrive.app.ui.RemoteMainActivity"
@@ -356,6 +365,18 @@
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density|fontScale|uiMode"
             android:theme="@style/Theme.Overdrive.M3" />
+
+        <!-- The same for the React Native interface. -->
+        <activity
+            android:name="com.overdrive.app.rn.RemoteReactNativeActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.overdrive.app.remote_dev"
+            android:launchMode="singleTask"
+            android:resizeableActivity="true"
+            android:screenOrientation="landscape"
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenLayout|screenSize|smallestScreenSize|uiMode|locale|layoutDirection|density|fontScale" />
 
 
 

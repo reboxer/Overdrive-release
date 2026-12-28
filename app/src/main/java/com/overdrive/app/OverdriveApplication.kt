@@ -19,8 +19,12 @@ import com.overdrive.app.ui.util.PreferencesManager
  * Application class for Overdrive.
  * Initializes global singletons before any Activity is created.
  */
-class OverdriveApplication : Application() {
-    
+class OverdriveApplication : Application(), com.facebook.react.ReactApplication {
+
+    // The experimental React Native interface; created on first use only.
+    override val reactHost: com.facebook.react.ReactHost
+        get() = com.overdrive.app.rn.ReactNativeUi.host(this)
+
     override fun onCreate() {
         super.onCreate()
 

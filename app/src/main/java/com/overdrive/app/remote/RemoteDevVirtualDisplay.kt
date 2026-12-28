@@ -21,6 +21,8 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Log
 import android.view.Display
+import com.overdrive.app.rn.ReactNativeUi
+import com.overdrive.app.rn.RemoteReactNativeActivity
 import com.overdrive.app.ui.MainActivity
 import com.overdrive.app.ui.RemoteMainActivity
 import java.util.concurrent.Executors
@@ -137,6 +139,12 @@ object RemoteDevVirtualDisplay {
         }
     }
 
+    /** The other interface was chosen on the private display: opens it there. */
+    fun reopen() {
+        val session = active?.takeIf { it.isUsable() } ?: return
+        runCatching { session.launchActivity() }.onFailure { Log.e(TAG, "Unable to reopen the remote activity", it) }
+    }
+
     fun isRunning(): Boolean = active?.isUsable() == true
 
     fun isCompatibilityMode(): Boolean = physicalCompatibilityMode
@@ -157,7 +165,7 @@ object RemoteDevVirtualDisplay {
     }
 
     private fun handleLaunchFailure(session: Session, error: Throwable): StartResult {
-        Log.e(TAG, "Unable to launch RemoteMainActivity", error)
+        Log.e(TAG, "Unable to launch the remote activity", error)
         active = null
         RemoteDevViewController.unbindRemoteDisplay(session.displayId)
         session.close()
@@ -265,14 +273,17 @@ object RemoteDevVirtualDisplay {
             application.startActivity(launchIntent(), options.toBundle())
         }
 
-        private fun launchIntent() =
-            Intent(application, RemoteMainActivity::class.java).apply {
+        private fun launchIntent(): Intent {
+            val reactNative = ReactNativeUi.isEnabled() && ReactNativeUi.loadForRemoteOrDisable(application)
+            val target = if (reactNative) RemoteReactNativeActivity::class.java else RemoteMainActivity::class.java
+            return Intent(application, target).apply {
                 putExtra(MainActivity.EXTRA_REMOTE_DEV_SESSION, true)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION)
                 addFlags(Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
             }
+        }
 
         fun requestImmediateFrame() {
             forceNextFrame.set(true)

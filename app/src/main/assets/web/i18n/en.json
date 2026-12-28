@@ -674,6 +674,11 @@
     "refresh": "Refresh"
   },
   "nav": {
+    "projection": "Projection",
+    "custom_layouts": "Custom Layouts",
+    "map": "Map",
+    "integrations_subtitle": "Connect OverDrive to your services.",
+    "diagnostics_subtitle": "Live health, logs, and probes for the device.",
     "sessions": "Signed-in Browsers",
     "service_mode": "Service Mode",
     "daemons": "Daemons",
@@ -1557,6 +1562,12 @@
     "fallback_info": "Done"
   },
   "login": {
+    "car_title": "Sign in to the car",
+    "car_desc": "This interface reaches the car the way a browser does, so it needs the access code.",
+    "code_label": "Access code",
+    "signing_in": "Signing in…",
+    "sign_in": "Sign in",
+    "failed": "Sign-in failed.",
     "subtitle": "Enter your device token to access",
     "device_id": "Device ID",
     "find_hint": "Find this in your OverDrive app → Dashboard → Access Code",
@@ -1976,6 +1987,7 @@
     "filter_location_hint": "Add location tariffs in Settings to filter by place."
   },
   "trip": {
+    "load_failed": "Couldn't load trips",
     "tab_trips": "Trips",
     "tab_stats": "Stats",
     "tab_storage": "Storage",
@@ -5735,6 +5747,7 @@
     "qc_not_loaded": "Could not read the saved quick controls — reload the page before changing them."
   },
   "network": {
+    "page_subtitle": "Share the car's built-in mobile data with your phone, tablet or laptop.",
     "nav": "Network",
     "page_title": "Network & Hotspot",
     "hotspot": "WiFi Hotspot",

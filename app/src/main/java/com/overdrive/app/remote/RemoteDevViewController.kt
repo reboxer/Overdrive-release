@@ -23,6 +23,8 @@ import android.view.inputmethod.EditorInfo
 import com.overdrive.app.DeterrentActivity
 import com.overdrive.app.auth.PinManager
 import com.overdrive.app.auth.PinSession
+import com.overdrive.app.rn.ReactNativeActivity
+import com.overdrive.app.rn.RemoteReactNativeActivity
 import com.overdrive.app.ui.MainActivity
 import com.overdrive.app.ui.RemoteMainActivity
 import java.io.ByteArrayOutputStream
@@ -108,8 +110,9 @@ object RemoteDevViewController : Application.ActivityLifecycleCallbacks {
 
     private fun isPhysicalMainActivity(activity: Activity): Boolean {
         val activityDisplay = activity.display?.displayId ?: Display.DEFAULT_DISPLAY
-        return activity is MainActivity &&
+        return (activity is MainActivity || activity is ReactNativeActivity) &&
             activity !is RemoteMainActivity &&
+            activity !is RemoteReactNativeActivity &&
             activityDisplay == Display.DEFAULT_DISPLAY
     }
 
@@ -428,12 +431,13 @@ object RemoteDevViewController : Application.ActivityLifecycleCallbacks {
         val result = runOnUiThread {
             val activity = readyActivity()
                 ?: return@runOnUiThread InputResult(false, false, null, NO_ACTIVITY_DETAIL)
-            if (keyCode == KeyEvent.KEYCODE_BACK) {
+            val root = topInputRoot(activity.window.decorView, activity)
+            // An open dialog takes Back itself.
+            if (keyCode == KeyEvent.KEYCODE_BACK && !isDialogRoot(root, activity)) {
                 @Suppress("DEPRECATION")
                 activity.onBackPressed()
                 return@runOnUiThread InputResult(true, true, activity.javaClass.name)
             }
-            val root = topInputRoot(activity.window.decorView, activity)
             val now = SystemClock.uptimeMillis()
             val down = KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0)
             val up = KeyEvent(now, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, keyCode, 0)
@@ -542,7 +546,7 @@ object RemoteDevViewController : Application.ActivityLifecycleCallbacks {
             // Non-focusable overlays (for example Overdrive's recording status
             // pill) are visible but are not real input targets. Directly calling
             // dispatchTouchEvent would bypass their WindowManager flags.
-            if (root !== fallback && !root.hasWindowFocus()) continue
+            if (root !== fallback && !root.hasWindowFocus() && !isDialogRoot(root, activity)) continue
             val location = IntArray(2).also { root.getLocationOnScreen(it) }
             if (screenX >= location[0] && screenX < location[0] + root.width &&
                 screenY >= location[1] && screenY < location[1] + root.height
@@ -551,9 +555,18 @@ object RemoteDevViewController : Application.ActivityLifecycleCallbacks {
         return fallback
     }
 
+    /** A dialog or menu that takes input. Android may never give the private display the focus that would say so. */
+    private fun isDialogRoot(root: View, activity: Activity): Boolean {
+        if (root === activity.window.decorView) return false
+        val window = root.layoutParams as? WindowManager.LayoutParams ?: return false
+        val passive = WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+        return window.type < WindowManager.LayoutParams.FIRST_SYSTEM_WINDOW && window.flags and passive == 0
+    }
+
     private fun topInputRoot(fallback: View, activity: Activity): View {
         val roots = activityOwnedRoots(activity)
-        return roots.asReversed().firstOrNull { it.isShown && it.hasWindowFocus() }
+        return roots.asReversed().firstOrNull { it.isShown && isDialogRoot(it, activity) }
+            ?: roots.asReversed().firstOrNull { it.isShown && it.hasWindowFocus() }
             ?: roots.asReversed().firstOrNull { it.isShown }
             ?: fallback
     }

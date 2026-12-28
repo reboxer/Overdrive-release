@@ -58,6 +58,7 @@ class SettingsAppearanceFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         setupNewInterface(view)
+        setupReactNative(view)
         setupThemePicker(view)
         setupLanguagePicker(view)
         setupNavigationPicker(view)
@@ -121,6 +122,45 @@ class SettingsAppearanceFragment : Fragment() {
                     toggle.isChecked = !on
                     uiModeBinding = false
                     Toast.makeText(requireContext(), R.string.toast_failed_to_save_short, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+    }
+
+    // ── React Native interface (experimental) ──────────────────────────────────
+
+    private var reactNativeBinding = false
+
+    private fun setupReactNative(root: View) {
+        val sw = root.findViewById<MaterialSwitch>(R.id.swReactNative) ?: return
+        UI_MODE_WRITER.execute {
+            val on = runCatching { UnifiedConfigManager.getAppearance().optBoolean("reactNative", false) }
+                .getOrDefault(false)
+            activity?.runOnUiThread {
+                if (!isAdded) return@runOnUiThread
+                reactNativeBinding = true
+                sw.isChecked = on
+                reactNativeBinding = false
+            }
+        }
+        root.findViewById<View>(R.id.rowReactNative)?.setOnClickListener { sw.toggle() }
+        sw.setOnCheckedChangeListener { _, on ->
+            if (reactNativeBinding) return@setOnCheckedChangeListener
+            UI_MODE_WRITER.execute {
+                val saved = runCatching {
+                    UnifiedConfigManager.setAppearance(JSONObject().put("reactNative", on))
+                }.getOrDefault(false)
+                activity?.runOnUiThread {
+                    if (!isAdded) return@runOnUiThread
+                    if (saved) {
+                        // MainActivity picks the interface when it is created (React Native has its own activity).
+                        activity?.recreate()
+                    } else {
+                        reactNativeBinding = true
+                        sw.isChecked = !on
+                        reactNativeBinding = false
+                        Toast.makeText(requireContext(), R.string.toast_failed_to_save_short, Toast.LENGTH_SHORT).show()
+                    }
                 }
             }
         }

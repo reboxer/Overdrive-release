@@ -15,7 +15,7 @@ set(CMAKE_CXX_STANDARD 17)
 # ==================== OpenCV-mobile (Static Linking) ====================
 # opencv-mobile provides static libraries (~3MB total vs ~20MB shared)
 # https://github.com/nihui/opencv-mobile
-set(OPENCV_DIR "${CMAKE_SOURCE_DIR}/opencv")
+set(OPENCV_DIR "${CMAKE_CURRENT_SOURCE_DIR}/opencv")
 set(OPENCV_LIB_DIR "${OPENCV_DIR}/lib/${ANDROID_ABI}")
 set(OPENCV_INCLUDE_DIR "${OPENCV_DIR}/include")
 
@@ -72,9 +72,9 @@ add_library(surveillance SHARED ${SURVEILLANCE_SOURCES})
 set_source_files_properties(surveillance/rgb_normalize.cpp PROPERTIES COMPILE_OPTIONS "-fno-fast-math")
 
 target_include_directories(surveillance PRIVATE
-    ${CMAKE_SOURCE_DIR}
-    ${CMAKE_SOURCE_DIR}/surveillance
-    ${CMAKE_SOURCE_DIR}/camera
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/surveillance
+    ${CMAKE_CURRENT_SOURCE_DIR}/camera
 )
 
 # Base libraries — `EGL` and `GLESv2` added for HardwareBufferTextureBinder.
@@ -145,7 +145,7 @@ add_library(fast_cam_release_guard SHARED
     camera/fast_cam_release_guard.c
 )
 target_include_directories(fast_cam_release_guard PRIVATE
-    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 target_link_libraries(fast_cam_release_guard dl)
 target_compile_options(fast_cam_release_guard PRIVATE
@@ -161,9 +161,9 @@ add_library(dilink5_camera SHARED
     camera/qcarcam_bridge.cpp
 )
 target_include_directories(dilink5_camera PRIVATE
-    ${CMAKE_SOURCE_DIR}
-    ${CMAKE_SOURCE_DIR}/camera
-    ${CMAKE_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/camera
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 target_link_libraries(dilink5_camera
     android
@@ -215,7 +215,7 @@ set_target_properties(camera2_avm PROPERTIES
 # Standalone utility library with host-authorization gate. Same hardening as surveillance:
 # all symbols hidden, fully stripped, sections GC'd — only the two JNI entry points remain.
 add_library(od SHARED od/od.cpp)
-target_include_directories(od PRIVATE ${CMAKE_SOURCE_DIR}/od)
+target_include_directories(od PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/od)
 target_link_libraries(od android log m)
 target_compile_options(od PRIVATE
     -fvisibility=hidden
@@ -273,8 +273,8 @@ endif()
 # The voice assistant's car-microphone input: echo cancelling over the two cabin mics and both speaker
 # references (SpeexDSP MDF aligned by WebRTC AEC3's delay estimator, or AEC3 itself), a blind 2-mic
 # beamformer, noise suppression. Loaded only when selected.
-set(WAP_DIR ${CMAKE_SOURCE_DIR}/third_party/webrtc-audio-processing)
-set(SPEEXDSP_DIR ${CMAKE_SOURCE_DIR}/third_party/speexdsp)
+set(WAP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/webrtc-audio-processing)
+set(SPEEXDSP_DIR ${CMAKE_CURRENT_SOURCE_DIR}/third_party/speexdsp)
 set(VOICE_FE_SOURCES
     voice/voice_frontend_jni.cc
     voice/vfe.cc
@@ -390,7 +390,7 @@ if(ANDROID_ABI STREQUAL "arm64-v8a")
 endif()
 add_library(voice_frontend SHARED ${VOICE_FE_SOURCES})
 target_include_directories(voice_frontend PRIVATE
-    ${CMAKE_SOURCE_DIR}/voice
+    ${CMAKE_CURRENT_SOURCE_DIR}/voice
     ${WAP_DIR}
     ${WAP_DIR}/webrtc
     ${SPEEXDSP_DIR}/include
@@ -432,3 +432,9 @@ target_link_libraries(voice_frontend m log)
 set_target_properties(voice_frontend PROPERTIES
     LINK_FLAGS "-Wl,--gc-sections,--strip-all,--exclude-libs,ALL,--icf=all"
 )
+
+# React Native's appmodules needs the shared C++ runtime for the whole build; OverDrive's own libraries keep
+# linking it statically, as before, because the daemons load them by path without the app's library folder.
+foreach(od_target surveillance fast_cam_release_guard dilink5_camera camera2_avm od voice_frontend)
+    target_link_options(${od_target} PRIVATE -static-libstdc++)
+endforeach()

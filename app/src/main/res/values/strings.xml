@@ -1932,6 +1932,12 @@
     <string name="settings_new_interface_desc">A simpler menu with only the essentials. Turn it off any time to go back to the classic interface. Your settings are kept.</string>
     <string name="settings_show_advanced_title">Show advanced options</string>
     <string name="settings_show_advanced_desc">Shows every page in the menu.</string>
+    <string name="settings_react_native_title">Experimental: React Native interface</string>
+    <string name="settings_react_native_desc">Replaces the whole interface with the React Native version in progress. Turn it off any time to go back. Your settings are kept.</string>
+    <string name="settings_react_native_classic_title">Classic interface</string>
+    <string name="settings_react_native_classic_desc">Leave the experimental React Native interface.</string>
+    <string name="settings_react_native_pending">Not in the React Native interface yet. Use the classic interface for this section.</string>
+    <string name="settings_react_native_switch_failed">Could not switch the interface.</string>
 
     <!-- ============================================================ -->
     <!-- Vehicle data pane — manifest permissions + integrations       -->

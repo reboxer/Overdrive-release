@@ -240,11 +240,15 @@ class WebViewFragment : Fragment() {
         @JvmStatic @Volatile var captureArmed: Boolean = false
             private set
 
+        /** The React Native page's receiver; set, it gets the captured keys instead of the web page. */
+        @Volatile var capturedKeyListener: ((Int) -> Unit)? = null
+
         /** Called by the a11y dispatcher (app process) when a hardware key
          *  arrives during capture. Pushes the keycode into the page on the UI
          *  thread. No-op if no page is live. Best-effort. */
         @JvmStatic
         fun onCapturedKey(keyCode: Int) {
+            capturedKeyListener?.let { it(keyCode); return }
             val wv = liveWebView ?: return
             wv.post {
                 try {

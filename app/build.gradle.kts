@@ -11,7 +11,25 @@ import javax.net.ssl.HttpsURLConnection
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
+    id("com.facebook.react")
 }
+
+// React Native interface (experimental, behind appearance.reactNative): JS lives in ../app-rn.
+// Debug builds carry the optimized React Native code like release builds, so they run at real speed without Metro.
+// -PreactNativeDev=true gives the development version from Metro instead (live reload, much slower).
+val reactNativeDev = providers.gradleProperty("reactNativeDev").map { it.toBoolean() }.getOrElse(false)
+
+react {
+    root = file("../app-rn")
+    reactNativeDir = file("../app-rn/node_modules/react-native")
+    codegenDir = file("../app-rn/node_modules/@react-native/codegen")
+    cliFile = file("../app-rn/node_modules/react-native/cli.js")
+    autolinkLibrariesWithApp()
+    debuggableVariants = if (reactNativeDev) listOf("debug") else emptyList()
+}
+
+// Where the libraries in app-rn/node_modules look for react-native (some read it here, some in the root build).
+extra["REACT_NATIVE_NODE_MODULES_DIR"] = file("../app-rn/node_modules/react-native").absolutePath
 
 val openh264Version = "2.6.0"
 
@@ -381,6 +399,11 @@ val preparePackagedMainAssets = tasks.register<Sync>("preparePackagedMainAssets"
     }
     if (hasPrivateOverlay) from(File(privateApp, "src/main/assets"))
     else from("src/oss/assets")
+    // The React Native 3D car's page (CarScenePackage.kt).
+    from("../app-rn/web/public/scene") {
+        include("car.html", "car.js")
+        into("web/scene")
+    }
     into(packagedMainAssetsDir)
 }
 
@@ -460,6 +483,8 @@ android {
             // The merge-task dependency above produces this directory before
             // AGP reads it; variant overlays remain unchanged.
             assets.setSrcDirs(listOf(packagedMainAssetsDir))
+            // The React Native interface's own Kotlin; it calls the app's code, so it is compiled with it.
+            java.srcDir("../app-rn/android/java")
             if (hasPrivateOverlay) {
                 java.srcDir(File(privateApp, "src/main/java"))
                 aidl.srcDir(File(privateApp, "src/main/aidl"))
@@ -478,7 +503,8 @@ android {
         }
     }
     buildToolsVersion = "36.0.0"
-    ndkVersion = "26.1.10909125"
+    // React Native 0.86's prebuilt libraries are built with NDK 27.1.
+    ndkVersion = "27.1.12297006"
 
     defaultConfig {
         applicationId = "com.overdrive.app"
@@ -511,6 +537,7 @@ android {
         // OFF/empty by default (release/debug); braveheart flips them on. Restored from
         // the working build's generated BuildConfig (default-config fields).
         buildConfigField("boolean", "LOG_CAPTURE", "false")
+        buildConfigField("boolean", "REACT_NATIVE_DEV", reactNativeDev.toString())
         buildConfigField("String", "SOURCE_SHA", "\"$sourceSha\"")
         buildConfigField("String", "PRIVATE_SHA", "\"$privateSha\"")
         // #1700: VLESS proxy credentials (Safe-encrypted) come only from the private overlay's
@@ -547,7 +574,8 @@ android {
     
     externalNativeBuild {
         cmake {
-            path = file("src/main/cpp/CMakeLists.txt")
+            // OverDrive's libraries (src/main/cpp) plus React Native's appmodules.
+            path = file("src/main/native/CMakeLists.txt")
             version = "3.22.1"
         }
     }
@@ -735,6 +763,9 @@ dependencies {
     implementation(project(":glasskit"))
     // Launcher rails contract: the daemon hosts the rails, the app process brokers them.
     implementation(project(":launcher-contracts"))
+    // React Native interface; versions come from app-rn/node_modules/react-native.
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

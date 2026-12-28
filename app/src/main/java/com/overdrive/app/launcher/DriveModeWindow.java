@@ -36,6 +36,8 @@ public final class DriveModeWindow {
     static final String SECTION = "driveModeWindow";
     private static final String PKG = "com.overdrive.app";
     private static final String MAIN_ACTIVITY = "com.overdrive.app.ui.MainActivity";
+    /** The experimental React Native interface: its own task, in place of MainActivity's. */
+    private static final String REACT_NATIVE_ACTIVITY = "com.overdrive.app.rn.ReactNativeActivity";
     private static final String RESTRICTION_PKG = "com.android.systemui";
     private static final String RESTRICTION_ACTIVITY_SUFFIX = ".car.activity.ActivityBlockingActivity";
     private static final String FEATURE_FREEFORM = "android.software.freeform_window_management";
@@ -273,7 +275,7 @@ public final class DriveModeWindow {
         }
     }
 
-    /** OverDrive's head-unit task on display 0 (the one whose root is MainActivity). */
+    /** OverDrive's head-unit task on display 0 (the one whose root is its interface, classic or React Native). */
     private static Found findOurTask(Object svc) throws Exception {
         ClusterFreeformWindow.RunningTaskInventory inventory =
                 ClusterFreeformWindow.queryRunningTasks(svc);
@@ -293,8 +295,9 @@ public final class DriveModeWindow {
                 coveredByCar = RESTRICTION_PKG.equals(topPkg)
                         && top != null && top.endsWith(RESTRICTION_ACTIVITY_SUFFIX);
             }
+            String base = componentClass(info, "baseActivity");
             if (!PKG.equals(componentPackage(info, "baseActivity"))
-                    || !MAIN_ACTIVITY.equals(componentClass(info, "baseActivity"))) {
+                    || !(MAIN_ACTIVITY.equals(base) || REACT_NATIVE_ACTIVITY.equals(base))) {
                 continue;
             }
             return new Found(info, new DriveModeWindowPolicy.TaskView(

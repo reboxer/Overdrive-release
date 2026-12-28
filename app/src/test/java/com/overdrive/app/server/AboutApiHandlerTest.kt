@@ -22,7 +22,7 @@ class AboutApiHandlerTest {
 
         assertEquals(
             setOf("success", "firmware", "dsp", "mcu", "android", "securityPatch", "headUnit"),
-            response.keySet()
+            response.keys().asSequence().toSet()
         )
         assertFalse(response.keys().asSequence().any { it.contains("vin", ignoreCase = true) })
         assertFalse(response.toString().contains("TESTV1N1234567890"))

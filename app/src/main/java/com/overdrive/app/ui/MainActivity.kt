@@ -310,6 +310,23 @@ open class MainActivity : AppCompatActivity() {
             // Physical MainActivity keeps the existing best-effort behavior.
         }
 
+        // Experimental React Native interface: hand this launch, extras included, to its own activity.
+        // If React Native cannot load, the switch goes off and the classic interface opens instead of crashing.
+        if (!remoteDevSession && com.overdrive.app.rn.ReactNativeUi.isEnabled() &&
+            com.overdrive.app.rn.ReactNativeUi.loadOrDisable(application)) {
+            handedToReactNative = true
+            com.overdrive.app.rn.ReactNativeActivity.start(this, intent)
+            finish()
+            return
+        }
+        // The same, switched on inside Remote Dev View.
+        if (remoteDevSession && com.overdrive.app.rn.ReactNativeUi.isEnabled() &&
+            com.overdrive.app.rn.ReactNativeUi.loadForRemoteOrDisable(application)) {
+            com.overdrive.app.remote.RemoteDevVirtualDisplay.reopen()
+            finish()
+            return
+        }
+
         // Consume the marker before any UI work so a cold boot/update launch
         // leaves the foreground immediately while initialization continues.
         val requestedHeadlessLaunch = consumeHeadlessLaunchIntent(intent)
@@ -548,6 +565,9 @@ open class MainActivity : AppCompatActivity() {
         else android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(runner, delayMs)
     }
 
+    /** This launch went to the React Native interface; this activity is closing. */
+    private var handedToReactNative = false
+
     /**
      * Consume the one-shot marker shared by cold and singleTop warm launches.
      * Stripping it before storing the intent prevents a later task restore from
@@ -563,6 +583,11 @@ open class MainActivity : AppCompatActivity() {
     
     override fun onNewIntent(intent: android.content.Intent?) {
         super.onNewIntent(intent)
+        // A second launch right behind the first: nothing is set up here.
+        if (handedToReactNative) {
+            com.overdrive.app.rn.ReactNativeActivity.start(this, intent)
+            return
+        }
         val requestedHeadlessLaunch = consumeHeadlessLaunchIntent(intent)
         val headlessLaunch = !remoteDevSession && requestedHeadlessLaunch
         headlessBootSilenceGate = headlessLaunch
