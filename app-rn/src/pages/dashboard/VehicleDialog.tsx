@@ -3,7 +3,7 @@
 import React from 'react';
 import { useRead } from '@hooks/useRead';
 import { useStateFor } from '@hooks/useStateFor';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   dashboardApi,
   postVehicle,
@@ -12,6 +12,7 @@ import {
 import CarMenu from '@components/buttons/CarMenu';
 import { useDialogLook } from '@components/dialog/dialogLook';
 import Icon from '@components/icons/Icon';
+import OutlinedField from '@components/forms/OutlinedField';
 import M3Dialog from '@components/dialog/M3Dialog';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
@@ -285,83 +286,41 @@ export default function VehicleDialog({
             if (kwh > 0) setKwhText(kwh.toFixed(1));
           }}
           trigger={(open, isOpen) => (
-            <Pressable
+            <OutlinedField
+              label={tr('dashboard.vehicle_dialog_model_label')}
+              value={modelTitle}
+              surface={look.frame.backgroundColor}
               onPress={open}
-              accessibilityRole="button"
-              accessibilityState={{ expanded: isOpen }}
-              style={[
-                styles.field,
-                { borderColor: isOpen ? t.primary : t.outline },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.floating,
-                  {
-                    color: isOpen ? t.primary : t.onSurfaceVariant,
-                    backgroundColor: look.frame.backgroundColor,
-                  },
-                ]}
-              >
-                {tr('dashboard.vehicle_dialog_model_label')}
-              </Text>
-              <Text style={[styles.input, styles.grow, { color: t.onSurface }]}>
-                {modelTitle}
-              </Text>
-              <View style={isOpen && styles.flip}>
-                <Icon name="expand" size={24} color={t.onSurfaceVariant} />
-              </View>
-            </Pressable>
+              open={isOpen}
+              right={
+                <View style={[styles.end, isOpen && styles.flip]}>
+                  <Icon name="expand" size={24} color={t.onSurfaceVariant} />
+                </View>
+              }
+            />
           )}
         />
       </View>
 
-      <View
-        style={[
-          styles.field,
-          styles.gap16,
-          { borderColor: error ? t.error : t.outline },
-        ]}
-      >
-        <Text
-          style={[
-            styles.floating,
-            {
-              color: error ? t.error : t.onSurfaceVariant,
-              backgroundColor: look.frame.backgroundColor,
-            },
-          ]}
-        >
-          {tr('dashboard.vehicle_dialog_capacity_label')}
-        </Text>
-        <TextInput
+      <View style={styles.capacity}>
+        <OutlinedField
+          label={tr('dashboard.vehicle_dialog_capacity_label')}
           value={kwhText}
           onChangeText={v => {
             setKwhText(v);
             setError(null);
           }}
           keyboardType="decimal-pad"
-          style={[
-            styles.input,
-            styles.grow,
-            styles.textInput,
-            { color: t.onSurface },
-          ]}
-          selectionColor={t.primary}
+          error={error}
+          helper={tr('dashboard.vehicle_dialog_capacity_helper')}
+          surface={look.frame.backgroundColor}
+          right={
+            <Text style={[styles.suffix, sub]}>
+              {tr('dashboard.vehicle_dialog_capacity_suffix')}
+            </Text>
+          }
         />
-        <Text style={[styles.input, sub]}>
-          {tr('dashboard.vehicle_dialog_capacity_suffix')}
-        </Text>
       </View>
-      <Text
-        style={[
-          styles.small,
-          styles.helper,
-          { color: error ? t.error : t.onSurfaceVariant },
-        ]}
-      >
-        {error ?? tr('dashboard.vehicle_dialog_capacity_helper')}
-      </Text>
     </M3Dialog>
   );
 }
@@ -384,26 +343,9 @@ const styles = StyleSheet.create({
   label: { ...medium, fontSize: 12, lineHeight: 16, letterSpacing: 0.5 },
   value: { ...medium, fontSize: 16, lineHeight: 24, marginTop: 4 },
   small: { fontSize: 12, lineHeight: 16, letterSpacing: 0.4 },
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 56,
-    borderWidth: 1,
-    borderRadius: 4,
-    paddingHorizontal: 16,
-  },
-  floating: {
-    position: 'absolute',
-    top: -9,
-    start: 12,
-    paddingHorizontal: 4,
-    fontSize: 12,
-    lineHeight: 16,
-  },
-  grow: { flex: 1 },
-  input: { fontSize: 16, lineHeight: 24, letterSpacing: 0.5 },
-  textInput: { paddingVertical: 0 },
+  capacity: { marginTop: 10 },
+  end: { marginEnd: 12 },
+  suffix: { marginEnd: 16, fontSize: 16 },
   flip: { transform: [{ rotate: '180deg' }] },
   disabled: { opacity: 0.38 },
-  helper: { marginTop: 4, marginLeft: 16 },
 });

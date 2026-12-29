@@ -15,7 +15,6 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
 import type { StatusMessage } from '@components/rows/StatusLine';
-import { askedToSignIn } from '@auth/signInGate';
 
 interface TelegramState {
   busy: boolean;
@@ -53,8 +52,8 @@ async function change(work: () => Promise<void>, failed: () => void) {
   set({ busy: true });
   try {
     await work();
-  } catch (e) {
-    if (!askedToSignIn(e)) failed();
+  } catch {
+    failed();
   }
   await readAgain(KEY);
   set({ busy: false });

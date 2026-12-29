@@ -1,7 +1,6 @@
 // Shared: Proximity's live status and the rules being edited. While the page is shown and Proximity is on, each
 // request waits in the car until something changes; when off, a slow refresh keeps the Bluetooth badge right.
 import { create } from 'zustand';
-import { SignInRequired } from '@api/client';
 import {
   captureSignal,
   getPairedDevices,
@@ -47,7 +46,7 @@ type Side = 'near' | 'away';
 type Capture = { value: number; sampleCount: number };
 
 export interface ProximityState {
-  page: 'loading' | 'ready' | 'signin' | 'error';
+  page: 'loading' | 'ready' | 'error';
   status: ProximityStatus | null;
   /** When the status arrived; its ages grow from here. */
   receivedAt: number;
@@ -213,7 +212,6 @@ async function poll() {
   } catch (e) {
     if (visit !== mine) return;
     mine.request = undefined;
-    if (e instanceof SignInRequired) return set({ page: 'signin' });
     // Stopped by a save: it starts the next one itself.
     if (seen !== mutation) return schedule(250);
     const failures = get().failures + 1;
@@ -252,7 +250,6 @@ function loadDevices(): Promise<void> {
   return getPairedDevices().then(
     devices => set({ devices }),
     e => {
-      if (e instanceof SignInRequired) return;
       set(s => ({ devices: s.devices ?? [], error: text(e) }));
     },
   );
@@ -276,9 +273,7 @@ export async function refreshProximity(): Promise<void> {
     getProximity().then(
       status => seen === mutation && accept(status, false),
       e => {
-        if (e instanceof SignInRequired) set({ page: 'signin' });
-        else if (seen === mutation)
-          set({ error: text(e), stream: 'unavailable' });
+        if (seen === mutation) set({ error: text(e), stream: 'unavailable' });
       },
     ),
     loadDevices(),

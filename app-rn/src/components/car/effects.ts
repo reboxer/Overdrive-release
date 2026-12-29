@@ -1,7 +1,7 @@
 // Shared: short effects on the 3D car. Nothing happens while the 3D view is off.
 import type { Area } from '@api/endpoints/vehicleControl';
 
-type SceneEffect =
+export type SceneEffect =
   | { kind: 'sonar'; at: [number, number, number]; color: string }
   | { kind: 'flash'; color: string; intensity: number; count: number }
   | { kind: 'lock' | 'unlock' | 'lights' }

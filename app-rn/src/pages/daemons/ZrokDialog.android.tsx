@@ -8,7 +8,7 @@ import { tunnelsNative } from '@platform/tunnelsNative';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import { showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import { DialogView } from '@components/dialog/DialogHost';
 
 async function reset() {
@@ -107,7 +107,7 @@ export default function ZrokDialog({ onClose }: { onClose: () => void }) {
           >
             {tr('daemons.dialog_zrok_token_message')}
           </Text>
-          <DialogField
+          <OutlinedField
             label={tr('daemons.zrok_enable_token_hint')}
             value={token}
             onChangeText={v => {

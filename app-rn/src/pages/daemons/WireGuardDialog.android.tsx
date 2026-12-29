@@ -13,7 +13,7 @@ import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import { confirm, showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import { DialogView } from '@components/dialog/DialogHost';
 import M3SwitchRow from '@components/forms/M3SwitchRow';
 import { tunnelStatus } from '@lib/tunnelStatus';
@@ -374,7 +374,7 @@ export default function WireGuardDialog({ onClose }: { onClose: () => void }) {
           )}
 
           <View style={styles.mt6}>
-            <DialogField
+            <OutlinedField
               label={tr('daemons.wgsetup_config_hint')}
               value={config}
               onChangeText={setConfigText}

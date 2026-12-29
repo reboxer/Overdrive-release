@@ -1,10 +1,14 @@
 // Browser: a bordered card capped at about six rows that scrolls inside (about.html .credits-card).
 import React from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { useTheme } from '@theme/colors';
-import { tr } from '@i18n/useT';
 import type { Credit } from '../credits';
 import CreditRow, { type CreditLook } from './CreditRow';
+
+const PAD_V = 6;
+const MOST = 440;
+const ROW = 61;
 
 export default function CreditList({ people }: { people: Credit[] }) {
   const t = useTheme().web;
@@ -23,39 +27,30 @@ export default function CreditList({ people }: { people: Credit[] }) {
     profileLinks: true,
   };
   return (
-    <ScrollView
-      nestedScrollEnabled
+    <View
       style={[
         styles.card,
-        { backgroundColor: t.well2, borderColor: t.hairline },
+        {
+          height: Math.min(MOST, people.length * ROW + 2 * PAD_V),
+          backgroundColor: t.well2,
+          borderColor: t.hairline,
+        },
       ]}
-      contentContainerStyle={styles.content}
     >
-      {people.length === 0 ? (
-        <Text style={[styles.empty, { color: t.muted }]}>
-          {tr('about.empty')}
-        </Text>
-      ) : (
-        people.map((p, i) => (
-          <CreditRow
-            key={`${p.name}-${i}`}
-            {...p}
-            look={look}
-            last={i === people.length - 1}
-          />
-        ))
-      )}
-    </ScrollView>
+      <FlashList
+        data={people}
+        extraData={t}
+        keyExtractor={(p, i) => `${p.name}-${i}`}
+        renderItem={({ item, index }) => (
+          <CreditRow {...item} look={look} last={index === people.length - 1} />
+        )}
+        contentContainerStyle={styles.content}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { maxHeight: 440, borderWidth: 1, borderRadius: 12 },
-  content: { paddingVertical: 6, paddingHorizontal: 4 },
-  empty: {
-    paddingVertical: 18,
-    paddingHorizontal: 14,
-    fontSize: 13,
-    textAlign: 'center',
-  },
+  card: { borderWidth: 1, borderRadius: 12, overflow: 'hidden' },
+  content: { paddingVertical: PAD_V, paddingHorizontal: 4 },
 });

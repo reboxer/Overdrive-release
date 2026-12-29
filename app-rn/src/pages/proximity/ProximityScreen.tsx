@@ -7,7 +7,6 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
-import SignInCard from '@auth/SignInCard';
 import ActivityCard from './ActivityCard';
 import BleProbeCard from './BleProbeCard';
 import BluetoothBadge from './BluetoothBadge';
@@ -62,7 +61,6 @@ export default function ProximityScreen({
   };
 
   const body = () => {
-    if (page === 'signin') return <SignInCard onSignedIn={retry} />;
     if (page === 'loading')
       return (
         <Skeleton style={[styles.skeleton, { backgroundColor: t.tile }]} />

@@ -15,7 +15,6 @@ import i18next from '@i18n';
 import { tr } from '@i18n/useT';
 import { prepareDecoder, retireDecoder } from '@components/media/LiveStream';
 import { showToast } from '@platform/toast';
-import { askedToSignIn } from '@auth/signInGate';
 import { makeQueue } from '@lib/queue';
 
 export const QUALITIES = [
@@ -164,10 +163,9 @@ async function start(view: number, mine: number) {
       turnOff(mine);
       return fail(shown);
     }
-  } catch (e) {
+  } catch {
     if (old()) return;
     turnOff(mine);
-    askedToSignIn(e);
     return fail(tr('stream.view_unavailable'));
   }
   const on = await enableStream(software).catch(() => false);
@@ -222,10 +220,7 @@ export async function openLive(): Promise<void> {
   const mine = ++selection;
   set({ phase: 'busy', message: null, link: 'connecting' });
   if (!get().quality) {
-    const kept = await getQuality().catch(e => {
-      askedToSignIn(e);
-      return null;
-    });
+    const kept = await getQuality().catch(() => null);
     set({ quality: kept ?? 'MEDIUM' });
     if (mine !== selection) return;
   }

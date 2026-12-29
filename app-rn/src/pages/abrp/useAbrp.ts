@@ -12,7 +12,6 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { useRead } from '@hooks/useRead';
 import type { StatusMessage } from '@components/rows/StatusLine';
-import { askedToSignIn } from '@auth/signInGate';
 
 const POLL_MS = 5000;
 const KEYS = { config: ['abrp', 'config'], status: ['abrp', 'status'] };
@@ -33,8 +32,7 @@ export function useAbrp() {
     setSaving(true);
     try {
       return await send();
-    } catch (e) {
-      askedToSignIn(e);
+    } catch {
       return null;
     } finally {
       await readAgain(KEYS.config);

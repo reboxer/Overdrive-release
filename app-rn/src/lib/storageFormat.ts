@@ -1,7 +1,7 @@
 // Shared: the Storage page's text helpers: sizes in the app language (storage.js formatSize / _fmtMb),
 // relative times, and the combined-limit advisory (storage-budget.js), rendered and never enforced.
-import i18next from 'i18next';
 import type { BudgetVolume } from '@api/endpoints/externalStorage';
+import { numberFormat } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 
 /** t() with a fallback when the key is missing (t returns the key itself then). */
@@ -16,11 +16,11 @@ export function trOr(
 
 function decimal(value: number, min: number, max: number): string {
   try {
-    return value.toLocaleString(i18next.language || 'en', {
+    return numberFormat({
       minimumFractionDigits: min,
       maximumFractionDigits: max,
       useGrouping: false,
-    });
+    }).format(value);
   } catch {
     return max === 1 && min === 1
       ? value.toFixed(1)

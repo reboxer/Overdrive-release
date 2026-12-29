@@ -1,6 +1,7 @@
 // Car: BYD's own dashcam clips on the microSD card (FactoryDvrFragment). Read-only: plays and copies them.
 import React, { useEffect, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { useNavigation } from '@react-navigation/native';
 import { useRead } from '@hooks/useRead';
 import { useImmersiveWhile } from '@hooks/immersive';
@@ -148,11 +149,11 @@ export default function FactoryDvrScreen(_props: { header?: React.ReactNode }) {
         </View>
         {state ? (
           <View style={styles.state}>
-            {busy && <Spinner size={48} color={t.primary} />}
+            {busy && <Spinner size={48} />}
             <Text style={[styles.stateText, soft]}>{state}</Text>
           </View>
         ) : (
-          <FlatList
+          <FlashList
             data={clips}
             keyExtractor={(c, i) => `${i}${c.path}`}
             contentContainerStyle={styles.list}

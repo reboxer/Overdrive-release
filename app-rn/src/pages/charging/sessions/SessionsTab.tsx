@@ -1,6 +1,7 @@
 // Shared: the Sessions tab: filters (pinned), the charge going on, the period's totals, then the charges by day.
 import React, { useCallback, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import type { ChargingSession, Tariff } from '@api/endpoints/charging';
 import { groupByDay } from '@i18n/dateText';
@@ -13,7 +14,6 @@ import PeriodFilters from '@components/calendar/PeriodFilters';
 import SelectField from '@components/forms/SelectField';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
-import SignInCard from '@auth/SignInCard';
 import { liveTile, totalsText, type Totals } from '../chargingFormat';
 import { useChargingLayout } from '../chargingLayout';
 import { ICON } from '../icons';
@@ -45,7 +45,6 @@ type Row =
         | 'summary'
         | 'title'
         | 'empty'
-        | 'signin'
         | 'error'
         | 'more';
     }
@@ -101,13 +100,12 @@ export default function SessionsTab(props: Props) {
     [summary, data.sessions, config, units],
   );
 
-  const showLive = live !== null && status !== 'signin';
+  const showLive = live !== null;
   const more = place === null && data.hasMore;
   const failed = status === 'error' || props.placeFailed;
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [{ kind: 'header' }, { kind: 'filters' }];
     if (custom) out.push({ kind: 'range' });
-    if (status === 'signin') return [...out, { kind: 'signin' }];
     if (showLive) out.push({ kind: 'live' });
     out.push({ kind: 'summary' }, { kind: 'title' });
     if (failed) return [...out, { kind: 'error' }];
@@ -275,8 +273,6 @@ export default function SessionsTab(props: Props) {
                 )}
           </View>
         );
-      case 'signin':
-        return <SignInCard onSignedIn={data.retry} />;
       case 'error':
         return (
           <View style={styles.empty}>
@@ -284,7 +280,7 @@ export default function SessionsTab(props: Props) {
             <View style={styles.retry}>
               <WButton
                 secondary
-                label={tr('trip_briefing.retry')}
+                label={tr('common.retry')}
                 onPress={data.retry}
               />
             </View>
@@ -294,7 +290,7 @@ export default function SessionsTab(props: Props) {
         return (
           <View style={styles.more}>
             {data.loadingMore ? (
-              <ActivityIndicator color={t.primary} size="large" />
+              <Spinner instant size="large" />
             ) : (
               <WButton
                 secondary
@@ -309,7 +305,7 @@ export default function SessionsTab(props: Props) {
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
       // The header, filters and range bring their own margins.
-      const own = ['header', 'filters', 'range', 'signin'].includes(item.kind);
+      const own = ['header', 'filters', 'range'].includes(item.kind);
       return (
         <View style={!own && { paddingHorizontal: sizes.pagePadH }}>
           {draw(item)}

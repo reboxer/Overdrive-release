@@ -6,6 +6,9 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -16,8 +19,10 @@ import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.PixelCopy
+import android.view.SurfaceView
 import android.view.View
 import android.view.Display
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import com.overdrive.app.DeterrentActivity
@@ -303,6 +308,10 @@ object RemoteDevViewController : Application.ActivityLifecycleCallbacks {
                                     { requestCopy(retriesRemaining - 1) },
                                     PIXEL_COPY_RETRY_DELAY_MS,
                                 )
+                            } else if (code == PixelCopy.SUCCESS) {
+                                drawSurfacesBehind(bitmap, activity.window.decorView) {
+                                    complete(code, pixelCopyResultName(code))
+                                }
                             } else {
                                 complete(code, pixelCopyResultName(code))
                             }
@@ -646,6 +655,47 @@ object RemoteDevViewController : Application.ActivityLifecycleCallbacks {
             current = if (current is ContextWrapper) current.baseContext else null
         }
         return null
+    }
+
+    /** A SurfaceView draws outside its window, whose copy has a transparent hole there: each is copied and put behind it. */
+    private fun drawSurfacesBehind(bitmap: Bitmap, root: View, done: () -> Unit) {
+        val scaleX = bitmap.width.toFloat() / root.width
+        val scaleY = bitmap.height.toFloat() / root.height
+        val base = IntArray(2).also { root.getLocationOnScreen(it) }
+        val behind = Paint(Paint.FILTER_BITMAP_FLAG).apply {
+            xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OVER)
+        }
+        fun next(rest: List<SurfaceView>) {
+            val view = rest.firstOrNull() ?: return done()
+            try {
+                val picture = Bitmap.createBitmap(
+                    (view.width * scaleX).roundToInt().coerceAtLeast(1),
+                    (view.height * scaleY).roundToInt().coerceAtLeast(1),
+                    Bitmap.Config.ARGB_8888,
+                )
+                PixelCopy.request(view, picture, { code ->
+                    if (code == PixelCopy.SUCCESS) {
+                        val at = IntArray(2).also { view.getLocationOnScreen(it) }
+                        Canvas(bitmap).drawBitmap(
+                            picture, (at[0] - base[0]) * scaleX, (at[1] - base[1]) * scaleY, behind,
+                        )
+                    }
+                    picture.recycle()
+                    next(rest.drop(1))
+                }, mainHandler)
+            } catch (error: Throwable) {
+                // Its surface is just going away.
+                next(rest.drop(1))
+            }
+        }
+        next(surfacesIn(root))
+    }
+
+    private fun surfacesIn(view: View): List<SurfaceView> = when {
+        !view.isShown || view.width <= 0 || view.height <= 0 -> emptyList()
+        view is SurfaceView -> listOf(view)
+        view is ViewGroup -> (0 until view.childCount).flatMap { surfacesIn(view.getChildAt(it)) }
+        else -> emptyList()
     }
 
     private fun drawAppOwnedOverlayRoots(

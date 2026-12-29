@@ -1,5 +1,4 @@
 // Shared: reads where clips go and how much there is.
-import { SignInRequired } from '@api/client';
 import {
   storageApi as api,
   type SettingsStorageReply,
@@ -37,8 +36,7 @@ async function read<T>(
     const { data } = await fetcher();
     if (!rt.alive || seq !== readSeq[name] || !data) return false;
     return apply(data, version);
-  } catch (e) {
-    if (e instanceof SignInRequired) throw e;
+  } catch {
     return false;
   }
 }

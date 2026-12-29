@@ -12,7 +12,6 @@ import {
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
-import { askedToSignIn } from '@auth/signInGate';
 
 type Filters = Omit<NotifLogQuery, 'page'>;
 
@@ -67,10 +66,10 @@ export async function loadLog(): Promise<void> {
       page: r.page,
       categories: r.categories ?? s.categories,
     }));
-  } catch (e) {
+  } catch {
     if (mine !== request) return;
     set({ status: 'error', items: [], total: 0, totalPages: 1 });
-    if (!askedToSignIn(e)) showToast(tr('notiflog.load_failed'), 'error');
+    showToast(tr('notiflog.load_failed'), 'error');
   }
 }
 
@@ -120,8 +119,8 @@ async function ask(
   if (!ok) return;
   try {
     await work();
-  } catch (e) {
-    if (!askedToSignIn(e)) showToast(tr('notiflog.delete_failed'), 'error');
+  } catch {
+    showToast(tr('notiflog.delete_failed'), 'error');
   }
 }
 

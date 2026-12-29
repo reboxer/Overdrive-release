@@ -1,4 +1,7 @@
 {
+  "dashboardBuilder": {
+    "nav": "Dashboard Builder"
+  },
   "nav": {
     "projection": "Projection",
     "custom_layouts": "Custom Layouts",

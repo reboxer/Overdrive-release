@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTimer } from '@hooks/useTimer';
 import { put, readAgain } from '@api/queries';
 import { useRead } from '@hooks/useRead';
-import { customLayoutsApi, type Carrier } from '@api/endpoints/customLayouts';
+import { carrierApi, type Carrier } from '@api/endpoints/carrier';
 import { navMapApi } from '@api/endpoints/navMap';
 import { tr } from '@i18n/useT';
 import { openMap } from '@platform/nativeScreens';
@@ -161,16 +161,14 @@ function barsText(c: Carrier) {
 /** Rows of the full cluster; nothing on cars and builds without it. */
 function FullClusterRows() {
   const { data: c } = useRead(CARRIER, async () => {
-    const r = await customLayoutsApi.carrier();
+    const r = await carrierApi.carrier();
     if (!r?.carrier) throw new Error('no answer');
     return r.carrier;
   });
   const [busy, setBusy] = useState(false);
   const again = useTimer();
   if (!c || c.state === 'unavailable') return null;
-  const run = async (
-    write: () => ReturnType<typeof customLayoutsApi.setCarrier>,
-  ) => {
+  const run = async (write: () => ReturnType<typeof carrierApi.setCarrier>) => {
     setBusy(true);
     const reply = await write().catch(() => null);
     setBusy(false);
@@ -188,7 +186,7 @@ function FullClusterRows() {
       confirmLabel: say('map_cluster_bars_restore'),
       cancelLabel: tr('common.cancel'),
     });
-    if (sure) run(customLayoutsApi.restoreCarrier);
+    if (sure) run(carrierApi.restoreCarrier);
   };
   const bars = c.config?.removeOemBars !== false;
   const locked = busy || !!c.busy;
@@ -202,7 +200,7 @@ function FullClusterRows() {
         value={bars}
         disabled={locked}
         onChange={removeOemBars =>
-          run(() => customLayoutsApi.setCarrier({ removeOemBars }))
+          run(() => carrierApi.setCarrier({ removeOemBars }))
         }
       />
       <SwitchRow
@@ -211,7 +209,7 @@ function FullClusterRows() {
         value={c.config?.hideVehicleIcons !== false}
         disabled={locked || !bars}
         onChange={hideVehicleIcons =>
-          run(() => customLayoutsApi.setCarrier({ hideVehicleIcons }))
+          run(() => carrierApi.setCarrier({ hideVehicleIcons }))
         }
       />
       {(canRestore || c.restartRecommended) && (

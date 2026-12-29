@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useWebTokens } from '@theme/webTokens';
+import { usePageWidth } from '@components/layout/pageSize';
 
 export interface ModeOption<V extends string> {
   value: V;
@@ -50,6 +51,8 @@ export default function ModeCards<V extends string>({
   busy = false,
 }: Props<V>) {
   const t = useWebTokens();
+  // Text beside the chip needs the whole width of a small screen.
+  const alone = usePageWidth() < 600 && !tiles;
   const pad = tiles ? (sizes.button.height > 48 ? 18 : 14) : 16;
   return (
     <View accessibilityRole="radiogroup" style={styles.grid}>
@@ -63,7 +66,7 @@ export default function ModeCards<V extends string>({
             accessibilityState={{ checked: on, disabled: off }}
             disabled={off}
             onPress={() => onChange(o.value)}
-            style={[styles.cell, { width: `${100 / columns}%` }]}
+            style={[styles.cell, { width: `${100 / (alone ? 1 : columns)}%` }]}
           >
             <View
               style={[

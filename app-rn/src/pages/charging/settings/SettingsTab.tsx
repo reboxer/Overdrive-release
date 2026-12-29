@@ -10,7 +10,7 @@ import { currencyOptions } from '@i18n/currencies';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
-import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
@@ -85,16 +85,7 @@ export default function SettingsTab({
   );
   return (
     <View style={styles.page}>
-      {data.configFailed && !config && (
-        <View style={styles.failed}>
-          <InfoNote warning text={tr('errors.load_failed')} />
-          <WButton
-            secondary
-            label={tr('trip_briefing.retry')}
-            onPress={data.retry}
-          />
-        </View>
-      )}
+      {data.configFailed && !config && <LoadFailed onRetry={data.retry} />}
       <WCard icon={ICON.bolt} title={tr('charge.settings_title')}>
         <SwitchRow
           name={tr('charge.settings_auto_record')}
@@ -165,7 +156,6 @@ export default function SettingsTab({
 
 const styles = StyleSheet.create({
   page: { gap: 16 },
-  failed: { gap: 12, alignItems: 'flex-start' },
   inputs: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -1,5 +1,5 @@
 // Shared: the countries a BYD account can be registered in, with the server and language each one uses.
-import i18next from '@i18n';
+import { compareText } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 
 interface Country {
@@ -62,7 +62,7 @@ export const countryOptions = () =>
   COUNTRIES.map(({ code }) => ({
     value: code,
     label: `${tr(`byd_cloud.countries.${code}`)} (${code})`,
-  })).sort((a, b) => a.label.localeCompare(b.label, i18next.language));
+  })).sort((a, b) => compareText(a.label, b.label));
 
 export const regionName = (region: string) =>
   tr(`surveillance.byd_region_${region === 'no' ? 'mena' : region}`);

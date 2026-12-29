@@ -1,5 +1,6 @@
 // Shared: reading what the car says can be picked: labels, order, and lists for a drop-down.
 import i18next from '@i18n';
+import { compareText } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import type {
   FieldSpec,
@@ -53,9 +54,6 @@ const rank = (category: string) => {
   const i = CATEGORY_ORDER.indexOf(category);
   return i < 0 ? CATEGORY_ORDER.length : i;
 };
-
-export const compareText = (a: string, b: string) =>
-  a.localeCompare(b, i18next.language, { numeric: true, sensitivity: 'base' });
 
 /** Sorted once: every row of a form offers the same list. */
 const sorted = new WeakMap<StepOption[], Choice[]>();

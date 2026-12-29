@@ -6,8 +6,6 @@ import { useOnFocus } from '@hooks/useOnFocus';
 import { sizes } from '@theme/sizes';
 import PageTabs from '@components/layout/PageTabs';
 import { useWebTokens } from '@theme/webTokens';
-import SignInCard from '@auth/SignInCard';
-import { signedIn, useSignInGate } from '@auth/signInGate';
 import DevicesTab from './push/DevicesTab';
 import { LogList, LogSelectionBar, LogTop } from './log/LogTab';
 import { loadLog, useNotifLog } from './log/notifLogStore';
@@ -62,16 +60,15 @@ export default function NotificationsScreen({
 }) {
   const t = useWebTokens();
   const [tab, , pressTab] = useSavedTab<TabId>('notifications', TABS);
-  const signIn = useSignInGate(s => s.needed);
   const selecting = useNotifLog(s => s.selecting);
   const scroll = useRef<ScrollView>(null);
 
   useOnFocus(() => {
-    if (tab === 'log' && !signIn) loadLog();
-  }, [tab, signIn]);
+    if (tab === 'log') loadLog();
+  }, [tab]);
   useOnFocus(() => () => setBanner(null));
 
-  const log = tab === 'log' && !signIn;
+  const log = tab === 'log';
   const pad = { paddingHorizontal: sizes.pagePadH };
   const Tab = tab === 'log' ? null : TAB[tab];
   return (
@@ -106,9 +103,7 @@ export default function NotificationsScreen({
         )}
       </View>
       <TabPane id={tab} style={[log ? styles.list : styles.body, pad]}>
-        {signIn ? (
-          <SignInCard onSignedIn={signedIn} />
-        ) : Tab ? (
+        {Tab ? (
           <Tab />
         ) : (
           <LogList onPage={() => scroll.current?.scrollTo({ y: 0 })} />

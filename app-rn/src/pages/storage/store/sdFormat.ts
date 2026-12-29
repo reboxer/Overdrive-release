@@ -1,5 +1,4 @@
 // Shared: formats the SD card and follows it.
-import { SignInRequired } from '@api/client';
 import {
   storageApi as api,
   type FormatTarget,
@@ -154,8 +153,7 @@ export async function formatSd() {
     }
     patchSd({ checking: false });
     await pollSdFormat(submitted.jobId);
-  } catch (e) {
-    if (e instanceof SignInRequired) throw e;
+  } catch {
     report(t('sd_format_request_unavailable'));
   } finally {
     patchSd({ checking: false });

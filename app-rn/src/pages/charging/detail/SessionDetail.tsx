@@ -168,7 +168,7 @@ export default function SessionDetail({
 
   const warmth = useMemo(() => warmthOf(samples ?? []), [samples]);
   const temps = s && temperatures(s, samples ?? []);
-  const spinner = <Spinner color={t.primary} style={styles.wait} />;
+  const spinner = <Spinner style={styles.wait} />;
 
   const editCost = () => {
     if (!s) return;

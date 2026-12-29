@@ -2,19 +2,30 @@
 export const wait = (ms: number) =>
   new Promise<void>(resolve => setTimeout(resolve, ms));
 
+interface Limit {
+  /** The user is asked for something first: that time doesn't count. */
+  pause: () => void;
+  goOn: () => void;
+}
 /** Signals that already have a limit of their own. */
-export const limited = new WeakSet<AbortSignal>();
+export const limited = new WeakMap<AbortSignal, Limit>();
 
 export async function within<T>(
   ms: number,
   job: (signal: AbortSignal) => Promise<T>,
 ): Promise<T> {
   const abort = new AbortController();
-  limited.add(abort.signal);
-  const timer = setTimeout(() => abort.abort(), ms);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const pause = () => {
+    clearTimeout(timer);
+    timer = undefined;
+  };
+  const goOn = () => (timer ??= setTimeout(() => abort.abort(), ms));
+  limited.set(abort.signal, { pause, goOn });
+  goOn();
   try {
     return await job(abort.signal);
   } finally {
-    clearTimeout(timer);
+    pause();
   }
 }

@@ -42,6 +42,9 @@
     "service_mode": "Modalità servizio",
     "close_menu": "Chiudi menu"
   },
+  "dashboardBuilder": {
+    "nav": "Dashboard Builder"
+  },
   "rail": {
     "assistant": "Assistente",
     "automations": "Automazioni",

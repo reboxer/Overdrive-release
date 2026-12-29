@@ -9,7 +9,6 @@ import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
-import SignInCard from '@auth/SignInCard';
 import CurrentPositionCard, { type ApplyStep } from './CurrentPositionCard';
 import { ICON } from './icons';
 import PositionRow, { type RowAction } from './PositionRow';
@@ -215,20 +214,14 @@ export default function SeatPositionsScreen({
     >
       {header}
       <View style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}>
-        {data.status === 'signin' ? (
-          <SignInCard onSignedIn={load} />
-        ) : (
-          <>
-            <CurrentPositionCard
-              data={data}
-              step={step}
-              onSave={async () => {
-                if (await askSaveNew(!!data.ambient)) load();
-              }}
-            />
-            {list()}
-          </>
-        )}
+        <CurrentPositionCard
+          data={data}
+          step={step}
+          onSave={async () => {
+            if (await askSaveNew(!!data.ambient)) load();
+          }}
+        />
+        {list()}
       </View>
     </ScrollView>
   );

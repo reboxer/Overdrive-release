@@ -1,29 +1,24 @@
 // Shared: times and dates in the app's language.
 import i18next from './index';
+import { dateFormat } from './formats';
 import { tr } from './useT';
 
-const formats = new Map<string, Intl.DateTimeFormat>();
-
-/** One formatter per language and style: building one for every row is slow. */
 function format(ms: number, style: Intl.DateTimeFormatOptions): string {
   const d = new Date(ms);
   if (isNaN(d.getTime())) return '';
-  const key = `${i18next.language}|${JSON.stringify(style)}`;
-  let f = formats.get(key);
-  if (!f) {
-    f = new Intl.DateTimeFormat(i18next.language, style);
-    formats.set(key, f);
-  }
-  return f.format(d);
+  return dateFormat(style).format(d);
 }
 
+const deviceTime = new Intl.DateTimeFormat(undefined, {
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** In the device's own style, not the app's language. */
 export function timeOfDay(ms: number): string {
   const d = new Date(ms);
   if (isNaN(d.getTime())) return '';
-  return d.toLocaleTimeString(undefined, {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
+  return deviceTime.format(d);
 }
 
 /** With seconds, for values that change while looking. */

@@ -15,7 +15,6 @@ import {
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
 import { tr } from '@i18n/useT';
-import { askedToSignIn } from '@auth/signInGate';
 import { gt, reasonOf } from './assistantText';
 import { DEFAULT_URLS, TEXT_MODELS } from './provider/providerModels';
 
@@ -148,7 +147,7 @@ export async function loadStatus(keepForms = false): Promise<void> {
     if (keepForms && get().status) set({ status, error: null });
     else show(status);
   } catch (e) {
-    if (mine !== turn || askedToSignIn(e)) return;
+    if (mine !== turn) return;
     set({ error: reasonOf(e) });
   }
 }
@@ -166,7 +165,7 @@ async function save(
     showToast(gt(done), 'success');
     return true;
   } catch (e) {
-    if (!askedToSignIn(e)) showToast(reasonOf(e), 'error');
+    showToast(reasonOf(e), 'error');
     return false;
   } finally {
     set({ saving: false });
@@ -220,7 +219,7 @@ export async function testProvider() {
     showToast(gt('test_ok'), 'success');
     loadStatus(true);
   } catch (e) {
-    if (!askedToSignIn(e)) showToast(reasonOf(e), 'error');
+    showToast(reasonOf(e), 'error');
   } finally {
     set({ testing: false });
   }
@@ -247,7 +246,7 @@ async function insightCall(run: () => Promise<unknown>, done: string) {
     await run();
     showToast(gt(done), 'success');
   } catch (e) {
-    if (!askedToSignIn(e)) showToast(reasonOf(e), 'error');
+    showToast(reasonOf(e), 'error');
   } finally {
     set({ insightBusy: false });
   }
@@ -284,7 +283,7 @@ export async function loadRoutines() {
   try {
     set({ routines: await genAi.routines(), routinesError: null });
   } catch (e) {
-    if (!askedToSignIn(e)) set({ routinesError: reasonOf(e) });
+    set({ routinesError: reasonOf(e) });
   }
 }
 
@@ -300,7 +299,7 @@ async function routineCall(
     showToast(reply.message || gt(done), 'success');
     await loadRoutines();
   } catch (e) {
-    if (!askedToSignIn(e)) showToast(reasonOf(e), 'error');
+    showToast(reasonOf(e), 'error');
   } finally {
     set({ routinesBusy: null });
   }
@@ -359,7 +358,7 @@ export async function loadPacks() {
       packsError: null,
     });
   } catch (e) {
-    if (!askedToSignIn(e)) set({ packsError: reasonOf(e) });
+    set({ packsError: reasonOf(e) });
   }
 }
 
@@ -377,6 +376,6 @@ export async function deletePack(id: string) {
     showToast(gt('pack_deleted'), 'success');
     loadPacks();
   } catch (e) {
-    if (!askedToSignIn(e)) showToast(reasonOf(e), 'error');
+    showToast(reasonOf(e), 'error');
   }
 }

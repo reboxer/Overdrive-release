@@ -11,7 +11,6 @@ import {
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
 import { tr } from '@i18n/useT';
-import { askedToSignIn } from '@auth/signInGate';
 import { gt, reasonOf } from '../assistantText';
 import { loadStatus, useGenAi } from '../genAiStore';
 
@@ -155,7 +154,6 @@ async function stream(answer: Answer, request: ChatRequest) {
     genAi.chat(request).then(
       reply => finish(answer, reply),
       e => {
-        askedToSignIn(e);
         fail(answer, reasonOf(e));
       },
     );
@@ -272,7 +270,6 @@ export async function runAction(message: ChatMessage) {
   try {
     await genAi.execute(proposal);
   } catch (e) {
-    askedToSignIn(e);
     ok = false;
     result = gt('could_not_run', { error: reasonOf(e) });
   }
@@ -300,7 +297,7 @@ export async function saveDraft(message: ChatMessage) {
     patchMessage(message.id, { draft: { ...draft, saved: true } });
     showToast(gt('draft_saved'), 'success');
   } catch (e) {
-    if (!askedToSignIn(e)) showToast(reasonOf(e), 'error');
+    showToast(reasonOf(e), 'error');
   } finally {
     patchMessage(message.id, { savingDraft: false });
   }
@@ -324,7 +321,7 @@ export async function addShared(
     patchMessage(message.id, { added: [...(message.added ?? []), item.id] });
     showToast(gt('community_added'), 'success');
   } catch (e) {
-    if (!askedToSignIn(e)) showToast(reasonOf(e), 'error');
+    showToast(reasonOf(e), 'error');
   } finally {
     patchMessage(message.id, { adding: undefined });
   }

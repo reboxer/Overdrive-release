@@ -11,7 +11,7 @@ import { distText, speedText, useCarUnits } from '@hooks/useCarUnits';
 import ChoiceCards from '@components/forms/ChoiceCards';
 import FormField, { FormGroup } from '@components/forms/FormField';
 import InfoBox from '@components/feedback/InfoBox';
-import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import SliderField from '@components/forms/SliderField';
 import StatusLine from '@components/rows/StatusLine';
 import TabbedPage from '@components/layout/TabbedPage';
@@ -365,7 +365,7 @@ export default function AbrpScreen({ header }: { header: React.ReactNode }) {
       active={tab}
       onChange={pressTab}
     >
-      {abrp.failed && <InfoNote warning text={tr('errors.load_failed')} />}
+      {abrp.failed && <LoadFailed />}
       {tab === 'status' && (
         <>
           <VehicleCard data={data} />

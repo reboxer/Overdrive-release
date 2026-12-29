@@ -1,13 +1,13 @@
 // Car: what the vehicle setup assistant's pages are made of (dialog_vehicle_setup.xml, item_vehicle_setup_row.xml).
 import React from 'react';
 import {
-  ActivityIndicator,
   ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { Button } from 'react-native-paper';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
@@ -98,7 +98,7 @@ export type RowMark = IconName | 'pending' | 'running';
 
 function Mark({ mark }: { mark: RowMark }) {
   const t = useTheme();
-  if (mark === 'running') return <ActivityIndicator color={t.primary} />;
+  if (mark === 'running') return <Spinner instant />;
   if (mark === 'pending')
     return <View style={[styles.dot, { backgroundColor: t.outline }]} />;
   return <Icon name={mark} color={t.onSurfaceVariant} />;

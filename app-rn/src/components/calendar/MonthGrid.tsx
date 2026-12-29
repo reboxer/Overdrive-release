@@ -1,7 +1,7 @@
 // Shared: one month of days for the period calendars; days with something to list can carry a dot.
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import i18next from '@i18n';
+import { dateFormat } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
@@ -33,7 +33,7 @@ const monthStart = (ms: number, shift = 0) => {
 };
 
 const text = (ms: number, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat(i18next.language, options).format(new Date(ms));
+  dateFormat(options).format(new Date(ms));
 
 export default function MonthGrid({
   start,

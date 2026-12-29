@@ -1,6 +1,5 @@
 // Browser: the recordings timeline (/api/timeline): every clip, what was seen in it and why there is none, by time.
 import { getSession, renewSession } from '@platform/auth';
-import { SignInRequired } from '@api/client';
 import { BASE_URL } from '@api/transport';
 
 const TIMEOUT = 15000;
@@ -98,8 +97,9 @@ async function read<T>(
     });
     if (r.status === 304) return null;
     if (r.status === 401) {
-      await renewSession();
-      throw new SignInRequired();
+      clearTimeout(timer);
+      await renewSession(jwt, true);
+      return read(url, known);
     }
     if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
     return { url, etag: r.headers.get('ETag'), data: (await r.json()) as T };

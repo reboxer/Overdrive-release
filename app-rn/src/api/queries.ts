@@ -3,14 +3,11 @@
 import { AppState, Platform } from 'react-native';
 import {
   focusManager,
-  QueryCache,
   QueryClient,
   type QueryKey,
 } from '@tanstack/react-query';
-import { askedToSignIn, useSignInGate } from '@auth/signInGate';
 
 export const queries = new QueryClient({
-  queryCache: new QueryCache({ onError: askedToSignIn }),
   defaultOptions: {
     // The car is on this device or its network: reachable without internet. A page that polls asks again by itself.
     queries: { networkMode: 'always', retry: false },
@@ -50,19 +47,11 @@ export async function change<T>(
 ): Promise<boolean> {
   const before = queries.getQueryData<T>(key);
   await showNow(key, next);
-  const ok = await send().catch(e => {
-    askedToSignIn(e);
-    return false;
-  });
+  const ok = await send().catch(() => false);
   if (!ok) await showNow<T>(key, now => before ?? now);
   readAgain(key);
   return ok;
 }
-
-// Signed in again: what was refused meanwhile is asked for now.
-useSignInGate.subscribe((now, before) => {
-  if (before.needed && !now.needed) queries.invalidateQueries();
-});
 
 // The browser's tab is watched already.
 if (Platform.OS !== 'web')

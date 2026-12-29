@@ -1,4 +1,7 @@
 {
+  "dashboardBuilder": {
+    "nav": "עורך לוחות המחוונים"
+  },
   "nav": {
     "sessions": "דפדפנים מחוברים",
     "service_mode": "מצב שירות",

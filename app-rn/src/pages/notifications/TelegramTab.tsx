@@ -17,12 +17,11 @@ import { readAgain, showNow } from '@api/queries';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import Toggle from '@components/forms/Toggle';
 import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { askedToSignIn, useSignInGate } from '@auth/signInGate';
 import { SwitchRow } from '@components/rows/controlRows';
 import { SendIcon } from '@components/icons/lucide';
 
@@ -51,8 +50,7 @@ export default function TelegramTab() {
   // Coming back from pairing the bot unlocks the tiers.
   const { data: surv, failed: noSurv } = useRead(SURV, getSurvTelegram);
   const { data: status, failed: noStatus } = useRead(BOT, getTelegram);
-  const signIn = useSignInGate(s => s.needed);
-  const failed = !signIn && (noSurv || noStatus);
+  const failed = noSurv || noStatus;
   const [saving, setSaving] = useState<string[]>([]);
 
   const load = () => {
@@ -73,10 +71,9 @@ export default function TelegramTab() {
       const r = await send();
       if (!r?.success) throw new Error();
       showToast(tr('telegram.prefs_saved'), 'success');
-    } catch (e) {
+    } catch {
       put({ [field]: !on });
-      if (!askedToSignIn(e))
-        showToast(tr('telegram.prefs_save_failed'), 'error');
+      showToast(tr('telegram.prefs_save_failed'), 'error');
     } finally {
       setSaving(s => s.filter(f => f !== field));
     }
@@ -102,10 +99,7 @@ export default function TelegramTab() {
       <SettingDesc text={tr('notif.telegram_sub')} />
       {failed && (
         <View style={styles.failed}>
-          <InfoNote warning text={tr('errors.load_failed')} />
-          <View style={styles.start}>
-            <WButton secondary label={tr('common.retry')} onPress={load} />
-          </View>
+          <LoadFailed onRetry={load} />
         </View>
       )}
       <SettingRow
@@ -157,7 +151,6 @@ export default function TelegramTab() {
 }
 
 const styles = StyleSheet.create({
-  failed: { gap: 12, paddingBottom: 8 },
-  start: { alignItems: 'flex-start' },
+  failed: { paddingBottom: 8 },
   caption: { paddingTop: 16 },
 });

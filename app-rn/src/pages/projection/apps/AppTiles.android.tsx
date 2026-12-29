@@ -1,6 +1,7 @@
 // Car: the apps that can go on the cluster: large tiles while nothing is on it, small chips under the mirror.
-import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import type { ClusterApp } from '@api/endpoints/projection';
 import { tr } from '@i18n/useT';
 import { useTheme } from '@theme/colors';
@@ -13,6 +14,8 @@ import { cluster, useCluster, type ClusterState } from '../clusterSession';
 import { AppIcon, Overline, RIPPLE } from '../parts';
 
 const TILE_MIN = 132;
+const CHIP = 76;
+const PAGE_PAD = 24;
 
 /** The app on the cluster, or on its way there. */
 export function useLivePackage() {
@@ -98,53 +101,77 @@ function Tile({
   );
 }
 
-export function AppPicker() {
+type Row = { title: string } | { apps: ClusterApp[] };
+
+/** Under a heading each, as many side by side as fit. */
+function rowsOf({ favorites, others }: ReturnType<typeof sorted>, fit: number) {
+  const rows: Row[] = [];
+  const add = (title: string, apps: ClusterApp[]) => {
+    if (!apps.length) return;
+    rows.push({ title });
+    for (let i = 0; i < apps.length; i += fit)
+      rows.push({ apps: apps.slice(i, i + fit) });
+  };
+  add('projection.favorites', favorites);
+  add('projection.all_apps', others);
+  return rows;
+}
+
+/** The page while nothing is on the cluster. */
+export function AppPicker({
+  width,
+  header,
+}: {
+  /** Of the page. */
+  width: number;
+  header: React.ReactElement;
+}) {
   const t = useTheme();
   const s = useCluster();
   const live = useLivePackage();
-  const [width, setWidth] = useState(0);
-  if (!s.apps) return null;
-  if (!s.apps.length)
-    return (
-      <Text style={[m3.bodyMedium, styles.none, { color: t.onSurfaceVariant }]}>
-        {tr('projection.apps_empty')}
-      </Text>
-    );
-  const columns = clamp(Math.floor(width / TILE_MIN), 2, 8);
-  const grid = (apps: ClusterApp[]) => (
-    <View style={styles.grid}>
-      {width > 0 &&
-        apps.map(app => (
-          <Tile
-            key={app.package}
-            app={app}
-            live={app.package === live}
-            width={Math.floor(width / columns)}
-          />
-        ))}
-    </View>
-  );
-  const { favorites, others } = sorted(s);
+  const room = width - 2 * PAGE_PAD;
+  const columns = clamp(Math.floor(room / TILE_MIN), 2, 8);
   return (
-    <View
-      onLayout={e => setWidth(e.nativeEvent.layout.width)}
-      style={[styles.picker, s.modeRequired && styles.off]}
-    >
-      {favorites.length > 0 && (
-        <>
-          <Overline text={tr('projection.favorites')} />
-          {grid(favorites)}
-        </>
-      )}
-      {others.length > 0 && (
-        <>
-          <Overline text={tr('projection.all_apps')} />
-          {grid(others)}
-        </>
-      )}
-    </View>
+    <FlashList
+      data={s.apps && width > 0 ? rowsOf(sorted(s), columns) : []}
+      extraData={[t, live, room, s.modeRequired]}
+      keyExtractor={row => ('title' in row ? row.title : row.apps[0].package)}
+      getItemType={row => ('title' in row ? 'title' : 'apps')}
+      ListHeaderComponent={header}
+      ListHeaderComponentStyle={styles.header}
+      ListEmptyComponent={
+        s.apps?.length === 0 ? (
+          <Text
+            style={[m3.bodyMedium, styles.none, { color: t.onSurfaceVariant }]}
+          >
+            {tr('projection.apps_empty')}
+          </Text>
+        ) : null
+      }
+      renderItem={({ item }) =>
+        'title' in item ? (
+          <View style={[styles.heading, s.modeRequired && styles.off]}>
+            <Overline text={tr(item.title)} />
+          </View>
+        ) : (
+          <View style={[styles.grid, s.modeRequired && styles.off]}>
+            {item.apps.map(app => (
+              <Tile
+                key={app.package}
+                app={app}
+                live={app.package === live}
+                width={Math.floor(room / columns)}
+              />
+            ))}
+          </View>
+        )
+      }
+      contentContainerStyle={styles.picker}
+    />
   );
 }
+
+const Space = () => <View style={styles.space} />;
 
 /** Favorites first, then the rest. */
 export function AppStrip() {
@@ -152,23 +179,28 @@ export function AppStrip() {
   const live = useLivePackage();
   const { favorites, others } = sorted(s);
   return (
-    <ScrollView
+    <FlashList
       horizontal
+      data={[...favorites, ...others]}
+      extraData={live}
+      keyExtractor={app => app.package}
+      renderItem={({ item }) => (
+        <Tile app={item} live={item.package === live} />
+      )}
+      ItemSeparatorComponent={Space}
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.strip}
-    >
-      {[...favorites, ...others].map(app => (
-        <Tile key={app.package} app={app} live={app.package === live} />
-      ))}
-    </ScrollView>
+      style={styles.strip}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  picker: { gap: 8 },
+  picker: { paddingHorizontal: PAGE_PAD, paddingTop: 20, paddingBottom: 24 },
+  header: { paddingBottom: 16 },
+  heading: { paddingBottom: 8 },
   off: { opacity: 0.38 },
   none: { textAlign: 'center', padding: 24 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -4 },
+  grid: { flexDirection: 'row', marginHorizontal: -4 },
   tile: {
     height: 112,
     margin: 4,
@@ -177,8 +209,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   chip: {
-    width: 76,
-    height: 76,
+    width: CHIP,
+    height: CHIP,
     borderRadius: 12,
     borderWidth: 2,
     overflow: 'hidden',
@@ -198,5 +230,6 @@ const styles = StyleSheet.create({
     padding: 4,
     borderRadius: 12,
   },
-  strip: { gap: 8 },
+  strip: { height: CHIP },
+  space: { width: 8 },
 });

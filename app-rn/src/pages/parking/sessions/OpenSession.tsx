@@ -113,7 +113,14 @@ export default function OpenSession({
         [tr('parking.events'), String(s.eventCount || 0)],
         [tr('parking.neighbours'), String(s.neighbourCount || 0)],
       ].map(([label, value]) => (
-        <View key={label} style={[styles.stat, { backgroundColor: t.cssWell }]}>
+        <View
+          key={label}
+          style={[
+            styles.stat,
+            L.phone && styles.statPhone,
+            { backgroundColor: t.cssWell },
+          ]}
+        >
           <Text style={{ color: t.onSurfaceVariant, fontSize: L.smallFs }}>
             {label}
           </Text>
@@ -217,6 +224,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 14,
   },
+  statPhone: { paddingHorizontal: 9 },
   statValue: { marginTop: 2, fontWeight: '600' },
   picture: { borderRadius: 14 },
   pictureWide: { width: 300, height: 225 },

@@ -1,6 +1,7 @@
-// Shared: what the 3D car's own page (web/public/scene) is told and answers.
+// Shared: what the 3D car is told and answers.
 import type { CarModel } from '@api/endpoints/models';
 import type { Area } from '@api/endpoints/vehicleControl';
+import type { SceneEffect } from './effects';
 
 export interface SceneSet {
   model: Pick<CarModel, 'file' | 'displayScale' | 'paintMeshHint'> | null;
@@ -15,6 +16,12 @@ export interface SceneSet {
   /** Not on screen: nothing moves. */
   still?: boolean;
 }
+
+export type SceneMessage =
+  /** Only what changed. */
+  | { set: Partial<SceneSet> }
+  | { effect: SceneEffect }
+  | { surround: string | null };
 
 export type SceneState =
   | { state: 'ready' | 'loaded' }

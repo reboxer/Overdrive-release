@@ -1,12 +1,19 @@
 // Shared: a drop-down (.select-control): shows the chosen label; a tap opens the options under it.
 import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { sizes } from '@theme/sizes';
 import DropMenu from '@components/buttons/DropMenu';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useCompact } from '@components/layout/layout';
 import { useWebTokens } from '@theme/webTokens';
 import { CheckIcon, ChevronDownIcon } from '@components/icons/lucide';
+
+/**
+ * From here on (countries) only the rows in view are drawn. Not in the browser: it has no need to, and the menu grows as
+ * it opens, so the list would measure it too narrow.
+ */
+const LONG = 30;
 
 export interface SelectFieldProps<V extends string | number> {
   /** group: a heading above the first option that has it. */
@@ -43,9 +50,11 @@ export default function SelectField<V extends string | number>({
   const compact = useCompact();
   const current = options.find(o => o.value === value);
   const fs = sizes.fs.body;
+  const long = Platform.OS !== 'web' && options.length > LONG;
   return (
     <DropMenu
       width={width ? 112 : 240}
+      ownScroll={long}
       trigger={(show, open) => (
         <Pressable
           accessibilityRole="button"
@@ -95,8 +104,8 @@ export default function SelectField<V extends string | number>({
         </Pressable>
       )}
     >
-      {close =>
-        options.map((o, i) => {
+      {close => {
+        const row = (o: (typeof options)[number], i: number) => {
           const on = o.value === value;
           return (
             <React.Fragment key={String(o.value)}>
@@ -145,8 +154,19 @@ export default function SelectField<V extends string | number>({
               </Pressable>
             </React.Fragment>
           );
-        })
-      }
+        };
+        return long ? (
+          <FlashList
+            data={options}
+            extraData={[value, t]}
+            keyExtractor={o => String(o.value)}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item, index }) => row(item, index)}
+          />
+        ) : (
+          options.map(row)
+        );
+      }}
     </DropMenu>
   );
 }

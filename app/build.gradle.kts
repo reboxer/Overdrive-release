@@ -28,6 +28,8 @@ react {
     debuggableVariants = if (reactNativeDev) listOf("debug") else emptyList()
 }
 
+val emulatorBuild = providers.gradleProperty("reactNativeArchitectures").orNull?.takeIf { it == "x86_64" }
+
 // Where the libraries in app-rn/node_modules look for react-native (some read it here, some in the root build).
 extra["REACT_NATIVE_NODE_MODULES_DIR"] = file("../app-rn/node_modules/react-native").absolutePath
 
@@ -399,11 +401,6 @@ val preparePackagedMainAssets = tasks.register<Sync>("preparePackagedMainAssets"
     }
     if (hasPrivateOverlay) from(File(privateApp, "src/main/assets"))
     else from("src/oss/assets")
-    // The React Native 3D car's page (CarScenePackage.kt).
-    from("../app-rn/web/public/scene") {
-        include("car.html", "car.js")
-        into("web/scene")
-    }
     into(packagedMainAssetsDir)
 }
 
@@ -666,7 +663,8 @@ android {
         abi {
             isEnable = true
             reset()
-            include("arm64-v8a")  // Only arm64 for BYD
+            // Only arm64 for BYD; -PreactNativeArchitectures=x86_64 makes one for the emulator (interface only).
+            include(emulatorBuild ?: "arm64-v8a")
             isUniversalApk = false  // Don't create universal APK
         }
     }
@@ -718,9 +716,9 @@ android {
             // Keep only arm64-v8a (You already have this, but good to keep)
             excludes += listOf(
                 "lib/armeabi-v7a/**",
-                "lib/x86/**",
-                "lib/x86_64/**"
+                "lib/x86/**"
             )
+            if (emulatorBuild == null) excludes += "lib/x86_64/**"
         }
     }
 }
@@ -766,6 +764,9 @@ dependencies {
     // React Native interface; versions come from app-rn/node_modules/react-native.
     implementation("com.facebook.react:react-android")
     implementation("com.facebook.react:hermes-android")
+    // The 3D car; official builds already have both (Custom Layouts).
+    implementation("com.google.android.filament:filament-android:1.75.1")
+    implementation("com.google.android.filament:gltfio-android:1.75.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)

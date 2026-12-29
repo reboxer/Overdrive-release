@@ -17,7 +17,6 @@ import { sizes } from '@theme/sizes';
 import { showDialog } from '@components/dialog/dialog';
 import PageTabs from '@components/layout/PageTabs';
 import { useWebTokens } from '@theme/webTokens';
-import SignInCard from '@auth/SignInCard';
 import ParkingSettingsCard from '@features/parking/ParkingSettingsCard';
 import {
   loadGeo,
@@ -151,11 +150,7 @@ export default function ParkingScreen({ header }: { header: React.ReactNode }) {
             id={tab}
             style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}
           >
-            {list.status === 'signin' ? (
-              <SignInCard onSignedIn={retry} />
-            ) : (
-              <ParkingSettingsCard />
-            )}
+            <ParkingSettingsCard />
           </TabPane>
         </ScrollView>
       )}

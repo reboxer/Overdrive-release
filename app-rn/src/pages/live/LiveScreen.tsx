@@ -7,8 +7,6 @@ import { useOnFocus } from '@hooks/useOnFocus';
 import { useRead } from '@hooks/useRead';
 import { getDvr, type Combined } from '@api/endpoints/streaming';
 import { useImmersive } from '@hooks/immersive';
-import SignInCard from '@auth/SignInCard';
-import { signedIn, useSignInGate } from '@auth/signInGate';
 import { clamp } from '@lib/values';
 import CameraSelector from './CameraSelector';
 import {
@@ -33,15 +31,13 @@ const NO_DVR = { dvr: false, combined: 'hidden' as Combined };
 export default function LiveScreen({ header }: { header?: React.ReactNode }) {
   const { width, height } = usePageSize();
   const focused = useIsFocused();
-  const signIn = useSignInGate(s => s.needed);
   const full = useImmersive();
   const aspect = useLiveSession(s => s.aspect);
-  const { data: dvr } = useRead(['dvr'], getDvr, { off: signIn });
+  const { data: dvr } = useRead(['dvr'], getDvr);
   const [expanded, setExpanded] = useState(false);
-  const map = useCarMap(focused && !signIn);
+  const map = useCarMap(focused);
 
   useOnFocus(() => {
-    if (signIn) return;
     openLive();
     const watch = AppState.addEventListener('change', state => {
       if (state === 'active') resumeLive();
@@ -51,16 +47,8 @@ export default function LiveScreen({ header }: { header?: React.ReactNode }) {
       watch.remove();
       closeLive();
     };
-  }, [signIn]);
+  });
   useBackKey(expanded, () => setExpanded(false));
-
-  if (signIn)
-    return (
-      <ScrollView>
-        {header}
-        <SignInCard onSignedIn={signedIn} />
-      </ScrollView>
-    );
 
   const wide = width > height;
   const phone = width <= 768;

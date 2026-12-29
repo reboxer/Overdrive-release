@@ -4,7 +4,6 @@ const path = require('path');
 const FOLDERS = [
   'api',
   'app',
-  'auth',
   'components',
   'features',
   'generated',

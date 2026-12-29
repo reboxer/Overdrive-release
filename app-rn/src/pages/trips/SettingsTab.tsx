@@ -11,7 +11,7 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import BtnGroup from '@components/buttons/BtnGroup';
-import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import LinkCard from '@components/cards/LinkCard';
 import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
@@ -132,11 +132,9 @@ export default function SettingsTab({
     <>
       {failed && !config && (
         <View style={styles.failed}>
-          <InfoNote warning text={tr('trip.settings.not_loaded')} />
-          <WButton
-            secondary
-            label={tr('trip_briefing.retry')}
-            onPress={onReload}
+          <LoadFailed
+            text={tr('trip.settings.not_loaded')}
+            onRetry={onReload}
           />
         </View>
       )}
@@ -300,7 +298,7 @@ export default function SettingsTab({
 }
 
 const styles = StyleSheet.create({
-  failed: { gap: 12, marginBottom: 16, alignItems: 'flex-start' },
+  failed: { marginBottom: 16 },
   inputs: {
     flexDirection: 'row',
     flexWrap: 'wrap',

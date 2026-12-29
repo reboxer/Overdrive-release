@@ -70,7 +70,7 @@ function Loading() {
   if (!said) return null;
   return (
     <View style={styles.loading} pointerEvents="box-none">
-      {!said.failed && <Spinner size={36} color={t.primary} />}
+      {!said.failed && <Spinner size={36} />}
       <Text style={[styles.text, { color: t.onSurfaceVariant }]}>
         {said.text}
       </Text>

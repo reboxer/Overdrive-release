@@ -32,6 +32,8 @@ export default function StatusBadge({
 const styles = StyleSheet.create({
   badge: {
     alignSelf: 'center',
+    flexShrink: 0,
+    maxWidth: '60%',
     minHeight: 28,
     paddingVertical: 5,
     paddingHorizontal: 12,

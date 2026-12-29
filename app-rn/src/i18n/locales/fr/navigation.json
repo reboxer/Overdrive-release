@@ -42,6 +42,9 @@
     "remote_dev_view": "Vue dév. à distance",
     "close_menu": "Fermer le menu"
   },
+  "dashboardBuilder": {
+    "nav": "Éditeur de tableau de bord"
+  },
   "rail": {
     "assistant": "Assistant",
     "automations": "Automatisations",

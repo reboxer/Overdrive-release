@@ -16,7 +16,10 @@ const encode = (data: ArrayBuffer | string): string => {
       : new Uint8Array(data);
   let text = '';
   bytes.forEach(b => (text += String.fromCharCode(b)));
-  return btoa(text).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(text)
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/[=]+$/, '');
 };
 const decode = (text: string): ArrayBuffer => {
   const raw = atob(text.replace(/-/g, '+').replace(/_/g, '/'));

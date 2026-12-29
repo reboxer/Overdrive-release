@@ -9,7 +9,6 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import PageTabs from '@components/layout/PageTabs';
 import { useWebTokens } from '@theme/webTokens';
-import SignInCard from '@auth/SignInCard';
 import SettingsTab from './SettingsTab';
 import StatsTab from './stats/StatsTab';
 import { askDeleteTrip } from './tripActions';
@@ -117,9 +116,7 @@ export default function TripsScreen({ header }: { header: React.ReactNode }) {
             id={tab}
             style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}
           >
-            {list.status === 'signin' ? (
-              <SignInCard onSignedIn={retry} />
-            ) : tab === 'stats' ? (
+            {tab === 'stats' ? (
               <StatsTab
                 trips={list.trips}
                 units={units}

@@ -18,13 +18,12 @@ import { sizes } from '@theme/sizes';
 import { confirm } from '@components/dialog/dialog';
 import LineIcon from '@components/icons/LineIcon';
 import { useCarUnits } from '@hooks/useCarUnits';
-import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import TabbedPage from '@components/layout/TabbedPage';
 import { useWebTokens } from '@theme/webTokens';
 import ValueTable from '@components/rows/ValueTable';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { askedToSignIn } from '@auth/signInGate';
 import ConnectionCard from './ConnectionCard';
 import ConnectionForm, {
   draftOf,
@@ -71,8 +70,7 @@ export default function MqttScreen({ header }: { header: React.ReactNode }) {
       else if (c.done) showToast(c.done, 'success');
     },
     onError: e => {
-      if (!askedToSignIn(e))
-        showToast(say('network_error', { message: e.message }), 'error');
+      showToast(say('network_error', { message: e.message }), 'error');
     },
     onSettled: () => client.invalidateQueries({ queryKey: KEYS.all }),
   });
@@ -158,9 +156,7 @@ export default function MqttScreen({ header }: { header: React.ReactNode }) {
     >
       {tab === 'connections' && (
         <>
-          {!list && failures > 0 && (
-            <InfoNote warning text={tr('errors.load_failed')} />
-          )}
+          {!list && failures > 0 && <LoadFailed />}
           {list?.map(c => (
             <ConnectionCard
               key={c.id}

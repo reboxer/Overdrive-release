@@ -9,7 +9,6 @@ import LineIcon from '@components/icons/LineIcon';
 import TabbedPage from '@components/layout/TabbedPage';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
-import { useSignInGate } from '@auth/signInGate';
 import AssistantBadge from './AssistantBadge';
 import { gt, providerName } from './assistantText';
 import { bt } from './briefing/briefingText';
@@ -102,13 +101,11 @@ export default function AssistantScreen({
     move(id);
   };
 
-  const signIn = useSignInGate(s => s.needed);
   useOnFocus(() => {
-    if (signIn) return;
     loadStatus(true);
     loadRoutines();
     loadPacks();
-  }, [signIn]);
+  });
   useOnFocus(() => {
     const sub = AppState.addEventListener('change', s => {
       if (s === 'active') return;

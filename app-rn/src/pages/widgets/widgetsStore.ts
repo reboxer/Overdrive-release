@@ -10,7 +10,6 @@ import {
 } from '@api/endpoints/widgets';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
-import { askedToSignIn } from '@auth/signInGate';
 import { makeQueue } from '@lib/queue';
 
 export const CATALOG = [
@@ -144,8 +143,8 @@ export async function load(): Promise<void> {
       loaded: true,
       failed: false,
     });
-  } catch (e) {
-    if (!askedToSignIn(e) && !get().loaded) set({ failed: true });
+  } catch {
+    if (!get().loaded) set({ failed: true });
   }
 }
 

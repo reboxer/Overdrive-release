@@ -1,5 +1,4 @@
 // Shared: Apply on the Storage page.
-import { SignInRequired } from '@api/client';
 import {
   storageApi as api,
   type StorageType,
@@ -50,7 +49,6 @@ export async function applyNow() {
             });
         }
       } catch (error) {
-        if (error instanceof SignInRequired) throw error;
         errors.push({ section, error });
       }
     }
@@ -105,8 +103,7 @@ async function postSection<T extends { success?: boolean; error?: string }>(
   let reply: { ok: boolean; data: T | null };
   try {
     reply = await send();
-  } catch (e) {
-    if (e instanceof SignInRequired) throw e;
+  } catch {
     throw new Error(
       trOr(
         'offline.car_unreachable',

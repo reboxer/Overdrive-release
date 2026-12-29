@@ -8,7 +8,6 @@ import {
   type VoiceLevel,
 } from '@api/endpoints/remoteCommunication';
 import { tr } from '@i18n/useT';
-import { askedToSignIn } from '@auth/signInGate';
 import { pauseForTalking } from '@features/cabinAudio/cabinAudio';
 import { startTalking, type StopReason, type TalkSession } from './talkSession';
 
@@ -50,8 +49,8 @@ export async function refreshCar(): Promise<void> {
   let status = UNREACHABLE;
   try {
     status = await getCommunicateStatus();
-  } catch (e) {
-    if (askedToSignIn(e)) return;
+  } catch {
+    // Unreachable, then.
   }
   if (get().talk === 'idle') set({ status, ended: null });
 }
@@ -115,12 +114,11 @@ export async function loadVoice(): Promise<void> {
   try {
     const voice = await getVoiceLevel();
     set({ voice, voiceNote: levelNote(voice) });
-  } catch (e) {
-    if (!askedToSignIn(e))
-      set({
-        voice: null,
-        voiceNote: { text: say('output_unavailable'), tone: 'bad' },
-      });
+  } catch {
+    set({
+      voice: null,
+      voiceNote: { text: say('output_unavailable'), tone: 'bad' },
+    });
   }
 }
 
@@ -136,8 +134,7 @@ export async function changeVoice(change: Partial<VoiceLevel>): Promise<void> {
   try {
     const voice = await saveVoiceLevel(next);
     set({ voice, voiceNote: levelNote(voice, true) });
-  } catch (e) {
-    askedToSignIn(e);
+  } catch {
     set({
       voice: before,
       voiceNote: { text: say('could_not_save'), tone: 'bad' },

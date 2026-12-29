@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import { projectionNative as app } from '@platform/projectionNative';
 import { showToast } from '@platform/toast';
 import { showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import type { IconName } from '@generated/icons';
 import { cluster } from '../clusterSession';
@@ -81,7 +81,7 @@ function DensityField({
   return (
     <View style={styles.list}>
       {!!failed && <Body>{failed}</Body>}
-      <DialogField
+      <OutlinedField
         label={say('tools_density_value')}
         value={text}
         keyboardType="number-pad"

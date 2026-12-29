@@ -16,7 +16,6 @@ import {
 import { tr } from '@i18n/useT';
 import { showDialog } from '@components/dialog/dialog';
 import { showToast } from '@platform/toast';
-import { askedToSignIn } from '@auth/signInGate';
 import { navigateTo } from './navigate';
 
 type CloudState = 'checking' | 'connected' | 'not_configured' | 'unavailable';
@@ -216,8 +215,8 @@ export async function readState() {
   let s: VehicleState;
   try {
     s = await getVehicleState();
-  } catch (e) {
-    if (!askedToSignIn(e)) set({ asked: true });
+  } catch {
+    set({ asked: true });
     return;
   }
   if (mine < shown) return;

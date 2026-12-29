@@ -1,11 +1,10 @@
 // Shared: a long list from the car, a page at a time, through TanStack Query (see useRead).
 import { useInfiniteQuery, type QueryKey } from '@tanstack/react-query';
 import type { InfiniteData } from '@tanstack/react-query';
-import { SignInRequired } from '@api/client';
 import { queries } from '@api/queries';
 import { useShown } from './useRead';
 
-export type ListStatus = 'loading' | 'ready' | 'signin' | 'error';
+export type ListStatus = 'loading' | 'ready' | 'error';
 
 /** What stands in for a list without rows yet. */
 export function statusOf(
@@ -15,7 +14,7 @@ export function statusOf(
 ): ListStatus {
   if (ready) return 'ready';
   if (reading || !error) return 'loading';
-  return error instanceof SignInRequired ? 'signin' : 'error';
+  return 'error';
 }
 
 interface Tried {

@@ -46,7 +46,7 @@ const FILES = {
   'key-mapping': ['keymap'],
   live: ['liveview', 'stream', 'pip', 'map'],
   'module-faults': ['moduleFaults'],
-  navigation: ['nav', 'rail'],
+  navigation: ['nav', 'rail', 'dashboardBuilder'],
   notifications: ['notif', 'notiflog'],
   onboarding: ['onboarding', 'launcher', 'setup_guide'],
   performance: ['performance', 'soh'],
@@ -64,10 +64,11 @@ const FILES = {
   trips: ['trip'],
   vehicle: ['vehicle', 'vehicle_control'],
   'widget-builder': ['widgetBuilder'],
-  'dashboard-builder': ['dashboardBuilder'],
   'byd-cloud': ['byd_cloud'],
 };
 const UNUSED = ['_meta', 'auth'];
+/** The Dashboard Builder isn't ported: only its name in the menu. */
+const ONLY = { dashboardBuilder: ['nav'] };
 const FILE_OF = Object.fromEntries(
   Object.entries(FILES).flatMap(([file, list]) => list.map(s => [s, file])),
 );
@@ -168,7 +169,16 @@ function sectionsOf(lang, keys) {
     fs.readFileSync(path.join(ASSETS, `${lang}.json`), 'utf8'),
   );
   for (const [name, texts] of Object.entries(web))
-    if (!UNUSED.includes(name)) put(sections, name, texts);
+    if (!UNUSED.includes(name))
+      put(
+        sections,
+        name,
+        ONLY[name]
+          ? Object.fromEntries(
+              ONLY[name].filter(k => texts[k]).map(k => [k, texts[k]]),
+            )
+          : texts,
+      );
   const android = Object.assign(
     {},
     ...[...LANGUAGES[lang]].reverse().map(androidStrings),

@@ -15,7 +15,7 @@ export interface Carrier {
 }
 type Reply = { carrier?: Carrier };
 
-export const customLayoutsApi = {
+export const carrierApi = {
   carrier: () => apiGet<Reply>('/api/custom-layouts/carrier'),
   setCarrier: (config: NonNullable<Carrier['config']>) =>
     apiChange<Reply>('POST', '/api/custom-layouts/carrier/config', config),

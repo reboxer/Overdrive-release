@@ -12,7 +12,6 @@ import {
 import i18next from '@i18n';
 import { tr } from '@i18n/useT';
 import { remember, remembered } from '@platform/storage';
-import { askedToSignIn } from '@auth/signInGate';
 import { clamp } from '@lib/values';
 import {
   loadEngines,
@@ -299,8 +298,7 @@ export class Session {
           timelineApi
             .days(Date.now() - 2 * DAY, Date.now() + DAY)
             .then(r => r && this.store.hear(r.data))
-            .catch(e => {
-              askedToSignIn(e);
+            .catch(() => {
               this.store.offline = true;
             }),
           new Promise(done => setTimeout(done, 2500)),
@@ -466,7 +464,7 @@ export class Session {
         this.want();
         this.feedStrip();
       })
-      .catch(askedToSignIn);
+      .catch(() => undefined);
   }
 
   private zoneChanged() {
@@ -499,7 +497,6 @@ export class Session {
     if (this.gone) return;
     if (c.kind === 'zone') return this.zoneChanged();
     if (c.kind === 'failed') {
-      if (askedToSignIn(c.error)) left = this.playhead;
       if (c.key === this.pendingDay) this.pendingDay = null;
       return this.show();
     }

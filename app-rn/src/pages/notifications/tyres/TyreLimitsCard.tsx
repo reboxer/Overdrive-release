@@ -6,7 +6,6 @@ import {
   saveTyreLimits,
   type PressureUnit,
 } from '@api/endpoints/tyreLimits';
-import { SignInRequired } from '@api/client';
 import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
@@ -15,7 +14,6 @@ import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { askedToSignIn } from '@auth/signInGate';
 import { ChoiceRow } from '@components/rows/controlRows';
 import {
   check,
@@ -88,11 +86,7 @@ export default function TyreLimitsCard() {
       : { unit: 'psi', texts: toTexts(DEFAULTS, 'psi') });
   const [bad, setBad] = useState<TyreField[]>([]);
   const [said, setHint] = useState<string | null>(null);
-  const hint =
-    said ??
-    (error && !data && !(error instanceof SignInRequired)
-      ? tr('notif.tyre_load_failed')
-      : '');
+  const hint = said ?? (error && !data ? tr('notif.tyre_load_failed') : '');
   const [busy, setBusy] = useState(false);
   const { unit, texts } = form;
 
@@ -108,10 +102,9 @@ export default function TyreLimitsCard() {
       const r = await saveTyreLimits({ pressureUnit: to });
       if (!r?.success) throw new Error();
       showToast(tr('notif.tyre_unit_saved'), 'success');
-    } catch (e) {
+    } catch {
       showUnit(unit);
-      if (!askedToSignIn(e))
-        showToast(tr('notif.tyre_unit_save_failed'), 'error');
+      showToast(tr('notif.tyre_unit_save_failed'), 'error');
     }
   };
 
@@ -148,8 +141,8 @@ export default function TyreLimitsCard() {
           return { unit: to, texts: toTexts(kept, to) };
         });
       showToast(tr('notif.tyre_saved'), 'success');
-    } catch (e) {
-      if (!askedToSignIn(e)) say(tr('notif.tyre_save_failed'));
+    } catch {
+      say(tr('notif.tyre_save_failed'));
     } finally {
       setBusy(false);
     }

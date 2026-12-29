@@ -4,18 +4,15 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useLinkedTab } from '@hooks/savedTab';
 import { useInFront } from '@hooks/useInFront';
-import { tr } from '@i18n/useT';
 import { useOnFocus } from '@hooks/useOnFocus';
 import { sizes } from '@theme/sizes';
 import Hero from '@components/layout/Hero';
 import Icon from '@components/icons/Icon';
-import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import PageTabs from '@components/layout/PageTabs';
 import Toggle from '@components/forms/Toggle';
 import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import SignInCard from '@auth/SignInCard';
 import { km } from './actionText';
 import AddTab from './AddTab';
 import BindingsTab from './BindingsTab';
@@ -84,7 +81,6 @@ export default function KeyMappingScreen({
   };
 
   const body = () => {
-    if (page === 'signin') return <SignInCard onSignedIn={retry} />;
     if (page === 'loading')
       return (
         <Skeleton style={[styles.skeleton, { backgroundColor: t.tile }]} />
@@ -92,10 +88,7 @@ export default function KeyMappingScreen({
     if (page === 'error')
       return (
         <WCard>
-          <InfoNote warning text={km('load_failed')} />
-          <View style={styles.retry}>
-            <WButton secondary label={tr('common.retry')} onPress={retry} />
-          </View>
+          <LoadFailed text={km('load_failed')} onRetry={retry} />
         </WCard>
       );
     return tab === 'bindings' ? (
@@ -159,5 +152,4 @@ const styles = StyleSheet.create({
   page: { paddingBottom: 32 },
   body: { gap: 16, paddingTop: 16 },
   skeleton: { height: 280, borderRadius: 20, opacity: 0.6 },
-  retry: { alignItems: 'flex-start', marginTop: 12 },
 });

@@ -5,7 +5,6 @@ import {
   sendCarMessage,
   type CarMessage,
 } from '@api/endpoints/remoteCommunication';
-import { askedToSignIn } from '@auth/signInGate';
 import BtnGroup from '@components/buttons/BtnGroup';
 import FormField, { FormGroup } from '@components/forms/FormField';
 import InfoNote from '@components/feedback/InfoNote';
@@ -60,8 +59,7 @@ export default function MessageCard() {
             }
           : { kind: 'error', text: r.reason || say('display_failed') },
       );
-    } catch (e) {
-      askedToSignIn(e);
+    } catch {
       setResult({ kind: 'error', text: say('display_no_ack') });
     }
     setSending(false);

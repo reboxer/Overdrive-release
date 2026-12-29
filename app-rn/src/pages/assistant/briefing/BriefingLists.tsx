@@ -7,7 +7,7 @@ import { shortDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import LineIcon from '@components/icons/LineIcon';
 import AutoGrid from '@components/cards/AutoGrid';
 import SelectField from '@components/forms/SelectField';
@@ -57,7 +57,7 @@ function NameField({
   const [text, setText] = useState(start);
   return (
     <View style={styles.dialogField}>
-      <DialogField
+      <OutlinedField
         label={bt('name_label')}
         maxLength={NAME_MAX}
         value={text}

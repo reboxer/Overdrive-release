@@ -3,6 +3,9 @@
 cmake_minimum_required(VERSION 3.22.1)
 project(appmodules)
 
-add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../cpp ${CMAKE_CURRENT_BINARY_DIR}/overdrive)
+# The emulator build (x86_64) has only the interface: OverDrive's libraries exist for the car alone.
+if(NOT ANDROID_ABI STREQUAL "x86_64")
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../cpp ${CMAKE_CURRENT_BINARY_DIR}/overdrive)
+endif()
 
 include(${REACT_ANDROID_DIR}/cmake-utils/ReactNative-application.cmake)

@@ -1,3 +1,4 @@
+import { NativeModules } from 'react-native';
 import { apiGet, apiRaw, limitOf, TimedOut } from './client';
 import { within } from './within';
 
@@ -71,6 +72,22 @@ test('a refused session is renewed once', async () => {
     'Bearer first',
     'Bearer second',
   ]);
+  expect(jest.getTimerCount()).toBe(0);
+});
+
+test('a limit of its own waits while the user signs in', async () => {
+  let signIn = (_jwt: string) => {};
+  const { token } = NativeModules.OverDriveSession;
+  token
+    .mockResolvedValueOnce('first')
+    .mockReturnValueOnce(new Promise(done => (signIn = done)));
+  fetcher
+    .mockResolvedValueOnce(reply(401, {}))
+    .mockResolvedValueOnce(reply(200, { fine: true }));
+  const asked = within(8000, signal => apiGet('/api/status', signal));
+  await jest.advanceTimersByTimeAsync(60_000);
+  signIn('second');
+  expect(await asked).toEqual({ fine: true });
   expect(jest.getTimerCount()).toBe(0);
 });
 

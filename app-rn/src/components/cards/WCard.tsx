@@ -22,6 +22,8 @@ interface Props {
   headerEnd?: React.ReactNode;
   children?: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** One card over several rows of a list (LongPage): its start, a row, its end. */
+  part?: 'top' | 'middle' | 'bottom';
 }
 
 export default function WCard({
@@ -31,12 +33,20 @@ export default function WCard({
   headerEnd,
   children,
   style,
+  part,
 }: Props) {
   const t = useWebTokens();
   const compact = useCompact();
   const pad = compact ? 16 : 20;
   return (
-    <View style={[styles.card, { backgroundColor: t.tile }, style]}>
+    <View
+      style={[
+        styles.card,
+        part && styles[part],
+        { backgroundColor: t.tile },
+        style,
+      ]}
+    >
       {title !== undefined && (
         <View
           style={[
@@ -69,8 +79,9 @@ export default function WCard({
         <View
           style={{
             paddingHorizontal: pad,
-            paddingBottom: pad,
-            paddingTop: title !== undefined ? 4 : 8,
+            paddingBottom: part && part !== 'bottom' ? 0 : pad,
+            paddingTop:
+              part && part !== 'top' ? 0 : title !== undefined ? 4 : 8,
           }}
         >
           {children}
@@ -82,6 +93,9 @@ export default function WCard({
 
 const styles = StyleSheet.create({
   card: { borderRadius: 20, overflow: 'hidden' },
+  top: { borderBottomStartRadius: 0, borderBottomEndRadius: 0 },
+  middle: { borderRadius: 0 },
+  bottom: { borderTopStartRadius: 0, borderTopEndRadius: 0 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

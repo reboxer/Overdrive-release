@@ -2,7 +2,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sessionsApi, type BrowserSession } from '@api/endpoints/sessions';
-import { queries, readAgain } from '@api/queries';
+import { readAgain } from '@api/queries';
 import { tr } from '@i18n/useT';
 import { setSession } from '@platform/auth';
 import { showToast } from '@platform/toast';
@@ -14,7 +14,6 @@ import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import TabbedPage from '@components/layout/TabbedPage';
-import { askedToSignIn, useSignInGate } from '@auth/signInGate';
 import { browserLabel, when } from './sessionText';
 import ShortcutTokensCard from './ShortcutTokensCard';
 import { MonitorIcon } from '@components/icons/lucide';
@@ -43,8 +42,8 @@ export default function SessionsScreen({
 
   const leave = () => {
     setSession(null);
-    queries.setQueryData(KEY, null);
-    useSignInGate.setState({ needed: true });
+    // Nothing of this session stays behind the sign-in.
+    window.location.reload();
   };
 
   const run = async (
@@ -65,8 +64,8 @@ export default function SessionsScreen({
       if ((await work()) === true) return leave();
       showToast(say('signed_out'), 'success');
       await readAgain(KEY);
-    } catch (e) {
-      if (!askedToSignIn(e)) showToast(say('action_failed'), 'error');
+    } catch {
+      showToast(say('action_failed'), 'error');
     } finally {
       setBusy(null);
     }

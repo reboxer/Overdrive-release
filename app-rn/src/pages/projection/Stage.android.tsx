@@ -1,12 +1,7 @@
 // Car: the live picture of the cluster with its status pill; dragging and taps go to the cluster.
 import React, { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Animated,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
@@ -159,7 +154,7 @@ export default function Stage({
       )}
       {waiting && (
         <View pointerEvents="none" style={styles.empty}>
-          <ActivityIndicator size="large" color={t.primary} />
+          <Spinner instant size="large" />
         </View>
       )}
       {(s.casting || dot !== 'neutral') && (

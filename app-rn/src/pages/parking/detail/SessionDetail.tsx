@@ -1,6 +1,6 @@
 // Shared: one parking session: its numbers, pictures, signs, neighbours and sentry clips (parking.js renderDetail).
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { getParkingSession, type ParkingSession } from '@api/endpoints/parking';
 import { longDay, timeOfDay } from '@i18n/dateText';
@@ -14,7 +14,7 @@ import HeaderButton from '@components/buttons/HeaderButton';
 import Lightbox from './Lightbox';
 import { useWebTokens } from '@theme/webTokens';
 import WCard from '@components/cards/WCard';
-import Events from './Events';
+import EventsTop, { eventRows } from './Events';
 import Neighbours from './Neighbours';
 import Signs from './Signs';
 import Stills from './Stills';
@@ -29,6 +29,7 @@ import {
   placeOf,
   sentryText,
 } from '@lib/parkingFormat';
+import LongPage from '@components/layout/LongPage';
 import DetailHeader from '@components/layout/DetailHeader';
 import LoadState from '@components/feedback/LoadState';
 import DeleteButton from '@components/buttons/DeleteButton';
@@ -157,6 +158,7 @@ export default function SessionDetail({
   const [picture, setPicture] = useState<string | null>(null);
 
   const session = detail?.session ?? row;
+  const events = detail?.events ?? [];
   const maps = session && mapsUrl(session);
   const recordings = (params: object) =>
     navigation.navigate(...(['recordings', params] as never));
@@ -167,84 +169,95 @@ export default function SessionDetail({
 
   return (
     <View style={[styles.flex, { backgroundColor: t.body }]}>
-      <ScrollView contentContainerStyle={styles.page}>
-        {top}
-        <DetailHeader
-          back={tr('parking.back')}
-          onBack={onBack}
-          onPrevious={onPrevious}
-          onNext={onNext}
-        >
-          {maps && (
-            <HeaderButton
-              icon={ICON.map}
-              label={tr('parking.map')}
-              onPress={() => openUrl(maps)}
-            />
-          )}
-          {session && (
-            <>
-              <HeaderButton
-                icon={ICON.video}
-                label={tr('parking.open_events')}
-                onPress={() =>
-                  recordings({ filter: 'sentry', parkingSessionId: id })
-                }
-              />
-              <HeaderButton
-                icon={ICON.clock}
-                label={tr('tlview.watchSession')}
-                onPress={() =>
-                  recordings({
-                    view: 'timeline',
-                    t: session.startedMs,
-                    end: session.endedMs,
-                  })
-                }
-              />
-            </>
-          )}
-        </DetailHeader>
-        <View style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}>
-          {session && (
-            <Summary
-              session={session}
-              neighbours={
-                detail?.neighbours?.length ?? session.neighbourCount ?? 0
-              }
-            />
-          )}
-          {!detail && <LoadState failed={failed} onRetry={again} />}
-          {detail && (
-            <>
-              <Stills
-                session={detail.session}
-                assets={detail.assets}
-                onView={setPicture}
-              />
-              <Signs
-                session={detail.session}
-                reading={reading}
-                onReadAgain={() => onReadAgain(id)}
-              />
-              <Neighbours
-                sessionId={id}
-                neighbours={detail.neighbours ?? []}
-                onView={setPicture}
-                onClip={openClip}
-              />
-              <Events events={detail.events ?? []} onClip={openClip} />
-              {!detail.session.open && (
-                <DeleteButton
-                  icon={ICON.trash}
-                  label={tr('parking.delete')}
-                  onPress={() => onDelete(id)}
+      <LongPage
+        header={
+          <>
+            {top}
+            <DetailHeader
+              back={tr('parking.back')}
+              onBack={onBack}
+              onPrevious={onPrevious}
+              onNext={onNext}
+            >
+              {maps && (
+                <HeaderButton
+                  icon={ICON.map}
+                  label={tr('parking.map')}
+                  onPress={() => openUrl(maps)}
                 />
               )}
-            </>
-          )}
-        </View>
-      </ScrollView>
+              {session && (
+                <>
+                  <HeaderButton
+                    icon={ICON.video}
+                    label={tr('parking.open_events')}
+                    onPress={() =>
+                      recordings({ filter: 'sentry', parkingSessionId: id })
+                    }
+                  />
+                  <HeaderButton
+                    icon={ICON.clock}
+                    label={tr('tlview.watchSession')}
+                    onPress={() =>
+                      recordings({
+                        view: 'timeline',
+                        t: session.startedMs,
+                        end: session.endedMs,
+                      })
+                    }
+                  />
+                </>
+              )}
+            </DetailHeader>
+          </>
+        }
+        paddingTop={0}
+        before={
+          <>
+            {session && (
+              <Summary
+                session={session}
+                neighbours={
+                  detail?.neighbours?.length ?? session.neighbourCount ?? 0
+                }
+              />
+            )}
+            {!detail && <LoadState failed={failed} onRetry={again} />}
+            {detail && (
+              <>
+                <Stills
+                  session={detail.session}
+                  assets={detail.assets}
+                  onView={setPicture}
+                />
+                <Signs
+                  session={detail.session}
+                  reading={reading}
+                  onReadAgain={() => onReadAgain(id)}
+                />
+                <Neighbours
+                  sessionId={id}
+                  neighbours={detail.neighbours ?? []}
+                  onView={setPicture}
+                  onClip={openClip}
+                />
+                <EventsTop count={events.length} />
+              </>
+            )}
+          </>
+        }
+        rows={eventRows(events, openClip)}
+        inCard={events.length > 0}
+      >
+        {events.length > 0 && <WCard part="bottom">{null}</WCard>}
+        {detail && !detail.session.open && (
+          <DeleteButton
+            icon={ICON.trash}
+            label={tr('parking.delete')}
+            onPress={() => onDelete(id)}
+          />
+        )}
+      </LongPage>
       <Lightbox path={picture} onClose={() => setPicture(null)} />
     </View>
   );
@@ -252,8 +265,6 @@ export default function SessionDetail({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  page: { paddingBottom: 32 },
-  body: { gap: 16 },
   summary: { paddingTop: 8 },
   title: { fontWeight: '700' },
   subtitle: { marginTop: 4, marginBottom: 16 },

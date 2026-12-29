@@ -311,7 +311,7 @@ function usePaintedArt(paint: Props['paint'], night: boolean): string | null {
 /** dash_hero_glow and dash_hero_floor: a primary halo behind the car and a contact shadow under it. */
 function Glow({ color, night }: { color: string; night: boolean }) {
   return (
-    <Svg style={styles.glow} width={520} height={220}>
+    <Svg style={[styles.glow]} width={520} height={220}>
       <Defs>
         <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={color} stopOpacity={night ? 0.16 : 0.1} />

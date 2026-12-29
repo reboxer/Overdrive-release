@@ -1,5 +1,5 @@
-// Shared: a text field in a dialog, drawn as TextInputLayout.OutlinedBox: the hint inside while empty, on the
-// outline once it is focused or filled, and an error below. Not Paper's TextInput: that one hides a disabled
+// Shared: the car screens' text field, drawn as TextInputLayout.OutlinedBox: the hint inside while empty, on the
+// outline once it is focused or filled, and a hint or an error below. Not Paper's TextInput: that one hides a disabled
 // field's outline and, in a dialog, sometimes its label.
 import React, { useState } from 'react';
 import {
@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
   View,
+  type ColorValue,
   type TextInputProps,
 } from 'react-native';
 import { useTheme } from '@theme/colors';
@@ -19,6 +20,7 @@ type Props = Pick<
 > & {
   label: string;
   error?: string | null;
+  helper?: string;
   disabled?: boolean;
   /** Fixed-width text (tokens, configs). */
   mono?: boolean;
@@ -28,25 +30,33 @@ type Props = Pick<
   right?: React.ReactNode;
   /** A field that is chosen, not typed: what opens the choices. */
   onPress?: () => void;
+  /** Those choices are open. */
+  open?: boolean;
+  /** The colour under it, where that isn't a dialog's field colour. */
+  surface?: ColorValue;
 };
 
-export default function DialogField({
+export default function OutlinedField({
   label,
   error,
+  helper,
   disabled,
   mono,
   multilineHeight,
   right,
   onPress,
+  open = false,
+  surface,
   ...input
 }: Props) {
   const t = useTheme();
   const [focused, setFocused] = useState(false);
-  const active = focused && !disabled;
+  const active = (focused || open) && !disabled;
   const thick = active || !!error;
   const floating = active || !!input.value;
   const outline = error ? t.error : active ? t.primary : t.outline;
-  const back = { backgroundColor: t.surfaceContainerHigh };
+  const back = { backgroundColor: surface ?? t.surfaceContainerHigh };
+  const below = error || helper;
   return (
     <View style={styles.field}>
       <View style={[styles.box, back, { height: multilineHeight ?? 56 }]}>
@@ -111,12 +121,16 @@ export default function DialogField({
           />
         )}
       </View>
-      {!!error && (
+      {!!below && (
         <Text
           accessibilityLiveRegion="polite"
-          style={[m3.bodySmall, styles.error, { color: t.error }]}
+          style={[
+            m3.bodySmall,
+            styles.below,
+            { color: error ? t.error : t.onSurfaceVariant },
+          ]}
         >
-          {error}
+          {below}
         </Text>
       )}
     </View>
@@ -139,5 +153,5 @@ const styles = StyleSheet.create({
     maxWidth: '90%',
     paddingHorizontal: 4,
   },
-  error: { marginTop: 4, marginHorizontal: 16 },
+  below: { marginTop: 4, marginHorizontal: 16 },
 });

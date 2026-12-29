@@ -1,6 +1,7 @@
 // Car: the clips under their day, more of them on reaching the end, and what shows while there are none.
 import React, { useCallback, useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import type { Clip } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
@@ -158,7 +159,7 @@ export default function ClipList({
               : tr('recordings.building_index_body')
           }
         >
-          <ActivityIndicator color={t.primary} />
+          <Spinner instant />
         </EmptyPane>
       );
     if (status === 'down')
@@ -240,7 +241,7 @@ export default function ClipList({
               },
             ]}
           >
-            {bar.busy && <ActivityIndicator size={24} color={t.primary} />}
+            {bar.busy && <Spinner instant size={24} />}
             <Text style={[styles.barText, { color: t.onSurface }]}>
               {tr(bar.text)}
             </Text>

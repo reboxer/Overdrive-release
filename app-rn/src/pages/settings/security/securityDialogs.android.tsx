@@ -9,7 +9,7 @@ import { settingsNative } from '@platform/settingsNative';
 import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { confirm, showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 
 type Field = 'pin' | 'confirm';
 
@@ -67,7 +67,7 @@ function PinField({
   const [shown, setShown] = useState(false);
   useSyncExternalStore(form.subscribe, form.snapshot);
   return (
-    <DialogField
+    <OutlinedField
       label={hint}
       value={form.values[field]}
       onChangeText={v => form.set(field, v.replace(/\D/g, ''))}

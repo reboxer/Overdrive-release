@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { ListKind } from '@api/endpoints/keymap';
-import i18next from '@i18n';
+import { compareText } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import InfoNote from '@components/feedback/InfoNote';
 import TextInputField from '@components/forms/TextInputField';
@@ -84,7 +84,6 @@ function CarActionPicker() {
     if (list) loadList(list);
   }, [list]);
 
-  const language = i18next.language;
   const actions = useMemo(
     () =>
       CAR_ACTIONS.filter(
@@ -96,12 +95,8 @@ function CarActionPicker() {
           group: tr(`automation.category_${a.group}`),
           rank: GROUPS.indexOf(a.group),
         }))
-        .sort(
-          (a, b) =>
-            a.rank - b.rank ||
-            a.label.localeCompare(b.label, language, { numeric: true }),
-        ),
-    [hybrid, car, language],
+        .sort((a, b) => a.rank - b.rank || compareText(a.label, b.label)),
+    [hybrid, car],
   );
 
   const items = valuesOf(form, lists, km);

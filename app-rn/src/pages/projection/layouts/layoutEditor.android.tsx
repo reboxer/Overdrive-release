@@ -5,7 +5,7 @@ import type { ClusterApp, Preset } from '@api/endpoints/projection';
 import { tr } from '@i18n/useT';
 import { useTheme } from '@theme/colors';
 import { showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import Icon from '@components/icons/Icon';
 import { wholeNumber } from '../apps/appTools';
@@ -145,7 +145,7 @@ function Editor({
 
   return (
     <View ref={top} style={styles.list}>
-      <DialogField
+      <OutlinedField
         label={say('name')}
         value={name}
         error={errors.name}
@@ -178,7 +178,7 @@ function Editor({
           >
             <ToolCard>
               <Title>{say('slot', { n: i + 1 })}</Title>
-              <DialogField
+              <OutlinedField
                 label={say('app_label')}
                 value={label(packages[i]) || say('choose_app')}
                 error={errors.apps?.[i]}
@@ -189,7 +189,7 @@ function Editor({
                   </View>
                 }
               />
-              <DialogField
+              <OutlinedField
                 label={say('dpi')}
                 value={dpis[i]}
                 keyboardType="number-pad"

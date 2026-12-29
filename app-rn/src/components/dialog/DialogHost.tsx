@@ -15,11 +15,13 @@ import {
   View,
   useWindowDimensions,
 } from 'react-native';
+import { FlashList } from '@shopify/flash-list';
 import { Portal, Modal } from 'react-native-paper';
 import {
   closeDialog,
   subscribeDialogs,
   type DialogAction,
+  type DialogItem as Item,
   type DialogOptions,
   type OpenDialog,
 } from './dialog';
@@ -37,6 +39,8 @@ interface DialogControl {
   /** Scrolls a part of the content to the top of the dialog. */
   reveal: (part: View | null) => void;
 }
+
+const LONG = 30;
 
 // The scrim is ours: it fades with the dialog.
 const NO_BACKDROP = { colors: { backdrop: 'transparent' } };
@@ -156,6 +160,20 @@ function DialogFrame({
   }
 
   const actions = d.actions ?? [];
+  const row = (item: Item) => (
+    <DialogItem
+      key={item.id}
+      label={item.label}
+      swatch={item.swatch}
+      selected={
+        d.selectedItem === undefined ? undefined : item.id === d.selectedItem
+      }
+      disabled={busy}
+      onPress={() => close(item.id)}
+    />
+  );
+  // The apps of the car: only the rows in view are drawn.
+  const long = (d.items?.length ?? 0) > LONG && !d.content && !d.message;
   const hasBody = !!(d.message || d.content || d.items?.length);
   return (
     <>
@@ -216,7 +234,21 @@ function DialogFrame({
               {d.title}
             </Text>
           )}
-          {hasBody && (
+          {long && (
+            <View style={[styles.body, { height: win.height }]}>
+              <FlashList
+                data={d.items}
+                extraData={busy}
+                initialScrollIndex={Math.max(
+                  0,
+                  d.items?.findIndex(i => i.id === d.selectedItem) ?? 0,
+                )}
+                keyExtractor={item => item.id}
+                renderItem={({ item }) => row(item)}
+              />
+            </View>
+          )}
+          {hasBody && !long && (
             <ScrollView
               ref={scroll}
               style={styles.body}
@@ -250,20 +282,7 @@ function DialogFrame({
                   <CrashGuard>{d.content}</CrashGuard>
                 </View>
               )}
-              {d.items?.map(item => (
-                <DialogItem
-                  key={item.id}
-                  label={item.label}
-                  swatch={item.swatch}
-                  selected={
-                    d.selectedItem === undefined
-                      ? undefined
-                      : item.id === d.selectedItem
-                  }
-                  disabled={busy}
-                  onPress={() => close(item.id)}
-                />
-              ))}
+              {d.items?.map(row)}
             </ScrollView>
           )}
           {actions.length > 0 ? (

@@ -1,7 +1,6 @@
 // Browser: app updates (update-flow.js): the menu's check, the install with its progress, finding the car again
 // afterwards, and a quiet look every six hours.
 import React from 'react';
-import { SignInRequired } from '@api/client';
 import { getCarStatus } from '@api/endpoints/browserDashboard';
 import {
   stopsService,
@@ -41,8 +40,6 @@ const CHECKED = 'upd_lastAutoCheck';
 const NOTIFIED = 'upd_lastNotifiedVersion';
 const OFFERED = 'upd_lastModalVersion';
 
-const reason = (e: unknown) =>
-  e instanceof SignInRequired ? e.message : tr('errors.network');
 const failed = (what: string, error: string) =>
   showToast(tr(`update.${what}`, { error }), 'error');
 
@@ -159,8 +156,8 @@ async function start(tag?: string): Promise<boolean> {
     if (answer.error || answer.success === false)
       failed('install_rejected', answer.error || tr('common.unknown'));
     else showToast(tr('update.install_failed_start'), 'error');
-  } catch (e) {
-    failed('install_request_failed', reason(e));
+  } catch {
+    failed('install_request_failed', tr('errors.network'));
   }
   return false;
 }
@@ -224,8 +221,10 @@ async function openCatalog(current: string) {
       state = error
         ? { error: tr('update.check_failed', { error }) }
         : { versions };
-    } catch (e) {
-      state = { error: tr('update.check_failed', { error: reason(e) }) };
+    } catch {
+      state = {
+        error: tr('update.check_failed', { error: tr('errors.network') }),
+      };
     }
     dialog.update({ content: content(state) });
   };
@@ -254,8 +253,8 @@ export async function checkForUpdates() {
         ),
         actions: [closeAction()],
       });
-  } catch (e) {
-    failed('check_failed', reason(e));
+  } catch {
+    failed('check_failed', tr('errors.network'));
   } finally {
     useUpdateMark.setState({ checking: false });
   }

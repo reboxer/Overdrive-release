@@ -17,7 +17,7 @@ import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import { confirm, showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import SliderTrack from '@components/forms/SliderTrack';
 import { colourOf, usesLabel, type AutomationUse } from './seatModel';
 
@@ -72,7 +72,7 @@ function NameField({
   const [text, setText] = useState(start);
   return (
     <View style={styles.block}>
-      <DialogField
+      <OutlinedField
         label={tr('safekeep.name')}
         maxLength={NAME_MAX}
         value={text}

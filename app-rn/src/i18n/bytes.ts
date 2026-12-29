@@ -1,5 +1,5 @@
 // Shared: a file size in the app's language ("1.2 GB").
-import i18next from './index';
+import { numberFormat } from './formats';
 import { tr } from './useT';
 
 const UNITS = ['b', 'kb', 'mb', 'gb', 'tb'];
@@ -15,11 +15,11 @@ function split(bytes: number): [n: number, unit: number] {
 }
 
 const digits = (n: number, decimals: number) =>
-  n.toLocaleString(i18next.language, {
+  numberFormat({
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
     useGrouping: false,
-  });
+  }).format(n);
 
 export function sizeText(bytes: number): string {
   const [n, unit] = split(bytes);

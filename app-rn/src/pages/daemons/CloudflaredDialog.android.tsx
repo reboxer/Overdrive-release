@@ -7,7 +7,7 @@ import { daemonsNative, type CloudflaredResult } from '@platform/daemonsNative';
 import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import { DialogView } from '@components/dialog/DialogHost';
 import M3SwitchRow from '@components/forms/M3SwitchRow';
 
@@ -106,7 +106,7 @@ export default function CloudflaredDialog({
             />
           </View>
           <View style={[styles.line, styles.divider, line]} />
-          <DialogField
+          <OutlinedField
             label={tr('daemons.cloudflared_token_hint')}
             value={token}
             onChangeText={v => {

@@ -1,7 +1,7 @@
 // Shared: /api/remote-access calls (Proximity). The car writes its texts in English and adds a code beside
 // each one; serverText puts them in the app's language.
 import { tr } from '@i18n/useT';
-import { apiRaw, SignInRequired } from '@api/client';
+import { apiRaw } from '@api/client';
 
 type UnlockTrigger = 'near' | 'away_to_near';
 
@@ -292,8 +292,7 @@ async function call<T>(
     method: body === undefined ? 'GET' : 'POST',
     body,
     signal,
-  }).catch(e => {
-    if (e instanceof SignInRequired) throw e;
+  }).catch(() => {
     throw new ProximityError(tr('offline.car_unreachable'));
   });
   if (!r.ok || !r.data || r.data.success === false)

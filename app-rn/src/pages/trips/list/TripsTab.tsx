@@ -1,12 +1,7 @@
 // Shared: the Trips tab: period filters (pinned), Period Summary, then the trips grouped by day.
 import React, { useCallback, useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import type { ParkingSession } from '@api/endpoints/parking';
 import {
@@ -22,7 +17,6 @@ import { sizes } from '@theme/sizes';
 import CustomRange from '@components/calendar/CustomRange';
 import PeriodFilters from '@components/calendar/PeriodFilters';
 import WButton from '@components/buttons/WButton';
-import SignInCard from '@auth/SignInCard';
 import { useParkingStays } from './parkingStays';
 import PeriodSummary from './PeriodSummary';
 import TripCard from './TripCard';
@@ -51,7 +45,6 @@ type Row =
   | { kind: 'trip'; trip: Trip; afterDay: boolean }
   | { kind: 'skeleton'; n: number }
   | { kind: 'empty' }
-  | { kind: 'signin' }
   | { kind: 'error' }
   | { kind: 'more' };
 
@@ -107,7 +100,6 @@ export default function TripsTab({
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [{ kind: 'header' }, { kind: 'filters' }];
     if (custom) out.push({ kind: 'range' });
-    if (list.status === 'signin') return [...out, { kind: 'signin' }];
     out.push({ kind: 'summary' });
     if (list.status === 'loading')
       return [
@@ -236,8 +228,6 @@ export default function TripsTab({
               )}
             </View>
           );
-        case 'signin':
-          return <SignInCard onSignedIn={list.retry} />;
         case 'error':
           return (
             <View style={[styles.empty, pad]}>
@@ -270,7 +260,7 @@ export default function TripsTab({
                     { color: t.tabActiveText, fontSize: layout.moreFs },
                   ]}
                 >
-                  {tr('trip_briefing.retry')}
+                  {tr('common.retry')}
                 </Text>
               </Pressable>
             </View>
@@ -291,7 +281,7 @@ export default function TripsTab({
                 ]}
               >
                 {list.loadingMore ? (
-                  <ActivityIndicator color={t.tabActiveText} />
+                  <Spinner instant color={t.tabActiveText} />
                 ) : (
                   <Text
                     style={[

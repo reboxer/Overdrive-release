@@ -147,6 +147,14 @@ async function loadConfig(): Promise<boolean> {
 }
 
 async function reloadConfig() {
+  if (!get().hydrated) {
+    const loaded = await loadConfig();
+    if (!rt.alive || !loaded) return;
+    set(s => ({ saved: clone(s.config), hydrated: true, failed: false }));
+    refetchQualityOptions();
+    markChanged();
+    return;
+  }
   if (hasUnsaved()) {
     await refreshBluetooth();
     return;
@@ -449,7 +457,7 @@ export const surv = {
     rt.intervals.push(startDetection());
     const loaded = await loadConfig();
     if (!rt.alive) return;
-    if (!loaded) showToast(tr('errors.load_failed'), 'error');
+    set({ failed: !loaded });
     await Promise.all([
       today.load(),
       loadGeocoding(),

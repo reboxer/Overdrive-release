@@ -7,7 +7,6 @@
     "paths": {
       "@api/*": ["./src/api/*"],
       "@app/*": ["./src/app/*"],
-      "@auth/*": ["./src/auth/*"],
       "@components/*": ["./src/components/*"],
       "@features/*": ["./src/features/*"],
       "@generated/*": ["./src/generated/*"],
@@ -21,5 +20,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["**/node_modules", "**/Pods", "web", "web-dist", "src/**/*.web.ts", "src/**/*.web.tsx", "src/pages/*/web", "src/app/web"]
+  "exclude": ["**/node_modules", "**/Pods", "web", "web-dist", "src/**/*.web.ts", "src/**/*.web.test.ts", "src/**/*.web.tsx", "src/pages/*/web", "src/components/*/web", "src/app/web"]
 }

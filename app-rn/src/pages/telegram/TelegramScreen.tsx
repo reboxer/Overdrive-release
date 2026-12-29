@@ -12,6 +12,7 @@ import LineIcon from '@components/icons/LineIcon';
 import FormField from '@components/forms/FormField';
 import InfoBox from '@components/feedback/InfoBox';
 import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import { SettingDesc } from '@components/rows/SettingRow';
 import StatusBadge from '@components/feedback/StatusBadge';
 import StatusLine from '@components/rows/StatusLine';
@@ -255,7 +256,7 @@ export default function TelegramScreen({
       active={tab}
       onChange={pressTab}
     >
-      {failed && !status && <InfoNote warning text={say('load_failed')} />}
+      {failed && !status && <LoadFailed text={say('load_failed')} />}
       <Tab status={status} />
     </TabbedPage>
   );

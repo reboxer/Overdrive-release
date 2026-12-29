@@ -16,7 +16,6 @@ import TabbedPage from '@components/layout/TabbedPage';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { askedToSignIn } from '@auth/signInGate';
 import { tunnelStatus } from '@lib/tunnelStatus';
 import { SwitchRow } from '@components/rows/controlRows';
 import { LinkInterlockedIcon } from '@components/icons/lucide';
@@ -58,13 +57,12 @@ export default function WireGuardScreen({
         ok ? 'success' : 'error',
       );
     } catch (e) {
-      if (!askedToSignIn(e))
-        showToast(
-          say('network_error', {
-            message: e instanceof Error ? e.message : String(e),
-          }),
-          'error',
-        );
+      showToast(
+        say('network_error', {
+          message: e instanceof Error ? e.message : String(e),
+        }),
+        'error',
+      );
     }
     await readAgain(KEY);
     setBusy(false);

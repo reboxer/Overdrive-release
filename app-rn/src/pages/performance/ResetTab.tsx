@@ -8,7 +8,6 @@ import { alert } from '@components/dialog/dialog';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
-import { askedToSignIn } from '@auth/signInGate';
 import { SwitchRow } from '@components/rows/controlRows';
 import { ICON } from './icons';
 import { ChartCard } from './parts';
@@ -78,8 +77,7 @@ export default function ResetTab() {
       readHealth();
       tell(results.map(r => r.line).join('\n'));
     } catch (e) {
-      if (!askedToSignIn(e))
-        tell(say('reset_failed', { error: (e as Error).message }));
+      tell(say('reset_failed', { error: (e as Error).message }));
     } finally {
       setBusy(false);
     }

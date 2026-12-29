@@ -14,7 +14,6 @@ import {
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
 import { tr } from '@i18n/useT';
-import { askedToSignIn } from '@auth/signInGate';
 
 /** The car starts a training within this time, or it isn't listening. */
 const PICKUP_MS = 30000;
@@ -62,8 +61,8 @@ export async function loadHandsFree(): Promise<void> {
           ? status.config
           : s.config,
     }));
-  } catch (e) {
-    if (!askedToSignIn(e) && !get().status) set({ failed: true });
+  } catch {
+    if (!get().status) set({ failed: true });
   }
   followTraining();
 }
@@ -95,15 +94,14 @@ export async function saveHandsFree(patch: Partial<VoiceConfig>) {
   try {
     set({ config: await saveVoice(patch) });
   } catch (e) {
-    if (!askedToSignIn(e))
-      showToast(
-        vt(
-          e instanceof VoiceError && e.code === 'genai_not_ready'
-            ? 'needs_genai'
-            : 'save_failed',
-        ),
-        'error',
-      );
+    showToast(
+      vt(
+        e instanceof VoiceError && e.code === 'genai_not_ready'
+          ? 'needs_genai'
+          : 'save_failed',
+      ),
+      'error',
+    );
   } finally {
     set({ saving: false });
   }
@@ -131,8 +129,7 @@ async function trainCall(
   try {
     await run();
   } catch (e) {
-    if (!askedToSignIn(e))
-      showToast(vt(failed(e instanceof VoiceError ? e.code : '')), 'error');
+    showToast(vt(failed(e instanceof VoiceError ? e.code : '')), 'error');
   } finally {
     set({ trainBusy: false });
   }

@@ -4,11 +4,10 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import CreditLegend from './creditList/CreditLegend';
-import CreditList from './creditList/CreditList';
+import CreditList from './creditList/CreditList.web';
 import ActionRow from '@components/rows/ActionRow';
 import InfoRows from './InfoRows';
 import SectionLabel from '@components/cards/SectionLabel';
-import SignInCard from '@auth/SignInCard';
 import { backupLinks, supportLinks } from './aboutLinks';
 import { exportSettings, restoreSettings } from './backup';
 import { CONTRIBUTORS, SUPPORTERS } from './credits';
@@ -113,12 +112,8 @@ export default function AboutScreen({ header }: { header: React.ReactNode }) {
             title={tr('about.vehicle_title')}
             sub={tr('about.vehicle_sub')}
           />
-          {vehicle.status === 'signin' ? (
-            <SignInCard onSignedIn={vehicle.retry} />
-          ) : (
-            <InfoRows rows={vehicle.rows} />
-          )}
-          {vehicle.status !== 'ready' && vehicle.status !== 'signin' && (
+          <InfoRows rows={vehicle.rows} />
+          {vehicle.status !== 'ready' && (
             <Text style={[styles.note, muted]}>
               {vehicle.status === 'failed'
                 ? tr('about.vehicle_load_failed')

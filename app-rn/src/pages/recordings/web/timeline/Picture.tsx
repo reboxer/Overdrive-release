@@ -6,13 +6,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { tr } from '@i18n/useT';
 import { downloadMedia } from '@platform/media';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
@@ -202,7 +197,7 @@ export default function Picture({
       )}
       {(v.buffering || v.load === 'loading') && (
         <View pointerEvents="none" style={styles.middle}>
-          <ActivityIndicator size="large" color={GREEN} />
+          <Spinner instant size="large" color={GREEN} />
         </View>
       )}
       {(away || v.load === 'empty') && (

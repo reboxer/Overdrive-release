@@ -3,7 +3,6 @@ import { create } from 'zustand';
 import { performanceApi, type DataUsage } from '@api/endpoints/performance';
 import { readAgain, showNow } from '@api/queries';
 import { useRead } from '@hooks/useRead';
-import { askedToSignIn } from '@auth/signInGate';
 
 const MINUTE = 60000;
 
@@ -72,8 +71,8 @@ export async function setUsageEnabled(enabled: boolean) {
   }));
   try {
     await performanceApi.setDataUsage(enabled);
-  } catch (e) {
-    askedToSignIn(e);
+  } catch {
+    // Reading it again takes the choice back.
   }
   await readAgain(USAGE);
 }

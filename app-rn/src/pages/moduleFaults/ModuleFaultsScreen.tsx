@@ -14,7 +14,6 @@ import { useNarrow } from '@components/layout/layout';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useSignInGate } from '@auth/signInGate';
 import ModuleCard from './ModuleCard';
 
 const COUNTS = [
@@ -35,14 +34,13 @@ export default function ModuleFaultsScreen({
   const t = useWebTokens();
   const fs = sizes.fs;
   const narrow = useNarrow();
-  const signIn = useSignInGate(s => s.needed);
   const {
     data: report,
     error: failure,
     reading: busy,
     again: refresh,
-  } = useRead(['moduleFaults'], readModuleFaults, { off: signIn });
-  const error = failure && !busy && !signIn ? failure.message : null;
+  } = useRead(['moduleFaults'], readModuleFaults);
+  const error = failure && !busy ? failure.message : null;
 
   const copy = async () => {
     const ok = await copyText(JSON.stringify(report, null, 2)).catch(

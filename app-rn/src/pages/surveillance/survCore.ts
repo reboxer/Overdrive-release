@@ -103,6 +103,8 @@ export interface SurvState {
   activeTab: TabId;
   saving: boolean;
   hydrated: boolean;
+  /** The settings couldn't be read: locked until a later try succeeds. */
+  failed: boolean;
   /** camera.cameraMode from the unified settings (dilink4 / dilink5 / ...). */
   cameraMode: string | null;
   todayText: string;
@@ -268,6 +270,7 @@ function initial(): SurvState {
     activeTab: savedTab('surveillance', Object.keys(TAB_FIELDS) as TabId[]),
     saving: false,
     hydrated: false,
+    failed: false,
     cameraMode: null,
     todayText: '0 →',
     stateText: tr('common.idle'),

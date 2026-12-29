@@ -16,7 +16,6 @@ import { getVoiceStatus } from '@api/endpoints/voiceAssistant';
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
 import { tr } from '@i18n/useT';
-import { askedToSignIn } from '@auth/signInGate';
 import { bt, cleanName, navApp, near, type Point } from './briefingText';
 
 const FRESH_MS = 30000;
@@ -94,8 +93,8 @@ async function load() {
     // A change made meanwhile already brought something newer.
     if (before === lastWrite || !get().data) apply(data);
     else loadedAt = Date.now();
-  } catch (e) {
-    if (!askedToSignIn(e)) set({ failed: true });
+  } catch {
+    set({ failed: true });
   }
   loading = false;
   waitReady();
@@ -170,8 +169,8 @@ async function write(
   }
 }
 
-const notSaved = (e?: unknown): void => {
-  if (!askedToSignIn(e)) showToast(bt('save_failed'), 'error');
+const notSaved = () => {
+  showToast(bt('save_failed'), 'error');
 };
 
 /** Shown at once, and taken back if the car doesn't take it. */
@@ -197,8 +196,8 @@ export async function saveBriefing(
   try {
     await write(['/settings', patch]);
     return true;
-  } catch (e) {
-    if (!stuck) notSaved(e);
+  } catch {
+    if (!stuck) notSaved();
     return false;
   } finally {
     clearTimeout(timer);
@@ -237,7 +236,6 @@ export async function learn() {
     let learned = await learnFromTrips().catch(e => {
       // No answer: reading again shows whether it finished.
       if (e instanceof BriefingError && e.status >= 400) throw e;
-      if (askedToSignIn(e)) throw e;
       return null;
     });
     while (!learned) {
@@ -254,15 +252,14 @@ export async function learn() {
       apply(learned, true);
     } else reload = true;
   } catch (e) {
-    if (!askedToSignIn(e))
-      showToast(
-        bt(
-          e instanceof BriefingError && e.status === 503
-            ? 'learn_unavailable'
-            : 'learn_failed',
-        ),
-        'error',
-      );
+    showToast(
+      bt(
+        e instanceof BriefingError && e.status === 503
+          ? 'learn_unavailable'
+          : 'learn_failed',
+      ),
+      'error',
+    );
   }
   set({ learning: false });
   if (reload) load();
@@ -281,8 +278,8 @@ export async function forgetPatterns() {
     await write(['/forget', {}]);
     set({ drafts: {} });
     showToast(bt('forgot'), 'success');
-  } catch (e) {
-    notSaved(e);
+  } catch {
+    notSaved();
   }
 }
 
@@ -303,8 +300,8 @@ export async function namePlace(at: Point, typed: string): Promise<boolean> {
       ['/place', { ...at, name }],
       data => !data.unnamed?.some(p => near(p, at)),
     );
-  } catch (e) {
-    notSaved(e);
+  } catch {
+    notSaved();
     return false;
   }
   set(s => {
@@ -321,8 +318,8 @@ export async function clearName(at: Point): Promise<boolean> {
     await write(['/place', { ...at, remove: true }]);
     showToast(bt('name_cleared'), 'success');
     return true;
-  } catch (e) {
-    notSaved(e);
+  } catch {
+    notSaved();
     return false;
   }
 }

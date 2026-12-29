@@ -77,6 +77,8 @@ function CreditRow({ name, github, tier, count, look: L, last }: Props) {
       }}
     >
       <Avatar
+        // The list uses its rows again for other people.
+        key={github ?? name}
         name={name}
         github={github}
         ring={ring}

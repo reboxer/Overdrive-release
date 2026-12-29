@@ -1,16 +1,9 @@
 // Shared: JSON requests to the car API with the session token.
-import { getSession, OWN_SESSION, renewSession } from '@platform/auth';
+import { getSession, renewSession } from '@platform/auth';
 import { passStepUp } from './stepUpGate';
 import { BASE_URL } from './transport';
 import { limited } from './within';
 import { tr } from '@i18n/useT';
-
-/** The car refused the request because there is no valid session (browser only: the car app has its own). */
-export class SignInRequired extends Error {
-  constructor() {
-    super(tr('login.car_title'));
-  }
-}
 
 const READ_MS = 45_000;
 /** The car may ask another service first; its own longest wait is 2 minutes. */
@@ -36,8 +29,8 @@ export class TimedOut extends Error {
 }
 
 /**
- * Sends with the session; a refused one is renewed and tried once more where the app can. `read` reads the answer: that
- * counts for the time limit too, a person confirming with their phone does not.
+ * Sends with the session; a refused one is renewed and tried once more. `read` reads the answer: that counts for the
+ * time limit too, a person signing in or confirming with their phone does not.
  */
 async function send<T>(
   path: string,
@@ -46,11 +39,13 @@ async function send<T>(
   read: (resp: Response) => T | Promise<T>,
 ): Promise<T> {
   const left = init.signal;
-  const own = left && limited.has(left) ? null : limitOf(path, init.method);
+  const theirs = left ? limited.get(left) : undefined;
+  const own = theirs ? null : limitOf(path, init.method);
   let late = false;
   let stop = () => {};
   const attempt = (jwt: string | null, more?: Record<string, string>) => {
     stop();
+    theirs?.goOn();
     const abort = new AbortController();
     const leave = () => abort.abort();
     if (left?.aborted) leave();
@@ -76,7 +71,11 @@ async function send<T>(
     });
   };
   try {
-    const result = await read(await answer(path, attempt, () => stop()));
+    const resp = await answer(path, init, attempt, () => {
+      stop();
+      theirs?.pause();
+    });
+    const result = await read(resp);
     if (late) throw new TimedOut();
     return result;
   } catch (e) {
@@ -88,6 +87,7 @@ async function send<T>(
 
 async function answer(
   path: string,
+  { method = 'GET', signal }: RequestInit,
   attempt: (
     jwt: string | null,
     more?: Record<string, string>,
@@ -100,13 +100,15 @@ async function answer(
       attempt(await getSession(), { 'X-OD-StepUp': confirmation }),
     );
   };
-  let resp = await attempt(await getSession());
-  if (resp.status !== 401) return checked(resp);
-  const renewed = await renewSession();
+  const session = await getSession();
+  let resp = await attempt(session);
+  // Signing in itself: no session to renew.
+  if (resp.status !== 401 || path.startsWith('/auth/')) return checked(resp);
+  pause();
+  const renewed = await renewSession(session, method === 'GET', signal);
   if (renewed) resp = await attempt(renewed);
-  if (resp.status !== 401) return checked(resp);
-  if (OWN_SESSION) throw new Error(`${path}: HTTP 401`);
-  throw new SignInRequired();
+  if (resp.status === 401) throw new Error(`${path}: HTTP 401`);
+  return checked(resp);
 }
 
 async function request<T>(

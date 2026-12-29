@@ -4,7 +4,6 @@ import { useEffect } from 'react';
 import { create } from 'zustand';
 import { useInFront } from '@hooks/useInFront';
 import { performanceApi, type PerfSnapshot } from '@api/endpoints/performance';
-import { askedToSignIn } from '@auth/signInGate';
 import { clamp } from '@lib/values';
 import { remember } from './gpuHealth';
 
@@ -88,8 +87,7 @@ function watch(): () => void {
     try {
       const now = await performanceApi.now();
       if (live) take(now);
-    } catch (e) {
-      askedToSignIn(e);
+    } catch {
       if (live) useMonitor.setState({ online: false });
     } finally {
       busy = false;
@@ -108,8 +106,8 @@ function watch(): () => void {
           ),
         );
       },
-      e => {
-        if (!askedToSignIn(e) && live) timers.push(setTimeout(join, RETRY_MS));
+      () => {
+        if (live) timers.push(setTimeout(join, RETRY_MS));
       },
     );
   };

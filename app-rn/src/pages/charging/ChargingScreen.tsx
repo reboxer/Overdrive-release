@@ -11,7 +11,6 @@ import { sizes } from '@theme/sizes';
 import type { Period } from '@components/calendar/period';
 import PageTabs from '@components/layout/PageTabs';
 import { useWebTokens } from '@theme/webTokens';
-import SignInCard from '@auth/SignInCard';
 import { askDeleteSession } from './chargingActions';
 import { periodTotals, totalsOf, totalsText } from './chargingFormat';
 import SessionDetail from './detail/SessionDetail';
@@ -186,9 +185,7 @@ export default function ChargingScreen({
             id={tab}
             style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}
           >
-            {status === 'signin' ? (
-              <SignInCard onSignedIn={data.retry} />
-            ) : tab === 'stats' ? (
+            {tab === 'stats' ? (
               <StatsTab
                 data={data}
                 period={period}

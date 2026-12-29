@@ -5,7 +5,7 @@ import { useRead } from '@hooks/useRead';
 import type { InfoRow } from './infoRowTypes';
 import { LOCAL_VEHICLE_INFO, readVehicleInfo } from '@platform/vehicleInfo';
 
-type VehicleInfoStatus = 'loading' | 'ready' | 'failed' | 'signin';
+type VehicleInfoStatus = 'loading' | 'ready' | 'failed';
 
 const FIELDS = [
   'firmware',

@@ -1,5 +1,4 @@
 // Shared: /api/safekeep calls. Passwords and keys only go to the car; it never returns them.
-import { askedToSignIn } from '@auth/signInGate';
 import { tr } from '@i18n/useT';
 import { apiRaw } from '@api/client';
 
@@ -182,8 +181,7 @@ async function call<T extends object = object>(
       success: r.ok && !!r.data && r.data.success !== false,
       httpStatus: r.status,
     };
-  } catch (e) {
-    askedToSignIn(e);
+  } catch {
     return {
       success: false,
       httpStatus: 0,

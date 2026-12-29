@@ -7,7 +7,6 @@ import React, {
   useState,
 } from 'react';
 import {
-  ActivityIndicator,
   Image,
   ScrollView,
   StyleSheet,
@@ -15,6 +14,7 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import {
   useIsFocused,
   useNavigation,
@@ -31,8 +31,6 @@ import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
-import SignInCard from '@auth/SignInCard';
-import { signedIn, useSignInGate } from '@auth/signInGate';
 import { keyOf } from '@lib/clip';
 import { opening } from './timelineLink';
 import { useLinkedClip } from './useLinkedClip';
@@ -87,7 +85,6 @@ export default function RecordingsScreen({
   const params = useRoute().params as Record<string, unknown> | undefined;
   const focused = useIsFocused();
   const { phone, short } = useTimelineLayout();
-  const signIn = useSignInGate(s => s.needed);
   const onLive = () => navigation.navigate('live');
   const newSession = (start: Start) => new Session(start, phone, onLive);
   /** Made when the timeline is first shown; behind the list it stays as it was. */
@@ -277,15 +274,7 @@ export default function RecordingsScreen({
       keyboardShouldPersistTaps="handled"
     >
       {!(timeline && short) && header}
-      {timeline && signIn && (
-        <SignInCard
-          onSignedIn={() => {
-            setSession(newSession({}));
-            signedIn();
-          }}
-        />
-      )}
-      {session && !signIn && (
+      {session && (
         <View
           style={[
             styles.page,
@@ -404,7 +393,7 @@ export default function RecordingsScreen({
         )}
         {warming && (
           <View style={[styles.warming, { backgroundColor: t.cssWell }]}>
-            <ActivityIndicator size="small" color={t.primary} />
+            <Spinner instant size="small" />
             <Text style={soft}>
               {tr('events.index_warming', {
                 ...warming,
@@ -418,7 +407,7 @@ export default function RecordingsScreen({
         <View onLayout={e => setWidth(e.nativeEvent.layout.width)}>
           {inflight && !narrowed && (
             <View style={[styles.inflight, { backgroundColor: t.tile }]}>
-              <ActivityIndicator color={t.primary} />
+              <Spinner instant />
               <View style={styles.flex}>
                 <Text style={[styles.noticeTitle, { color: t.onSurface }]}>
                   {`${tr('events.recording_badge')} · ${tr(
@@ -433,11 +422,7 @@ export default function RecordingsScreen({
             </View>
           )}
           {library.status === 'loading' ? (
-            <ActivityIndicator
-              size="large"
-              color={t.primary}
-              style={styles.busy}
-            />
+            <Spinner size="large" style={styles.busy} />
           ) : library.status === 'failed' ? (
             notice(
               'events.empty_failed_title',

@@ -14,7 +14,6 @@ import type { Automation } from '@api/endpoints/automation';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
-import { askedToSignIn } from '@auth/signInGate';
 import { loadAutomations } from '@features/automations/automationsStore';
 
 interface CommunityState {
@@ -49,7 +48,7 @@ export async function loadPage(n = get().page?.page ?? 1) {
     const page = await browse(get().query, n);
     if (mine === turn) set({ page, error: null });
   } catch (e) {
-    if (mine !== turn || askedToSignIn(e)) return;
+    if (mine !== turn) return;
     set({ page: null, error: (e as Error).message || say('load_failed') });
   }
 }

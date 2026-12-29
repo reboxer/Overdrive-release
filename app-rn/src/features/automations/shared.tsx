@@ -2,9 +2,8 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import { useWebTokens } from '@theme/webTokens';
 import { useAutomations } from './automationsStore';
 import type { Names } from './rules/recipe';
@@ -50,12 +49,7 @@ export function Head({
 
 /** Not in yet; it is asked for again by itself. */
 export function Waiting({ failed }: { failed?: boolean }) {
-  const t = useWebTokens();
-  return failed ? (
-    <InfoNote warning text={tr('errors.load_failed')} />
-  ) : (
-    <Spinner color={t.primary} style={styles.waiting} />
-  );
+  return failed ? <LoadFailed /> : <Spinner style={styles.waiting} />;
 }
 
 const styles = StyleSheet.create({

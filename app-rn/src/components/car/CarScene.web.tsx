@@ -1,41 +1,42 @@
-// Browser: the 3D car, in a frame of its own.
-import React, { useEffect, useEffectEvent, useRef } from 'react';
+// Browser: the 3D car.
+import React, { useEffect, useRef } from 'react';
 import type { CarSceneProps } from './carSceneTypes';
 import { useCarScene } from './useCarScene';
+import type { createCarScene } from './web/carScene';
 
 const FILL = {
   position: 'absolute',
   inset: 0,
   width: '100%',
   height: '100%',
-  border: 0,
+  outline: 'none',
 } as const;
+const PICTURE = { ...FILL, pointerEvents: 'none' } as const;
 
 export default function CarScene(props: CarSceneProps) {
-  const frame = useRef<HTMLIFrameElement>(null);
-  const hear = useCarScene(props, toScene =>
-    frame.current?.contentWindow?.postMessage(
-      { toScene },
-      window.location.origin,
-    ),
-  );
-  const answer = useEffectEvent((e: MessageEvent) => {
-    if (e.source === frame.current?.contentWindow && e.data?.carScene)
-      hear(e.data.carScene);
-  });
+  const { picture } = props;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scene = useRef<ReturnType<typeof createCarScene>>(null);
+  const hear = useCarScene(props, m => scene.current?.hear(m));
   useEffect(() => {
-    const listen = (e: MessageEvent) => answer(e);
-    window.addEventListener('message', listen);
-    return () => window.removeEventListener('message', listen);
-  }, []);
-  return (
-    <iframe
-      ref={frame}
-      aria-hidden
-      tabIndex={-1}
-      title="car"
-      src={`/scene/car.html${props.picture ? `?view=${props.picture}` : ''}`}
-      style={props.picture ? { ...FILL, pointerEvents: 'none' } : FILL}
-    />
-  );
+    let left = false;
+    // Only loaded once a car is shown: three.js is large.
+    Promise.all([import('./web/carScene'), import('./web/surround')])
+      .then(([{ createCarScene }, { createSurround }]) => {
+        if (left) return;
+        scene.current = createCarScene(canvas.current!, {
+          picture,
+          surround: createSurround,
+          tell: s => hear.current(s),
+        });
+        hear.current({ state: 'ready' });
+      })
+      .catch(() => !left && hear.current({ state: 'error', why: 'engine' }));
+    return () => {
+      left = true;
+      scene.current?.dispose();
+      scene.current = null;
+    };
+  }, [picture, hear]);
+  return <canvas ref={canvas} aria-hidden style={picture ? PICTURE : FILL} />;
 }

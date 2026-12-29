@@ -179,7 +179,7 @@ function FeedRow({
       />
       {choice === 'off' && <Note>{say('feed_off_note')}</Note>}
       {choice === 'custom' && (
-        <Note tone={!!problem ? 'warning' : 'plain'}>
+        <Note tone={problem ? 'warning' : 'plain'}>
           {problem
             ? rich('feed_broken', { why: problem })
             : say('feed_custom_note')}{' '}

@@ -12,7 +12,6 @@ import i18next from '@i18n';
 import { tr } from '@i18n/useT';
 import { getSession } from '@platform/auth';
 import { saveBlob } from '@platform/downloads';
-import { askedToSignIn } from '@auth/signInGate';
 
 const RETRIES = 3;
 const POLL_MS = 100;
@@ -323,7 +322,7 @@ export async function startSession() {
     openStream();
   } catch (e) {
     if (mine !== visit) return;
-    stop(askedToSignIn(e) ? null : errorText(e));
+    stop(errorText(e));
   }
 }
 

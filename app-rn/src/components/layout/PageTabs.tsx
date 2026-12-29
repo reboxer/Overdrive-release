@@ -1,13 +1,7 @@
 // Shared: the in-flow section tabs (app-tabs.js .bottom-tabs.is-inflow) with the Apply slot at the end.
 import React from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import Svg, { Polyline } from 'react-native-svg';
 import { sizes } from '@theme/sizes';
 import { useNarrow } from './layout';
@@ -142,7 +136,7 @@ export default function PageTabs<Id extends string>({
           ]}
         >
           {apply.saving ? (
-            <ActivityIndicator size="small" color={t.onPrimary} />
+            <Spinner instant size="small" color={t.onPrimary} />
           ) : (
             <Svg width={18} height={18} viewBox="0 0 24 24">
               <Polyline

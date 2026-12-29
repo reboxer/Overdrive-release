@@ -1,17 +1,15 @@
 // Shared: SafeKeep: copies of clips, trips and settings on the person's own storage.
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useOnMount } from '@hooks/useOnMount';
 import { useLinkedTab } from '@hooks/savedTab';
-import { tr } from '@i18n/useT';
 import { useRead } from '@hooks/useRead';
-import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import TabbedPage from '@components/layout/TabbedPage';
 import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import ActivityTab from './ActivityTab';
+import ActivityTab, { useQueue } from './ActivityTab';
 import BackupTab from './BackupTab';
 import LimitsTab from './LimitsTab';
 import LinkDialog from './LinkDialog';
@@ -29,6 +27,8 @@ import StorageTab from './StorageTab';
 import { saveTab } from '@hooks/savedTab';
 import TestDialog from './TestDialog';
 import Skeleton from '@components/feedback/Skeleton';
+
+const NO_LIST = { rows: [] };
 
 const TABS: Record<SafeKeepTab, React.ComponentType> = {
   overview: OverviewTab,
@@ -62,6 +62,7 @@ export default function SafeKeepScreen({
   useOnMount(() => {
     if (page === 'ready' && !useSafeKeep.getState().edited) loadSafeKeep();
   });
+  const queue = useQueue();
   const Tab = TABS[tab];
   return (
     <TabbedPage<SafeKeepTab>
@@ -72,6 +73,7 @@ export default function SafeKeepScreen({
         label: sk(`tab_${id}`),
       }))}
       active={tab}
+      long={tab === 'activity' && page === 'ready' ? queue : NO_LIST}
       onChange={id => {
         saveTab('safekeep', id);
         openTab(id);
@@ -81,17 +83,13 @@ export default function SafeKeepScreen({
         <Skeleton style={[styles.skeleton, { backgroundColor: t.tile }]} />
       ) : page === 'error' ? (
         <WCard>
-          <InfoNote warning text={sk('load_failed')} />
-          <View style={styles.retry}>
-            <WButton
-              secondary
-              label={tr('common.retry')}
-              onPress={() => {
-                useSafeKeep.setState({ page: 'loading' });
-                loadSafeKeep();
-              }}
-            />
-          </View>
+          <LoadFailed
+            text={sk('load_failed')}
+            onRetry={() => {
+              useSafeKeep.setState({ page: 'loading' });
+              loadSafeKeep();
+            }}
+          />
         </WCard>
       ) : (
         <Tab />
@@ -106,5 +104,4 @@ export default function SafeKeepScreen({
 
 const styles = StyleSheet.create({
   skeleton: { height: 200, borderRadius: 20 },
-  retry: { alignItems: 'flex-start', marginTop: 12 },
 });

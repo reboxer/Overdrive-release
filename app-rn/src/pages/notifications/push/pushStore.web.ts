@@ -19,7 +19,6 @@ import {
   type PushPermission,
 } from '@platform/pushNotifications';
 import { confirm } from '@components/dialog/dialog';
-import { askedToSignIn } from '@auth/signInGate';
 import { setBanner, type Banner } from '../notifPage';
 
 interface PushState {
@@ -53,7 +52,6 @@ const offline = (e: unknown) =>
   e instanceof TypeError || /Failed to fetch|NetworkError/i.test(String(e));
 
 function report(e: unknown, key: string, vars?: object) {
-  if (askedToSignIn(e)) return;
   if (offline(e)) say('error', 'tunnel_unreachable');
   else say('error', key, vars);
 }
@@ -76,7 +74,7 @@ async function loadDevices() {
     });
   } catch (e) {
     // The page works without the list.
-    if (askedToSignIn(e) || !offline(e)) return;
+    if (!offline(e)) return;
     say('error', 'tunnel_unreachable');
   }
 }

@@ -13,6 +13,7 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import { confirm } from '@components/dialog/dialog';
+import type { LongList } from '@components/layout/LongPage';
 import BtnGroup from '@components/buttons/BtnGroup';
 import FormField from '@components/forms/FormField';
 import SelectField from '@components/forms/SelectField';
@@ -86,12 +87,13 @@ function Item({ item: q }: { item: QueueItem }) {
   );
 }
 
-function QueueCard() {
+/** The uploads: the start of their card, then one row each. */
+export function useQueue(): LongList {
   const { filter, queue, status } = useSafeKeep(
     useShallow(s => ({ filter: s.filter, queue: s.queue, status: s.status })),
   );
-  return (
-    <WCard icon={ListIcon} title={sk('queue_title')}>
+  const before = (
+    <WCard part="top" icon={ListIcon} title={sk('queue_title')}>
       <View style={styles.row}>
         <BtnGroup
           options={[
@@ -111,13 +113,16 @@ function QueueCard() {
       </View>
       {!status.enabled ? (
         <Note text={sk('turn_on_first')} />
-      ) : queue?.length === 0 ? (
-        <Note text={sk('queue_empty')} />
       ) : (
-        queue?.map(q => <Item key={q.id} item={q} />)
+        queue?.length === 0 && <Note text={sk('queue_empty')} />
       )}
     </WCard>
   );
+  const rows = ((status.enabled && queue) || []).map(q => ({
+    key: String(q.id),
+    draw: () => <Item item={q} />,
+  }));
+  return { before, rows, inCard: true };
 }
 
 function CheckCard() {
@@ -332,10 +337,11 @@ function RestoreCard() {
   );
 }
 
+/** Below the uploads: the end of their card, and the other cards. */
 export default function ActivityTab() {
   return (
     <>
-      <QueueCard />
+      <WCard part="bottom">{null}</WCard>
       <CheckCard />
       <RestoreCard />
     </>

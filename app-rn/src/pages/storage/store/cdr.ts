@@ -1,5 +1,4 @@
 // Shared: cleaning up after the factory dashcam.
-import { SignInRequired } from '@api/client';
 import {
   storageApi as api,
   type CdrReply,
@@ -39,8 +38,7 @@ function postOk(send: () => Promise<{ ok: boolean; data: CdrReply | null }>) {
     try {
       const { ok, data } = await send();
       return ok && data?.success === true ? data : null;
-    } catch (e) {
-      if (e instanceof SignInRequired) throw e;
+    } catch {
       return null;
     }
   });
@@ -67,8 +65,8 @@ export function loadCdr(fromTick = false): Promise<boolean> {
         });
         return true;
       }
-    } catch (e) {
-      if (e instanceof SignInRequired) throw e;
+    } catch {
+      // Tried again with the next tick.
     }
     return false;
   })();

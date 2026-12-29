@@ -117,7 +117,7 @@ function Uploading() {
         { backgroundColor: t.surfaceContainerHigh },
       ]}
     >
-      <Spinner size={32} color={t.primary} />
+      <Spinner size={32} />
       <View style={styles.flex}>
         <Text style={[m3.titleMedium, { color: t.onSurface }]}>
           {tr('daemons.logs_uploading_title')}

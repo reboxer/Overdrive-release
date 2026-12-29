@@ -1,6 +1,7 @@
 // Shared: the small pieces SafeKeep's cards and dialogs are made of.
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { sizes } from '@theme/sizes';
 import { useWebTokens } from '@theme/webTokens';
 import { SelectRow } from '@components/rows/controlRows';
@@ -24,10 +25,9 @@ export function Sub({ text }: { text: string }) {
 
 /** Something is under way. */
 export function Waiting({ text }: { text: string }) {
-  const t = useWebTokens();
   return (
     <View accessibilityLiveRegion="polite" style={styles.waiting}>
-      <ActivityIndicator color={t.primary} />
+      <Spinner instant />
       <View style={styles.flex}>
         <Note text={text} />
       </View>

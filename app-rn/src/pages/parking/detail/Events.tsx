@@ -5,6 +5,7 @@ import type { ParkingEvent } from '@api/endpoints/parking';
 import { timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
+import type { LongRow } from '@components/layout/LongPage';
 import LineIcon from '@components/icons/LineIcon';
 import AuthImage from '@components/media/AuthImage';
 import { useWebTokens } from '@theme/webTokens';
@@ -98,41 +99,43 @@ function EventRow({
   );
 }
 
-export default function Events({
-  events,
-  onClip,
-}: {
-  events: ParkingEvent[];
-  onClip: (file: string) => void;
-}) {
+/** The clips' card: its start, then one row each. The page ends it. */
+export function eventRows(
+  events: ParkingEvent[],
+  onClip: (file: string) => void,
+): LongRow[] {
+  return events.map((e, i) => ({
+    key: e.filename || String(i),
+    draw: () => (
+      <View style={styles.space}>
+        <EventRow event={e} onClip={onClip} />
+      </View>
+    ),
+  }));
+}
+
+export default function EventsTop({ count }: { count: number }) {
   const t = useWebTokens();
   return (
     <WCard
+      part={count ? 'top' : undefined}
       icon={ICON.video}
       title={tr('parking.events')}
       headerEnd={
-        events.length > 0 ? (
-          <Tag text={String(events.length)} tone="good" />
-        ) : undefined
+        count > 0 ? <Tag text={String(count)} tone="good" /> : undefined
       }
     >
-      {!events.length ? (
+      {!count && (
         <Text style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.label }}>
           {tr('parking.no_events')}
         </Text>
-      ) : (
-        <View style={styles.list}>
-          {events.map((e, i) => (
-            <EventRow key={e.filename || i} event={e} onClip={onClip} />
-          ))}
-        </View>
       )}
     </WCard>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 8 },
+  space: { paddingBottom: 8 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,6 +1,6 @@
 // Shared: vehicle control: the car, its tyres, and everything that can be told to it (vehicle-control.html).
 import React, { useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   useIsFocused,
   useNavigation,
@@ -13,8 +13,6 @@ import { showToast } from '@platform/toast';
 import { useToastLift } from './useToastLift';
 import { useRead } from '@hooks/useRead';
 import { loadSettings } from '@features/automations/automationsStore';
-import SignInCard from '@auth/SignInCard';
-import { signedIn, useSignInGate } from '@auth/signInGate';
 import CarStage from './CarStage';
 import Dock from './Dock';
 import {
@@ -46,7 +44,11 @@ function useLink(open: (tab: string) => void) {
   return tab === 'schedule';
 }
 
-function Page({ header }: { header?: React.ReactNode }) {
+export default function VehicleScreen({
+  header,
+}: {
+  header?: React.ReactNode;
+}) {
   const focused = useIsFocused();
   const navigation = useNavigation();
   const width = usePageWidth();
@@ -108,21 +110,6 @@ function Page({ header }: { header?: React.ReactNode }) {
         </View>
       </View>
     </View>
-  );
-}
-
-export default function VehicleScreen({
-  header,
-}: {
-  header?: React.ReactNode;
-}) {
-  const signIn = useSignInGate(s => s.needed);
-  if (!signIn) return <Page header={header} />;
-  return (
-    <ScrollView>
-      {header}
-      <SignInCard onSignedIn={signedIn} />
-    </ScrollView>
   );
 }
 

@@ -15,7 +15,6 @@ import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { confirm } from '@components/dialog/dialog';
 import type { StatusMessage } from '@components/rows/StatusLine';
-import { askedToSignIn } from '@auth/signInGate';
 
 const SLOW_MS = 60000;
 const text = (key: string, vars: Record<string, string> = {}) =>
@@ -57,9 +56,9 @@ async function change(
   const timer = setTimeout(() => abort.abort(), SLOW_MS);
   try {
     await work(abort.signal);
-  } catch (e) {
+  } catch {
     if (abort.signal.aborted && late) say('info', late);
-    else if (!askedToSignIn(e)) say('error', tr('offline.car_unreachable'));
+    else say('error', tr('offline.car_unreachable'));
   } finally {
     clearTimeout(timer);
   }

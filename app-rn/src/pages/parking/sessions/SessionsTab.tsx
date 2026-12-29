@@ -9,7 +9,6 @@ import { sizes } from '@theme/sizes';
 import PillTabs from '@components/buttons/PillTabs';
 import { useWebTokens } from '@theme/webTokens';
 import WButton from '@components/buttons/WButton';
-import SignInCard from '@auth/SignInCard';
 import OpenSession from './OpenSession';
 import { useParkingLayout } from '../parkingLayout';
 import { saveParking, useParking } from '@features/parking/parkingStore';
@@ -28,7 +27,6 @@ type Row =
   | { kind: 'session'; session: ParkingSession; current: boolean }
   | { kind: 'skeleton'; n: number }
   | { kind: 'empty' }
-  | { kind: 'signin' }
   | { kind: 'error' }
   | { kind: 'more' };
 
@@ -115,7 +113,6 @@ export default function SessionsTab({
 
   const rows = useMemo<Row[]>(() => {
     const out: Row[] = [{ kind: 'header' }];
-    if (status === 'signin') return [...out, { kind: 'signin' }];
     if (current) out.push({ kind: 'open', session: current });
     out.push({ kind: 'filters' });
     if (status === 'loading')
@@ -206,15 +203,13 @@ export default function SessionsTab({
               />
             </View>
           );
-        case 'signin':
-          return <SignInCard onSignedIn={list.retry} />;
         case 'error':
           return (
             <View style={pad}>
               <Notice title={tr('errors.load_failed')}>
                 <WButton
                   secondary
-                  label={tr('trip_briefing.retry')}
+                  label={tr('common.retry')}
                   onPress={list.retry}
                 />
               </Notice>

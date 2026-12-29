@@ -54,7 +54,8 @@ export default defineConfig({
           groups: [
             {
               name: 'pages',
-              test: /[\\/]src[\\/]|node_modules/,
+              // Not three.js: only the 3D car needs it.
+              test: /[\\/]src[\\/]|node_modules[\\/](?!three|gsap)/,
               minShareCount: 3,
             },
           ],

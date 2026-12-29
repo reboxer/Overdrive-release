@@ -1,6 +1,7 @@
 // Shared: the card of an automation or an action group: what it does, in short, and its buttons.
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { useTimer } from '@hooks/useTimer';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
@@ -107,7 +108,7 @@ function RunButton({
         onPress={press}
       >
         {state === 'running' ? (
-          <ActivityIndicator color={t.primary} />
+          <Spinner instant />
         ) : state === 'done' ? (
           <DrawnTick color={t.onPrimary} />
         ) : undefined}

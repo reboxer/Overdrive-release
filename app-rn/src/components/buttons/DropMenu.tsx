@@ -36,6 +36,7 @@ export default function DropMenu({
   trigger,
   width,
   maxHeight = Infinity,
+  ownScroll = false,
   style,
   children,
 }: {
@@ -44,6 +45,8 @@ export default function DropMenu({
   width: number;
   /** A long list scrolls from here on, so it fits under its button. */
   maxHeight?: number;
+  /** The children are a long list that scrolls by itself: it gets all the room there is. */
+  ownScroll?: boolean;
   style?: StyleProp<ViewStyle>;
   children: (close: () => void) => React.ReactNode;
 }) {
@@ -72,6 +75,7 @@ export default function DropMenu({
   );
   // Paper's menu takes the focus to its button as soon as it exists, so it waits for the first opening.
   if (!at.width) return anchor;
+  const height = Math.min(at.room, maxHeight);
   return (
     <Menu
       visible={open}
@@ -89,11 +93,13 @@ export default function DropMenu({
       ]}
     >
       {open && <WhileOpen close={close} />}
-      <ScrollView
-        style={[styles.list, { maxHeight: Math.min(at.room, maxHeight) }]}
-      >
-        {children(close)}
-      </ScrollView>
+      {ownScroll ? (
+        <View style={{ height }}>{children(close)}</View>
+      ) : (
+        <ScrollView style={[styles.list, { maxHeight: height }]}>
+          {children(close)}
+        </ScrollView>
+      )}
     </Menu>
   );
 }

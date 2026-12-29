@@ -46,7 +46,7 @@ const base64url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
-    .replace(/=+$/, '');
+    .replace(/[=]+$/, '');
 
 function fromBase64url(text: string): Uint8Array<ArrayBuffer> {
   const raw = atob(text.replace(/-/g, '+').replace(/_/g, '/'));

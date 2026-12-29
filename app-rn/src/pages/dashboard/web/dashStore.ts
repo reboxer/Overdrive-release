@@ -12,7 +12,6 @@ import { sendCommand } from '@api/endpoints/quickControls';
 import { getTripRange, type RangeReply } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
-import { askedToSignIn, useSignInGate } from '@auth/signInGate';
 import { within } from '@api/within';
 import { openParts } from './carGlance';
 
@@ -89,8 +88,7 @@ async function readStatus(): Promise<boolean> {
     }));
     readLearnedRange();
     return true;
-  } catch (e) {
-    if (askedToSignIn(e)) return true;
+  } catch {
     failures++;
     if (failures >= GONE_AFTER) set({ health: 'disconnected' });
     else if (failures >= STALE_AFTER) set({ health: 'stale' });
@@ -117,15 +115,11 @@ function startReading() {
   const app = AppState.addEventListener('change', s => {
     if (s === 'active') run();
   });
-  const signedIn = useSignInGate.subscribe(s => {
-    if (!s.needed) run();
-  });
   window.addEventListener('online', run);
   return () => {
     over = true;
     clearTimeout(timer);
     app.remove();
-    signedIn();
     window.removeEventListener('online', run);
   };
 }

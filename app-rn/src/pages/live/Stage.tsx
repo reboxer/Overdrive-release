@@ -50,7 +50,7 @@ function Cover() {
       style={[styles.cover, { backgroundColor: t.body }]}
     >
       {phase === 'busy' ? (
-        <Spinner color={t.primary} size={30} style={styles.spinner} />
+        <Spinner size={30} style={styles.spinner} />
       ) : (
         <View
           style={[

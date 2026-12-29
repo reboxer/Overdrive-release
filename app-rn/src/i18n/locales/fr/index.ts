@@ -10,7 +10,6 @@ import common from './common.json';
 import communicate from './communicate.json';
 import daemons from './daemons.json';
 import dashboard from './dashboard.json';
-import dashboardBuilder from './dashboard-builder.json';
 import diagnostics from './diagnostics.json';
 import integrations from './integrations.json';
 import keyMapping from './key-mapping.json';
@@ -56,7 +55,6 @@ export default {
   ...communicate,
   ...daemons,
   ...dashboard,
-  ...dashboardBuilder,
   ...diagnostics,
   ...integrations,
   ...keyMapping,

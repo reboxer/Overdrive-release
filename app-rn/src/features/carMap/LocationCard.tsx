@@ -1,12 +1,7 @@
 // Shared: where the car is: a small map in the side column, and the same map over the whole page.
 import React, { useMemo, useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { useNow } from '@hooks/useNow';
 import { metres } from '@lib/geo';
 import carIcon from '../../../assets/car-icon-map.webp';
@@ -372,7 +367,7 @@ export function MapPage({
               ]}
             >
               {map.locating ? (
-                <ActivityIndicator color={t.primary} />
+                <Spinner instant />
               ) : (
                 <LineIcon icon={ICON.me} size={22} color={t.onSurface} />
               )}

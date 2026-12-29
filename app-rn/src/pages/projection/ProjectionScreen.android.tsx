@@ -1,6 +1,6 @@
 // Car: Projection: pick an app and it goes to the driver cluster; then its live mirror, the dock under it and
 // the settings panel. A native screen of its own look, not a web page.
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useImmersiveWhile } from '@hooks/immersive';
 import { useBackKey } from '@hooks/useBackKey';
@@ -22,7 +22,7 @@ import Stage from './Stage';
 const GAP = 12;
 const STAGE_MIN = 160;
 
-function Picker({ onSettings }: { onSettings: () => void }) {
+function PickerTop({ onSettings }: { onSettings: () => void }) {
   const t = useTheme();
   const { notice } = useCluster();
   return (
@@ -57,7 +57,6 @@ function Picker({ onSettings }: { onSettings: () => void }) {
           </Text>
         </View>
       )}
-      <AppPicker />
     </View>
   );
 }
@@ -70,7 +69,6 @@ export default function ProjectionScreen(_props: { header: React.ReactNode }) {
   const [settings, setSettings] = useState(false);
   const [view, setView] = useState({ width: 0, height: 0 });
   const [dock, setDock] = useState(0);
-  const scroll = useRef<ScrollView>(null);
   const mirror = useRef<MirrorRef>(null);
 
   useEffect(() => {
@@ -88,11 +86,6 @@ export default function ProjectionScreen(_props: { header: React.ReactNode }) {
   if (full && !live) setFull(false);
   useImmersiveWhile(filling);
   useBackKey(filling, () => setFull(false));
-
-  // Tiles and mirror take each other's place: from the top, not where a long list was scrolled to.
-  useLayoutEffect(() => {
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [live]);
 
   const goFull = (on: boolean) => {
     if (on) {
@@ -115,37 +108,43 @@ export default function ProjectionScreen(_props: { header: React.ReactNode }) {
   );
   return (
     <View style={styles.page}>
-      <ScrollView
-        ref={scroll}
+      <View
         onLayout={({ nativeEvent: { layout } }) =>
           setView({ width: layout.width, height: layout.height })
         }
-        contentContainerStyle={{
-          paddingHorizontal: padX,
-          paddingTop: padTop,
-          paddingBottom: filling ? GAP : 24,
-          ...(filling && styles.filled),
-        }}
+        style={styles.area}
       >
         {live ? (
-          <View style={styles.live}>
-            {width > 0 && (
-              <Stage width={width} active={front} mirror={mirror} />
-            )}
-            <Dock
-              full={full}
-              onFull={goFull}
-              onSettings={openSettings}
-              onKey={code =>
-                mirror.current && Commands.key(mirror.current, code)
-              }
-              onLayout={e => setDock(e.nativeEvent.layout.height)}
-            />
-          </View>
+          <ScrollView
+            contentContainerStyle={{
+              paddingHorizontal: padX,
+              paddingTop: padTop,
+              paddingBottom: filling ? GAP : 24,
+              ...(filling && styles.filled),
+            }}
+          >
+            <View style={styles.live}>
+              {width > 0 && (
+                <Stage width={width} active={front} mirror={mirror} />
+              )}
+              <Dock
+                full={full}
+                onFull={goFull}
+                onSettings={openSettings}
+                onKey={code =>
+                  mirror.current && Commands.key(mirror.current, code)
+                }
+                onLayout={e => setDock(e.nativeEvent.layout.height)}
+              />
+            </View>
+          </ScrollView>
         ) : (
-          <Picker onSettings={openSettings} />
+          <AppPicker
+            width={view.width}
+            header={<PickerTop onSettings={openSettings} />}
+          />
         )}
-      </ScrollView>
+      </View>
       <SettingsPanel
         open={settings && front}
         onClose={() => setSettings(false)}
@@ -156,6 +155,7 @@ export default function ProjectionScreen(_props: { header: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   page: { flex: 1, overflow: 'hidden' },
+  area: { flex: 1 },
   filled: { flexGrow: 1, justifyContent: 'center' },
   live: { alignItems: 'center', gap: GAP },
   picker: { gap: 16 },

@@ -1,6 +1,7 @@
 // Browser: BYD's own dashcam clips on the car's microSD card (factory-dvr.html). Read-only.
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { useNavigation } from '@react-navigation/native';
 import { useRead } from '@hooks/useRead';
 import {
@@ -23,7 +24,7 @@ export default function FactoryDvrScreen({
 }) {
   const t = useWebTokens();
   const navigation = useNavigation<any>();
-  const scroll = useRef<ScrollView>(null);
+  const list = useRef<FlashListRef<FactoryFile>>(null);
   const {
     data,
     failed,
@@ -65,54 +66,62 @@ export default function FactoryDvrScreen({
   const play = async (file: FactoryFile) => {
     setNoPlay(false);
     setPlaying({ file, url: await mediaUrl(factoryFilePath(file.id)) });
-    scroll.current?.scrollTo({ y: 0, animated: true });
+    list.current?.scrollToOffset({ offset: 0, animated: true });
   };
   const soft = { color: t.onSurfaceVariant };
   return (
-    <ScrollView
-      ref={scroll}
+    <FlashList
+      ref={list}
+      data={files}
+      extraData={t}
+      keyExtractor={f => f.id}
       style={{ backgroundColor: t.body }}
       contentContainerStyle={styles.scroll}
-    >
-      {header}
-      <View style={[styles.page, { paddingHorizontal: sizes.pagePadH }]}>
-        <View style={styles.actions}>
-          <WButton
-            secondary
-            label={tr('factory_dvr.back')}
-            onPress={() => navigation.navigate('recordings')}
-          />
-          <WButton
-            label={tr('factory_dvr.refresh')}
-            disabled={busy}
-            onPress={load}
-          />
-        </View>
-        <Text style={[styles.text, soft]}>{tr('factory_dvr.help')}</Text>
-        <Text
-          accessibilityLiveRegion="polite"
-          style={[styles.text, { color: t.onSurface }]}
-        >
-          {status}
-        </Text>
-        {playing && (
-          <View style={[styles.player, { backgroundColor: t.tile }]}>
-            <Text style={[styles.text, { color: t.onSurface }]}>
-              {playing.file.relativePath}
+      ListHeaderComponent={
+        <>
+          {header}
+          <View style={[styles.page, { paddingHorizontal: sizes.pagePadH }]}>
+            <View style={styles.actions}>
+              <WButton
+                secondary
+                label={tr('factory_dvr.back')}
+                onPress={() => navigation.navigate('recordings')}
+              />
+              <WButton
+                label={tr('factory_dvr.refresh')}
+                disabled={busy}
+                onPress={load}
+              />
+            </View>
+            <Text style={[styles.text, soft]}>{tr('factory_dvr.help')}</Text>
+            <Text
+              accessibilityLiveRegion="polite"
+              style={[styles.text, { color: t.onSurface }]}
+            >
+              {status}
             </Text>
-            <video
-              key={playing.url}
-              src={playing.url}
-              controls
-              autoPlay
-              playsInline
-              onError={() => setNoPlay(true)}
-              style={VIDEO}
-            />
+            {playing && (
+              <View style={[styles.player, { backgroundColor: t.tile }]}>
+                <Text style={[styles.text, { color: t.onSurface }]}>
+                  {playing.file.relativePath}
+                </Text>
+                <video
+                  key={playing.url}
+                  src={playing.url}
+                  controls
+                  autoPlay
+                  playsInline
+                  onError={() => setNoPlay(true)}
+                  style={VIDEO}
+                />
+              </View>
+            )}
           </View>
-        )}
-        {files.map(f => (
-          <View key={f.id} style={[styles.clip, { backgroundColor: t.tile }]}>
+        </>
+      }
+      renderItem={({ item: f }) => (
+        <View style={[styles.page, { paddingHorizontal: sizes.pagePadH }]}>
+          <View style={[styles.clip, { backgroundColor: t.tile }]}>
             <View style={styles.name}>
               <Text style={[styles.path, { color: t.onSurface }]}>
                 {f.relativePath}
@@ -136,9 +145,9 @@ export default function FactoryDvrScreen({
               />
             </View>
           </View>
-        ))}
-      </View>
-    </ScrollView>
+        </View>
+      )}
+    />
   );
 }
 

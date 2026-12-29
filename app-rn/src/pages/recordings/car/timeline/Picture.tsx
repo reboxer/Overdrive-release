@@ -1,7 +1,6 @@
 // Car: the timeline's picture with what lies over it: the controls, the source and object chips and the gap card.
 import React, { useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Animated,
   Pressable,
   StyleSheet,
@@ -10,6 +9,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { useFade } from '@hooks/useFade';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
@@ -152,7 +152,7 @@ export default function Picture({
       )}
       {buffering && (
         <View style={styles.centre} pointerEvents="none">
-          <ActivityIndicator size={48} color={INK} />
+          <Spinner instant size={48} color={INK} />
         </View>
       )}
       {source && (

@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button, IconButton } from 'react-native-paper';
 import { useRead } from '@hooks/useRead';
 import { queries } from '@api/queries';
+import { compareText } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import { ALL_APPS, bydBar, type BarMargins } from '@platform/bydBarNative';
 import { useTheme } from '@theme/colors';
@@ -98,7 +99,7 @@ export default function BarMarginsCard() {
   const add = async () => {
     const left = (await bydBar.apps().catch(() => []))
       .filter(a => !apps.some(b => b.key === a.key))
-      .sort((a, b) => a.label.localeCompare(b.label));
+      .sort((a, b) => compareText(a.label, b.label));
     if (!left.length) {
       setNote('settings.bar_margins_none_left');
       return;

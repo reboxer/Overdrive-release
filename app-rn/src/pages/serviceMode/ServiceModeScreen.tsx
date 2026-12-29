@@ -2,7 +2,7 @@
 // OverDrive features for a dealer visit, until a chosen date or until ended by hand. The car's Settings pane
 // shows the same page, as the classic one does.
 import React, { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import {
   serviceModeApi,
   type ServiceFeature,
@@ -14,12 +14,12 @@ import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import i18next from '@i18n';
 import { showToast } from '@platform/toast';
-import { sizes } from '@theme/sizes';
 import DateField from '@components/forms/DateField';
 import InfoNote from '@components/feedback/InfoNote';
 import SettingRow from '@components/rows/SettingRow';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
+import LongPage from '@components/layout/LongPage';
 import { useCompact } from '@components/layout/layout';
 import { useWebTokens } from '@theme/webTokens';
 import RecHero from '@features/dashcam/RecHero';
@@ -229,6 +229,27 @@ export default function ServiceModeScreen({
     ? features.map(f => trOr(`service_mode.feature_${f}`, null, f)).join(', ')
     : trOr('common.none', null, 'None');
 
+  const appRows = (setupVisible && !appsNote && apps ? apps : [])
+    .filter(a => a?.package)
+    .map(a => ({
+      key: a.package,
+      draw: () => (
+        <SwitchRow
+          name={a.label || a.package}
+          desc={[a.package]}
+          value={selected.has(a.package)}
+          onChange={on =>
+            setSelected(prev => {
+              const next = new Set(prev);
+              if (on) next.add(a.package);
+              else next.delete(a.package);
+              return next;
+            })
+          }
+        />
+      ),
+    }));
+
   const rescue =
     'sh ' +
     (status?.rescueScriptPath ||
@@ -236,225 +257,214 @@ export default function ServiceModeScreen({
 
   return (
     <View style={styles.flex}>
-      <ScrollView
-        style={styles.flex}
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-      >
-        {header}
-        <RecHero
-          hero={{
-            off: !(active || restoring),
-            badge: {
-              state: active
-                ? 'active'
-                : restoring && status?.lastError
-                ? 'errored'
-                : 'inactive',
-              text: active
-                ? trOr('status.on', null, 'ON')
-                : restoring
-                ? t_('badge_restoring', 'Restoring')
-                : trOr('status.off', null, 'OFF'),
-            },
-            state: String(packages.length),
-          }}
-          title={heroTitle}
-          summary={heroSub}
-          icon={WrenchIcon}
-          stateLabel={t_('stat_apps', 'Hidden apps')}
-          todayLabel={t_('stat_features', 'Paused features')}
-          today={featureNames}
-          showStats={active}
-        />
-        <View
-          style={[
-            { paddingHorizontal: sizes.pagePadH },
-            compact ? styles.bodyCompact : styles.bodyWide,
-          ]}
-        >
-          {(active || restoring) && (
-            <WCard
-              icon={ClipboardListIcon}
-              title={t_('visit_title', 'This visit')}
-            >
-              {packages.map((p, i) => (
-                <SettingRow
-                  key={p}
-                  name={p}
-                  last={i === packages.length - 1 && !active}
-                />
-              ))}
-              {!!status?.lastError && (
-                <View style={styles.mt12}>
-                  <InfoNote warning text={status.lastError} />
-                </View>
-              )}
-              {!!status?.enabled && packages.length > 0 && (
-                <View style={styles.mt12}>
-                  <InfoNote
-                    text={t_(
-                      'manual_recovery',
-                      'If OverDrive is uninstalled before restoration, use a trusted ADB shell to run {command}. Do not execute the editable Downloads copy.',
-                      { command: rescue },
-                    )}
+      <LongPage
+        gap={compact ? 16 : 20}
+        paddingTop={compact ? 12 : 16}
+        header={
+          <>
+            {header}
+            <RecHero
+              hero={{
+                off: !(active || restoring),
+                badge: {
+                  state: active
+                    ? 'active'
+                    : restoring && status?.lastError
+                    ? 'errored'
+                    : 'inactive',
+                  text: active
+                    ? trOr('status.on', null, 'ON')
+                    : restoring
+                    ? t_('badge_restoring', 'Restoring')
+                    : trOr('status.off', null, 'OFF'),
+                },
+                state: String(packages.length),
+              }}
+              title={heroTitle}
+              summary={heroSub}
+              icon={WrenchIcon}
+              stateLabel={t_('stat_apps', 'Hidden apps')}
+              todayLabel={t_('stat_features', 'Paused features')}
+              today={featureNames}
+              showStats={active}
+            />
+          </>
+        }
+        before={
+          <>
+            {(active || restoring) && (
+              <WCard
+                icon={ClipboardListIcon}
+                title={t_('visit_title', 'This visit')}
+              >
+                {packages.map((p, i) => (
+                  <SettingRow
+                    key={p}
+                    name={p}
+                    last={i === packages.length - 1 && !active}
                   />
-                </View>
-              )}
-              {active && (
-                <SettingRow
-                  name={t_('end_title', 'End Service Mode')}
-                  desc={[
-                    t_(
-                      'end_desc',
-                      'Shows the hidden apps again and resumes paused features.',
-                    ),
-                  ]}
-                  last
-                  control={
-                    <WButton
-                      label={t_('end_restore', 'End now and restore')}
-                      disabled={busy}
-                      onPress={end}
+                ))}
+                {!!status?.lastError && (
+                  <View style={styles.mt12}>
+                    <InfoNote warning text={status.lastError} />
+                  </View>
+                )}
+                {!!status?.enabled && packages.length > 0 && (
+                  <View style={styles.mt12}>
+                    <InfoNote
+                      text={t_(
+                        'manual_recovery',
+                        'If OverDrive is uninstalled before restoration, use a trusted ADB shell to run {command}. Do not execute the editable Downloads copy.',
+                        { command: rescue },
+                      )}
                     />
-                  }
-                />
-              )}
-            </WCard>
-          )}
-
-          {setupVisible && (
-            <>
-              <WCard
-                icon={CalendarIcon}
-                title={t_('schedule_title', 'Schedule automatic restoration')}
-              >
-                <SettingRow
-                  name={t_('end_date', 'End date')}
-                  desc={[
-                    t_(
-                      'schedule_desc',
-                      "Service Mode starts immediately. The selected apps and features are restored at 23:59:59 on the chosen date in the head unit's local time zone, or sooner when you end it manually.",
-                    ),
-                  ]}
-                  last
-                  control={
-                    <DateField
-                      value={date}
-                      min={status?.serverLocalDate}
-                      label={t_('end_date', 'End date')}
-                      onChange={setDate}
-                    />
-                  }
-                />
+                  </View>
+                )}
+                {active && (
+                  <SettingRow
+                    name={t_('end_title', 'End Service Mode')}
+                    desc={[
+                      t_(
+                        'end_desc',
+                        'Shows the hidden apps again and resumes paused features.',
+                      ),
+                    ]}
+                    last
+                    control={
+                      <WButton
+                        label={t_('end_restore', 'End now and restore')}
+                        disabled={busy}
+                        onPress={end}
+                      />
+                    }
+                  />
+                )}
               </WCard>
+            )}
 
-              <WCard
-                icon={LayoutGridIcon}
-                title={t_('apps_title', 'Third-party apps')}
-              >
-                <SettingRow
-                  desc={[
-                    t_(
-                      'apps_desc',
-                      'Choose installed user apps to hide temporarily. Android and BYD system apps, home launchers, enabled keyboards and OverDrive are excluded.',
-                    ),
-                  ]}
-                />
-                {appsNote != null ? (
-                  <SettingRow desc={[appsNote]} />
-                ) : apps != null && apps.length === 0 ? (
+            {setupVisible && (
+              <>
+                <WCard
+                  icon={CalendarIcon}
+                  title={t_('schedule_title', 'Schedule automatic restoration')}
+                >
+                  <SettingRow
+                    name={t_('end_date', 'End date')}
+                    desc={[
+                      t_(
+                        'schedule_desc',
+                        "Service Mode starts immediately. The selected apps and features are restored at 23:59:59 on the chosen date in the head unit's local time zone, or sooner when you end it manually.",
+                      ),
+                    ]}
+                    last
+                    control={
+                      <DateField
+                        value={date}
+                        min={status?.serverLocalDate}
+                        label={t_('end_date', 'End date')}
+                        onChange={setDate}
+                      />
+                    }
+                  />
+                </WCard>
+
+                <WCard
+                  part="top"
+                  icon={LayoutGridIcon}
+                  title={t_('apps_title', 'Third-party apps')}
+                >
                   <SettingRow
                     desc={[
                       t_(
-                        'no_apps',
-                        'No eligible user-installed launchable apps were found.',
+                        'apps_desc',
+                        'Choose installed user apps to hide temporarily. Android and BYD system apps, home launchers, enabled keyboards and OverDrive are excluded.',
                       ),
                     ]}
                   />
-                ) : (
-                  (apps ?? [])
-                    .filter(a => a && a.package)
-                    .map(a => (
-                      <SwitchRow
-                        key={a.package}
-                        name={a.label || a.package}
-                        desc={[a.package]}
-                        value={selected.has(a.package)}
-                        onChange={on =>
-                          setSelected(prev => {
-                            const next = new Set(prev);
-                            if (on) next.add(a.package);
-                            else next.delete(a.package);
-                            return next;
-                          })
-                        }
+                  {appsNote != null ? (
+                    <SettingRow desc={[appsNote]} />
+                  ) : (
+                    apps?.length === 0 && (
+                      <SettingRow
+                        desc={[
+                          t_(
+                            'no_apps',
+                            'No eligible user-installed launchable apps were found.',
+                          ),
+                        ]}
                       />
-                    ))
-                )}
-                <SettingRow
-                  desc={[
-                    t_(
-                      'apps_only',
-                      'Only eligible launchable apps are listed.',
-                    ),
-                  ]}
-                  last
-                  control={
-                    <WButton
-                      secondary
-                      label={trOr('common.refresh', null, 'Refresh')}
-                      disabled={busy}
-                      onPress={() => {
-                        loadApps().catch(() => undefined);
-                      }}
-                    />
+                    )
+                  )}
+                </WCard>
+              </>
+            )}
+          </>
+        }
+        rows={appRows}
+        inCard={setupVisible}
+      >
+        {setupVisible && (
+          <>
+            <WCard part="bottom">
+              <SettingRow
+                desc={[
+                  t_('apps_only', 'Only eligible launchable apps are listed.'),
+                ]}
+                last
+                control={
+                  <WButton
+                    secondary
+                    label={trOr('common.refresh', null, 'Refresh')}
+                    disabled={busy}
+                    onPress={() => {
+                      loadApps().catch(() => undefined);
+                    }}
+                  />
+                }
+              />
+            </WCard>
+
+            <WCard
+              icon={CirclePauseIcon}
+              title={t_('features_title', 'Pause OverDrive features')}
+            >
+              <SettingRow
+                desc={[
+                  t_(
+                    'features_desc',
+                    'These runtime gates do not delete or modify your saved rules, bindings or configuration.',
+                  ),
+                ]}
+              />
+              {FEATURES.map((f, i) => (
+                <SwitchRow
+                  key={f}
+                  name={tr(`service_mode.${f}`)}
+                  desc={[tr(`service_mode.${f}_desc`)]}
+                  last={i === FEATURES.length - 1}
+                  value={paused.has(f)}
+                  onChange={on =>
+                    setPaused(prev => {
+                      const next = new Set(prev);
+                      if (on) next.add(f);
+                      else next.delete(f);
+                      return next;
+                    })
                   }
                 />
-              </WCard>
+              ))}
+            </WCard>
 
-              <WCard
-                icon={CirclePauseIcon}
-                title={t_('features_title', 'Pause OverDrive features')}
-              >
-                <SettingRow
-                  desc={[
-                    t_(
-                      'features_desc',
-                      'These runtime gates do not delete or modify your saved rules, bindings or configuration.',
-                    ),
-                  ]}
-                />
-                {FEATURES.map((f, i) => (
-                  <SwitchRow
-                    key={f}
-                    name={tr(`service_mode.${f}`)}
-                    desc={[tr(`service_mode.${f}_desc`)]}
-                    last={i === FEATURES.length - 1}
-                    value={paused.has(f)}
-                    onChange={on =>
-                      setPaused(prev => {
-                        const next = new Set(prev);
-                        if (on) next.add(f);
-                        else next.delete(f);
-                        return next;
-                      })
-                    }
-                  />
-                ))}
-              </WCard>
-
-              <InfoNote
-                warning
-                text={t_(
-                  'warning',
-                  'Only select apps you are comfortable disabling temporarily. Do not select apps required for vehicle controls or diagnostics.',
-                )}
-              />
-            </>
-          )}
-        </View>
-      </ScrollView>
+            <InfoNote
+              warning
+              text={t_(
+                'warning',
+                'Only select apps you are comfortable disabling temporarily. Do not select apps required for vehicle controls or diagnostics.',
+              )}
+            />
+          </>
+        )}
+      </LongPage>
       {setupVisible && (
         <View
           style={[
@@ -475,9 +485,6 @@ export default function ServiceModeScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingBottom: 32 },
-  bodyCompact: { paddingTop: 12, gap: 16 },
-  bodyWide: { paddingTop: 16, gap: 20 },
   mt12: { marginTop: 12 },
   footer: {
     flexDirection: 'row',

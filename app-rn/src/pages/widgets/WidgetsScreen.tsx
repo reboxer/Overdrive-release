@@ -11,6 +11,7 @@ import { useRead } from '@hooks/useRead';
 import BtnGroup from '@components/buttons/BtnGroup';
 import HeaderButton from '@components/buttons/HeaderButton';
 import InfoNote from '@components/feedback/InfoNote';
+import LoadFailed from '@components/feedback/LoadFailed';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import Slider from '@components/forms/Slider';
 import StatusBadge from '@components/feedback/StatusBadge';
@@ -360,7 +361,7 @@ export default function WidgetsScreen({ header }: { header: React.ReactNode }) {
   useOnFocus(() => stopWatching);
   return (
     <TabbedPage header={header}>
-      {failed && <InfoNote warning text={say('load_failed')} />}
+      {failed && <LoadFailed text={say('load_failed')} />}
       {loaded && <Cards />}
     </TabbedPage>
   );

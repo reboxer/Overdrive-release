@@ -13,14 +13,13 @@ import { showToast } from '@platform/toast';
 import ChoiceCards from '@components/forms/ChoiceCards';
 import { SettingDesc } from '@components/rows/SettingRow';
 import WCard from '@components/cards/WCard';
-import { askedToSignIn, useSignInGate } from '@auth/signInGate';
 import TyreLimitsCard from './tyres/TyreLimitsCard';
 import { CarIcon } from '@components/icons/lucide';
 
 const SIDE = ['driveSide'];
 const readSide = () =>
   getDriveSide().catch(e => {
-    if (!askedToSignIn(e)) showToast(tr('notif.drive_load_failed'), 'error');
+    showToast(tr('notif.drive_load_failed'), 'error');
     throw e;
   });
 
@@ -40,8 +39,7 @@ function DriveSideCard() {
     );
     setBusy(false);
     if (ok) showToast(tr('notif.drive_saved'), 'success');
-    else if (!useSignInGate.getState().needed)
-      showToast(tr('notif.drive_save_failed'), 'error');
+    else showToast(tr('notif.drive_save_failed'), 'error');
   };
   return (
     <WCard icon={CarIcon} title={tr('notif.vehicle_layout')}>

@@ -51,7 +51,9 @@ const MIRRORED: IconName[] = [
   'chevron_left',
   'chevron_right',
 ];
-const TURNED = I18nManager.isRTL ? { transform: [{ scaleX: -1 }] } : undefined;
+const TURNED = I18nManager.isRTL
+  ? [{ transform: [{ scaleX: -1 }] }]
+  : undefined;
 
 /** One of the app's vector drawables, tinted with a single colour like android:tint. */
 export default function Icon({

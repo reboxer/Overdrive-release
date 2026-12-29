@@ -2,7 +2,6 @@
 // one camera; every control is drawn here over it.
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   Animated,
   Pressable,
   StyleSheet,
@@ -13,6 +12,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { useIsFocused } from '@react-navigation/native';
 import { useFade } from '@hooks/useFade';
 import { PLACED } from '@theme/sides';
@@ -331,7 +331,7 @@ export default function VideoPlayer({
       {status === 'loading' && (
         // Black, so the last clip's picture isn't behind it.
         <View pointerEvents="none" style={[styles.middle, styles.cover]}>
-          <ActivityIndicator size={48} color={t.primary} />
+          <Spinner instant size={48} />
           <Text style={styles.buffering}>{tr('player.buffering')}</Text>
         </View>
       )}

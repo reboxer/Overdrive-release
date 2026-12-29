@@ -22,7 +22,7 @@ export interface DialogAction {
   onPress?: () => boolean | void | Promise<boolean | void>;
 }
 
-interface DialogItem {
+export interface DialogItem {
   id: string;
   label: string;
   /** A colour shown after the label. */

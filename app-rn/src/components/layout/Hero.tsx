@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center' },
   title: { fontWeight: '700', flexShrink: 1 },
   badge: {
+    flexShrink: 0,
     marginStart: 12,
     fontSize: 12,
     fontWeight: '700',

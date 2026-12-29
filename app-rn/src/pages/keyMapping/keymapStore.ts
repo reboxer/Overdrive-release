@@ -1,7 +1,6 @@
 // Shared: Key Mapping's data and form. A save sends the whole list, so nothing can be changed before the car's
 // own list arrived, or while another save is on its way.
 import { create } from 'zustand';
-import { SignInRequired } from '@api/client';
 import {
   getKeymap,
   getList,
@@ -33,7 +32,7 @@ import {
 } from './keyForm';
 
 interface KeymapState {
-  page: 'loading' | 'ready' | 'signin' | 'error';
+  page: 'loading' | 'ready' | 'error';
   config: KeymapConfig;
   a11yEnabled: boolean;
   a11yBound?: boolean;
@@ -102,9 +101,8 @@ export async function loadKeymap() {
       hybrid: r.fuelCapableHybrid,
       restartRequired: !!r.restartRequired,
     });
-  } catch (e) {
-    if (e instanceof SignInRequired) set({ page: 'signin' });
-    else if (get().page === 'ready') oops('load_failed');
+  } catch {
+    if (get().page === 'ready') oops('load_failed');
     else set({ page: 'error' });
   }
 }
@@ -168,10 +166,9 @@ export async function saveConfig(
     });
     if (r.warning) showToast(r.warning, 'error');
     return true;
-  } catch (e) {
+  } catch {
     set({ config: before });
-    if (e instanceof SignInRequired) set({ page: 'signin' });
-    else oops('save_failed');
+    oops('save_failed');
     return false;
   } finally {
     set({ saving: false });

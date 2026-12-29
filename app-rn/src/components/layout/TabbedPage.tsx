@@ -1,9 +1,9 @@
 // Shared: a settings page with tabs: its header, the tabs, then the open tab's cards (or the sign-in card).
 import React, { useEffect, useRef } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import SignInCard from '@auth/SignInCard';
-import { signedIn, useSignInGate } from '@auth/signInGate';
 import { sizes } from '@theme/sizes';
+import type { FlashListRef } from '@shopify/flash-list';
+import LongPage, { type LongList, type LongRow } from './LongPage';
 import PageTabs from './PageTabs';
 import { useWebTokens } from '@theme/webTokens';
 import TabPane from './TabPane';
@@ -15,6 +15,7 @@ export default function TabbedPage<T extends string>({
   active,
   onChange,
   scrollTo,
+  long,
   children,
 }: {
   header: React.ReactNode;
@@ -25,14 +26,17 @@ export default function TabbedPage<T extends string>({
   onChange?: (id: T) => void;
   /** Scrolls there, measured from the first card, each time `key` changes. */
   scrollTo?: { y: number; key: number };
+  /** For a page where a tab has a long list: the open tab's, the children go below it. */
+  long?: LongList;
   children: React.ReactNode;
 }) {
   const t = useWebTokens();
-  const signIn = useSignInGate(s => s.needed);
   const scroll = useRef<ScrollView>(null);
+  const list = useRef<FlashListRef<LongRow>>(null);
   const pad = { paddingHorizontal: sizes.pagePadH };
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
+    list.current?.scrollToOffset({ offset: 0, animated: false });
   }, [active]);
   const bodyAt = useRef(0);
   const { key: scrollKey, y: scrollY = 0 } = scrollTo ?? {};
@@ -45,6 +49,39 @@ export default function TabbedPage<T extends string>({
       animated: false,
     });
   }, [scrollKey, scrollY]);
+  const top = (
+    <>
+      {header}
+      {tabs && active !== undefined && onChange && (
+        <PageTabs<T> tabs={tabs} active={active} onChange={onChange} />
+      )}
+    </>
+  );
+  const shownBadge = Platform.OS !== 'web' && badge;
+  if (long)
+    return (
+      <LongPage
+        ref={list}
+        header={top}
+        {...long}
+        before={
+          (shownBadge || long.before) && (
+            <>
+              {shownBadge}
+              {long.before && (
+                <TabPane id={active} style={styles.cards}>
+                  {long.before}
+                </TabPane>
+              )}
+            </>
+          )
+        }
+      >
+        <TabPane id={active} style={styles.cards}>
+          {children}
+        </TabPane>
+      </LongPage>
+    );
   return (
     <ScrollView
       ref={scroll}
@@ -52,24 +89,15 @@ export default function TabbedPage<T extends string>({
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
     >
-      {header}
-      {tabs && active !== undefined && onChange && (
-        <PageTabs<T> tabs={tabs} active={active} onChange={onChange} />
-      )}
+      {top}
       <View
         onLayout={e => (bodyAt.current = e.nativeEvent.layout.y)}
         style={[styles.body, pad]}
       >
-        {signIn ? (
-          <SignInCard onSignedIn={signedIn} />
-        ) : (
-          <>
-            {Platform.OS !== 'web' && badge}
-            <TabPane id={active} style={styles.cards}>
-              {children}
-            </TabPane>
-          </>
-        )}
+        {shownBadge}
+        <TabPane id={active} style={styles.cards}>
+          {children}
+        </TabPane>
       </View>
     </ScrollView>
   );

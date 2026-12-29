@@ -10,7 +10,7 @@ import {
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { showDialog } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 
 /** Asks, then runs; true when it was done. */
 export async function askDanger(
@@ -76,7 +76,7 @@ function CostField({
   const [text, setText] = useState(start);
   return (
     <View style={styles.field}>
-      <DialogField
+      <OutlinedField
         label={tr('charge.edit_cost')}
         keyboardType="numeric"
         value={text}

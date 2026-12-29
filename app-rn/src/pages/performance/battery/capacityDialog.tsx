@@ -8,7 +8,7 @@ import { performanceApi } from '@api/endpoints/performance';
 import i18next from '@i18n';
 import { tr } from '@i18n/useT';
 import { alert } from '@components/dialog/dialog';
-import DialogField from '@components/dialog/DialogField';
+import OutlinedField from '@components/forms/OutlinedField';
 import { formDialog } from '@components/dialog/formDialog';
 import SelectField from '@components/forms/SelectField';
 import { labelled } from '../perfText';
@@ -88,7 +88,7 @@ function Fields({
   }, [fill]);
   return (
     <View style={styles.fields}>
-      <DialogField
+      <OutlinedField
         label={tr('soh.modal_capacity_label')}
         value={values.kwh}
         keyboardType="decimal-pad"

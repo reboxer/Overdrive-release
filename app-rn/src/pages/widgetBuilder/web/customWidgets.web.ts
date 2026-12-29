@@ -1,5 +1,4 @@
 // Browser: /api calls for the widgets people build, on the car and in the community.
-import { askedToSignIn } from '@auth/signInGate';
 import type { Units, WidgetDoc } from './engine';
 import { apiRaw } from '@api/client';
 
@@ -31,10 +30,10 @@ async function call<T extends object>(
       error: typeof r.data?.error === 'string' ? r.data.error : '',
       data: r.data ?? {},
     };
-  } catch (e) {
+  } catch {
     return {
       ok: false,
-      status: askedToSignIn(e) ? 401 : 0,
+      status: 0,
       error: '',
       data: {},
     };

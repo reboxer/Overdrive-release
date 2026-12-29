@@ -1,6 +1,7 @@
 // Shared: the Trip Briefing tab: directions offered at car start, learned from the trips.
 import React, { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import Spinner from '@components/feedback/Spinner';
 import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import { useInFront } from '@hooks/useInFront';
@@ -60,7 +61,7 @@ function Notice({ view }: { view: Exclude<Stage, 'ready'> }) {
     return (
       <WCard>
         <View style={styles.waiting}>
-          <ActivityIndicator color={t.primary} />
+          <Spinner instant />
           <Text style={text}>{bt(view)}</Text>
         </View>
       </WCard>

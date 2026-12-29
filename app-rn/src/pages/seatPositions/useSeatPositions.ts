@@ -2,7 +2,7 @@
 // repeats while the page is open and the car is on: with it off the seat cannot move.
 import { useState } from 'react';
 import { useRead } from '@hooks/useRead';
-import { apiGet, SignInRequired } from '@api/client';
+import { apiGet } from '@api/client';
 import {
   getCurrentPosition,
   getPositions,
@@ -19,7 +19,7 @@ const REFRESH = 5000;
 type Automations = Record<string, { name?: string; actions?: unknown }>;
 
 interface State {
-  status: 'loading' | 'ready' | 'signin' | 'error';
+  status: 'loading' | 'ready' | 'error';
   positions: SeatPosition[];
   modelId: string | null;
   modelConfirmed: boolean;
@@ -124,10 +124,10 @@ export function useSeatPositions() {
           current,
         ),
       );
-    } catch (e) {
+    } catch {
       setState(s => ({
         ...s,
-        status: e instanceof SignInRequired ? 'signin' : 'error',
+        status: 'error',
         gate: UNKNOWN_GATE,
         axes: null,
         ambient: null,

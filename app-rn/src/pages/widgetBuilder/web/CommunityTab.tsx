@@ -5,7 +5,8 @@ import { useShallow } from 'zustand/react/shallow';
 import { CATEGORIES, SORTS, type SharedWidget } from './customWidgets';
 import { useTimer } from '@hooks/useTimer';
 import { sizes } from '@theme/sizes';
-import AutoGrid from '@components/cards/AutoGrid';
+import type { LongList } from '@components/layout/LongPage';
+import { usePageWidth } from '@components/layout/pageSize';
 import SelectField from '@components/forms/SelectField';
 import TextInputField from '@components/forms/TextInputField';
 import { useWebTokens } from '@theme/webTokens';
@@ -32,6 +33,8 @@ import { say } from './text';
 import WidgetStill from './WidgetStill';
 
 const SEARCH_DELAY = 350;
+const CARD_MIN = 280;
+const GAP = 16;
 
 function Filters() {
   const { text, sort, category } = useSharedWidgets(s => s.search);
@@ -134,6 +137,44 @@ function SharedCard({ item }: { item: SharedWidget }) {
   );
 }
 
+const Share = () => (
+  <WButton secondary label={say('cm_share_btn')} onPress={chooseToShare} />
+);
+
+/** What people shared: how to find it, then as many side by side as fit. */
+export function useCommunityList(): LongList {
+  const items = useSharedWidgets(s => s.items);
+  const room = usePageWidth() - 2 * sizes.pagePadH;
+  const columns = Math.max(1, Math.floor((room + GAP) / (CARD_MIN + GAP)));
+  const rows = [];
+  for (let i = 0; i < items.length; i += columns) {
+    const row = items.slice(i, i + columns);
+    rows.push({
+      key: row[0].id,
+      draw: () => (
+        <View style={styles.row}>
+          {Array.from({ length: columns }, (_, c) => (
+            <View key={row[c]?.id ?? c} style={styles.cell}>
+              {row[c] && <SharedCard item={row[c]} />}
+            </View>
+          ))}
+        </View>
+      ),
+    });
+  }
+  const before = (
+    <>
+      <Head title={say('cm_title')}>
+        <Share />
+      </Head>
+      <Note>{say('cm_intro')}</Note>
+      <Filters />
+    </>
+  );
+  return { before, rows };
+}
+
+/** Below them: more of them, or why there are none. */
 export default function CommunityTab() {
   const { items, next, loading, error, search } = useSharedWidgets(
     useShallow(s => ({
@@ -147,22 +188,9 @@ export default function CommunityTab() {
   useEffect(() => {
     if (!useSharedWidgets.getState().items.length) loadFirst();
   }, []);
-  const shareButton = (
-    <WButton secondary label={say('cm_share_btn')} onPress={chooseToShare} />
-  );
   const none = !items.length && !next && !loading && error === null;
   return (
     <>
-      <Head title={say('cm_title')}>{shareButton}</Head>
-      <Note>{say('cm_intro')}</Note>
-      <Filters />
-      {items.length > 0 && (
-        <AutoGrid min={280} gap={16}>
-          {items.map(it => (
-            <SharedCard key={it.id} item={it} />
-          ))}
-        </AutoGrid>
-      )}
       {loading && <Waiting />}
       {error !== null && (
         <InfoBar text={error} action={say('retry')} onPress={retry} />
@@ -172,7 +200,7 @@ export default function CommunityTab() {
           <EmptyState quiet icon={ICON.widget} title={say('cm_none_match')} />
         ) : (
           <EmptyState quiet icon={ICON.widget} title={say('cm_none_yet')}>
-            {shareButton}
+            <Share />
           </EmptyState>
         ))}
       {next !== null && !loading && error === null && (
@@ -192,6 +220,8 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   search: { flexGrow: 1, flexShrink: 1, flexBasis: 260, minWidth: 0 },
+  row: { flexDirection: 'row', gap: GAP },
+  cell: { flex: 1, minWidth: 0 },
   card: { flexGrow: 1, borderRadius: 20, overflow: 'hidden' },
   about: { flexGrow: 1, gap: 6, padding: 16, paddingBottom: 4 },
   name: { fontWeight: '600', overflowWrap: 'anywhere' } as object,

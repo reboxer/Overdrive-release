@@ -18,7 +18,6 @@ import { confirm } from '@components/dialog/dialog';
 import SettingRow from '@components/rows/SettingRow';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { askedToSignIn } from '@auth/signInGate';
 
 const say = (key: string) => tr(`automation.audio_${key}`);
 const fail = (text: string) => showToast(text, 'error');
@@ -75,7 +74,7 @@ async function remove(name: string): Promise<boolean> {
 const SOUNDS = ['sounds'];
 const readSounds = () =>
   getSounds().catch(e => {
-    if (!askedToSignIn(e)) fail(say('list_failed'));
+    fail(say('list_failed'));
     throw e;
   });
 

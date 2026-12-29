@@ -32,15 +32,15 @@ import {
 import { getList } from '@api/endpoints/keymap';
 import { getPositions } from '@api/endpoints/positions';
 import i18next from '@i18n';
+import { compareText } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import { pickFile } from '@platform/pickFile';
 import { saveText } from '@platform/saveText';
 import { remember, remembered } from '@platform/storage';
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
-import { askedToSignIn } from '@auth/signInGate';
 import { shownName } from './rules/recipe';
-import { compareText, optionsOf, type Choice } from './rules/schema';
+import { optionsOf, type Choice } from './rules/schema';
 import { savedTab } from '@hooks/savedTab';
 import {
   actionsWrong,
@@ -155,8 +155,8 @@ async function load<K extends Loaded>(
     const value = await read();
     if (turn !== asked[what]) return;
     set(s => ({ [what]: value, failed: { ...s.failed, [what]: false } }));
-  } catch (e) {
-    if (turn !== asked[what] || askedToSignIn(e)) return;
+  } catch {
+    if (turn !== asked[what]) return;
     set(s => ({ failed: { ...s.failed, [what]: true } }));
   }
 }
@@ -244,8 +244,8 @@ export async function loadList(kind: ListKind) {
   try {
     const list = await readList(kind);
     set(s => ({ lists: { ...s.lists, [kind]: list } }));
-  } catch (e) {
-    askedToSignIn(e);
+  } catch {
+    // As it was.
   }
 }
 
@@ -347,7 +347,7 @@ export async function save() {
     closeForm();
     showToast(tr('toast.saved'), 'success');
   } catch (e) {
-    if (!askedToSignIn(e)) failedToast(e, 'errors.save_failed');
+    failedToast(e, 'errors.save_failed');
   } finally {
     set({ busy: false });
   }
@@ -419,7 +419,7 @@ async function askDelete(
     await reload();
     showToast(tr('toast.deleted'), 'success');
   } catch (e) {
-    if (!askedToSignIn(e)) failedToast(e, 'errors.delete_failed');
+    failedToast(e, 'errors.delete_failed');
   }
 }
 
@@ -465,7 +465,7 @@ export async function saveGroup() {
     closeGroup();
     showToast(tr('toast.saved'), 'success');
   } catch (e) {
-    if (!askedToSignIn(e)) failedToast(e, 'errors.save_failed');
+    failedToast(e, 'errors.save_failed');
   } finally {
     set({ busy: false });
   }
@@ -498,8 +498,8 @@ export async function exportAll(of: BackupOf) {
   try {
     saveText(file, await exportBackup(of));
     showToast(say(`${texts}_exported`), 'success');
-  } catch (e) {
-    if (!askedToSignIn(e)) showToast(say(`${texts}_export_failed`), 'error');
+  } catch {
+    showToast(say(`${texts}_export_failed`), 'error');
   }
 }
 
@@ -525,7 +525,7 @@ export async function importAll(of: BackupOf) {
       'success',
     );
   } catch (e) {
-    if (!askedToSignIn(e)) failedToast(e, `automation.${texts}_import_failed`);
+    failedToast(e, `automation.${texts}_import_failed`);
   }
 }
 
@@ -561,8 +561,7 @@ export async function switchGuard(guard: Guard, on: boolean) {
   try {
     const guards = await setGuard(guard, on);
     set(s => ({ settings: s.settings && { ...s.settings, guards } }));
-  } catch (e) {
-    if (askedToSignIn(e)) return;
+  } catch {
     await loadSettings();
     showToast(say('settings_save_failed'), 'error');
   } finally {

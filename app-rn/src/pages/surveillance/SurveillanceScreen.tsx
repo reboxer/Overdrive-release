@@ -7,6 +7,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import { ConfirmHost } from '@components/dialog/ConfirmDialog';
+import LoadFailed from '@components/feedback/LoadFailed';
 import PageTabs from '@components/layout/PageTabs';
 import { useCompact } from '@components/layout/layout';
 import { useWebTokens } from '@theme/webTokens';
@@ -50,6 +51,7 @@ export default function SurveillanceScreen({ header, onOpen }: Props) {
     enabled,
     inert,
     hydrated,
+    failed,
     pending,
     todayText,
     stateText,
@@ -62,6 +64,7 @@ export default function SurveillanceScreen({ header, onOpen }: Props) {
       enabled: s.config.enabled,
       inert: isInert(s.config),
       hydrated: s.hydrated,
+      failed: s.failed,
       pending: s.pending.enabled,
       todayText: s.todayText,
       stateText: s.stateText,
@@ -133,6 +136,7 @@ export default function SurveillanceScreen({ header, onOpen }: Props) {
             gap: compact ? 16 : 20,
           }}
         >
+          {failed && <LoadFailed />}
           {tab === 'general' && <GeneralTab onOpen={open} />}
           {tab === 'detection' && <DetectionTab />}
           {tab === 'recording' && (

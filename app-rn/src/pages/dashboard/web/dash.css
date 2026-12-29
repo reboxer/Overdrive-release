@@ -1304,7 +1304,9 @@ button.db-chip:hover {
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
+    gap: 8px;
     min-height: 80px;
+    padding: 12px;
     font-size: 17px;
   }
   .db-key.big > i {
@@ -1400,6 +1402,14 @@ button.db-chip:hover {
     --soc: 46px;
     grid-template-columns: minmax(0, 1fr) 96px;
     column-gap: 12px;
+  }
+  .db .db-key.big {
+    font-size: 15px;
+  }
+  .db-key.big > i {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
   }
 }
 @media (pointer: coarse) {

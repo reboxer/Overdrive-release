@@ -24,14 +24,10 @@ export default function LoadState({
           <Text style={{ color: t.onSurface, fontSize: sizes.fs.body }}>
             {text}
           </Text>
-          <WButton
-            secondary
-            label={tr('trip_briefing.retry')}
-            onPress={onRetry}
-          />
+          <WButton secondary label={tr('common.retry')} onPress={onRetry} />
         </>
       ) : (
-        <Spinner color={t.primary} size="large" />
+        <Spinner size="large" />
       )}
     </View>
   );

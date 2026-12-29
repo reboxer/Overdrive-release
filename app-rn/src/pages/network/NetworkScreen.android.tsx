@@ -3,14 +3,7 @@
 // the classic pane it only renders OverDriveNetwork's snapshot (every 5 s, the uptime every second) and
 // forwards what the user does.
 import React, { useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRead } from '@hooks/useRead';
 import { useNow } from '@hooks/useNow';
 import { readAgain, showNow } from '@api/queries';
@@ -27,6 +20,7 @@ import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import { confirm } from '@components/dialog/dialog';
 import Card from '@components/cards/Card';
+import OutlinedField from '@components/forms/OutlinedField';
 import CardSwitchRow from '@components/rows/CardSwitchRow';
 import { two } from '@lib/values';
 import Divider from '@components/rows/Divider';
@@ -91,56 +85,6 @@ function TextButton({
     >
       <Text style={[m3.labelLarge, { color: t.primary }]}>{label}</Text>
     </Pressable>
-  );
-}
-
-/** TextInputLayout.OutlinedBox: the hint floats onto the outline once there is text or focus. */
-function OutlinedField({
-  hint,
-  value,
-  onChangeText,
-}: {
-  hint: string;
-  value: string;
-  onChangeText: (value: string) => void;
-}) {
-  const t = useTheme();
-  const [focused, setFocused] = useState(false);
-  const floating = focused || value.length > 0;
-  return (
-    <View
-      style={[
-        styles.field,
-        {
-          borderColor: focused ? t.primary : t.outline,
-          borderWidth: focused ? 2 : 1,
-        },
-      ]}
-    >
-      <Text
-        style={[
-          floating ? m3.bodySmall : m3.bodyLarge,
-          floating ? styles.hintFloating : styles.hint,
-          {
-            color: focused ? t.primary : t.onSurfaceVariant,
-            backgroundColor: floating ? t.surfaceContainer : 'transparent',
-          },
-        ]}
-        pointerEvents="none"
-      >
-        {hint}
-      </Text>
-      <TextInput
-        accessibilityLabel={hint}
-        value={value}
-        onChangeText={onChangeText}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        keyboardType="number-pad"
-        selectionColor={t.primary}
-        style={[m3.bodyLarge, styles.input, { color: t.onSurface }]}
-      />
-    </View>
   );
 }
 
@@ -355,9 +299,11 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
       <Card style={styles.card}>
         <View style={styles.pad}>
           <OutlinedField
-            hint={tr('network.limit_hint')}
+            label={tr('network.limit_hint')}
             value={cap}
             onChangeText={setCap}
+            keyboardType="number-pad"
+            surface={t.surfaceContainer}
           />
           <Text style={[m3.bodySmall, styles.mt6, muted]}>
             {tr('network.network_limit_desc')}
@@ -475,15 +421,6 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     marginTop: 8,
   },
-  field: { borderRadius: 4, minHeight: 56, justifyContent: 'center' },
-  hint: { position: 'absolute', left: 16 },
-  hintFloating: {
-    position: 'absolute',
-    left: 12,
-    top: -9,
-    paddingHorizontal: 4,
-  },
-  input: { paddingHorizontal: 16, paddingVertical: 14 },
   mt6: { marginTop: 6 },
   mt10: { marginTop: 10 },
   mt12: { marginTop: 12 },

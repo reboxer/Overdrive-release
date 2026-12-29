@@ -1,13 +1,18 @@
-// Shared: tells the 3D car's page what changed, once it is ready to hear it.
+// Shared: tells the 3D car what changed, once it is ready to hear it.
 import { useEffect, useRef, useState } from 'react';
 import { useLatest } from '@hooks/useLatest';
 import { onEffect } from './effects';
-import type { CarSceneProps, SceneSet, SceneState } from './carSceneTypes';
+import type {
+  CarSceneProps,
+  SceneMessage,
+  SceneSet,
+  SceneState,
+} from './carSceneTypes';
 
-/** Returns what takes the page's answers. */
+/** Returns what takes the scene's answers. */
 export function useCarScene(
   { picture, set, surround, onState }: CarSceneProps,
-  post: (text: string) => void,
+  post: (m: SceneMessage) => void,
 ) {
   const [ready, setReady] = useState(false);
   const told = useRef<Record<string, string>>({});
@@ -22,24 +27,21 @@ export function useCarScene(
       told.current[k] = text;
       changed[k] = set[k];
     });
-    if (Object.keys(changed).length)
-      live.current.post(JSON.stringify({ set: changed }));
+    if (Object.keys(changed).length) live.current.post({ set: changed });
   }, [live, ready, set]);
   useEffect(() => {
-    if (ready && surround !== undefined)
-      live.current.post(JSON.stringify({ surround }));
+    if (ready && surround !== undefined) live.current.post({ surround });
   }, [live, ready, surround]);
   useEffect(() => {
     if (!ready || picture) return;
-    return onEffect(effect => live.current.post(JSON.stringify({ effect })));
+    return onEffect(effect => live.current.post({ effect }));
   }, [ready, picture, live]);
 
-  return (text: string) => {
-    const s = JSON.parse(text) as SceneState;
+  return useLatest((s: SceneState) => {
     if (s.state === 'ready') {
       told.current = {};
       setReady(true);
     }
     onState?.(s);
-  };
+  });
 }
