@@ -1,14 +1,13 @@
 // Shared: the trip's numbers (the detail summary tiles), its terrain and, on a plug-in hybrid, what it cost.
 import React from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { Trip } from '@api/endpoints/trip';
 import { timeOfDay, longDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
+import { useUiMode, isSimple } from '@hooks/uiMode';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
-import HeaderButton from '@components/buttons/HeaderButton';
 import WCard from '@components/cards/WCard';
 import {
   dist,
@@ -26,18 +25,14 @@ import {
   type Units,
 } from '@lib/tripFormat';
 import TripIcon, { type TripIconName } from '../list/TripIcon';
-
-interface Tile {
-  key: string;
-  label: string;
-  value: string;
-  color?: 'primary' | 'warning' | 'online' | 'bad';
-}
+import { costOf, energyOf } from '../simple/figures';
+import { mainFigures, type Usual } from '../simple/oneTrip';
+import StatGrid, { type Stat } from './StatGrid';
+import WatchDrive from './WatchDrive';
 
 const DASH = '--';
-const PLAY = '<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>';
 
-function tiles(t: Trip, u: Units): Tile[] {
+function tiles(t: Trip, u: Units): Stat[] {
   const recovered = isRecovered(t);
   const socPair = hasSocPair(t);
   const used = t.energyUsedKwh || 0;
@@ -67,7 +62,7 @@ function tiles(t: Trip, u: Units): Tile[] {
   const soc = (v?: number) => ((v || 0) > 0 ? `${num(v!, 2)}%` : DASH);
   const speed = (key: string) =>
     tr(`trip.detail.${key}_kmh`).replace('km/h', speedUnit(u));
-  const out: Tile[] = [
+  const out: Stat[] = [
     { key: 'distance', label: unit, value: num(inUnit(km, u), 2) },
     {
       key: 'duration',
@@ -314,27 +309,50 @@ function CostBreakdown({
 
 const title = (ms: number) => longDay(ms) || DASH;
 
-export default function TripSummary({
+/** Simple's figures, under how the trip compares with the same one on other days. */
+function SimpleFigures({
   trip,
   units,
-  tankL,
+  usual,
+  failed,
 }: {
   trip: Trip;
   units: Units;
-  tankL: number;
+  usual: Usual | null;
+  failed: boolean;
 }) {
   const t = usePageColors();
-  const fs = sizes.fs;
-  const compact = useCompact();
-  const navigation = useNavigation<any>();
-  const [width, setWidth] = React.useState(0);
-  // As many 132px tiles as fit (repeat(auto-fill, minmax(132px, 1fr))), two on a phone.
-  const columns = compact
-    ? Math.max(2, Math.floor((width + 8) / 180))
-    : Math.max(2, Math.floor((width + 8) / 140));
-  const tileWidth = Math.floor((width - 8 * (columns - 1)) / columns);
-  const key = trip.gradientProfile || '';
-  const terrain = TERRAIN[key];
+  const phone = useCompact();
+  const line =
+    usual?.text ??
+    (failed
+      ? tr('trip.simple.trip_failed')
+      : !energyOf(trip, units) && !costOf(trip, units)
+      ? tr('trip.simple.not_recorded')
+      : '');
+  return (
+    <>
+      {!!line && (
+        <Text
+          style={[
+            styles.usual,
+            { color: usual && usual.pct < 0 ? t.online : t.onSurfaceVariant },
+          ]}
+        >
+          {line}
+        </Text>
+      )}
+      <StatGrid
+        columns={phone ? 2 : 4}
+        stats={mainFigures(trip, units).map(x => ({ key: x.label, ...x }))}
+      />
+    </>
+  );
+}
+
+function Terrain({ profile }: { profile: string }) {
+  const t = usePageColors();
+  const terrain = TERRAIN[profile];
   const [soft, ink] =
     terrain?.name === 'hilly'
       ? [t.warningSoft, t.warning]
@@ -343,6 +361,36 @@ export default function TripSummary({
       : terrain?.name === 'descent'
       ? [t.tertiarySoft, t.tertiary]
       : [t.primarySoft, t.primary];
+  return (
+    <View style={[styles.pill, { backgroundColor: soft }]}>
+      {terrain && <TripIcon name={terrain.icon} size={14} color={ink} />}
+      <Text style={[styles.bold, { color: ink, fontSize: sizes.fs.caption }]}>
+        {terrain ? tr(`trip.grad_profile.${terrain.name}`) : profile}
+      </Text>
+    </View>
+  );
+}
+
+export default function TripSummary({
+  trip,
+  units,
+  tankL,
+  usual,
+  failed,
+  more,
+}: {
+  trip: Trip;
+  units: Units;
+  tankL: number;
+  usual: Usual | null;
+  /** The full trip could not be read. */
+  failed: boolean;
+  /** Everything about the trip shows. */
+  more: boolean;
+}) {
+  const t = usePageColors();
+  const fs = sizes.fs;
+  const simple = useUiMode(isSimple);
   return (
     <WCard>
       <Text style={[styles.title, { color: t.onSurface, fontSize: fs.title }]}>
@@ -357,62 +405,23 @@ export default function TripSummary({
         {timeOfDay(trip.startTime)}
         {trip.endTime ? ` – ${timeOfDay(trip.endTime)}` : ''}
       </Text>
-      {trip.startTime > 0 && (
-        <View style={styles.watch}>
-          <HeaderButton
-            icon={PLAY}
-            label={tr('tlview.watchDrive')}
-            onPress={() =>
-              navigation.navigate('recordings', {
-                view: 'timeline',
-                t: trip.startTime,
-                end: trip.endTime || undefined,
-              })
-            }
-          />
-        </View>
+      {simple ? (
+        <SimpleFigures
+          trip={trip}
+          units={units}
+          usual={usual}
+          failed={failed}
+        />
+      ) : (
+        <>
+          <View style={styles.watch}>
+            <WatchDrive trip={trip} />
+          </View>
+          <StatGrid stats={tiles(trip, units)} />
+          {!!trip.gradientProfile && <Terrain profile={trip.gradientProfile} />}
+        </>
       )}
-      <View
-        style={styles.grid}
-        onLayout={(e: LayoutChangeEvent) =>
-          setWidth(e.nativeEvent.layout.width)
-        }
-      >
-        {width > 0 &&
-          tiles(trip, units).map(x => (
-            <View
-              key={x.key}
-              style={[
-                styles.tile,
-                { width: tileWidth, backgroundColor: t.well },
-              ]}
-            >
-              <Text style={{ color: t.onSurfaceVariant, fontSize: fs.caption }}>
-                {x.label}
-              </Text>
-              <Text
-                style={[
-                  styles.value,
-                  {
-                    color: x.color ? t[x.color] : t.onSurface,
-                    fontSize: fs.title,
-                  },
-                ]}
-              >
-                {x.value}
-              </Text>
-            </View>
-          ))}
-      </View>
-      {key !== '' && (
-        <View style={[styles.pill, { backgroundColor: soft }]}>
-          {terrain && <TripIcon name={terrain.icon} size={14} color={ink} />}
-          <Text style={[styles.bold, { color: ink, fontSize: fs.caption }]}>
-            {terrain ? tr(`trip.grad_profile.${terrain.name}`) : key}
-          </Text>
-        </View>
-      )}
-      {!isRecovered(trip) && (
+      {more && !isRecovered(trip) && (
         <CostBreakdown trip={trip} units={units} tankL={tankL} />
       )}
     </WCard>
@@ -423,13 +432,7 @@ const styles = StyleSheet.create({
   title: { marginTop: 12, fontWeight: '600' },
   subtitle: { marginTop: 4 },
   watch: { alignSelf: 'flex-start', marginTop: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  tile: { paddingVertical: 12, paddingHorizontal: 14, borderRadius: 14 },
-  value: {
-    marginTop: 4,
-    fontWeight: '700',
-    fontVariant: ['tabular-nums'],
-  },
+  usual: { marginTop: 10, fontSize: sizes.fs.body, fontWeight: '600' },
   pill: {
     alignSelf: 'center',
     flexDirection: 'row',

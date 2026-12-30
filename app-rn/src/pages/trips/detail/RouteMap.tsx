@@ -107,16 +107,22 @@ export default function RouteMap({
   loading,
   scrub,
   units,
+  plain = false,
+  legend: withLegend = true,
 }: {
   drive: Drive | null;
   loading: boolean;
   scrub: Scrub;
   units: Units;
+  /** Without its title. */
+  plain?: boolean;
+  legend?: boolean;
 }) {
   const t = usePageColors();
   const fs = sizes.fs;
   const compact = useCompact();
   const height = compact ? 240 : 320;
+  const pad = compact ? 16 : 20;
   const own = useMemo(
     () => (drive ? route(drive, t.primary) : null),
     [drive, t.primary],
@@ -147,8 +153,19 @@ export default function RouteMap({
         [HIGH, tr('trip.route.speed_high')],
       ];
   return (
-    <WCard icon={MapIcon} fold="never" title={tr('trip.route.title')}>
-      <View style={[styles.bleed, { marginHorizontal: compact ? -16 : -20 }]}>
+    <WCard
+      icon={MapIcon}
+      fold="never"
+      title={plain ? undefined : tr('trip.route.title')}
+    >
+      <View
+        style={[
+          styles.bleed,
+          { marginHorizontal: -pad },
+          plain && styles.flush,
+          !withLegend && { marginBottom: -pad },
+        ]}
+      >
         {!drive || lines[0].points.length < 2 ? (
           <View style={[styles.empty, { height, backgroundColor: t.well }]}>
             <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
@@ -165,22 +182,26 @@ export default function RouteMap({
           />
         )}
       </View>
-      <View style={styles.legend}>
-        {legend.map(([color, label]) => (
-          <View key={color} style={styles.key}>
-            <View style={[styles.dot, { backgroundColor: color }]} />
-            <Text style={{ color: t.onSurfaceVariant, fontSize: fs.caption }}>
-              {label}
-            </Text>
-          </View>
-        ))}
-      </View>
+      {withLegend && (
+        <View style={styles.legend}>
+          {legend.map(([color, label]) => (
+            <View key={color} style={styles.key}>
+              <View style={[styles.dot, { backgroundColor: color }]} />
+              <Text style={{ color: t.onSurfaceVariant, fontSize: fs.caption }}>
+                {label}
+              </Text>
+            </View>
+          ))}
+        </View>
+      )}
     </WCard>
   );
 }
 
 const styles = StyleSheet.create({
   bleed: { marginTop: 4, overflow: 'hidden' },
+  // Up to the card's edge.
+  flush: { marginTop: -8 },
   empty: { alignItems: 'center', justifyContent: 'center' },
   legend: {
     flexDirection: 'row',

@@ -53,6 +53,7 @@ internal class OverlayModule(context: ReactApplicationContext) : ReactContextBas
                 putBoolean("camera", cfg?.optBoolean("cameraVisible", true) ?: true)
                 putBoolean("replay", cfg?.optBoolean("replayVisible", true) ?: true)
                 putBoolean("trip", cfg?.optBoolean("tripVisible", true) ?: true)
+                putBoolean("wireless", cfg?.optBoolean("wirelessVisible", false) ?: false)
                 putBoolean("roadSense", road?.overlayVisible ?: false)
                 putBoolean("roadSenseMaster", road?.enabled ?: false)
                 putInt("chipOpacity", (cfg?.optInt("chipOpacity", 100) ?: 100).coerceIn(20, 100))
@@ -68,7 +69,7 @@ internal class OverlayModule(context: ReactApplicationContext) : ReactContextBas
         }
     }
 
-    /** cameraVisible, replayVisible or tripVisible; resolves whether it was saved (the switch reverts if not). */
+    /** cameraVisible, replayVisible, tripVisible or wirelessVisible; resolves whether it was saved (the switch reverts if not). */
     @ReactMethod
     fun setFlag(key: String, value: Boolean, promise: Promise) {
         if (key !in FLAGS) return promise.resolve(false)
@@ -265,7 +266,7 @@ internal class OverlayModule(context: ReactApplicationContext) : ReactContextBas
     }
 
     companion object {
-        private val FLAGS = setOf("cameraVisible", "replayVisible", "tripVisible")
+        private val FLAGS = setOf("cameraVisible", "replayVisible", "tripVisible", "wirelessVisible")
 
         // Config reads and the card's writes: UnifiedConfigManager may block on a daemon round trip.
         private val IO = inOrder("OverlaySettings")

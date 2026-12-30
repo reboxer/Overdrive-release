@@ -25,7 +25,7 @@ import RemoteCard from './RemoteCard';
 
 const FLAGS: {
   key: OverlayFlag;
-  field: 'camera' | 'replay' | 'trip';
+  field: 'camera' | 'replay' | 'trip' | 'wireless';
   icon: IconName;
   name: string;
 }[] = [
@@ -41,6 +41,12 @@ const FLAGS: {
     field: 'trip',
     icon: 'overlay_trip_active',
     name: 'trip',
+  },
+  {
+    key: 'wirelessVisible',
+    field: 'wireless',
+    icon: 'overlay_trip_active',
+    name: 'wireless',
   },
 ];
 

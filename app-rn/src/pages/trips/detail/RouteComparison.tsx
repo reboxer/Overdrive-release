@@ -8,6 +8,7 @@ import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import MapView, { type LatLon, type MapLine } from '@components/map/MapView';
 import { sizes } from '@theme/sizes';
+import type { Usual } from '../simple/oneTrip';
 import Sparkline from './Sparkline';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
@@ -89,11 +90,14 @@ export default function RouteComparison({
   trip,
   similar,
   units,
+  usual,
   onOpen,
 }: {
   trip: Trip;
   similar: SimilarTrips;
   units: Units;
+  /** The new interface's own rule for "usual"; undefined on the classic one. */
+  usual?: Usual | null;
   onOpen: (id: Trip['id']) => void;
 }) {
   const t = usePageColors();
@@ -105,10 +109,11 @@ export default function RouteComparison({
   const sym = trip.currency || units.currency;
   const energy = tripEnergy(trip);
   const known = others.map(tripEnergy).filter(e => e > 0);
-  const average = known.length
+  const mean = known.length
     ? known.reduce((a, b) => a + b, 0) / known.length
     : 0;
-  const better = energy < average;
+  const average = usual === undefined ? mean : usual?.kwh ?? 0;
+  const better = usual ? usual.pct < 0 : energy < average;
   const own = trip.efficiencySocPerKm || 0;
   const rank =
     1 + others.filter(x => (x.efficiencySocPerKm || 999) < own).length;
@@ -161,18 +166,21 @@ export default function RouteComparison({
             { backgroundColor: better ? t.primarySoft : t.warningSoft },
           ]}
         >
-          <LineIcon
-            icon={better ? TrendingDownIcon : TrendingUpIcon}
-            size={20}
-            color={bannerInk}
-          />
+          {usual?.pct !== 0 && (
+            <LineIcon
+              icon={better ? TrendingDownIcon : TrendingUpIcon}
+              size={20}
+              color={bannerInk}
+            />
+          )}
           <View style={styles.flex}>
             <Text
               style={[styles.bold, { color: bannerInk, fontSize: fs.label }]}
             >
-              {tr(`trip.route_compare.${better ? 'less' : 'more'}_energy`, {
-                pct: num(pct, 0),
-              })}
+              {usual?.text ??
+                tr(`trip.route_compare.${better ? 'less' : 'more'}_energy`, {
+                  pct: num(pct, 0),
+                })}
             </Text>
             <Text
               style={[

@@ -36,14 +36,14 @@ export const simpleDist = (km: number, u: Units) =>
   dist(km, u, inUnit(km, u) < 10 ? 1 : 0);
 
 /** Did a hybrid's engine run? null when unknown; an older car app only knows electric cars. */
-const engineOf = (t: Trip) =>
+export const engineOf = (t: Trip) =>
   typeof t.engineRan === 'boolean' ? t.engineRan : t.isPhev ? null : false;
 
 /** What it used, or null when that was not recorded; an average only where nothing but the battery drove it. */
 export function energyOf(
   t: Trip,
   u: Units,
-): (Figure & { back: boolean }) | null {
+): (Figure & { back: boolean; average: boolean }) | null {
   const kwh = signedEnergy(t, u);
   const km = t.distanceKm || 0;
   const engine = engineOf(t);
@@ -57,6 +57,7 @@ export function energyOf(
       unit: 'kWh',
       label: s(engine === false ? 'recovered' : 'gained'),
       back: true,
+      average: false,
     };
   const per100 = km > 0 ? (kwh / km) * 100 : 0;
   if (engine === false && km >= MIN_AVERAGE_KM && per100 > 0 && per100 <= 100)
@@ -65,12 +66,14 @@ export function energyOf(
       unit: `kWh/100${distUnit(u)}`,
       label: s('consumption'),
       back: false,
+      average: true,
     };
   return {
     value: num(kwh, 1),
     unit: 'kWh',
     label: s('electricity'),
     back: false,
+    average: false,
   };
 }
 

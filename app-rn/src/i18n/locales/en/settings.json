@@ -310,6 +310,8 @@
     "overlay_subtitle": "Choose which floating status indicators stay visible.",
     "overlay_trip_subtitle": "Show the TRIP badge while trip detection is running.",
     "overlay_trip_title": "Trip indicator",
+    "overlay_wireless_subtitle": "Show left/right wireless charging pad state in the launcher top bar. Off by default.",
+    "overlay_wireless_title": "Wireless charging pad indicator",
     "privacy_body": "Reset clears recordings index, cached credentials, background service state, and on-device preferences. The action cannot be undone.",
     "privacy_log_level_debug": "Debug",
     "privacy_log_level_debug_desc": "Traces every ADB command and every background service check. Use this while diagnosing a fault — it fills the log files quickly, so older entries are discarded sooner.",

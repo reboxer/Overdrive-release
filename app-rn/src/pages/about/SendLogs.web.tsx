@@ -221,6 +221,9 @@ export default function SendLogs() {
       <Text style={[styles.hint, { color: t.outline }]}>
         {tr('logs.section_hint')}
       </Text>
+      <Text style={[styles.hint, { color: t.outline }]}>
+        {tr('logs.settings_privacy')}
+      </Text>
     </View>
   );
 }

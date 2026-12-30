@@ -7,6 +7,8 @@ export interface OverlayState {
   camera: boolean;
   replay: boolean;
   trip: boolean;
+  /** The wireless charging pad. */
+  wireless: boolean;
   roadSense: boolean;
   /** RoadSense itself is on; its row is dimmed otherwise. */
   roadSenseMaster: boolean;
@@ -16,7 +18,11 @@ export interface OverlayState {
   iconSizeDp: number;
 }
 
-export type OverlayFlag = 'cameraVisible' | 'replayVisible' | 'tripVisible';
+export type OverlayFlag =
+  | 'cameraVisible'
+  | 'replayVisible'
+  | 'tripVisible'
+  | 'wirelessVisible';
 export type OverlayInt = 'chipOpacity' | 'iconOpacity' | 'iconSizeDp';
 
 export interface RemoteState {

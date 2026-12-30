@@ -10,11 +10,12 @@ import {
 } from '@api/endpoints/trip';
 import { readAgain } from '@api/queries';
 import { useRead } from '@hooks/useRead';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import HeaderButton from '@components/buttons/HeaderButton';
-import { useCompact, usePagePad } from '@components/layout/layout';
+import { useCompact, useNarrow, usePagePad } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import DnaBreakdown from './DnaBreakdown';
@@ -27,6 +28,8 @@ import SpeedPedalChart from './SpeedPedalChart';
 import { driveFrom } from './telemetry';
 import TimelineSlider from './TimelineSlider';
 import TripSummary from './TripSummary';
+import MoreDetails from '../simple/MoreDetails';
+import { againstUsual } from '../simple/oneTrip';
 import { askExportTrip } from '../tripActions';
 import {
   hasScoreData,
@@ -122,6 +125,12 @@ export default function TripDetail({
   const t = usePageColors();
   const fs = sizes.fs;
   const compact = useCompact();
+  const narrow = useNarrow();
+  const newInterface = useUiMode(s => s.newInterface);
+  const simple = useUiMode(isSimple);
+  const [opened, setOpened] = useState(false);
+  // Simple keeps the rest behind "More details".
+  const more = !simple || opened;
   const key = ['trips', 'trip', id];
   const { data: full, failed } = useRead(key, async signal => {
     const got = await getTrip(id, signal);
@@ -149,6 +158,14 @@ export default function TripDetail({
   const reload = () => readAgain(key);
 
   const trip = full ?? row;
+  const usual =
+    newInterface && full ? againstUsual(full, similar?.similar ?? []) : null;
+  const rest = (
+    <>
+      {full && <MissingDataNote trip={full} onScored={reload} />}
+      {drive && <TimelineSlider drive={drive} scrub={scrub} units={units} />}
+    </>
+  );
   return (
     <ScrollView
       style={[styles.flex, { backgroundColor: t.body }]}
@@ -164,11 +181,14 @@ export default function TripDetail({
           onNext={onNext}
           style={styles.header}
         >
-          <HeaderButton
-            icon={DownloadIcon}
-            label={tr('trip.detail.export')}
-            onPress={() => askExportTrip(id)}
-          />
+          {more && (
+            <HeaderButton
+              icon={DownloadIcon}
+              label={tr('trip.detail.export')}
+              iconOnly={simple && narrow}
+              onPress={() => askExportTrip(id)}
+            />
+          )}
         </DetailHeader>
       </View>
       <View
@@ -184,31 +204,53 @@ export default function TripDetail({
             onRetry={reload}
           />
         )}
-        {trip && <TripSummary trip={trip} units={units} tankL={tankL} />}
-        {full && <MissingDataNote trip={full} onScored={reload} />}
-        {drive && <TimelineSlider drive={drive} scrub={scrub} units={units} />}
+        {trip && (
+          <TripSummary
+            trip={trip}
+            units={units}
+            tankL={tankL}
+            usual={usual}
+            failed={failed}
+            more={more}
+          />
+        )}
+        {!simple && rest}
         {trip && (
           <RouteMap
             drive={drive}
             loading={driveLoading}
             scrub={scrub}
             units={units}
+            plain={simple}
+            legend={more}
           />
         )}
-        {drive && <SpeedPedalChart drive={drive} scrub={scrub} units={units} />}
-        {full && drive && (
+        {simple && trip && (
+          <MoreDetails
+            trip={trip}
+            units={units}
+            open={opened}
+            onToggle={() => setOpened(v => !v)}
+          />
+        )}
+        {simple && opened && rest}
+        {more && drive && (
+          <SpeedPedalChart drive={drive} scrub={scrub} units={units} />
+        )}
+        {more && full && drive && (
           <SpeedHistogram trip={full} drive={drive} units={units} />
         )}
-        {full && <MicroMoments json={full.microMomentsJson} />}
-        {full && !!similar?.similar?.length && (
+        {more && full && <MicroMoments json={full.microMomentsJson} />}
+        {more && full && !!similar?.similar?.length && (
           <RouteComparison
             trip={full}
             similar={similar}
             units={units}
+            usual={newInterface ? usual : undefined}
             onOpen={onOpen}
           />
         )}
-        {trip && hasScoreData(trip) && <DnaBreakdown trip={trip} />}
+        {more && trip && hasScoreData(trip) && <DnaBreakdown trip={trip} />}
         {trip && (
           <DeleteButton
             icon={TrashIcon}

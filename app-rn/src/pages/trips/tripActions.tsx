@@ -25,7 +25,7 @@ export async function askDeleteTrip(id: Trip['id']): Promise<boolean> {
         danger: true,
         onPress: async () => {
           gone = await deleteTrip(id).catch(() => false);
-          if (!gone) showToast(tr('common.error'), 'error');
+          if (!gone) showToast(tr('trip.delete_failed'), 'error');
         },
       },
     ],
