@@ -126,6 +126,11 @@
     "car_unreachable": "Får ikke kontakt med bilen. Kommandoen er kanskje ikke levert.",
     "back_online": "Tilkoblet igjen. Trykk for å oppdatere.",
     "connecting": "Kobler til bilen · data fra {time}",
-    "not_sent": "Bilen er frakoblet, så dette ble ikke sendt. Prøv igjen når den er tilbake."
+    "not_sent": "Bilen er frakoblet, så dette ble ikke sendt. Prøv igjen når den er tilbake.",
+    "retry_in": "Prøver igjen automatisk · neste forsøk om {n} s",
+    "retry_now": "Prøv igjen nå",
+    "retrying": "Prøver igjen automatisk · prøver nå…",
+    "service_down": "Kamera-Daemon kjører ikke",
+    "service_start": "Start kameraobservatørene fra Daemons skjerm for å få tilgang til denne siden."
   }
 }

@@ -5,14 +5,15 @@ import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import Note from '@components/feedback/Note';
 import { changeDoc, changeLayer, openEditTab, setSimple } from './actions';
 import AdvancedEditor from './AdvancedEditor';
 import { useBuilder, useLayer } from './builderStore';
 import { ChecksPane, useChecks } from './ChecksPane';
-import { MAX_ABOUT, MAX_NAME, SIZES, TYPES } from './engine';
+import { SIZES, TYPES } from './engine/layerTypes';
+import { MAX_ABOUT, MAX_NAME } from './engine/checks';
 import { Section, Seg } from './fields';
 import FilePane from './FilePane';
 import { ICON, layerIcon } from './icons';
@@ -41,13 +42,13 @@ function Head({
   kind: string;
   onRename: (name: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.head}>
       <View
         style={[
           styles.icon,
-          { backgroundColor: widget ? t.tertiarySoft : t.cssWell },
+          { backgroundColor: widget ? t.tertiarySoft : t.well },
         ]}
       >
         <LineIcon
@@ -135,7 +136,7 @@ function WidgetSettings() {
 }
 
 function Properties() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { simple, layerKey } = useBuilder(
     useShallow(s => ({
       simple: s.simple,

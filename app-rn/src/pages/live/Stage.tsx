@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import LiveStream from '@components/media/LiveStream';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import Extras from './Extras';
 import Heatmap from './Heatmap';
 import { onFail, onFrame, onLost, useLiveSession } from './liveSession';
@@ -21,6 +21,7 @@ import {
   TriangleExclamationPointIcon,
   VideoIcon,
 } from '@components/icons/lucide';
+import PrivateCover from '@components/privacy/PrivateCover';
 const NAMES: Record<number, string> = {
   [VIEW.all]: 'pip.title_all_cameras',
   [VIEW.front]: 'pip.title_front_camera',
@@ -32,7 +33,7 @@ const NAMES: Record<number, string> = {
 };
 
 function Cover() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phase, message } = useLiveSession(
     useShallow(s => ({
       phase: s.phase,
@@ -55,7 +56,7 @@ function Cover() {
         <View
           style={[
             styles.icon,
-            { backgroundColor: error ? t.badSoft : t.cssWell2 },
+            { backgroundColor: error ? t.badSoft : t.wellStrong },
           ]}
         >
           <LineIcon
@@ -93,7 +94,7 @@ function Cover() {
 }
 
 function StatusDot() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { link, error } = useLiveSession(
     useShallow(s => ({
       link: s.link,
@@ -106,7 +107,7 @@ function StatusDot() {
       : link === 'connecting'
       ? [t.warning, 'pip.connecting']
       : error
-      ? [t.danger, 'stream.disconnected']
+      ? [t.bad, 'stream.disconnected']
       : [t.outline, 'pip.select_camera'];
   return (
     <Loop
@@ -150,6 +151,7 @@ export default function Stage({ small }: { small: boolean }) {
           onFail={onFail}
         />
       )}
+      <PrivateCover />
       <View
         pointerEvents="none"
         style={{

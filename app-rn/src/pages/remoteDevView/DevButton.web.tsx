@@ -1,7 +1,7 @@
 // Browser: the Remote dev view page's own buttons (.dev-button).
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function DevButton({
   label,
@@ -19,7 +19,7 @@ export default function DevButton({
   full?: boolean;
   disabled?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const primary = look === 'primary';
   const danger = look === 'danger';
   return (
@@ -31,7 +31,7 @@ export default function DevButton({
       style={[
         large ? styles.large : styles.compact,
         {
-          backgroundColor: primary ? t.primary : t.cssWell,
+          backgroundColor: primary ? t.primary : t.well,
           borderColor: primary ? t.primary : danger ? t.bad : t.hairline,
         },
         full && styles.full,

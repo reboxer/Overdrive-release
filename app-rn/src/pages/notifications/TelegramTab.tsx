@@ -20,7 +20,7 @@ import InfoNote from '@components/feedback/InfoNote';
 import LoadFailed from '@components/feedback/LoadFailed';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
 import { SendIcon } from '@components/icons/lucide';
@@ -46,7 +46,7 @@ const BOT = ['telegram', 'messages'];
 type Values = Record<string, boolean | undefined>;
 
 export default function TelegramTab() {
-  const t = useWebTokens();
+  const t = usePageColors();
   // Coming back from pairing the bot unlocks the tiers.
   const { data: surv, failed: noSurv } = useRead(SURV, getSurvTelegram);
   const { data: status, failed: noStatus } = useRead(BOT, getTelegram);
@@ -93,16 +93,21 @@ export default function TelegramTab() {
       }
     />
   );
-  const tierColor = [t.onSurfaceVariant, t.warning, t.danger];
+  const tierColor = [t.onSurfaceVariant, t.warning, t.bad];
   return (
-    <WCard icon={SendIcon} title={tr('notif.telegram')}>
-      <SettingDesc text={tr('notif.telegram_sub')} />
+    <WCard
+      icon={SendIcon}
+      fold="never"
+      title={tr('notif.telegram')}
+      desc={tr('notif.telegram_sub')}
+    >
       {failed && (
         <View style={styles.failed}>
           <LoadFailed onRetry={load} />
         </View>
       )}
       <SettingRow
+        wide
         name={tr('surveillance.telegram_two_stage')}
         desc={tr('surveillance.telegram_two_stage_desc')}
         control={survToggle(
@@ -118,6 +123,7 @@ export default function TelegramTab() {
       )}
       {TIERS.map(([field, tier], i) => (
         <SettingRow
+          wide
           key={field}
           dot={tierColor[i]}
           name={tr(`surveillance.tier_${tier}`)}
@@ -130,6 +136,7 @@ export default function TelegramTab() {
       </View>
       {PREFS.map(([field, text, normally], i) => (
         <SwitchRow
+          wide
           key={field}
           last={i === PREFS.length - 1}
           name={tr(`telegram.${text}`)}

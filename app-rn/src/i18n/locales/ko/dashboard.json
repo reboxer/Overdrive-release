@@ -113,6 +113,7 @@
     "toast_token_regenerated_restart": "토큰이 재생됐습니다. 데이몬은 다시 시작해야 합니다.",
     "token_masked": "••••••••",
     "tunnel_connecting": "연결...",
+    "tunnel_failed": "터널 오류",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

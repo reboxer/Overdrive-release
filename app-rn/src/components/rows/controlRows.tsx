@@ -43,6 +43,7 @@ export function SliderRow({
   onChange,
   onRelease,
   disabled,
+  valueAfter,
   ...row
 }: Row & ValueSliderProps) {
   return (
@@ -59,6 +60,7 @@ export function SliderRow({
           onChange={onChange}
           onRelease={onRelease}
           disabled={disabled}
+          valueAfter={valueAfter}
         />
       }
     />
@@ -96,6 +98,7 @@ export function ChoiceRow<V extends string | number>({
   value,
   onChange,
   disabled,
+  plain,
   ...row
 }: Row & BtnGroupProps<V>) {
   return (
@@ -107,6 +110,7 @@ export function ChoiceRow<V extends string | number>({
           value={value}
           onChange={onChange}
           disabled={disabled}
+          plain={plain}
         />
       }
     />

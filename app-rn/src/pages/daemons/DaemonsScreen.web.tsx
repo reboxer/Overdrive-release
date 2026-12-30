@@ -1,7 +1,8 @@
 // Browser: the Daemons page (daemons.html): service status, the Wi-Fi radio, running tunnels and the
 // Cloudflared token. Start, stop and setup stay in the car's own Background services screen.
+import Note from '@components/feedback/Note';
 import React, { useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRead } from '@hooks/useRead';
 import {
   daemonsApi,
@@ -13,16 +14,16 @@ import {
 import { change, queries, readAgain } from '@api/queries';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
-import { sizes } from '@theme/sizes';
 import { ConfirmHost, confirmDialog } from '@components/dialog/ConfirmDialog';
 import StatusBadge from '@components/feedback/StatusBadge';
 import TextInputField from '@components/forms/TextInputField';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useCompact } from '@components/layout/layout';
-import { useWebTokens, type WebTokens } from '@theme/webTokens';
+import { useCompact, usePagePad } from '@components/layout/layout';
+import { usePageColors, type PageColors } from '@theme/colors';
 import { trOr } from '@lib/storageFormat';
 import { SwitchRow } from '@components/rows/controlRows';
+import { openUrl } from '@platform/openUrl';
 
 type DaemonState =
   | 'running'
@@ -52,10 +53,10 @@ function stateOf(d: DaemonInfo): DaemonState {
   return d.starting ? 'starting' : 'stopped';
 }
 
-function dotColor(t: WebTokens, st: DaemonState): string {
+function dotColor(t: PageColors, st: DaemonState): string {
   if (st === 'running') return t.online;
   if (st === 'unknown' || st === 'starting') return t.warning;
-  return t.muted;
+  return t.outline;
 }
 
 /** The line under a tunnel; '' when the address says it all. */
@@ -88,7 +89,7 @@ function Row({
   end?: string;
   last: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View
       style={[
@@ -100,34 +101,27 @@ function Row({
       <View style={styles.info}>
         <Text style={[styles.name, { color: t.onSurface }]}>{name}</Text>
         {!!meta && (
-          <Text numberOfLines={1} style={[styles.mono, { color: t.muted }]}>
+          <Text numberOfLines={1} style={[styles.mono, { color: t.outline }]}>
             {meta}
           </Text>
         )}
         {!!link && (
           <Text
             accessibilityRole="link"
-            onPress={() => Linking.openURL(link)}
+            onPress={() => openUrl(link)}
             style={[styles.url, { color: t.primary }]}
           >
             {link}
           </Text>
         )}
-        {!!sub && <Text style={[styles.small, { color: t.muted }]}>{sub}</Text>}
+        {!!sub && (
+          <Text style={[styles.small, { color: t.outline }]}>{sub}</Text>
+        )}
       </View>
       {!!end && (
         <Text style={[styles.small, { color: t.onSurfaceVariant }]}>{end}</Text>
       )}
     </View>
-  );
-}
-
-function Note({ text, color }: { text: string; color?: string }) {
-  const t = useWebTokens();
-  return (
-    <Text style={[styles.note, { color: color ?? t.onSurfaceVariant }]}>
-      {text}
-    </Text>
   );
 }
 
@@ -140,7 +134,7 @@ function ServicesCard({
   failed: boolean;
   onRefresh: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const known = typeof data?.running === 'number';
   const list = data?.daemons ?? [];
   return (
@@ -169,7 +163,7 @@ function ServicesCard({
           const rows = list.filter(d => d.group === g);
           return (
             <View key={g}>
-              <Text style={[styles.group, { color: t.muted }]}>
+              <Text style={[styles.group, { color: t.outline }]}>
                 {tr(`daemons.group_${g}`)}
               </Text>
               {rows.map((d, i) => {
@@ -243,7 +237,7 @@ function WifiCard() {
 }
 
 function TunnelCard({ data }: { data: DaemonsReply | null }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const tunnels = data?.tunnels ?? [];
   return (
     <WCard title={tr('daemons.tunnel_title')}>
@@ -282,7 +276,7 @@ async function readCloudflared(): Promise<CloudflaredReply> {
 }
 
 function CloudflaredCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { data: cfg, failed } = useRead(CLOUDFLARED, readCloudflared);
   // null: as the car has it.
   const [chosen, setPaid] = useState<boolean | null>(null);
@@ -389,21 +383,18 @@ function CloudflaredCard() {
         />
       </View>
       {failed && !status && (
-        <Note text={tr('daemons.cf_load_failed')} color={t.danger} />
+        <Note tone="bad" text={tr('daemons.cf_load_failed')} />
       )}
       {!!status && (
-        <Note text={status.text} color={status.error ? t.danger : undefined} />
+        <Note text={status.text} tone={status.error ? 'bad' : 'plain'} />
       )}
       <Note text={tr('daemons.cf_note')} />
     </WCard>
   );
 }
 
-export default function DaemonsScreen({
-  header,
-}: {
-  header?: React.ReactNode;
-}) {
+export default function DaemonsScreen() {
+  const padH = usePagePad();
   const compact = useCompact();
   const {
     data,
@@ -426,10 +417,9 @@ export default function DaemonsScreen({
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        {header}
         <View
           style={[
-            { paddingHorizontal: sizes.pagePadH },
+            { paddingHorizontal: padH },
             compact ? styles.bodyCompact : styles.bodyWide,
           ]}
         >
@@ -462,7 +452,6 @@ const styles = StyleSheet.create({
   mono: { fontSize: 12, fontFamily: 'monospace' },
   url: { fontSize: 13, fontFamily: 'monospace' },
   small: { fontSize: 12 },
-  note: { fontSize: 13, lineHeight: 19.5, marginTop: 4 },
   group: {
     fontSize: 11,
     textTransform: 'uppercase',

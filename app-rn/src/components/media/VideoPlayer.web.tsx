@@ -7,7 +7,10 @@ import {
   Text,
   useWindowDimensions,
   View,
+  type ViewStyle,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { CAMERA_ZOOM } from '@components/motion/motion';
 import { useNavigation } from '@react-navigation/native';
 import { useLatest } from '@hooks/useLatest';
 import {
@@ -16,16 +19,18 @@ import {
   type Sidecar,
 } from '@api/endpoints/recordings';
 import { recordingApi } from '@api/endpoints/recordingSettings';
+import VolumeSlider from '@components/media/VolumeSlider';
 import { tr } from '@i18n/useT';
 import { keyOf, clockAt } from '@lib/clip';
 import { downloadMedia, mediaUrl } from '@platform/media';
 import { remember, remembered } from '@platform/storage';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { Portal } from 'react-native-paper';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
-import { lensSpec, straighten } from './lensDewarp';
-import ScrubBar from './ScrubBar';
+import { lensSpec, Straightener } from './lensDewarp';
+import ScrubBar, { type Mark } from './ScrubBar';
+import { numberFormat } from '@i18n/formats';
 import {
   ArrowDownToLineIcon,
   ChevronLeftIcon,
@@ -36,10 +41,18 @@ import {
   VolumeXIcon,
   XIcon,
 } from '@components/icons/lucide';
+import PrivateCover from '@components/privacy/PrivateCover';
 
 const CAMERAS = ['all', 'front', 'right', 'rear', 'left'] as const;
 type Camera = (typeof CAMERAS)[number];
-const SPEEDS = [0.1, 0.25, 0.5, 1, 1.5, 2, 3];
+const SPEEDS = [0.1, 0.5, 1, 1.5, 2, 2.5, 3];
+const rateText = (n: number) =>
+  `${numberFormat({
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(n)}×`;
+/** Dragged down this far, or let go this fast (px, px/ms), it closes. */
+const DISMISS = { far: 120, fast: 0.6 };
 const HIDE_AFTER = 3000;
 const WATCHED_AFTER = 2500;
 const WATCHED_RETRY = [1000, 2000, 4000];
@@ -94,6 +107,8 @@ interface PlayerProps {
   title: string;
   /** "Dec 7, 2026 · 14:05 · 42 MB". */
   details: string;
+  /** More settings, under the buttons. */
+  settings?: React.ReactNode;
   onPrevious?: () => void;
   onNext?: () => void;
   onClose: () => void;
@@ -107,13 +122,14 @@ export default function VideoPlayer({
   clip,
   title,
   details,
+  settings,
   onPrevious,
   onNext,
   onClose,
   onEnd,
   onWatched,
 }: PlayerProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const win = useWindowDimensions();
   const navigation = useNavigation();
   const phone = win.width < 600;
@@ -188,21 +204,22 @@ export default function VideoPlayer({
     const v = video.current;
     const c = canvas.current;
     if (!sidecar?.lens?.raw || !v || !c) return;
-    let stop: (() => void) | undefined;
+    let straightener: Straightener | undefined;
     let live = true;
     recordingsApi
       .lensStrength()
       .then(strength => {
         const spec = lensSpec(sidecar, strength);
         if (!live || !spec) return;
-        stop = straighten(v, c, spec, () => setStraight(false));
+        straightener = new Straightener(v, c, () => setStraight(false));
+        straightener.show(spec);
         setStraight(true);
       })
       // The clip plays as it was recorded.
       .catch(() => undefined);
     return () => {
       live = false;
-      stop?.();
+      straightener?.close();
       setStraight(false);
     };
   }, [sidecar]);
@@ -346,6 +363,48 @@ export default function VideoPlayer({
         return true;
     }
   };
+  // Its header dragged down closes it.
+  const drag = useRef<{ x: number; y: number; last: number; at: number }>(null);
+  const [pulled, setPulled] = useState<number | null>(null);
+  const grab = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if ((e.target as HTMLElement).closest('[role="button"], button')) return;
+    drag.current = {
+      x: e.clientX,
+      y: e.clientY,
+      last: e.clientY,
+      at: e.timeStamp,
+    };
+  };
+  const pull = (e: React.PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    const dy = e.clientY - d.y;
+    const dx = Math.abs(e.clientX - d.x);
+    if (pulled === null) {
+      if (Math.abs(dy) < 10 && dx < 10) return;
+      if (dx > Math.abs(dy) * 1.4) {
+        drag.current = null;
+        return;
+      }
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    setPulled(dy < 0 ? -Math.sqrt(-dy * 4) : dy);
+    d.last = e.clientY;
+    d.at = e.timeStamp;
+  };
+  const letGo = (e: React.PointerEvent) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d || pulled === null) return;
+    const speedNow = (e.clientY - d.last) / Math.max(1, e.timeStamp - d.at);
+    if (e.clientY - d.y > DISMISS.far || speedNow > DISMISS.fast) {
+      if (document.fullscreenElement) document.exitFullscreen();
+      setPulled(win.height);
+      setTimeout(onClose, 280);
+    } else setPulled(null);
+  };
+
   const latest = useLatest(press);
   const close = useLatest(onClose);
   useEffect(() => {
@@ -364,41 +423,52 @@ export default function VideoPlayer({
   const [x, y, w, h] = TILE[layout][camera];
   const scale = Math.min(1 / w, 1 / h);
   // The chosen camera's middle goes to the middle of the picture.
-  const zoom: React.CSSProperties = {
-    position: 'absolute',
-    inset: 0,
-    width: '100%',
-    height: '100%',
-    transform: `translate(${(0.5 - (x + w / 2) * scale) * 100}%, ${
-      (0.5 - (y + h / 2) * scale) * 100
-    }%) scale(${scale})`,
-    transformOrigin: '0 0',
-    transition: 'transform 240ms cubic-bezier(0.05, 0.7, 0.1, 1)',
+  const zoom: ViewStyle = {
+    transform: [
+      { translateX: `${(0.5 - (x + w / 2) * scale) * 100}%` },
+      { translateY: `${(0.5 - (y + h / 2) * scale) * 100}%` },
+      { scale },
+    ],
   };
-  const legend = LEGEND.flatMap(([stat, label, color]) => {
-    const n = sidecar?.stats?.[stat] ?? 0;
-    return n > 0 ? [{ label: `${tr(label)} ${n}`, color }] : [];
-  });
-  for (const type of ['cloud', 'screen'])
-    if (sidecar?.deterrents?.some(d => d.type === type))
-      legend.push({
-        label: tr(`events.legend_deterrent_${type}`),
-        color: '#FFB870',
-      });
-  const before = sidecar?.preRecordMs ?? 0;
-  const asked = sidecar?.requestedPreRecordMs ?? 0;
-  const seconds = (ms: number) => `${Math.round(ms / 100) / 10} s`;
-  if (before > 0)
+  const kinds = new Set(sidecar?.events?.map(e => e.type.toLowerCase()));
+  const legend = LEGEND.filter(l => kinds.has(l.kind)).map(l => ({
+    label: tr(l.label),
+    color: KIND_COLOR[l.kind],
+    short: false,
+  }));
+  const marks: Mark[] = [];
+  for (const type of ['cloud', 'screen'] as const) {
+    const fired = (sidecar?.deterrents ?? []).filter(
+      d => d.type === type && d.tMs >= 0 && d.tMs <= length,
+    );
+    if (!fired.length) continue;
+    const color = DETERRENT_COLOR[type];
+    marks.push(...fired.map(d => ({ at: d.tMs, color })));
     legend.push({
-      label:
-        asked - before > 500
-          ? tr('events.legend_trigger_short', {
-              pre: seconds(before),
-              requested: seconds(asked),
-            })
-          : tr('events.legend_trigger', { pre: seconds(before) }),
-      color: '#FFFFFF',
+      label: tr(`events.legend_deterrent_${type}`),
+      color,
+      short: false,
     });
+  }
+  const before = sidecar?.preRecordMs ?? -1;
+  const asked = sidecar?.requestedPreRecordMs ?? 0;
+  if (before >= 0 && asked > 0 && before <= length) {
+    const seconds = (ms: number) => `${Math.round(ms / 1000)} s`;
+    // Close enough to what was asked for counts as all of it.
+    const short = before + 2000 < asked;
+    marks.push({ at: before, color: t.onSurface });
+    legend.unshift({
+      label: tr(
+        short ? 'events.legend_trigger_short' : 'events.legend_trigger',
+        {
+          pre: seconds(before),
+          requested: seconds(asked),
+        },
+      ),
+      color: t.onSurface,
+      short,
+    });
+  }
 
   const button = (
     icon: LineArt,
@@ -429,7 +499,16 @@ export default function VideoPlayer({
   const soft = { color: t.onSurfaceVariant };
   return (
     <Portal>
-      <View style={styles.back}>
+      <View
+        style={[
+          styles.back,
+          !!pulled && {
+            backgroundColor: `rgba(0, 0, 0, ${
+              0.72 * (1 - Math.min(0.8, Math.max(0, pulled) / 400))
+            })`,
+          },
+        ]}
+      >
         <Pressable
           accessible={false}
           onPress={onClose}
@@ -443,9 +522,17 @@ export default function VideoPlayer({
             styles.window,
             { backgroundColor: t.tile, maxHeight: win.height },
             phone && styles.windowPhone,
+            pulled !== null && { transform: [{ translateY: pulled }] },
+            (pulled === null || pulled === win.height) && styles.settle,
           ]}
         >
-          <View style={styles.head}>
+          <View
+            onPointerDown={grab as never}
+            onPointerMove={pull as never}
+            onPointerUp={letGo as never}
+            onPointerCancel={letGo as never}
+            style={styles.head}
+          >
             <Text
               accessibilityRole="header"
               numberOfLines={1}
@@ -468,7 +555,7 @@ export default function VideoPlayer({
               },
             ]}
           >
-            <div style={zoom}>
+            <Animated.View style={[styles.picture, zoom, CAMERA_ZOOM]}>
               <video
                 ref={video}
                 src={source}
@@ -507,7 +594,8 @@ export default function VideoPlayer({
                   display: straight ? 'block' : 'none',
                 }}
               />
-            </div>
+              <PrivateCover />
+            </Animated.View>
             {failed && (
               <View style={styles.failed}>
                 <Text style={styles.white}>
@@ -550,6 +638,8 @@ export default function VideoPlayer({
               position={time}
               duration={length}
               sidecar={sidecar}
+              colors={KIND_COLOR}
+              marks={marks}
               color={t.primary}
               height={36}
               label={tr('events.seek_aria')}
@@ -561,7 +651,15 @@ export default function VideoPlayer({
               {legend.map(l => (
                 <View key={l.label} style={styles.legendItem}>
                   <View style={[styles.dot, { backgroundColor: l.color }]} />
-                  <Text style={[styles.caption, soft]}>{l.label}</Text>
+                  <Text
+                    style={[
+                      styles.caption,
+                      soft,
+                      l.short && { color: t.warning },
+                    ]}
+                  >
+                    {l.label}
+                  </Text>
                 </View>
               ))}
             </View>
@@ -583,14 +681,13 @@ export default function VideoPlayer({
               style={[
                 styles.speed,
                 {
-                  backgroundColor:
-                    speed === 1 ? t.cssWell : t.secondaryContainer,
+                  backgroundColor: speed === 1 ? t.well : t.secondaryContainer,
                 },
               ]}
             >
-              <Text
-                style={[styles.caption, styles.bold, text]}
-              >{`${speed}×`}</Text>
+              <Text style={[styles.caption, styles.bold, text]}>
+                {rateText(speed)}
+              </Text>
             </Pressable>
             {button(
               muted ? ICON.silent : ICON.sound,
@@ -598,15 +695,13 @@ export default function VideoPlayer({
               () => mute(!muted),
             )}
             {!phone && (
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.05}
+              <VolumeSlider
                 value={muted ? 0 : volume}
-                aria-label={tr('events.player_volume')}
-                onChange={e => louder(Number(e.currentTarget.value))}
-                style={{ width: 80, accentColor: t.primary }}
+                width={80}
+                color={t.primary}
+                rail={t.wellStrong}
+                label={tr('events.player_volume')}
+                onChange={louder}
               />
             )}
             <View style={styles.push} />
@@ -641,13 +736,13 @@ export default function VideoPlayer({
                     styles.speed,
                     {
                       backgroundColor:
-                        s === speed ? t.secondaryContainer : t.cssWell,
+                        s === speed ? t.secondaryContainer : t.well,
                     },
                   ]}
                 >
-                  <Text
-                    style={[styles.caption, styles.bold, text]}
-                  >{`${s}×`}</Text>
+                  <Text style={[styles.caption, styles.bold, text]}>
+                    {rateText(s)}
+                  </Text>
                 </Pressable>
               ))}
             </View>
@@ -668,6 +763,7 @@ export default function VideoPlayer({
               ))}
             </View>
           )}
+          {settings && <View style={styles.settings}>{settings}</View>}
           <View style={styles.foot}>
             <Text numberOfLines={1} style={[styles.details, soft]}>
               {details}
@@ -675,7 +771,7 @@ export default function VideoPlayer({
             <Pressable
               accessibilityRole="button"
               onPress={() => downloadMedia(clip.videoUrl, clip.filename)}
-              style={[styles.download, { backgroundColor: t.cssWell2 }]}
+              style={[styles.download, { backgroundColor: t.wellStrong }]}
             >
               <LineIcon icon={ICON.download} size={18} color={t.onSurface} />
               <Text style={[styles.caption, styles.bold, text]}>
@@ -690,12 +786,20 @@ export default function VideoPlayer({
 }
 
 const LEGEND = [
-  ['person', 'events.actor_person', '#FF4444'],
-  ['car', 'events.actor_vehicle', '#4488FF'],
-  ['bike', 'events.actor_bike', '#44CC44'],
-  ['animal', 'events.actor_animal', '#A855F7'],
-  ['motion', 'events.legend_motion', '#888888'],
+  { kind: 'motion', label: 'events.legend_motion' },
+  { kind: 'person', label: 'events.actor_person' },
+  { kind: 'car', label: 'events.actor_vehicle' },
+  { kind: 'bike', label: 'events.actor_bike' },
+  { kind: 'animal', label: 'events.actor_animal' },
 ];
+const KIND_COLOR: Record<string, string> = {
+  motion: 'rgba(148, 163, 184, 0.6)',
+  person: 'rgba(239, 68, 68, 0.85)',
+  car: 'rgba(59, 130, 246, 0.85)',
+  bike: 'rgba(251, 146, 60, 0.85)',
+  animal: 'rgba(168, 85, 247, 0.85)',
+};
+const DETERRENT_COLOR = { cloud: '#14B8A6', screen: '#EAB308' };
 const VIDEO: React.CSSProperties = {
   width: '100%',
   height: '100%',
@@ -704,6 +808,7 @@ const VIDEO: React.CSSProperties = {
 };
 
 const styles = StyleSheet.create({
+  picture: { ...StyleSheet.absoluteFill, transformOrigin: 'top left' },
   back: {
     ...StyleSheet.absoluteFill,
     alignItems: 'center',
@@ -716,6 +821,10 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
   },
+  settle: {
+    transitionProperty: 'transform',
+    transitionDuration: '280ms',
+  } as never,
   windowPhone: { width: '100%', height: '100%', borderRadius: 0 },
   head: {
     flexDirection: 'row',
@@ -723,7 +832,9 @@ const styles = StyleSheet.create({
     paddingStart: 20,
     paddingEnd: 8,
     paddingVertical: 6,
-  },
+    touchAction: 'none',
+    userSelect: 'none',
+  } as never,
   title: { flex: 1, fontSize: 16, fontWeight: '600' },
   button: {
     width: 44,
@@ -748,12 +859,15 @@ const styles = StyleSheet.create({
   white: { color: '#FFFFFF', fontSize: 14 },
   cameras: {
     position: 'absolute',
-    top: 10,
-    alignSelf: 'center',
+    top: 12,
+    end: 12,
     flexDirection: 'row',
-    padding: 2,
-    borderRadius: 24,
-    backgroundColor: 'rgba(10, 20, 16, 0.65)',
+    gap: 4,
+    padding: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
   },
   gone: { opacity: 0 },
   camera: {
@@ -774,7 +888,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 8, height: 8, borderRadius: 2 },
   controls: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -808,6 +922,7 @@ const styles = StyleSheet.create({
   },
   key: { flexDirection: 'row', width: '50%', gap: 10, paddingVertical: 3 },
   keyName: { width: 80 },
+  settings: { paddingHorizontal: 12 },
   foot: {
     flexDirection: 'row',
     alignItems: 'center',

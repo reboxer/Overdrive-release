@@ -16,7 +16,7 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import CarFromAbove from '@features/carMap/CarFromAbove';
 import { image } from '@features/carMap/image';
 import { selectView, useLiveSession } from './liveSession';
@@ -25,6 +25,7 @@ import Loop from '@components/motion/Loop';
 import { CAMERA_RING } from '@components/motion/motion';
 import { PLACED } from '@theme/sides';
 import { InfoIcon } from '@components/icons/lucide';
+import { useTile } from '@theme/surface';
 
 const car = sizes.button.height > 48;
 const LAYOUT =
@@ -182,7 +183,8 @@ export default function CameraSelector({
   tight: boolean;
   style: object;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const { fontScale } = useWindowDimensions();
   const [room, setRoom] = useState({ width: 0, height: 0 });
   const chip = combined !== 'hidden';
@@ -251,7 +253,7 @@ export default function CameraSelector({
   return (
     <View
       accessibilityLabel={tr('events.quadrant_group')}
-      style={[styles.card, { backgroundColor: t.tile }, style]}
+      style={[styles.card, tile, style]}
     >
       <View style={[styles.head, tight && styles.headTight]}>
         <Text

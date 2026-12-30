@@ -135,6 +135,11 @@
     "car_unreachable": "Araca ulaşılamıyor. Komut iletilmemiş olabilir.",
     "back_online": "Bağlantı yeniden kuruldu. Yenilemek için dokunun.",
     "connecting": "Araca bağlanılıyor · son veriler: {time}",
-    "not_sent": "Araç çevrimdışı olduğu için bu gönderilmedi. Bağlantı geri geldiğinde tekrar deneyin."
+    "not_sent": "Araç çevrimdışı olduğu için bu gönderilmedi. Bağlantı geri geldiğinde tekrar deneyin.",
+    "retry_in": "Otomatik yeniden deneme · sonraki deneme {n} sn sonra",
+    "retry_now": "Şimdi yeniden dene",
+    "retrying": "Otomatik yeniden deneme · şimdi deneniyor…",
+    "service_down": "Kamera daemon'u çalışmıyor",
+    "service_start": "Bu sayfaya erişmek için Kamera Daemon'unu Daemon ekranından başlatın."
   }
 }

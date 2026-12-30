@@ -1,4 +1,5 @@
 // Shared: where the car is: a small map in the side column, and the same map over the whole page.
+import { ago } from '@i18n/dateText';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
@@ -17,7 +18,7 @@ import { openUrl } from '@platform/openUrl';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import CarFromAbove from './CarFromAbove';
 import { image } from './image';
 import { type CarMap } from './useCarMap';
@@ -50,24 +51,16 @@ function distance(m: number, miles: boolean): string {
   return m < 1000 ? `${Math.round(m)} m` : `${num(m / 1000, 1)} km`;
 }
 
-function ago(since: number, now: number): string {
-  const s = Math.max(0, Math.floor((now - since) / 1000));
-  if (s < 60) return tr('dashboard.time_seconds_ago', { n: s });
-  if (s < 3600)
-    return tr('dashboard.time_minutes_ago', { n: Math.floor(s / 60) });
-  return tr('dashboard.time_hours_ago', { n: Math.floor(s / 3600) });
-}
-
 /** How old the position is, counting on between two answers. */
 function Freshness({ map }: { map: CarMap }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const now = useNow();
   const g = map.gps;
   let text = '—';
   let color = t.outline;
   if (g && !g.hasLocation) {
     text = tr('map.no_gps');
-    color = t.danger;
+    color = t.bad;
   } else if (g?.lastUpdate) {
     text = ago(g.lastUpdate, now);
     color = t.online;
@@ -94,7 +87,7 @@ function Freshness({ map }: { map: CarMap }) {
 
 /** The map in whatever room it is given. */
 export function FollowMap({ map, bare }: { map: CarMap; bare: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [height, setHeight] = useState(0);
   const { car: at, me, miles } = map;
   const heading = map.gps?.heading ?? 0;
@@ -105,6 +98,8 @@ export function FollowMap({ map, bare }: { map: CarMap; bare: boolean }) {
         id: 'car',
         at,
         size: 52,
+        label: tr('map.your_vehicle'),
+        about: tr('map.your_vehicle_sub'),
         node: (
           <>
             <Loop
@@ -112,7 +107,6 @@ export function FollowMap({ map, bare }: { map: CarMap; bare: boolean }) {
               style={[styles.carRing, { borderColor: t.primary }]}
             />
             <View
-              accessibilityLabel={tr('map.your_vehicle')}
               style={[styles.car, { transform: [{ rotate: `${heading}deg` }] }]}
             >
               <View style={styles.carImage}>
@@ -127,13 +121,11 @@ export function FollowMap({ map, bare }: { map: CarMap; bare: boolean }) {
         id: 'me',
         at: me,
         size: 24,
+        label: tr('map.you_are_here'),
         node: (
           <>
             <Loop motion={ME_RING} style={styles.meRing} />
-            <View
-              accessibilityLabel={tr('map.you_are_here')}
-              style={styles.meHalo}
-            >
+            <View style={styles.meHalo}>
               <View style={styles.me} />
             </View>
           </>
@@ -190,13 +182,13 @@ export function FollowMap({ map, bare }: { map: CarMap; bare: boolean }) {
             onPress={map.toggleFollow}
             style={[
               styles.follow,
-              { width: FOLLOW, height: FOLLOW, backgroundColor: t.hero },
+              { width: FOLLOW, height: FOLLOW, backgroundColor: t.tile },
             ]}
           >
             <LineIcon
               icon={ICON.follow}
               size={18}
-              color={map.follow ? t.primary : t.text}
+              color={map.follow ? t.primary : t.onSurface}
             />
           </Pressable>
         }
@@ -209,7 +201,7 @@ const FOLLOW = car ? 48 : 36;
 
 /** How far away the person is; only a browser can be away from the car. */
 function Distance({ map, big }: { map: CarMap; big: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   if (!CAN_LOCATE) return null;
   const far = map.me && map.car && metres(map.me, map.car);
   return (
@@ -218,7 +210,7 @@ function Distance({ map, big }: { map: CarMap; big: boolean }) {
       style={[
         styles.distance,
         big && styles.distanceBig,
-        { backgroundColor: t.hero, borderColor: t.hairline },
+        { backgroundColor: t.tile, borderColor: t.hairline },
       ]}
     >
       <LineIcon icon={ICON.pin} size={13} color={t.onSurfaceVariant} />
@@ -249,7 +241,7 @@ export function LocationCard({
   style: object;
   onExpand: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={[styles.card, { backgroundColor: t.tile }, style]}>
       <View style={tight ? styles.headTight : styles.head}>
@@ -319,14 +311,14 @@ export function MapPage({
   map: CarMap;
   onClose: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const close = car ? 56 : 48;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: t.body }]}>
       <View
         style={[
           styles.bar,
-          { backgroundColor: t.hero, borderBottomColor: t.hairline },
+          { backgroundColor: t.tile, borderBottomColor: t.hairline },
         ]}
       >
         <Pressable
@@ -363,7 +355,7 @@ export function MapPage({
               onPress={map.showMe}
               style={[
                 styles.float,
-                { backgroundColor: t.hero, borderColor: t.hairline },
+                { backgroundColor: t.tile, borderColor: t.hairline },
               ]}
             >
               {map.locating ? (

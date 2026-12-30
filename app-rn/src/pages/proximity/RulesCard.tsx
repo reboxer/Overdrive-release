@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { ICON } from './icons';
 import KeyFobPanel from './KeyFobPanel';
@@ -51,7 +51,7 @@ export default function RulesCard({
   /** Where the safe locations start in this card. */
   onZones: (y: number) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phone } = useWidth();
   const navigation = useNavigation();
   const live = useProximityLive();
@@ -127,6 +127,7 @@ export default function RulesCard({
           <>
             <Field label={say('unlock_trigger')} style={styles.narrow}>
               <SelectField
+                small
                 stretch
                 label={say('unlock_trigger')}
                 disabled={!can.unlockTrigger}
@@ -232,6 +233,7 @@ export default function RulesCard({
             <Hint text={say('keyfob_lock_window_hint')} />
             <Field label={say('keyfob_lock_samples')} style={styles.narrow}>
               <SelectField
+                small
                 stretch
                 label={say('keyfob_lock_samples')}
                 disabled={!can.keyFobLockDetail}

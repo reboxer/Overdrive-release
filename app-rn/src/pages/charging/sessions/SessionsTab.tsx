@@ -1,10 +1,11 @@
 // Shared: the Sessions tab: filters (pinned), the charge going on, the period's totals, then the charges by day.
+import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import type { ChargingSession, Tariff } from '@api/endpoints/charging';
-import { groupByDay } from '@i18n/dateText';
+import { groupByDay, shortDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
@@ -12,7 +13,7 @@ import CustomRange from '@components/calendar/CustomRange';
 import type { Period } from '@components/calendar/period';
 import PeriodFilters from '@components/calendar/PeriodFilters';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { liveTile, totalsText, type Totals } from '../chargingFormat';
 import { useChargingLayout } from '../chargingLayout';
@@ -38,7 +39,6 @@ export const periodOptions = () =>
 type Row =
   | {
       kind:
-        | 'header'
         | 'filters'
         | 'range'
         | 'live'
@@ -62,7 +62,6 @@ const rowKey = (row: Row) =>
     : row.kind;
 
 interface Props {
-  header: React.ReactNode;
   data: Charging;
   period: Period;
   onPeriod: (period: Period) => void;
@@ -82,9 +81,10 @@ interface Props {
 }
 
 export default function SessionsTab(props: Props) {
-  const { data, period, place, sessions, header } = props;
+  const padH = usePagePad();
+  const { data, period, place, sessions } = props;
   const { onPeriod, onOpen, onDelete } = props;
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const layout = useChargingLayout();
   const [custom, setCustom] = useState('from' in period);
@@ -104,7 +104,7 @@ export default function SessionsTab(props: Props) {
   const more = place === null && data.hasMore;
   const failed = status === 'error' || props.placeFailed;
   const rows = useMemo<Row[]>(() => {
-    const out: Row[] = [{ kind: 'header' }, { kind: 'filters' }];
+    const out: Row[] = [{ kind: 'filters' }];
     if (custom) out.push({ kind: 'range' });
     if (showLive) out.push({ kind: 'live' });
     out.push({ kind: 'summary' }, { kind: 'title' });
@@ -115,7 +115,7 @@ export default function SessionsTab(props: Props) {
         ...[0, 1, 2].map(n => ({ kind: 'skeleton' as const, n })),
       ];
     if (!sessions.length) return [...out, { kind: 'empty' }];
-    groupByDay(sessions, s => s.startTime).forEach((g, n) => {
+    groupByDay(sessions, s => s.startTime, shortDay).forEach((g, n) => {
       out.push({ kind: 'day', label: g.day, first: n === 0 });
       g.items.forEach((session, i) =>
         out.push({ kind: 'session', session, afterDay: i === 0 }),
@@ -127,7 +127,12 @@ export default function SessionsTab(props: Props) {
 
   const message = (title: string, text?: string) => (
     <>
-      <LineIcon icon={ICON.bolt} size={48} color={t.muted} strokeWidth={1.6} />
+      <LineIcon
+        icon={ICON.bolt}
+        size={48}
+        color={t.outline}
+        strokeWidth={1.6}
+      />
       <Text
         style={[styles.emptyTitle, { color: t.onSurface, fontSize: fs.title }]}
       >
@@ -149,8 +154,6 @@ export default function SessionsTab(props: Props) {
   const tariffs = data.tariffs?.tariffs ?? [];
   const draw = (item: Row): React.ReactElement => {
     switch (item.kind) {
-      case 'header':
-        return <View style={styles.header}>{header}</View>;
       case 'filters':
         return (
           <PeriodFilters
@@ -304,18 +307,15 @@ export default function SessionsTab(props: Props) {
   };
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
-      // The header, filters and range bring their own margins.
-      const own = ['header', 'filters', 'range'].includes(item.kind);
+      // The filters and range bring their own margins.
+      const own = ['filters', 'range'].includes(item.kind);
       return (
-        <View style={!own && { paddingHorizontal: sizes.pagePadH }}>
-          {draw(item)}
-        </View>
+        <View style={!own && { paddingHorizontal: padH }}>{draw(item)}</View>
       );
     },
     // draw only uses what is listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      header,
       period,
       custom,
       layout,
@@ -338,16 +338,14 @@ export default function SessionsTab(props: Props) {
       {...useRise(renderItem)}
       keyExtractor={rowKey}
       getItemType={row => row.kind}
-      stickyHeaderIndices={[1]}
+      stickyHeaderIndices={[0]}
       contentContainerStyle={styles.content}
-      style={{ backgroundColor: t.body }}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingBottom: 16 },
-  content: { paddingBottom: 32 },
+  content: { paddingTop: 12, paddingBottom: 32 },
   block: { marginBottom: 16 },
   summary: { gap: 10 },
   copy: { alignItems: 'flex-end' },

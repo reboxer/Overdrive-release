@@ -28,7 +28,7 @@ const CARDS_MIN = 456;
 
 const NO_DVR = { dvr: false, combined: 'hidden' as Combined };
 
-export default function LiveScreen({ header }: { header?: React.ReactNode }) {
+export default function LiveScreen() {
   const { width, height } = usePageSize();
   const focused = useIsFocused();
   const full = useImmersive();
@@ -82,7 +82,6 @@ export default function LiveScreen({ header }: { header?: React.ReactNode }) {
     : null;
   return (
     <View style={styles.page}>
-      {!full && header}
       <View style={[styles.main, wide && styles.row]}>
         <View
           style={

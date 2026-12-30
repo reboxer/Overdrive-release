@@ -1,7 +1,8 @@
 // Browser: how the Events page words a clip.
 import type { Clip } from '@api/endpoints/recordings';
 import { timeOfDay, fullDay } from '@i18n/dateText';
-import i18next from '@i18n';
+import { dateFormat } from '@i18n/formats';
+import { clipSize } from '@i18n/bytes';
 import { tr } from '@i18n/useT';
 
 export const typeText = (c: Clip) =>
@@ -17,18 +18,12 @@ const TYPE_COLOR: Record<string, string> = {
 };
 export const typeColor = (type: string) => TYPE_COLOR[type] ?? '#5DDBB6';
 
-/** The page counts in thousands, like the car's own texts. */
-export function bytesText(bytes: number | undefined): string {
-  if (bytes === undefined || !(bytes >= 0)) return '--';
-  const step = bytes >= 1e9 ? 3 : bytes >= 1e6 ? 2 : bytes >= 1e3 ? 1 : 0;
-  const digits = step ? 1 : 0;
-  const n = (bytes / 1000 ** step).toLocaleString(i18next.language, {
-    minimumFractionDigits: digits,
-    maximumFractionDigits: digits,
-    useGrouping: false,
-  });
-  return tr(`storage.unit_${['b', 'kb', 'mb', 'gb'][step]}`, { n });
-}
+/** "1:05 PM", or "13:05". */
+export const clipTime = (c: Clip) =>
+  dateFormat({ hour: 'numeric', minute: '2-digit' }).format(c.timestamp);
+
+export const bytesText = (bytes: number | undefined) =>
+  bytes === undefined || !(bytes >= 0) ? '--' : clipSize(bytes);
 
 export function storageText(storage: string | undefined): string {
   const s = (storage ?? '').toUpperCase();

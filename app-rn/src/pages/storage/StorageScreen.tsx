@@ -1,13 +1,13 @@
 // Shared: the Storage page (storage.html): free space per volume, a card per category with its location
 // and limit, SD card format, factory dashcam clean-up and trip recovery; Apply in the bottom bar.
+import FooterBar, { FOOTER_ROOM } from '@components/layout/FooterBar';
 import React, { useEffect } from 'react';
-import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import { ConfirmHost } from '@components/dialog/ConfirmDialog';
-import WButton from '@components/buttons/WButton';
-import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { useCompact, usePagePad } from '@components/layout/layout';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { CategoryCard } from './cards/CategoryCard';
 import { CdrCard } from './cards/CdrCard';
@@ -16,24 +16,26 @@ import { SdFormatCard } from './cards/SdFormatCard';
 import { StorageHero } from './cards/StorageHero';
 import { anyDirty, cdrWanted, useStorage } from './store/state';
 import { storage } from './store/storage';
+import { useRead } from '@hooks/useRead';
 
-export default function StorageScreen({
-  header,
-}: {
-  header?: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function StorageScreen() {
+  const padH = usePagePad();
+  const t = usePageColors();
   const compact = useCompact();
   useEffect(() => {
     storage.start();
-    const sub = AppState.addEventListener('change', state => {
-      if (state === 'active') storage.resume();
-    });
-    return () => {
-      sub.remove();
-      storage.stop();
-    };
+    return () => storage.stop();
   }, []);
+  const off = !useStorage(s => s.hydrated);
+  useRead(['storage', 'page'], async () => storage.tick(), {
+    every: 10000,
+    off,
+  });
+  // Another page's switch can change it.
+  useRead(['storage', 'usbPower'], storage.loadKeepUsbPower, {
+    every: false,
+    off,
+  });
   const { dirty, applying, showCdr } = useStorage(
     useShallow(s => ({
       dirty: anyDirty(s),
@@ -48,11 +50,10 @@ export default function StorageScreen({
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       >
-        {header}
         <StorageHero />
         <View
           style={[
-            { paddingHorizontal: sizes.pagePadH },
+            { paddingHorizontal: padH },
             compact ? styles.bodyCompact : styles.bodyWide,
           ]}
         >
@@ -64,17 +65,11 @@ export default function StorageScreen({
           <RecoverCard />
         </View>
       </ScrollView>
-      <View
-        style={[
-          styles.footer,
-          { backgroundColor: t.card, borderTopColor: t.hairline },
-        ]}
+      <FooterBar
+        label={applying ? tr('common.saving') : tr('common.apply_changes')}
+        disabled={!dirty || applying}
+        onPress={() => storage.apply()}
       >
-        <WButton
-          label={applying ? tr('common.saving') : tr('common.apply_changes')}
-          disabled={!dirty || applying}
-          onPress={() => storage.apply()}
-        />
         {dirty && !applying && (
           <Text
             style={[
@@ -85,7 +80,7 @@ export default function StorageScreen({
             {tr('surveillance.unsaved')}
           </Text>
         )}
-      </View>
+      </FooterBar>
       <ConfirmHost />
     </View>
   );
@@ -93,17 +88,8 @@ export default function StorageScreen({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { paddingBottom: 32 },
+  content: { paddingBottom: FOOTER_ROOM },
   bodyCompact: { paddingTop: 12, gap: 16 },
   bodyWide: { paddingTop: 16, gap: 20 },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 24,
-    borderTopWidth: StyleSheet.hairlineWidth * 2,
-  },
   hint: { fontWeight: '600' },
 });

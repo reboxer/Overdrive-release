@@ -13,7 +13,7 @@ import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import SliderTrack from '@components/forms/SliderTrack';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import {
   toggleListening,
@@ -35,7 +35,7 @@ const BUTTON = 164;
 const LAST_SECONDS = 5;
 
 function ListenButton() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const state = useCabinAudio(s => s.state);
   const talking = useCommunicate(s => s.talk !== 'idle');
   const s = useCommunicate(x => x.status);
@@ -68,7 +68,7 @@ function ListenButton() {
         styles.listen,
         {
           borderColor: state === 'idle' ? t.outlineVariant : color,
-          backgroundColor: state === 'live' ? t.primarySoft : t.cssWell,
+          backgroundColor: state === 'live' ? t.primarySoft : t.well,
         },
         off && styles.dim,
       ]}
@@ -81,7 +81,7 @@ function ListenButton() {
 
 /** Real press and release events: a tap must not count, and a release anywhere ends it. */
 function TalkButton({ ready }: { ready: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const talk = useCommunicate(s => s.talk);
   const [pointer, setPointer] = useState<number | null>(null);
   useEffect(() => {
@@ -102,10 +102,10 @@ function TalkButton({ ready }: { ready: boolean }) {
     talk === 'live'
       ? [t.bad, t.badSoft, t.badSoft]
       : talk === 'connecting'
-      ? [t.warning, t.warningSoft, t.cssWell2]
+      ? [t.warning, t.warningSoft, t.wellStrong]
       : ready
-      ? [t.primary, 'transparent', t.cssWell2]
-      : [t.outline, 'transparent', t.cssWell];
+      ? [t.primary, 'transparent', t.wellStrong]
+      : [t.outline, 'transparent', t.well];
   const events = {
     onPointerDown: e => {
       const { button, pointerId } = e.nativeEvent;
@@ -185,7 +185,7 @@ function useTalkText(): [string, string?, string?] {
 }
 
 function VoiceLevelRows() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { voice, voiceSaving, voiceNote, talk, status } = useCommunicate(
     useShallow(s => ({
       voice: s.voice,
@@ -253,7 +253,7 @@ function VoiceLevelRows() {
 const clock = (ms: number) => `0:${two(Math.min(30, Math.floor(ms / 1000)))}`;
 
 export default function TalkCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { status, talk, elapsedMs, level, voiceSaving } = useCommunicate(
     useShallow(s => ({
       status: s.status,
@@ -274,6 +274,7 @@ export default function TalkCard() {
   return (
     <WCard
       icon={MicIcon}
+      fold="never"
       title={say('talk')}
       headerEnd={<ListenButton />}
       style={styles.flex}
@@ -305,7 +306,7 @@ export default function TalkCard() {
           accessibilityLabel={say('mic_level')}
           style={[
             styles.meter,
-            { backgroundColor: t.cssWell2, opacity: live ? 1 : 0 },
+            { backgroundColor: t.wellStrong, opacity: live ? 1 : 0 },
           ]}
         >
           <View

@@ -1,8 +1,9 @@
 // Shared: a rule put together by hand: network, car, hours and extra conditions.
+import SmallChips from '@components/forms/SmallChips';
+import ActionRow from '@components/buttons/ActionRow';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { Condition, Rule } from '@api/endpoints/safeKeep';
-import ChipGrid from '@components/forms/ChipGrid';
 import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
@@ -168,7 +169,7 @@ export default function CustomRule({
               />
             </View>
           ))}
-          <ChipGrid
+          <SmallChips
             options={DAYS.map(key => ({ key, label: sk(`day_${key}`) }))}
             selected={days}
             onToggle={(day, on) => {
@@ -219,8 +220,9 @@ export default function CustomRule({
           onRemove={() => setConditions(conditions.filter((_, j) => j !== i))}
         />
       ))}
-      <View style={styles.add}>
+      <ActionRow style={styles.add}>
         <WButton
+          full
           secondary
           label={sk('add_condition')}
           onPress={() =>
@@ -230,7 +232,7 @@ export default function CustomRule({
             ])
           }
         />
-      </View>
+      </ActionRow>
     </>
   );
 }
@@ -245,5 +247,5 @@ const styles = StyleSheet.create({
   },
   window: { gap: 12, paddingBottom: 14 },
   end: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  add: { alignItems: 'flex-start', marginVertical: 12 },
+  add: { marginVertical: 12 },
 });

@@ -2,25 +2,9 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import type { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { carScript } from '@platform/carScript';
+import { hasCodecs, playCodecs } from '@components/media/web/codecPlayer';
 import type { SceneState } from '../carSceneTypes';
 import { FRAGMENT, VERTEX } from './surroundShader';
-
-/** SotaPlayer.js. */
-interface Player {
-  onConnected: () => void;
-  onCanvasChanged: () => void;
-  onDisconnected: () => void;
-  onError: () => void;
-  start(): void;
-  stop(): void;
-}
-const page = window as unknown as {
-  SotaPlayer?: {
-    new (canvas: HTMLCanvasElement, url: string): Player;
-    isSupported(): boolean;
-  };
-};
 
 interface Stage {
   scene: THREE.Scene;
@@ -166,7 +150,6 @@ function tinter(
 
 export function createSurround(stage: Stage) {
   const { scene, camera, controls } = stage;
-  let wanted: string | null = null;
   let leave: (() => void) | null = null;
 
   function fly(to: Place, duration: number) {
@@ -187,7 +170,7 @@ export function createSurround(stage: Stage) {
     leave = null;
   }
 
-  function enter(url: string, SotaPlayer: NonNullable<typeof page.SotaPlayer>) {
+  function enter() {
     const picture = document.createElement('canvas');
     picture.width = 1280;
     picture.height = 960;
@@ -220,7 +203,6 @@ export function createSurround(stage: Stage) {
     );
     bowl.renderOrder = -2;
     const under = shadow(stage.groundY);
-    const player = new SotaPlayer(picture, url);
     const before = Object.fromEntries(
       Object.keys(VIEW).map(k => [k, controls[k as keyof typeof VIEW]]),
     );
@@ -235,12 +217,10 @@ export function createSurround(stage: Stage) {
       stop();
     }, SILENT_MS);
 
-    let here = true;
     leave = () => {
-      here = false;
       clearTimeout(timeout);
       clearInterval(tint);
-      player.stop();
+      stopPlayer();
       scene.remove(bowl, under);
       bowl.geometry.dispose();
       bowl.material.dispose();
@@ -253,16 +233,17 @@ export function createSurround(stage: Stage) {
       fly(from, stage.hidden() ? 0 : 0.7);
       stage.onState('off');
     };
-    player.onConnected = () => {
-      if (!here) return;
-      clearTimeout(timeout);
-      stage.onState('connected');
-    };
-    player.onCanvasChanged = () => {
-      if (here) texture.needsUpdate = true;
-    };
-    player.onDisconnected = player.onError = () => undefined;
-    player.start();
+    const stopPlayer = playCodecs(picture, {
+      opened() {
+        clearTimeout(timeout);
+        stage.onState('connected');
+      },
+      frame() {
+        texture.needsUpdate = true;
+      },
+      lost: () => undefined,
+      fail: () => undefined,
+    });
     scene.add(bowl, under);
     Object.assign(controls, VIEW);
     const fov = window.innerWidth < 768 ? 48 : 56;
@@ -273,22 +254,18 @@ export function createSurround(stage: Stage) {
   return {
     active: () => !!leave,
     stop,
-    async set(url: string | null) {
-      wanted = url;
-      if (!url) return stop();
+    set(on: boolean) {
+      if (!on) return stop();
+      if (leave) return;
+      if (!hasCodecs()) return stage.onState('unsupported');
       try {
-        if (!page.SotaPlayer) await carScript('SotaPlayer.js?v=17');
-        if (wanted !== url || leave) return;
-        if (!page.SotaPlayer?.isSupported())
-          return stage.onState('unsupported');
-        enter(url, page.SotaPlayer);
+        enter();
       } catch (e) {
         stop();
         stage.onState('failed', (e as Error)?.message);
       }
     },
     dispose() {
-      wanted = null;
       stop();
       gsap.killTweensOf([camera, camera.position, controls.target]);
     },

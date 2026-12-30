@@ -3,12 +3,12 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { tr } from '@i18n/useT';
-import { useTheme } from '@theme/colors';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import Toggle from '@components/forms/Toggle';
 import type { NavLook } from './NavList';
 import { setUiMode, useUiMode } from './uiMode';
 import { EyeIcon, SparkleIcon } from '@components/icons/lucide';
+import { usePageColors } from '@theme/colors';
 
 function Row({
   svg,
@@ -23,7 +23,7 @@ function Row({
   onChange: (on: boolean) => void;
   look: NavLook;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <View
       style={[
@@ -32,11 +32,11 @@ function Row({
         look === 'tiles' && styles.wide,
       ]}
     >
-      <LineIcon icon={svg} size={20} color={t.sub} />
+      <LineIcon icon={svg} size={20} color={t.onSurfaceVariant} />
       {look !== 'rail' && (
         <Text
           onPress={() => onChange(!value)}
-          style={[styles.label, { color: t.text }]}
+          style={[styles.label, { color: t.onSurface }]}
         >
           {label}
         </Text>
@@ -47,7 +47,7 @@ function Row({
 }
 
 export function UiModeRows({ look }: { look: NavLook }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const { newInterface, advanced } = useUiMode(
     useShallow(s => ({ newInterface: s.newInterface, advanced: s.advanced })),
   );
@@ -75,17 +75,20 @@ export function UiModeRows({ look }: { look: NavLook }) {
 }
 
 export function UiModeStrip() {
-  const t = useTheme().web;
+  const t = usePageColors();
   const on = useUiMode(s => s.newInterface);
   if (!on) return null;
   return (
     <View
       style={[
         styles.strip,
-        { backgroundColor: t.well, borderBottomColor: t.hairline },
+        { backgroundColor: t.wellStrong, borderBottomColor: t.hairline },
       ]}
     >
-      <Text numberOfLines={1} style={[styles.stripText, { color: t.sub }]}>
+      <Text
+        numberOfLines={1}
+        style={[styles.stripText, { color: t.onSurfaceVariant }]}
+      >
         {tr('ui_mode.new_interface')}
       </Text>
       <Pressable

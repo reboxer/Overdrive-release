@@ -201,6 +201,7 @@
     "check_update_value": "Vérifier la dernière version sur GitHub et l'installer si elle est plus récente.",
     "license_title": "Licence",
     "license_value": "MIT — open source. Appuyez pour afficher le texte complet.",
+    "open_link_copied": "Aucun navigateur trouvé. Lien copié : {url}",
     "open_link_failed": "Impossible d'ouvrir le lien.",
     "package_label": "Nom du paquet",
     "row_subtitle": "Version, licence, soutenir le développement.",

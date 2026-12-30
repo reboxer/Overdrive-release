@@ -6,7 +6,7 @@ import type { StepOption, Value } from '@api/endpoints/automation';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useAutomations } from '@features/automations/automationsStore';
 import {
   missing,
@@ -33,7 +33,7 @@ import ZoneField from './ZoneField';
 
 /** What the signal reads now, and what it can be. */
 function SignalHint({ address }: { address: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { now, signals } = useAutomations(
     useShallow(s => ({
       now: liveValue(address, s.now),
@@ -63,7 +63,7 @@ function SignalHint({ address }: { address: string }) {
     : '';
   const text = { color: t.onSurfaceVariant, fontSize: sizes.fs.caption };
   return (
-    <View style={[styles.hint, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.hint, { backgroundColor: t.well }]}>
       <Text style={text}>
         {say('now')}
         {'  '}
@@ -142,7 +142,7 @@ export function ValueField({
   signals,
   self,
 }: FieldProps & { signals: StepOption[]; self?: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const from = sourceOf(value);
   /** Back from a variable or a signal: what it was before. */
   const literal = useRef<Value>(undefined);
@@ -159,7 +159,7 @@ export function ValueField({
   };
   return (
     <View style={styles.stack}>
-      <View style={[styles.sources, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.sources, { backgroundColor: t.well }]}>
         {SOURCES.filter(s => s !== 'signal' || signals.length > 0).map(s => {
           const on = s === from.kind;
           return (

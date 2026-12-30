@@ -1,17 +1,17 @@
 // Shared: what the button does: one of the car's actions, an app, or a shell command.
+import { SelectRow } from '@components/rows/controlRows';
+import FormField from '@components/forms/FormField';
 import React, { useEffect, useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { ListKind } from '@api/endpoints/keymap';
-import { compareText } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import InfoNote from '@components/feedback/InfoNote';
-import TextInputField from '@components/forms/TextInputField';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
-import { carAction, km, nameOf } from './actionText';
-import { CAR_ACTIONS, ENGINE_ONLY, GROUPS } from './keyActions';
+import { carAction, inOrder, km, nameOf } from './actionText';
+import { CAR_ACTIONS, ENGINE_ONLY } from './keyActions';
 import { CLIP_MAX, CLIPS, valuesOf, withClip } from './keyForm';
 import { editAction, editForm, loadList, useKeymap } from './keymapStore';
-import { Hint, Labelled, WideSelectRow } from './parts';
+import { Hint } from './parts';
 
 const LIST_TEXT: Record<
   ListKind,
@@ -51,7 +51,7 @@ function ClipWindow() {
   );
   return (
     <>
-      <WideSelectRow
+      <SelectRow
         name={km('clip_window')}
         last={clip !== 'custom'}
         value={clip}
@@ -89,13 +89,12 @@ function CarActionPicker() {
       CAR_ACTIONS.filter(
         a => hybrid !== false || a.id === car || !ENGINE_ONLY.includes(a.id),
       )
+        .sort(inOrder)
         .map(a => ({
           value: a.id,
           label: nameOf(a),
           group: tr(`automation.category_${a.group}`),
-          rank: GROUPS.indexOf(a.group),
-        }))
-        .sort((a, b) => a.rank - b.rank || compareText(a.label, b.label)),
+        })),
     [hybrid, car],
   );
 
@@ -124,9 +123,9 @@ function CarActionPicker() {
         ];
   return (
     <>
-      <WideSelectRow
+      <SelectRow
         name={km('curated_action')}
-        value={car}
+        value={action?.id ?? car}
         onChange={v => editAction({ car: v, value: '', valueName: '' })}
         options={actions}
       />
@@ -136,7 +135,7 @@ function CarActionPicker() {
         <Hint text={km('voice_assistant_hint')} />
       ) : (
         (list || !!action?.choices) && (
-          <WideSelectRow
+          <SelectRow
             last
             name={km('value')}
             value={items ? value || options[0].value : options[0].value}
@@ -158,7 +157,7 @@ function AppPicker() {
   }, []);
   return (
     <>
-      <WideSelectRow
+      <SelectRow
         name={km('app')}
         value={app}
         onChange={v => editAction({ app: v })}
@@ -193,7 +192,7 @@ export default function ActionPicker() {
   );
   return (
     <>
-      <WideSelectRow
+      <SelectRow
         name={km('action')}
         value={kind}
         onChange={v => editAction({ kind: v })}
@@ -209,13 +208,12 @@ export default function ActionPicker() {
       {kind === 'openApp' && <AppPicker />}
       {kind === 'shell' && (
         <>
-          <Labelled label={km('shell_cmd')}>
-            <TextInputField
-              stretch
-              value={cmd}
-              onChangeText={v => editAction({ cmd: v })}
-            />
-          </Labelled>
+          <FormField
+            inside
+            label={km('shell_cmd')}
+            value={cmd}
+            onChangeText={v => editAction({ cmd: v })}
+          />
           <InfoNote warning text={km('shell_warn')} />
         </>
       )}

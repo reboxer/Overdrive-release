@@ -1,8 +1,9 @@
 // Shared: a dialog grows in from the middle, a sheet slides in from its edge; both go back the same way, fading
 // with their scrim. Paper's own fade starts before the dialog is drawn, so a slow one would just pop in.
 import { useEffect, useState } from 'react';
-import { Animated, Easing, I18nManager, Platform } from 'react-native';
+import { Animated, Easing, Platform } from 'react-native';
 import { ms } from '@components/motion/motion';
+import { isRtl } from '@theme/sides';
 
 /** Paper's Modal goes in this time. */
 export const LEAVE = 220;
@@ -33,7 +34,7 @@ export function useDialogMotion(
         : from === 'bottom'
         ? { translateY: between(distance, 0) }
         : {
-            translateX: between(I18nManager.isRTL ? -distance : distance, 0),
+            translateX: between(isRtl() ? -distance : distance, 0),
           },
     ],
   };

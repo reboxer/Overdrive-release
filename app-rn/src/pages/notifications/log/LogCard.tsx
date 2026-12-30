@@ -9,18 +9,19 @@ import { sizes } from '@theme/sizes';
 import Checkbox from '@components/forms/Checkbox';
 import LineIcon from '@components/icons/LineIcon';
 import AuthImage from '@components/media/AuthImage';
-import { useWebTokens, type WebTokens } from '@theme/webTokens';
+import { usePageColors, type PageColors } from '@theme/colors';
 import Pill from '@components/feedback/Pill';
 import { GROUP_ICON } from '../icons';
 import { removeOne, toggleSelected } from './notifLogStore';
 import { groupLabel, notifTime } from '../notifText';
 import { BellIcon, TrashIcon, VideoIcon } from '@components/icons/lucide';
+import { useTile } from '@theme/surface';
 
 export const LogPill = (pill: { text: string; back: string; ink: string }) => (
   <Pill {...pill} style={styles.pill} />
 );
 
-export function severityLook(t: WebTokens, severity?: string) {
+export function severityLook(t: PageColors, severity?: string) {
   if (severity === 'critical') return { back: t.badSoft, ink: t.bad };
   if (severity === 'warn') return { back: t.warningSoft, ink: t.warning };
   return { back: t.tertiarySoft, ink: t.tertiary };
@@ -49,13 +50,14 @@ function LogCard({
   selecting: boolean;
   selected: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const navigation = useNavigation();
   const [noPicture, setNoPicture] = useState(false);
   const car = sizes.button.height > 48;
   const severity = (n.severity || 'info').toLowerCase();
   const look = severityLook(t, severity);
-  const quiet = { back: t.cssWell2, ink: t.onSurfaceVariant };
+  const quiet = { back: t.wellStrong, ink: t.onSurfaceVariant };
   const link = appLink(n.url);
   const event =
     !!n.data?.filename ||
@@ -68,7 +70,7 @@ function LogCard({
     link && navigation.navigate(...([link.route, link.params] as never));
   const small = { color: t.onSurfaceVariant, fontSize: sizes.fs.caption };
   return (
-    <View style={[styles.card, { backgroundColor: t.tile }]}>
+    <View style={[styles.card, tile]}>
       {severity !== 'info' && (
         <View style={[styles.bar, { backgroundColor: look.ink }]} />
       )}
@@ -100,7 +102,7 @@ function LogCard({
         </View>
         {/* The car signs its own pictures; anything else is not loaded. */}
         {!noPicture && snapshot && /^\/(?!\/)/.test(snapshot) && (
-          <View style={[styles.thumb, { backgroundColor: t.cssWell }]}>
+          <View style={[styles.thumb, { backgroundColor: t.well }]}>
             <AuthImage
               path={snapshot}
               resizeMode="cover"

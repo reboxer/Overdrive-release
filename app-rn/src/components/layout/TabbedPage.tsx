@@ -1,39 +1,34 @@
-// Shared: a settings page with tabs: its header, the tabs, then the open tab's cards (or the sign-in card).
+// Shared: a page of cards, with its tabs pinned above them. A status card goes first and scrolls away; the tabs under
+// it stay.
 import React, { useEffect, useRef } from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { sizes } from '@theme/sizes';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import type { FlashListRef } from '@shopify/flash-list';
+import { useCompact, usePagePad } from './layout';
 import LongPage, { type LongList, type LongRow } from './LongPage';
-import PageTabs from './PageTabs';
-import { useWebTokens } from '@theme/webTokens';
+import PageTabs, { type PageTabsProps } from './PageTabs';
 import TabPane from './TabPane';
 
 export default function TabbedPage<T extends string>({
-  header,
-  badge,
+  hero,
   tabs,
   active,
   onChange,
+  apply,
   scrollTo,
   long,
   children,
-}: {
-  header: React.ReactNode;
-  /** The page's status. The browser has it in the page header (the route's webBadges). */
-  badge?: React.ReactNode;
-  tabs?: { id: T; label: string }[];
-  active?: T;
-  onChange?: (id: T) => void;
+}: Partial<PageTabsProps<T>> & {
+  hero?: React.ReactNode;
   /** Scrolls there, measured from the first card, each time `key` changes. */
   scrollTo?: { y: number; key: number };
   /** For a page where a tab has a long list: the open tab's, the children go below it. */
   long?: LongList;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
   const scroll = useRef<ScrollView>(null);
   const list = useRef<FlashListRef<LongRow>>(null);
-  const pad = { paddingHorizontal: sizes.pagePadH };
+  const compact = useCompact();
+  const pad = { paddingHorizontal: usePagePad() };
   useEffect(() => {
     scroll.current?.scrollTo({ y: 0, animated: false });
     list.current?.scrollToOffset({ offset: 0, animated: false });
@@ -49,63 +44,63 @@ export default function TabbedPage<T extends string>({
       animated: false,
     });
   }, [scrollKey, scrollY]);
-  const top = (
-    <>
-      {header}
-      {tabs && active !== undefined && onChange && (
-        <PageTabs<T> tabs={tabs} active={active} onChange={onChange} />
-      )}
-    </>
+  const bar = tabs && active !== undefined && onChange && (
+    <PageTabs<T>
+      tabs={tabs}
+      active={active}
+      onChange={onChange}
+      apply={apply}
+    />
   );
-  const shownBadge = Platform.OS !== 'web' && badge;
   if (long)
     return (
-      <LongPage
-        ref={list}
-        header={top}
-        {...long}
-        before={
-          (shownBadge || long.before) && (
-            <>
-              {shownBadge}
-              {long.before && (
-                <TabPane id={active} style={styles.cards}>
-                  {long.before}
-                </TabPane>
-              )}
-            </>
-          )
-        }
-      >
-        <TabPane id={active} style={styles.cards}>
-          {children}
-        </TabPane>
-      </LongPage>
+      <View style={styles.flex}>
+        {bar}
+        <LongPage
+          ref={list}
+          {...long}
+          before={
+            long.before && (
+              <TabPane id={active} style={styles.cards}>
+                {long.before}
+              </TabPane>
+            )
+          }
+        >
+          <TabPane id={active} style={styles.cards}>
+            {children}
+          </TabPane>
+        </LongPage>
+      </View>
     );
   return (
-    <ScrollView
-      ref={scroll}
-      style={[styles.flex, { backgroundColor: t.body }]}
-      contentContainerStyle={styles.page}
-      keyboardShouldPersistTaps="handled"
-    >
-      {top}
-      <View
-        onLayout={e => (bodyAt.current = e.nativeEvent.layout.y)}
-        style={[styles.body, pad]}
+    <View style={styles.flex}>
+      {!hero && bar}
+      <ScrollView
+        ref={scroll}
+        style={styles.flex}
+        contentContainerStyle={styles.page}
+        keyboardShouldPersistTaps="handled"
+        stickyHeaderIndices={hero && bar ? [1] : undefined}
       >
-        {shownBadge}
-        <TabPane id={active} style={styles.cards}>
-          {children}
-        </TabPane>
-      </View>
-    </ScrollView>
+        {hero}
+        {hero && bar ? <View style={styles.pinned}>{bar}</View> : null}
+        <View
+          onLayout={e => (bodyAt.current = e.nativeEvent.layout.y)}
+          style={[{ paddingTop: compact ? 12 : 16 }, pad]}
+        >
+          <TabPane id={active} style={styles.cards}>
+            {children}
+          </TabPane>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   page: { paddingBottom: 32 },
-  body: { gap: 16, paddingTop: 16 },
+  pinned: { zIndex: 1 },
   cards: { gap: 16 },
 });

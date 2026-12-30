@@ -1,6 +1,5 @@
 // Browser: the Dashboard's numbers as text (core.js BYD.units).
-import i18next from '@i18n';
-import { num } from '@i18n/number';
+import { bigNumber, num } from '@i18n/number';
 import { tr } from '@i18n/useT';
 import type { ChargingStatus } from '@api/endpoints/dashboard';
 import { finite } from '@lib/values';
@@ -25,7 +24,7 @@ export const distValue = (km: number, u: Units) => Math.round(inUnits(km, u));
 export const dist = (km: number, u: Units) =>
   `${distValue(km, u)} ${distUnit(u)}`;
 export const odometer = (km: number, u: Units) =>
-  `${distValue(km, u).toLocaleString(i18next.language)} ${distUnit(u)}`;
+  `${bigNumber(distValue(km, u))} ${distUnit(u)}`;
 export const speed = (kmh: number, u: Units) =>
   String(Math.round(inUnits(kmh, u)));
 export const speedUnit = (u: Units) => (u.mi ? 'mph' : 'km/h');
@@ -47,16 +46,6 @@ export function duration(minutes: number): string {
   return `${Math.floor(m / 60)}${mark('vehicle.hour_compact', 'h')} ${
     m % 60
   }${mark('vehicle.minute_compact', 'm')}`;
-}
-
-export function ago(at: number): string {
-  const s = Math.max(0, Math.floor((Date.now() - at) / 1000));
-  if (s < 60) return tr('dashboard.time_seconds_ago', { n: s });
-  if (s < 3600)
-    return tr('dashboard.time_minutes_ago', { n: Math.floor(s / 60) });
-  if (s < 86400)
-    return tr('dashboard.time_hours_ago', { n: Math.floor(s / 3600) });
-  return tr('dashboard.time_days_ago', { n: Math.floor(s / 86400) });
 }
 
 /** "7.2 kW", with ~ for an estimate; null when the car has no real reading. */

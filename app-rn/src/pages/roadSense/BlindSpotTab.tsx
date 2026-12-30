@@ -12,7 +12,7 @@ import StatusBadge from '@components/feedback/StatusBadge';
 import TextInputField from '@components/forms/TextInputField';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ChoiceRow, SelectRow, SwitchRow } from '@components/rows/controlRows';
 import {
   BLEND_RANGE,
@@ -225,7 +225,7 @@ function CameraCard() {
       side: s.side,
     })),
   );
-  const t = useWebTokens();
+  const t = usePageColors();
   const { cameras } = c;
   const angle = c.rotation[side];
   const angles: Angle[] = [0, 90, 180, 270, 'auto'];
@@ -422,7 +422,7 @@ function WhenCard() {
     })),
   );
   const units = useCarUnits();
-  const t = useWebTokens();
+  const t = usePageColors();
   const text = edit ?? savedSpeed(c);
   const { min, max, error } = readSpeed(text);
   const a = speedText(min, units);

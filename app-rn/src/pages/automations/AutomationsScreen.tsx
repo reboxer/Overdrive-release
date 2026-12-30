@@ -29,11 +29,7 @@ const TABS: Record<AutomationsTabId, [React.ComponentType, string]> = {
   community: [CommunityTab, 'community.tab_community'],
 };
 
-export default function AutomationsScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function AutomationsScreen() {
   const tab = useAutomations(s => s.tab);
   const { language } = useTranslation().i18n;
   useLinkedTab(Object.keys(TABS) as AutomationsTabId[], openTab);
@@ -45,7 +41,6 @@ export default function AutomationsScreen({
   const [Tab] = TABS[tab];
   return (
     <TabbedPage<AutomationsTabId>
-      header={header}
       tabs={(Object.keys(TABS) as AutomationsTabId[]).map(id => ({
         id,
         label: tr(TABS[id][1]),

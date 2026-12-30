@@ -1,14 +1,9 @@
 // Browser: brings readings to the widget on the preview: the car's own, or made-up ones that move by themselves.
 import { getChannels, getChannelValues, getValues } from './customWidgets';
 import { useBuilder, type BuilderState } from './builderStore';
-import {
-  MQTT_CHANNEL,
-  mqttValue,
-  now,
-  Widget,
-  type Readings,
-  type Units,
-} from './engine';
+import type { Readings, Units } from './engine/types';
+import { MQTT_CHANNEL, mqttValue } from './engine/values';
+import { Widget, now } from './engine/widget';
 import { howShown, readings } from './signals';
 import { secondLater, setupOf, type Situation } from './simulation';
 
@@ -19,8 +14,6 @@ const HISTORY = 320;
 const LEAD_IN = 120;
 /** The most channels one request may ask for. */
 const MAX_CHANNELS = 16;
-/** The canvas has half as many pixels again, for the zoom. */
-export const SHARPNESS = 1.5;
 
 let history: { t: number; data: Readings }[] = [];
 let bound = '';
@@ -51,10 +44,7 @@ function prepare(w: Widget, s: BuilderState) {
 export function rebuild(patch: Partial<BuilderState> = {}) {
   set(patch);
   let s = get();
-  const w = new Widget(s.doc, {
-    theme: s.look,
-    px: window.devicePixelRatio * SHARPNESS,
-  });
+  const w = new Widget(s.doc, s.look);
   w.layers.forEach((l, i) => (l.editorHidden = s.hidden.includes(s.keys[i])));
   // Made-up channels start from what Home Assistant last sent.
   const heard = s.channels.filter(

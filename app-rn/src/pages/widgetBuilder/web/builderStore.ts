@@ -1,14 +1,8 @@
 // Browser: what the Widget Builder holds: the open widget, how it is being looked at, and the readings it draws.
 import { create } from 'zustand';
 import type { Signal } from './customWidgets';
-import {
-  Widget,
-  type Layer,
-  type Look,
-  type Readings,
-  type Units,
-  type WidgetDoc,
-} from './engine';
+import type { Layer, Look, Readings, Units, WidgetDoc } from './engine/types';
+import { Widget } from './engine/widget';
 import type { Situation } from './simulation';
 
 export type Section = 'design' | 'mine' | 'community';

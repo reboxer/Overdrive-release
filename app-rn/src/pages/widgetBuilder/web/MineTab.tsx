@@ -8,14 +8,14 @@ import { useRead } from '@hooks/useRead';
 import { useCompact } from '@components/layout/layout';
 import StatusBadge from '@components/feedback/StatusBadge';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { Head, Waiting } from '@features/automations/shared';
 import EmptyState from '@components/feedback/EmptyState';
 import { openCopy, openMine, openSection } from './actions';
 import { useBuilder } from './builderStore';
-import { SIZES } from './engine';
+import { SIZES } from './engine/layerTypes';
 import IconAction from './IconAction';
 import { ICON } from './icons';
 import InfoBar from './InfoBar';
@@ -28,7 +28,7 @@ import WidgetStill from './WidgetStill';
 const REFRESH_MS = 30000;
 
 function Item({ widget: w }: { widget: OwnWidget }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   const editing = useBuilder(s => s.docId === w.id);
   const name = nameOf(w);

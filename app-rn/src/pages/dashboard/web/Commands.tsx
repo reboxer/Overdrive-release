@@ -1,5 +1,6 @@
 // Browser: the quick controls: six keys, then one row of pills that unfolds.
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { getQuickControls } from '@api/endpoints/keymap';
 import { getRemotePaths } from '@api/endpoints/quickControls';
@@ -7,7 +8,11 @@ import { tr } from '@i18n/useT';
 import { useRead } from '@hooks/useRead';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import { send, useDash } from './dashStore';
-import { ICON, Ico } from './parts';
+import { hint } from '@platform/hint';
+import { useDashColors, useDashSize, type Press } from './look';
+import { CardHead, DashCard, Grip, ICON, Rows } from './parts';
+import Spinner from '@components/feedback/Spinner';
+import WButton from '@components/buttons/WButton';
 import {
   LockOpenIcon,
   PowerIcon,
@@ -18,7 +23,7 @@ import {
   VideoIcon,
   ZapIcon,
 } from '@components/icons/lucide';
-import type { LineArt } from '@components/icons/LineIcon';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 
 const TRUNK =
   '<path d="M21 16V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/>';
@@ -80,39 +85,85 @@ const PAGES = [
     icon: SquareLetterPIcon,
   },
 ];
+const LARGE = new Set(['lock', 'unlock']);
 const LISTS_MS = 60000;
+const PILL = 48;
 
 function CommandKey({
   id,
   icon,
   label,
-  look = '',
+  look = 'key',
   title,
-  onClick,
+  onPress,
 }: {
   id: string;
   icon?: LineArt;
   label: string;
-  look?: string;
+  /** Lock is the main one; Unlock is as large; a pill is one of the row below. */
+  look?: 'main' | 'big' | 'key' | 'pill';
   title?: string;
-  onClick: () => void;
+  onPress: () => void;
 }) {
+  const t = useDashColors();
+  const { pairs, tiny } = useDashSize();
   const pending = useDash(s => !!s.pending[id]);
+  const main = look === 'main';
+  const big = main || look === 'big';
+  const pill = look === 'pill';
+  const ink = main ? t.onPrimaryContainer : t.onSurface;
+  const icons = big ? (!pairs ? 52 : tiny ? 36 : 44) : 36;
   return (
-    <button
-      type="button"
-      className={`db-key ${look} ${pending ? 'pending' : ''}`}
+    <Pressable
+      ref={hint(title)}
+      accessibilityRole="button"
       aria-busy={pending}
-      title={title}
-      onClick={pending ? undefined : onClick}
+      onPress={() => !pending && onPress()}
+      style={({ pressed, hovered }: Press) => [
+        styles.key,
+        { backgroundColor: main ? t.primaryContainer : t.well },
+        big && styles.big,
+        big && pairs && styles.bigBeside,
+        pill && styles.pill,
+        hovered && { boxShadow: `inset 0 0 0 99px ${t.hover}` },
+        pressed && styles.down,
+        pending && styles.pending,
+      ]}
     >
       {icon && (
-        <i>
-          <Ico d={icon} size={look.includes('big') ? 26 : 20} />
-        </i>
+        <View
+          style={[
+            styles.icon,
+            {
+              width: icons,
+              height: icons,
+              borderRadius: pill ? 18 : icons > 36 ? 16 : 12,
+              backgroundColor: main ? t.onMain : t.wellStrong,
+            },
+            pill && styles.pillIcon,
+          ]}
+        >
+          <LineIcon icon={icon} size={big ? 26 : 20} color={ink} />
+        </View>
       )}
-      <span>{label}</span>
-    </button>
+      <Text
+        style={[
+          styles.label,
+          { color: ink },
+          big && {
+            fontSize: !pairs ? 22 : tiny ? 15 : 17,
+            lineHeight: !pairs ? 26.4 : 20.4,
+            fontWeight: '700',
+          },
+          pill && styles.pillLabel,
+        ]}
+      >
+        {label}
+      </Text>
+      {pending && (
+        <Spinner instant size={18} color={ink} style={styles.spinner} />
+      )}
+    </Pressable>
   );
 }
 
@@ -162,42 +213,43 @@ async function reboot() {
 
 /** The pills fold to one row while they don't fit in it. */
 function Pills({ children }: { children: React.ReactNode }) {
-  const box = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [overflows, setOverflows] = useState(false);
-  useLayoutEffect(() => {
-    const el = box.current!;
-    const measure = () => {
-      const pills = [...el.querySelectorAll<HTMLElement>('.pill')];
-      setOverflows(
-        pills.some(p => p.offsetTop > (pills[0]?.offsetTop ?? 0) + 4),
-      );
-    };
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    return () => watch.disconnect();
-  }, [children]);
-  const more = overflows || open;
+  const folded = overflows && !open;
   return (
-    <div ref={box} className={`db-pills ${overflows && !open ? 'folded' : ''}`}>
-      {children}
-      {more && (
-        <button
-          type="button"
-          className="db-more"
-          aria-expanded={open}
-          onClick={() => setOpen(!open)}
-        >
-          {tr(open ? 'common.less' : 'common.more')}
-        </button>
+    <View style={[styles.pills, folded && styles.folded]}>
+      <View
+        onLayout={e =>
+          // Unfolded, More itself may take the last row.
+          !open && setOverflows(e.nativeEvent.layout.height > PILL + 4)
+        }
+        style={styles.wrap}
+      >
+        {children}
+        {open && (
+          <WButton
+            secondary
+            label={tr('common.less')}
+            onPress={() => setOpen(false)}
+          />
+        )}
+      </View>
+      {folded && (
+        <View style={styles.more}>
+          <WButton
+            secondary
+            label={tr('common.more')}
+            onPress={() => setOpen(true)}
+          />
+        </View>
       )}
-    </div>
+    </View>
   );
 }
 
 export default function Commands() {
   const navigation = useNavigation();
+  const { pairs } = useDashSize();
   const { data: own } = useRead(['quickControls'], getQuickControls, {
     every: LISTS_MS,
   });
@@ -207,20 +259,31 @@ export default function Commands() {
   const canReboot = useDash(
     s => s.car.iviRebootAvailable === true || s.car.dilink5 === true,
   );
+  // Two by two, Lock and Unlock lead together.
+  const keys = pairs
+    ? [...KEYS].sort(
+        (a, b) => Number(LARGE.has(b.id)) - Number(LARGE.has(a.id)),
+      )
+    : KEYS;
   return (
-    <>
-      <div className="db-keys">
-        {KEYS.map(k => (
+    <DashCard>
+      <CardHead
+        kicker={tr('dashboard.kicker_commands')}
+        title={tr('dashboard.card_commands')}
+        end={<Grip />}
+      />
+      <Rows of={pairs ? [2, 2, 2] : [3, 3]} gap={10} first={pairs ? 1 : 1.25}>
+        {keys.map(k => (
           <CommandKey
             key={k.id}
             id={k.id}
             icon={k.icon}
             label={tr(`dashboard.cmd_${k.id}`)}
-            look={k.id === 'lock' ? 'big main' : k.id === 'unlock' ? 'big' : ''}
-            onClick={() => send(k.id, k.path, k.body)}
+            look={k.id === 'lock' ? 'main' : LARGE.has(k.id) ? 'big' : 'key'}
+            onPress={() => send(k.id, k.path, k.body)}
           />
         ))}
-      </div>
+      </Rows>
       <Pills>
         {paths?.localKey && (
           <>
@@ -229,14 +292,14 @@ export default function Commands() {
               look="pill"
               icon={POWER.on}
               label={tr('vehicle.power_on')}
-              onClick={() => switchPower(true)}
+              onPress={() => switchPower(true)}
             />
             <CommandKey
               id="power_off"
               look="pill"
               icon={POWER.off}
               label={tr('vehicle.power_off')}
-              onClick={() => switchPower(false)}
+              onPress={() => switchPower(false)}
             />
           </>
         )}
@@ -247,7 +310,7 @@ export default function Commands() {
             icon={RotateCwIcon}
             label={tr('vehicle.ivi_reboot')}
             title={tr('vehicle.ivi_reboot_title')}
-            onClick={reboot}
+            onPress={reboot}
           />
         )}
         {own?.map(b => (
@@ -256,7 +319,7 @@ export default function Commands() {
             id={`own:${b.id}`}
             look="pill"
             label={b.label || b.id}
-            onClick={() =>
+            onPress={() =>
               send(
                 `own:${b.id}`,
                 `/api/quick-controls/fire/${encodeURIComponent(b.id)}`,
@@ -271,10 +334,51 @@ export default function Commands() {
             look="pill"
             icon={p.icon}
             label={tr(`dashboard.cmd_${p.route}`)}
-            onClick={() => navigation.navigate(p.route as never)}
+            onPress={() => navigation.navigate(p.route as never)}
           />
         ))}
       </Pills>
-    </>
+    </DashCard>
   );
 }
+
+const styles = StyleSheet.create({
+  key: {
+    flexGrow: 1,
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    gap: 10,
+    minHeight: 92,
+    padding: 14,
+    borderRadius: 16,
+  },
+  big: { padding: 16 },
+  bigBeside: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    gap: 8,
+    minHeight: 80,
+    padding: 12,
+  },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+    minHeight: PILL,
+    paddingVertical: 6,
+    paddingHorizontal: 16,
+    borderRadius: 24,
+  },
+  down: { transform: [{ scale: 0.98 }] },
+  pending: { opacity: 0.8 },
+  icon: { alignItems: 'center', justifyContent: 'center' },
+  pillIcon: { marginStart: -10 },
+  label: { flexShrink: 1, fontSize: 15, fontWeight: '600', lineHeight: 18 },
+  pillLabel: { fontSize: 13, lineHeight: 15.6 },
+  spinner: { position: 'absolute', top: 14, end: 14 },
+  pills: { marginTop: 10 },
+  folded: { maxHeight: PILL, overflow: 'hidden', paddingEnd: 104 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  more: { position: 'absolute', top: 0, end: 0 },
+});

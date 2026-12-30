@@ -149,6 +149,11 @@
     "car_unreachable": "無法連線到車輛。指令可能未送達。",
     "back_online": "已重新連線。輕觸即可重新整理。",
     "connecting": "正在連線到車輛 · 顯示的是 {time} 的資料",
-    "not_sent": "車輛離線，因此未送出。請在車輛恢復連線後再試一次。"
+    "not_sent": "車輛離線，因此未送出。請在車輛恢復連線後再試一次。",
+    "retry_in": "自動重試中 · {n} 秒後再次嘗試",
+    "retry_now": "立即重試",
+    "retrying": "自動重試中 · 正在嘗試…",
+    "service_down": "攝影機的 Daemon 沒有運行",
+    "service_start": "啟動攝影機戴蒙,"
   }
 }

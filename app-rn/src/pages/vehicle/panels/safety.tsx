@@ -6,7 +6,7 @@ import { GUARDS } from '@api/endpoints/automation';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import Input from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   switchGuard,
   useAutomations,
@@ -54,7 +54,7 @@ export function Safety() {
 }
 
 export function Diagnostics() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { diag, failed, busy } = useDiag(
     useShallow(s => ({ diag: s.diag, failed: s.failed, busy: s.busy })),
   );
@@ -109,7 +109,7 @@ export function Diagnostics() {
       />
       <View style={styles.stats}>
         {stats.map(([key, value]) => (
-          <View key={key} style={[styles.stat, { backgroundColor: t.cssWell }]}>
+          <View key={key} style={[styles.stat, { backgroundColor: t.well }]}>
             <Note text={say(key)} />
             <Text style={[styles.strong, { color: t.onSurface }]}>{value}</Text>
           </View>

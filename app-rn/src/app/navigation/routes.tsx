@@ -10,14 +10,11 @@ import AssistantBadge from '@pages/assistant/AssistantBadge';
 import ParkingBadge from '@pages/parking/ParkingBadge';
 import DashboardBuilderLink from '@pages/widgets/DashboardBuilderLink';
 import MonitorBadge from '@pages/performance/live/MonitorBadge';
-import PageSubtitle from '@components/layout/PageSubtitle';
+import { classicPage } from '../classicPage';
 import { lazyPage } from '../lazyPage';
 import type { RouteDef } from './types';
-import { tr } from '@i18n/useT';
 
 // Labels here are i18n keys, translated when the screen draws.
-const subtitle = (key: string) => () => <PageSubtitle text={tr(key)} />;
-
 export const ROUTES: RouteDef[] = [
   // Pages on both platforms' menus.
   {
@@ -54,6 +51,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'factory-dvr',
     webTitle: 'factory_dvr.title',
     navLabel: 'factory_dvr.title',
+    carTitle: 'recordings.factory_dvr_title',
     body: lazyPage(() => import('@pages/recordings/FactoryDvrScreen')),
   },
   {
@@ -93,6 +91,7 @@ export const ROUTES: RouteDef[] = [
     id: 'charging',
     webPath: 'charging',
     webTitle: 'nav.charging',
+    webSubtitle: 'charge.subtitle',
     navLabel: 'nav.charging',
     carWeb: true,
     body: lazyPage(() => import('@pages/charging/ChargingScreen')),
@@ -120,7 +119,8 @@ export const ROUTES: RouteDef[] = [
     navLabel: 'nav.widgets',
     carWeb: true,
     body: lazyPage(() => import('@pages/widgets/WidgetsScreen')),
-    webBadges: () => <DashboardBuilderLink />,
+    webBadges: () =>
+      routeForHref('dashboard-builder')?.body && <DashboardBuilderLink />,
   },
   {
     id: 'automations',
@@ -151,7 +151,6 @@ export const ROUTES: RouteDef[] = [
     webPath: 'network',
     webTitle: 'network.page_title',
     navLabel: 'nav.network',
-    top: subtitle('network.page_subtitle'),
     body: lazyPage(() => import('@pages/network/NetworkScreen')),
   },
   {
@@ -167,6 +166,7 @@ export const ROUTES: RouteDef[] = [
     id: 'projection',
     webPath: 'projection',
     navLabel: 'nav.projection',
+    carOnly: true,
     body: lazyPage(() => import('@pages/projection/ProjectionScreen')),
   },
   {
@@ -208,6 +208,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'telegram',
     webTitle: 'telegram.page_title',
     navLabel: 'nav.telegram',
+    carTitle: 'integrations.nav_page_telegram',
     carWeb: true,
     body: lazyPage(() => import('@pages/telegram/TelegramScreen')),
     webBadges: () => <TelegramBadge />,
@@ -217,6 +218,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'abrp',
     webTitle: 'abrp.page_title',
     navLabel: 'nav.abrp',
+    carTitle: 'integrations.nav_page_abrp',
     carWeb: true,
     body: lazyPage(() => import('@pages/abrp/AbrpScreen')),
   },
@@ -225,6 +227,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'mqtt',
     webTitle: 'mqtt.page_title',
     navLabel: 'nav.mqtt',
+    carTitle: 'integrations.nav_page_mqtt',
     carWeb: true,
     body: lazyPage(() => import('@pages/mqtt/MqttScreen')),
   },
@@ -240,6 +243,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'byd-cloud',
     webTitle: 'byd_cloud.page_title',
     navLabel: 'nav.byd_cloud',
+    carTitle: 'integrations.nav_page_byd_cloud',
     carWeb: true,
     body: lazyPage(() => import('@pages/bydCloud/BydCloudScreen')),
     webBadges: () => <BydCloudBadge />,
@@ -249,6 +253,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'safekeep',
     webTitle: 'safekeep.page_title',
     navLabel: 'nav.safekeep',
+    carTitle: 'integrations.nav_page_safekeep',
     carWeb: true,
     body: lazyPage(() => import('@pages/safeKeep/SafeKeepScreen')),
     webBadges: () => <SafeKeepBadge />,
@@ -267,6 +272,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'module-faults',
     webTitle: 'moduleFaults.page_title',
     navLabel: 'nav.module_faults',
+    carTitle: 'diagnostics.section_module_faults',
     carWeb: true,
     body: lazyPage(() => import('@pages/moduleFaults/ModuleFaultsScreen')),
   },
@@ -274,6 +280,7 @@ export const ROUTES: RouteDef[] = [
     id: 'adbConsole',
     webPath: 'adb-console',
     navLabel: 'nav.diagnostics_group',
+    carTitle: 'diagnostics.section_adb_console',
     body: lazyPage(() => import('@pages/diagnostics/AdbConsoleScreen')),
   },
   {
@@ -287,6 +294,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'surveillance',
     webTitle: 'nav.surveillance',
     navLabel: 'nav.surveillance',
+    carTitle: 'settings.section_surveillance',
     carWeb: true,
     body: lazyPage(() => import('@pages/surveillance/SurveillanceScreen')),
   },
@@ -295,6 +303,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'recording',
     webTitle: 'surveillance.tab_recording',
     navLabel: 'surveillance.tab_recording',
+    carTitle: 'settings.section_recording',
     carWeb: true,
     body: lazyPage(() => import('@pages/recording/RecordingScreen')),
   },
@@ -303,6 +312,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'storage',
     webTitle: 'recording.tab_storage',
     navLabel: 'recording.tab_storage',
+    carTitle: 'recordings.filter_section_storage',
     body: lazyPage(() => import('@pages/storage/StorageScreen')),
   },
   {
@@ -316,12 +326,14 @@ export const ROUTES: RouteDef[] = [
     id: 'dashboardBuilder',
     webPath: 'dashboard-builder',
     navLabel: 'dashboardBuilder.nav',
+    body: classicPage('dashboard-builder'),
   },
   {
     id: 'serviceMode',
     webPath: 'service-mode',
     webTitle: 'service_mode.page_title',
     navLabel: 'nav.service_mode',
+    carTitle: 'settings.section_service_mode',
     body: lazyPage(() => import('@pages/serviceMode/ServiceModeScreen')),
   },
   {
@@ -329,6 +341,7 @@ export const ROUTES: RouteDef[] = [
     webPath: 'daemons',
     webTitle: 'daemons.page_title',
     navLabel: 'nav.daemons',
+    carTitle: 'daemons.hero_title',
     body: lazyPage(() => import('@pages/daemons/DaemonsScreen')),
   },
   {

@@ -10,17 +10,10 @@ import {
   type Panel,
   type Section,
 } from './builderStore';
-import {
-  cleanDoc,
-  MAX_LAYERS,
-  MAX_NAME,
-  MAX_OBJECTS,
-  SIZES,
-  TYPES,
-  type Layer,
-  type Look,
-  type WidgetDoc,
-} from './engine';
+import type { Layer, Look, WidgetDoc } from './engine/types';
+import { SIZES, TYPES } from './engine/layerTypes';
+import { MAX_LAYERS } from './engine/widget';
+import { MAX_NAME, MAX_OBJECTS, cleanDoc } from './engine/checks';
 import { FIRST, newLayer, templates, type LibraryItem } from './library';
 import { carWords, loadMine, setShown, useMine } from './mine';
 import { blockers } from './problems';
@@ -145,8 +138,25 @@ export function select(selected: number) {
 }
 
 /** The two properties a layer is placed by. */
-export const placeKeys = (layer: Layer) =>
+const placeKeys = (layer: Layer) =>
   TYPES[layer.type]?.props.cx ? (['cx', 'cy'] as const) : (['x', 'y'] as const);
+
+/** A place worked out by a formula counts from 0. */
+const placeOf = (layer: Layer | undefined, key: string) => {
+  const v = layer?.[key];
+  return typeof v === 'number' ? v : 0;
+};
+
+/** Puts the selected layer this far from where `from` has it; `snap` to half a step. */
+export function shiftLayer(from: Layer, dx: number, dy: number, snap = false) {
+  const [kx, ky] = placeKeys(from);
+  const round = (v: number) => (snap ? Math.round(v * 2) / 2 : v);
+  const x = round(placeOf(from, kx) + dx);
+  const y = round(placeOf(from, ky) + dy);
+  const now = get().doc.layers[get().selected];
+  if (now && (placeOf(now, kx) !== x || placeOf(now, ky) !== y))
+    changeLayer({ [kx]: x, [ky]: y });
+}
 
 function setLayers(rows: { layer: Layer; key: number }[], selected: number) {
   rebuild({

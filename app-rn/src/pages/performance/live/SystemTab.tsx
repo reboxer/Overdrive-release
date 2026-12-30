@@ -2,12 +2,12 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import { sizeText } from '@i18n/bytes';
+import { megabytes } from '@i18n/bytes';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import AutoGrid from '@components/cards/AutoGrid';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { gpuHealth } from './gpuHealth';
 import { ICON } from '../icons';
 import { useMonitor } from './liveStore';
@@ -72,7 +72,7 @@ function CpuCard() {
 }
 
 function RamCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   const m = useMonitor(s => s.now?.memory) ?? {};
   const level = levelOf(m.usagePercent ?? 0);
@@ -104,7 +104,7 @@ function RamCard() {
             style={[
               styles.part,
               !compact && styles.grow,
-              { backgroundColor: t.cssWell },
+              { backgroundColor: t.well },
             ]}
           >
             <Text
@@ -113,7 +113,7 @@ function RamCard() {
                 { color: t.onSurface, fontSize: sizes.fs.body },
               ]}
             >
-              {mb === undefined ? '--' : sizeText(mb * 1048576)}
+              {mb === undefined ? '--' : megabytes(mb)}
             </Text>
             <Text style={[styles.partLabel, { color: t.outline }]}>
               {say(key)}
@@ -127,7 +127,7 @@ function RamCard() {
 }
 
 function GpuCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { g, recent } = useMonitor(
     useShallow(s => ({
       g: s.now?.gpu,

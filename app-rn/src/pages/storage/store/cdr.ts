@@ -6,7 +6,6 @@ import {
 import { showToast } from '@platform/toast';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import { tr } from '@i18n/useT';
-import { trOr } from '@lib/storageFormat';
 import { get, cdrWanted, rt, patchCdr, type CdrState, enqueue } from './state';
 
 /** The dashcam card just appeared: read it (after hydration; it can scan a slow card). */
@@ -200,11 +199,7 @@ export const cdrActions = {
     if (cdrCleanupBlocked()) return;
     const ok = await confirmDialog({
       title: tr('recording.cdr_title'),
-      body: trOr(
-        'trip.cdr.delete_confirm',
-        null,
-        'Delete old BYD dashcam files to free space?',
-      ),
+      body: tr('trip.cdr.delete_confirm'),
       confirmLabel: tr('recording.cdr_cleanup_now_v2'),
       cancelLabel: tr('common.cancel'),
       danger: true,

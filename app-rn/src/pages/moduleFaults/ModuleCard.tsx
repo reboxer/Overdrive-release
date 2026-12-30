@@ -8,8 +8,9 @@ import type {
 } from '@api/endpoints/moduleFaults';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens, type WebTokens } from '@theme/webTokens';
+import { usePageColors, type PageColors } from '@theme/colors';
 import Pill from '@components/feedback/Pill';
+import { useTile } from '@theme/surface';
 
 const KNOWN: string[] = [
   'warning',
@@ -22,7 +23,7 @@ const KNOWN: string[] = [
 const statusOf = (s?: string) =>
   (s && KNOWN.includes(s) ? s : 'unavailable') as FaultStatus;
 
-const colorOf = (s: FaultStatus, t: WebTokens) =>
+const colorOf = (s: FaultStatus, t: PageColors) =>
   s === 'clear'
     ? t.online
     : s === 'warning' || s === 'partial'
@@ -30,7 +31,7 @@ const colorOf = (s: FaultStatus, t: WebTokens) =>
     : t.onSurfaceVariant;
 
 function StatusPill({ status }: { status: FaultStatus }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pill
       text={tr(`moduleFaults.status_${status}`)}
@@ -50,7 +51,8 @@ function metric(r: FaultReading): string {
 }
 
 export default function ModuleCard({ module: m }: { module: FaultModule }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const fs = sizes.fs;
   const status = statusOf(m.status);
   const sub = { color: t.onSurfaceVariant };
@@ -59,7 +61,7 @@ export default function ModuleCard({ module: m }: { module: FaultModule }) {
       style={[
         styles.card,
         {
-          backgroundColor: t.tile,
+          ...tile,
           borderColor:
             status === 'unavailable' || status === 'not_scanned'
               ? t.hairline
@@ -134,7 +136,12 @@ export default function ModuleCard({ module: m }: { module: FaultModule }) {
 }
 
 const styles = StyleSheet.create({
-  card: { padding: 16, borderWidth: 1, borderRadius: 20 },
+  card: {
+    flex: 1,
+    padding: 16,
+    borderWidth: 1,
+    borderRadius: 20,
+  },
   quiet: { opacity: 0.88 },
   top: {
     flexDirection: 'row',

@@ -1,4 +1,5 @@
 // Shared: the uploads one by one, what would upload now, and getting trips and settings back.
+import ActionRow from '@components/buttons/ActionRow';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -11,20 +12,20 @@ import {
 import { sizeText } from '@i18n/bytes';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
-import { sizes } from '@theme/sizes';
+import LineIcon from '@components/icons/LineIcon';
 import { confirm } from '@components/dialog/dialog';
 import type { LongList } from '@components/layout/LongPage';
 import BtnGroup from '@components/buttons/BtnGroup';
 import FormField from '@components/forms/FormField';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SelectRow } from '@components/rows/controlRows';
 import Note from '@components/feedback/Note';
 import { laneName } from './lanes';
 import { RoundButton, Sub, Waiting } from './parts';
-import { clock, networkText, queueError, reasonText, sk } from './safeKeepText';
+import { networkText, queueError, reasonText, sk } from './safeKeepText';
 import {
   needsOn,
   refusal,
@@ -35,11 +36,13 @@ import {
   useSafeKeep,
 } from './safeKeepStore';
 import {
-  CircleQuestionMarkIcon,
+  CircleCheckBigIcon,
   ListIcon,
+  LockIcon,
   RotateCcwIcon,
   SkipForwardIcon,
 } from '@components/icons/lucide';
+import { timeOfDay } from '@i18n/dateText';
 const STATES: Record<string, string> = {
   PENDING: 'q_pending',
   ACTIVE: 'q_active',
@@ -48,13 +51,12 @@ const STATES: Record<string, string> = {
 };
 
 function Item({ item: q }: { item: QueueItem }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const error =
     q.state === 'FAILED' || q.errorClass
       ? queueError(q.errorClass, q.error)
       : '';
   const facts = [
-    q.encrypted && sk('encrypted'),
     laneName(q.lane),
     storages().find(d => d.id === q.dest)?.name ?? q.dest,
     sizeText(q.size),
@@ -62,16 +64,25 @@ function Item({ item: q }: { item: QueueItem }) {
     q.state === 'ACTIVE' &&
       q.size > 0 &&
       `${Math.round((q.sent * 100) / q.size)}%`,
-    q.nextAttemptAt && sk('next_try', { time: clock(q.nextAttemptAt) }),
+    q.nextAttemptAt && sk('next_try', { time: timeOfDay(q.nextAttemptAt) }),
   ].filter(Boolean);
   return (
     <View style={[styles.item, { borderTopColor: t.hairline }]}>
       <View style={styles.flex}>
-        <Text style={{ color: t.onSurface, fontSize: sizes.fs.body }}>
-          {q.name}
-        </Text>
-        <Note text={facts.join(' · ')} />
-        {!!error && <Note tone="bad" text={error} />}
+        <Text style={[styles.name, { color: t.onSurface }]}>{q.name}</Text>
+        <View style={styles.facts}>
+          {q.encrypted && (
+            <View accessible accessibilityLabel={sk('encrypted')}>
+              <LineIcon icon={LockIcon} size={12} color={t.outline} />
+            </View>
+          )}
+          <Text style={[styles.flex, styles.small, { color: t.outline }]}>
+            {facts.join(' · ')}
+          </Text>
+        </View>
+        {!!error && (
+          <Text style={[styles.small, { color: t.bad }]}>{error}</Text>
+        )}
       </View>
       {(q.state === 'FAILED' || q.state === 'PENDING') && (
         <>
@@ -93,8 +104,8 @@ export function useQueue(): LongList {
     useShallow(s => ({ filter: s.filter, queue: s.queue, status: s.status })),
   );
   const before = (
-    <WCard part="top" icon={ListIcon} title={sk('queue_title')}>
-      <View style={styles.row}>
+    <WCard part="top" fold="never" icon={ListIcon} title={sk('queue_title')}>
+      <View style={[styles.row, styles.apart]}>
         <BtnGroup
           options={[
             { value: '', label: sk('filter_open') },
@@ -175,16 +186,17 @@ function CheckCard() {
     );
   };
   return (
-    <WCard icon={CircleQuestionMarkIcon} title={sk('check_title')}>
+    <WCard icon={CircleCheckBigIcon} title={sk('check_title')}>
       <Note text={sk('check_desc')} />
-      <View style={styles.row}>
+      <ActionRow style={styles.actions}>
         <WButton
+          full
           secondary
           label={sk('check_now')}
           disabled={result === 'running'}
           onPress={check}
         />
-      </View>
+      </ActionRow>
       {show()}
     </WCard>
   );
@@ -278,7 +290,7 @@ function RestoreCard() {
     );
   };
   return (
-    <WCard icon={RotateCcwIcon} title={sk('restore_title')}>
+    <WCard icon={RotateCcwIcon} fold="closed" title={sk('restore_title')}>
       {from.length > 0 ? (
         <SelectRow
           last
@@ -291,6 +303,7 @@ function RestoreCard() {
         <Note text={sk('no_storage')} />
       )}
       <FormField
+        inside
         secret
         label={sk('identity_label')}
         hint={sk('identity_hint')}
@@ -299,20 +312,22 @@ function RestoreCard() {
         disabled={busy}
         onChangeText={setIdentity}
       />
-      <View style={styles.row}>
+      <ActionRow style={styles.actions}>
         <WButton
+          full
           secondary
           label={sk('restore_trips')}
           disabled={busy}
           onPress={trips}
         />
         <WButton
+          full
           secondary
           label={sk('restore_settings')}
           disabled={busy}
           onPress={settings}
         />
-      </View>
+      </ActionRow>
       {result &&
         (result.waiting ? (
           <Waiting text={result.text} />
@@ -349,6 +364,7 @@ export default function ActivityTab() {
 }
 
 const styles = StyleSheet.create({
+  actions: { marginTop: 12 },
   flex: { flex: 1, minWidth: 0 },
   row: {
     flexDirection: 'row',
@@ -357,11 +373,15 @@ const styles = StyleSheet.create({
     gap: 8,
     marginVertical: 12,
   },
+  apart: { justifyContent: 'space-between' },
+  name: { fontSize: 13 },
+  facts: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  small: { fontSize: 12, lineHeight: 17 },
   item: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    paddingVertical: 12,
+    gap: 12,
+    paddingVertical: 10,
     borderTopWidth: 1,
   },
   result: { gap: 8 },

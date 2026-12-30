@@ -17,7 +17,8 @@ import { say } from './words';
 
 const TONES = [
   [0, 'dingDong', 'avas_ding_dong'],
-  [2, 'chime', 'avas_chime'],
+  [2, 'beeps', 'avas_triple_beep'],
+  [4, 'chime', 'avas_chime'],
   [6, 'alarm', 'avas_alarm'],
 ] as const;
 

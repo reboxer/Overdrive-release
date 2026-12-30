@@ -1,13 +1,13 @@
 // Shared: the switch between periods and the Custom button, pinned while the list scrolls.
+import { usePagePad } from '@components/layout/layout';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@theme/colors';
-import { sizes } from '@theme/sizes';
 import PillTabs from '@components/buttons/PillTabs';
 import LineIcon from '@components/icons/LineIcon';
 import { type FilterLayout } from './period';
 import { tr } from '@i18n/useT';
 import { CalendarDaysIcon } from '@components/icons/lucide';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   periods: { value: number; label: string }[];
@@ -28,14 +28,12 @@ export default function PeriodFilters({
   layout: L,
   children,
 }: Props) {
-  const t = useTheme().web;
+  const padH = usePagePad();
+  const t = usePageColors();
   const custom = days === null;
   return (
     <View
-      style={[
-        styles.bar,
-        { backgroundColor: t.body, paddingHorizontal: sizes.pagePadH },
-      ]}
+      style={[styles.bar, { backgroundColor: t.body, paddingHorizontal: padH }]}
     >
       <PillTabs
         options={periods}
@@ -53,7 +51,7 @@ export default function PeriodFilters({
             minHeight: L.custom.height,
             paddingStart: L.custom.padStart,
             paddingEnd: L.custom.padEnd,
-            backgroundColor: custom ? t.tabActiveBg : t.well2,
+            backgroundColor: custom ? t.secondaryContainer : t.well,
           },
         ]}
       >
@@ -61,7 +59,7 @@ export default function PeriodFilters({
           <LineIcon
             icon={CalendarDaysIcon}
             size={18}
-            color={custom ? t.tabActiveText : t.primary}
+            color={custom ? t.onSecondaryContainer : t.primary}
           />
         </View>
         <Text
@@ -70,7 +68,7 @@ export default function PeriodFilters({
             {
               fontSize: L.filter.font,
               lineHeight: Math.ceil(L.filter.font * 1.3),
-              color: custom ? t.tabActiveText : t.text,
+              color: custom ? t.onSecondaryContainer : t.onSurface,
             },
           ]}
         >

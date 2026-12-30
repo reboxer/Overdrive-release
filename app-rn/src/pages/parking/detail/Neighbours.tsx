@@ -12,7 +12,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import AuthImage from '@components/media/AuthImage';
 import AutoGrid from '@components/cards/AutoGrid';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { ICON } from '@features/parking/icons';
 import { useParkingLayout } from '../parkingLayout';
@@ -64,7 +64,7 @@ function NeighbourRow({
   onView,
   onClip,
 }: { sessionId: string; neighbour: Neighbour; first: boolean } & Actions) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const L = useParkingLayout();
   const status = (n.status || '').toLowerCase();
   const small = {
@@ -148,7 +148,7 @@ export default function Neighbours({
   neighbours,
   ...actions
 }: { sessionId: string; neighbours: Neighbour[] } & Actions) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const L = useParkingLayout();
   const lanes = SIDES.map((side, i) => ({
     side,
@@ -159,6 +159,7 @@ export default function Neighbours({
   return (
     <WCard
       icon={ICON.car}
+      fold="never"
       title={tr('parking.neighbours')}
       headerEnd={
         neighbours.length > 0 ? (
@@ -173,10 +174,7 @@ export default function Neighbours({
       ) : (
         <AutoGrid min={220} gap={12}>
           {lanes.map(({ side, rows }) => (
-            <View
-              key={side}
-              style={[styles.lane, { backgroundColor: t.cssWell }]}
-            >
+            <View key={side} style={[styles.lane, { backgroundColor: t.well }]}>
               <View style={styles.head}>
                 <Text
                   style={[

@@ -218,7 +218,7 @@ export default function VehicleDialog({
             onPress={reset}
             disabled={!manual || saving}
             accessibilityRole="button"
-            android_ripple={{ color: t.outlineVariant }}
+            android_ripple={t.ripple}
             style={styles.textButton}
           >
             <Text

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { gt } from '../assistantText';
 import { pickQuickAction } from './chatStore';
@@ -37,7 +37,7 @@ const QUICK: [mode: string, chip: string][] = [
 ];
 
 function QuickActions() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const can = useCanAsk();
   const compact = useCompact();
   const car = sizes.button.height > 48;
@@ -51,7 +51,7 @@ function QuickActions() {
       style={[
         styles.chip,
         car ? styles.chipCar : styles.chipWeb,
-        { backgroundColor: t.cssWell },
+        { backgroundColor: t.well },
         !can && styles.off,
       ]}
     >

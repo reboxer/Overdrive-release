@@ -2,7 +2,7 @@
 import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import SwitchFace, { SWITCH_SIZES, type SwitchSize } from './SwitchFace';
 
 export interface ToggleProps {
@@ -20,7 +20,7 @@ export default function Toggle({
   label,
   size,
 }: ToggleProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole="switch"
@@ -41,7 +41,7 @@ export default function Toggle({
         value={value}
         on={t.primary}
         onThumb={t.onPrimary}
-        well={t.cssWell2}
+        well={t.wellStrong}
         outline={t.outline}
         size={size}
         check={!size}

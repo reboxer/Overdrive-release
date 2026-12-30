@@ -1,13 +1,13 @@
 // Phone layout: the whole menu as a bottom sheet (the sidebar restyled at 768px and under).
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useTheme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
 import NavList from './NavList';
 import { Brand } from './Sidebar';
 import SidebarStatus from './SidebarStatus';
 import { tr } from '@i18n/useT';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   current: string;
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export default function MenuSheet({ current, onOpen, onClose }: Props) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <View style={[StyleSheet.absoluteFill, styles.overlay]}>
       <Pressable
@@ -25,7 +25,7 @@ export default function MenuSheet({ current, onOpen, onClose }: Props) {
         accessibilityLabel={tr('nav.close_menu')}
       />
       <View style={[styles.sheet, { backgroundColor: t.sidebar }]}>
-        <View style={[styles.handle, { backgroundColor: t.muted }]} />
+        <View style={[styles.handle, { backgroundColor: t.outline }]} />
         <View style={styles.head}>
           <View style={styles.grow}>
             <Brand compact={false} onOpen={onOpen} />
@@ -36,7 +36,7 @@ export default function MenuSheet({ current, onOpen, onClose }: Props) {
             onPress={onClose}
             style={styles.close}
           >
-            <LineIcon icon={WEB_ICONS.close} size={22} color={t.text} />
+            <LineIcon icon={WEB_ICONS.close} size={22} color={t.onSurface} />
           </Pressable>
         </View>
         <ScrollView>

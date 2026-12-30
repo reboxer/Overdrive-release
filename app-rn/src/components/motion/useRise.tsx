@@ -25,8 +25,8 @@ export function useRise<T extends { kind: string }>(
     () => ({
       renderItem: info => {
         const row = render(info);
-        // The page's own top stays; the filters stick there.
-        if (['header', 'filters'].includes(info.item.kind)) return row;
+        // The filters stick to the top.
+        if (info.item.kind === 'filters') return row;
         return <Rise opening={!drawn.current}>{row}</Rise>;
       },
       onLoad: () => {

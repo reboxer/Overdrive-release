@@ -7,12 +7,11 @@ import StatusBadge from '@components/feedback/StatusBadge';
 import TimePicker from '@components/forms/TimePicker';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import SettingHint from '@components/rows/SettingHint';
 import { tr } from '@i18n/useT';
 import { SwitchRow } from '@components/rows/controlRows';
 import {
-  dayNames,
   hhmm,
   overnight,
   ruleError,
@@ -25,9 +24,10 @@ import {
   TriangleExclamationPointIcon,
 } from '@components/icons/lucide';
 import { ICON, Caption } from './parts';
+import { weekdays } from '@i18n/dateText';
 
 export function ScheduleCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const s = useSurv(s => s.schedule);
   const editing =
     s.savedJson !== null &&
@@ -66,7 +66,7 @@ export function ScheduleCard() {
                 key={i}
                 style={[
                   styles.rule,
-                  { backgroundColor: t.cssWell, borderColor: t.outlineVariant },
+                  { backgroundColor: t.well, borderColor: t.outlineVariant },
                 ]}
               >
                 <View style={styles.ruleHead}>
@@ -95,7 +95,7 @@ export function ScheduleCard() {
                   </Pressable>
                 </View>
                 <View style={styles.days}>
-                  {dayNames().map((d, di) => {
+                  {weekdays().map((d, di) => {
                     const on = r.days.includes(di);
                     return (
                       <Pressable
@@ -108,7 +108,7 @@ export function ScheduleCard() {
                           { minHeight: sizes.button.height * 0.8 },
                           on
                             ? { backgroundColor: t.primary }
-                            : { backgroundColor: t.cssWell2 },
+                            : { backgroundColor: t.wellStrong },
                         ]}
                       >
                         <Text

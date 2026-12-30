@@ -32,7 +32,7 @@ export default function InfoRows({ rows }: { rows: InfoRow[] }) {
                   accessibilityRole="button"
                   accessibilityLabel={r.action.spoken}
                   onPress={r.action.onPress}
-                  android_ripple={{ color: t.surfaceContainerHighest }}
+                  android_ripple={t.ripple}
                   style={styles.action}
                 >
                   <Text style={[m3.labelLarge, { color: t.primary }]}>

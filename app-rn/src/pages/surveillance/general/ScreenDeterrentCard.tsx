@@ -11,7 +11,7 @@ import StatusBadge from '@components/feedback/StatusBadge';
 import TextInputField from '@components/forms/TextInputField';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import SettingHint from '@components/rows/SettingHint';
 import { tr } from '@i18n/useT';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
@@ -20,7 +20,7 @@ import { useSurv } from '../survStore';
 import { Caption, ICON, THEMES, THEME_BASE } from './parts';
 
 function AssetPreview() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { path, type, rev } = useSurv(
     useShallow(s => ({
       path: s.config.screenDeterrentImagePath,
@@ -35,7 +35,7 @@ function AssetPreview() {
       {!video && failed !== rev && (
         <AuthImage
           path={`/api/surveillance/screen-deterrent/image?t=${rev}`}
-          style={[styles.asset, { backgroundColor: t.cssWell }]}
+          style={[styles.asset, { backgroundColor: t.well }]}
           onError={() => setFailed(rev)}
         />
       )}
@@ -51,7 +51,7 @@ function AssetPreview() {
 }
 
 export function ScreenDeterrentCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { c, themes } = useSurv(
     useShallow(s => ({ c: s.config, themes: s.themes })),
   );
@@ -105,7 +105,7 @@ export function ScreenDeterrentCard() {
         onChange={v => deterrent.previewDuration(v)}
         onRelease={v => deterrent.saveDuration(v)}
       />
-      <View style={[styles.panel, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.panel, { backgroundColor: t.well }]}>
         <Text
           style={[
             styles.panelTitle,
@@ -173,7 +173,7 @@ export function ScreenDeterrentCard() {
             {THEMES.map(th => (
               <View
                 key={th.file}
-                style={[styles.theme, { backgroundColor: t.cssWell2 }]}
+                style={[styles.theme, { backgroundColor: t.wellStrong }]}
               >
                 <Text
                   style={{

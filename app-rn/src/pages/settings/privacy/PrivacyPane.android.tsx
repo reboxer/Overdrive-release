@@ -12,6 +12,7 @@ import {
   type ClipStorage,
   type LogLevel,
 } from '@platform/settingsNative';
+import { setPrivacy } from '@hooks/carSettings';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
@@ -113,7 +114,10 @@ function ScreenshotCard() {
     setBusy(true);
     settingsNative
       .setScreenshotPrivacy(next)
-      .then(setOn)
+      .then(saved => {
+        setOn(saved);
+        setPrivacy(saved);
+      })
       .catch(() => setOn(!next))
       .finally(() => setBusy(false));
   };
@@ -123,7 +127,7 @@ function ScreenshotCard() {
         accessibilityRole="switch"
         accessibilityState={{ checked: on }}
         onPress={toggle}
-        android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+        android_ripple={t.ripple}
         style={[styles.pad, styles.switchRow]}
       >
         <Icon name="security_lock" size={24} color={t.primary} />
@@ -170,7 +174,7 @@ function ResetCard() {
       <Pressable
         accessibilityRole="button"
         onPress={resetData}
-        android_ripple={{ color: 'rgba(255,255,255,0.12)' }}
+        android_ripple={t.ripple}
         style={[styles.resetBtn, { borderColor: t.error }]}
       >
         <Icon name="delete" size={18} color={t.error} />
@@ -193,7 +197,7 @@ export default function PrivacyPane() {
   );
   return (
     <ScrollView contentContainerStyle={paneStyles.page}>
-      <Text style={[m3.headlineSmall, { color: t.onSurface }]}>
+      <Text style={[paneStyles.headline, { color: t.onSurface }]}>
         {tr('settings.privacy_title')}
       </Text>
       <Text style={[m3.bodyMedium, styles.lede, { color: t.onSurfaceVariant }]}>
@@ -219,6 +223,7 @@ export default function PrivacyPane() {
       </Card>
 
       <SectionLabel
+        under
         title={tr('settings.privacy_overline_storage').toUpperCase()}
       />
       <Card style={styles.card}>
@@ -249,16 +254,19 @@ export default function PrivacyPane() {
       </Card>
 
       <SectionLabel
+        under
         title={tr('settings.privacy_overline_diagnostics').toUpperCase()}
       />
       <LogLevelCard />
 
       <SectionLabel
+        under
         title={tr('settings.privacy_overline_developer_tools').toUpperCase()}
       />
       <ScreenshotCard />
 
       <SectionLabel
+        under
         title={tr('settings.privacy_overline_reset').toUpperCase()}
       />
       <ResetCard />

@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useNarrow } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { END } from '@theme/sides';
 import ProgressBar from '@components/feedback/ProgressBar';
@@ -58,7 +58,7 @@ const ROWS: {
 ];
 
 export default function DnaBreakdown({ trip }: { trip: Trip }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const narrow = useNarrow();
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -73,14 +73,14 @@ export default function DnaBreakdown({ trip }: { trip: Trip }) {
   return (
     <WCard
       icon={PentagonIcon}
+      fold="never"
       title={tr('trip.scores.breakdown_title')}
       headerEnd={narrow ? undefined : hint}
     >
       {narrow && hint}
       {ROWS.map((r, i) => {
         const score = Math.round(Number(trip[r.field]) || 0);
-        const color =
-          score < 40 ? t.danger : score < 70 ? t.warning : t.primary;
+        const color = score < 40 ? t.bad : score < 70 ? t.warning : t.primary;
         const expanded = !!open[r.name];
         return (
           <Pressable
@@ -94,7 +94,7 @@ export default function DnaBreakdown({ trip }: { trip: Trip }) {
             ]}
           >
             <View style={styles.line}>
-              <View style={[styles.icon, { backgroundColor: t.cssWell }]}>
+              <View style={[styles.icon, { backgroundColor: t.well }]}>
                 <LineIcon icon={r.icon} size={18} color={t.onSurfaceVariant} />
               </View>
               <Text

@@ -2,8 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
-import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { SelectRow } from '@components/rows/controlRows';
 import Round, { type RoundButtonProps } from '@components/buttons/RoundButton';
 import Note from '@components/feedback/Note';
@@ -12,13 +11,10 @@ import { sk } from './safeKeepText';
 
 /** A heading inside a card. */
 export function Sub({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <Text
-      accessibilityRole="header"
-      style={[styles.sub, { color: t.onSurface, fontSize: sizes.fs.body }]}
-    >
-      {text}
+    <Text accessibilityRole="header" style={[styles.sub, { color: t.outline }]}>
+      {text.toUpperCase()}
     </Text>
   );
 }
@@ -41,14 +37,14 @@ export const Bar = ({ part }: { part: number }) => (
 
 /** A key, code or fingerprint, for copying by eye. */
 export function Code({ text, big }: { text: string; big?: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       selectable
       style={[
         styles.code,
         big && styles.big,
-        { color: t.onSurface, backgroundColor: t.cssWell },
+        { color: t.onSurface, backgroundColor: t.well },
       ]}
     >
       {text}
@@ -60,9 +56,14 @@ export function RoundButton({
   danger,
   ...button
 }: RoundButtonProps & { danger?: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <Round {...button} color={danger ? t.bad : undefined} back={t.cssWell} />
+    <Round
+      {...button}
+      size={48}
+      color={danger ? t.bad : undefined}
+      back="transparent"
+    />
   );
 }
 
@@ -91,7 +92,13 @@ export function ConnectionRow({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  sub: { marginTop: 16, marginBottom: 6, fontWeight: '600' },
+  sub: {
+    marginTop: 16,
+    marginBottom: 8,
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 0.6,
+  },
   waiting: {
     flexDirection: 'row',
     alignItems: 'center',

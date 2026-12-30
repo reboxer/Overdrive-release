@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { gt } from '../assistantText';
 import { send, stopAnswer, typeMessage, useChat } from './chatStore';
 import { useGenAi } from '../genAiStore';
@@ -22,7 +22,7 @@ export const useCanAsk = () => {
 };
 
 function VoiceNote() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const ready = useVoiceReady();
   const { state, phase, transcript } = useVoice(
     useShallow(s => ({
@@ -52,7 +52,7 @@ function VoiceNote() {
 }
 
 export default function Composer() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { input, focus, busy, stoppable } = useChat(
     useShallow(s => ({
       input: s.input,
@@ -115,7 +115,7 @@ export default function Composer() {
                 Math.max(least, input ? height : least),
               ),
               color: t.onSurface,
-              backgroundColor: t.cssWell,
+              backgroundColor: t.well,
               fontSize: fs,
               paddingVertical: (least - fs * 1.4) / 2,
               lineHeight: fs * 1.4,
@@ -155,6 +155,6 @@ const styles = StyleSheet.create({
     textAlignVertical: 'top',
   },
   off: { opacity: 0.6 },
-  note: { marginTop: 8, textAlign: 'center' },
+  note: { marginTop: 8, marginHorizontal: 4 },
   noteOn: { fontWeight: '600' },
 });

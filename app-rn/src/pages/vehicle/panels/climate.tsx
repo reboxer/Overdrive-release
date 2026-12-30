@@ -1,12 +1,13 @@
 // Shared: the dock's climate: the temperature wheel, battery heating and the climate timer.
 import React, { useEffect, useState } from 'react';
-import { Modal, PanResponder, StyleSheet, Text, View } from 'react-native';
+import { PanResponder, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useLatest } from '@hooks/useLatest';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
+import { DialogView } from '@components/dialog/DialogHost';
 import TimePicker from '@components/forms/TimePicker';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { two, clamp } from '@lib/values';
 import {
   BOOKING_TEMP,
@@ -46,10 +47,48 @@ const temps = Array.from(
 
 const FADE = [1, 0.72, 0.48, 0.28];
 
+function Wheel({ at }: { at: number }) {
+  const t = usePageColors();
+  return (
+    <View style={styles.wheelSpot} pointerEvents="none">
+      <View style={[styles.wheel, { backgroundColor: t.tileRaised }]}>
+        <View
+          style={[
+            styles.wheelMark,
+            { borderColor: t.outlineVariant, backgroundColor: t.well },
+          ]}
+        />
+        <View
+          style={{
+            transform: [
+              { translateY: (WHEEL - ITEM) / 2 - (at - TEMP.min) * ITEM },
+            ],
+          }}
+        >
+          {temps.map(v => (
+            <Text
+              key={v}
+              style={[
+                styles.wheelItem,
+                {
+                  color: t.onSurface,
+                  fontSize: sizes.fs.title,
+                  opacity: FADE[Math.abs(v - at)] ?? 0.14,
+                },
+              ]}
+            >
+              {`${v}°`}
+            </Text>
+          ))}
+        </View>
+      </View>
+    </View>
+  );
+}
+
 /** The temperature; held, it opens a wheel that follows the finger until it is let go. */
 function TempWheel() {
   const temp = useVehicle(s => s.temp);
-  const t = useWebTokens();
   const [at, setAt] = useState<number | null>(null);
   const live = useLatest({ temp, at });
   const [drag] = useState(() => ({ from: 0, timer: 0 as unknown as Timer }));
@@ -84,45 +123,12 @@ function TempWheel() {
   return (
     <View {...pan.panHandlers} style={styles.tempHit}>
       <Readout text={`${temp}°`} />
-      {at !== null && (
-        <Modal transparent visible statusBarTranslucent animationType="fade">
-          <View style={styles.wheelBack} pointerEvents="none">
-            <View style={[styles.wheel, { backgroundColor: t.tileRaised }]}>
-              <View
-                style={[
-                  styles.wheelMark,
-                  { borderColor: t.outlineVariant, backgroundColor: t.cssWell },
-                ]}
-              />
-              <View
-                style={{
-                  transform: [
-                    {
-                      translateY: (WHEEL - ITEM) / 2 - (at - TEMP.min) * ITEM,
-                    },
-                  ],
-                }}
-              >
-                {temps.map(v => (
-                  <Text
-                    key={v}
-                    style={[
-                      styles.wheelItem,
-                      {
-                        color: t.onSurface,
-                        fontSize: sizes.fs.title,
-                        opacity: FADE[Math.abs(v - at)] ?? 0.14,
-                      },
-                    ]}
-                  >
-                    {`${v}°`}
-                  </Text>
-                ))}
-              </View>
-            </View>
-          </View>
-        </Modal>
-      )}
+      <DialogView
+        visible={at !== null}
+        onDismiss={() => end(false)}
+        full="rgba(0, 0, 0, 0.38)"
+        content={at !== null && <Wheel at={at} />}
+      />
     </View>
   );
 }
@@ -332,12 +338,7 @@ const styles = StyleSheet.create({
   rowTop: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   tempHit: { minWidth: 56, minHeight: 48, justifyContent: 'center' },
-  wheelBack: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.38)',
-  },
+  wheelSpot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   wheel: {
     width: 120,
     height: WHEEL,

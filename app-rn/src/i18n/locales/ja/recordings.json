@@ -91,12 +91,14 @@
     "next": "次の録画",
     "no_events": "イベントなし",
     "play": "再生",
+    "play_with_chooser": "遊びなさい",
     "prev": "前の録画",
     "quadrant_all": "すべてのカメラを表示",
     "quadrant_front": "フロントカメラを表示",
     "quadrant_left": "左のカメラを表示",
     "quadrant_rear": "背面カメラを表示",
-    "quadrant_right": "右のカメラを表示"
+    "quadrant_right": "右のカメラを表示",
+    "toast_cannot_play_video": "ビデオ再生できない: {error}"
   },
   "recordings": {
     "action_retry": "再試行",
@@ -119,8 +121,6 @@
     "chip_type_normal": "標準",
     "chip_type_proximity": "距離",
     "chip_vehicle": "車両",
-    "clip_count": "{n}クリップ",
-    "clip_count_one": "{n} クリップ",
     "date_all_days": "すべての日",
     "date_today": "今日",
     "date_yesterday": "昨日は",

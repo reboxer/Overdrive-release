@@ -28,7 +28,7 @@ export function DashCard({
       onPress={onPress}
       accessibilityLabel={label}
       accessibilityRole={onPress ? 'button' : undefined}
-      android_ripple={onPress ? { color: t.outlineVariant } : undefined}
+      android_ripple={onPress && t.ripple}
       style={[styles.card, { backgroundColor: t.surfaceContainer }, style]}
     >
       {children}

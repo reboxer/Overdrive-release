@@ -12,7 +12,7 @@ import { sizes } from '@theme/sizes';
 import AutoGrid from '@components/cards/AutoGrid';
 import HeaderButton from '@components/buttons/HeaderButton';
 import Lightbox from './Lightbox';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import EventsTop, { eventRows } from './Events';
 import Neighbours from './Neighbours';
@@ -44,7 +44,7 @@ function Summary({
   session: ParkingSession;
   neighbours: number;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const L = useParkingLayout();
   const fs = sizes.fs;
   const level = levelOf(s);
@@ -90,7 +90,7 @@ function Summary({
         {stats.map(x => (
           <View
             key={x.label}
-            style={[styles.stat, { backgroundColor: t.cssWell }]}
+            style={[styles.stat, { backgroundColor: t.well }]}
           >
             <Text
               style={[
@@ -122,8 +122,6 @@ interface Props {
   id: string;
   /** The list's row, shown until the rest arrives. */
   row?: ParkingSession;
-  /** The page header and tabs. */
-  top: React.ReactNode;
   /** Its signs are being read again. */
   reading: boolean;
   onBack: () => void;
@@ -138,7 +136,6 @@ interface Props {
 export default function SessionDetail({
   id,
   row,
-  top,
   reading,
   onBack,
   onPrevious,
@@ -146,7 +143,7 @@ export default function SessionDetail({
   onReadAgain,
   onDelete,
 }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const navigation = useNavigation();
   const {
     data: detail,
@@ -171,45 +168,42 @@ export default function SessionDetail({
     <View style={[styles.flex, { backgroundColor: t.body }]}>
       <LongPage
         header={
-          <>
-            {top}
-            <DetailHeader
-              back={tr('parking.back')}
-              onBack={onBack}
-              onPrevious={onPrevious}
-              onNext={onNext}
-            >
-              {maps && (
+          <DetailHeader
+            back={tr('parking.back')}
+            onBack={onBack}
+            onPrevious={onPrevious}
+            onNext={onNext}
+          >
+            {maps && (
+              <HeaderButton
+                icon={ICON.map}
+                label={tr('parking.map')}
+                onPress={() => openUrl(maps)}
+              />
+            )}
+            {session && (
+              <>
                 <HeaderButton
-                  icon={ICON.map}
-                  label={tr('parking.map')}
-                  onPress={() => openUrl(maps)}
+                  icon={ICON.video}
+                  label={tr('parking.open_events')}
+                  onPress={() =>
+                    recordings({ filter: 'sentry', parkingSessionId: id })
+                  }
                 />
-              )}
-              {session && (
-                <>
-                  <HeaderButton
-                    icon={ICON.video}
-                    label={tr('parking.open_events')}
-                    onPress={() =>
-                      recordings({ filter: 'sentry', parkingSessionId: id })
-                    }
-                  />
-                  <HeaderButton
-                    icon={ICON.clock}
-                    label={tr('tlview.watchSession')}
-                    onPress={() =>
-                      recordings({
-                        view: 'timeline',
-                        t: session.startedMs,
-                        end: session.endedMs,
-                      })
-                    }
-                  />
-                </>
-              )}
-            </DetailHeader>
-          </>
+                <HeaderButton
+                  icon={ICON.clock}
+                  label={tr('tlview.watchSession')}
+                  onPress={() =>
+                    recordings({
+                      view: 'timeline',
+                      t: session.startedMs,
+                      end: session.endedMs,
+                    })
+                  }
+                />
+              </>
+            )}
+          </DetailHeader>
         }
         paddingTop={0}
         before={

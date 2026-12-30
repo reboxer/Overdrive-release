@@ -1,12 +1,11 @@
 // Shared: the AI provider: on or off, whose, which models and the key.
+import FormSelect from '@components/forms/FormSelect';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { tr } from '@i18n/useT';
 import AutoGrid from '@components/cards/AutoGrid';
-import FormField, { FormGroup } from '@components/forms/FormField';
-import SelectField from '@components/forms/SelectField';
-import WButton from '@components/buttons/WButton';
+import FormField from '@components/forms/FormField';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
 import { gt, providerName } from '../assistantText';
@@ -18,7 +17,7 @@ import {
   testProvider,
   useGenAi,
 } from '../genAiStore';
-import { Actions } from '../parts';
+import { AiButton, Actions } from '../parts';
 import { PROVIDERS, TEXT_MODELS, VOICE_MODELS } from './providerModels';
 import { CloudIcon } from '@components/icons/lucide';
 const CUSTOM = '__custom__';
@@ -45,30 +44,30 @@ function ModelPicker({
   const listed = models.includes(value) || (optional && !value);
   const custom = typing || !listed;
   return (
-    <FormGroup label={label} hint={hint}>
-      <SelectField
-        stretch
-        label={label}
-        options={[
-          ...(optional ? [{ value: '', label: gt('no_realtime') }] : []),
-          ...models.map(m => ({ value: m, label: m })),
-          { value: CUSTOM, label: gt('custom_model_ellipsis') },
-        ]}
-        value={custom ? CUSTOM : value}
-        onChange={v => {
-          setTyping(v === CUSTOM);
-          onChange(v === CUSTOM ? '' : v);
-        }}
-      />
+    <FormSelect
+      hint={hint}
+      label={label}
+      options={[
+        ...(optional ? [{ value: '', label: gt('no_realtime') }] : []),
+        ...models.map(m => ({ value: m, label: m })),
+        { value: CUSTOM, label: gt('custom_model_ellipsis') },
+      ]}
+      value={custom ? CUSTOM : value}
+      onChange={v => {
+        setTyping(v === CUSTOM);
+        onChange(v === CUSTOM ? '' : v);
+      }}
+    >
       {custom && (
         <FormField
+          inside
           label={customLabel}
           value={value}
           maxLength={200}
           onChangeText={onChange}
         />
       )}
-    </FormGroup>
+    </FormSelect>
   );
 }
 
@@ -100,15 +99,12 @@ export default function ProviderCard() {
         onChange={switchEnabled}
       />
       <AutoGrid min={300} gap={16}>
-        <FormGroup label={gt('provider')}>
-          <SelectField
-            stretch
-            label={gt('provider')}
-            options={PROVIDERS.map(p => ({ value: p, label: providerName(p) }))}
-            value={provider}
-            onChange={pickProvider}
-          />
-        </FormGroup>
+        <FormSelect
+          label={gt('provider')}
+          options={PROVIDERS.map(p => ({ value: p, label: providerName(p) }))}
+          value={provider}
+          onChange={pickProvider}
+        />
         <ModelPicker
           key={provider}
           label={gt('text_model')}
@@ -124,6 +120,7 @@ export default function ProviderCard() {
         />
       </AutoGrid>
       <FormField
+        inside
         label={gt('base_url')}
         value={form.baseUrl}
         keyboardType="url"
@@ -133,6 +130,7 @@ export default function ProviderCard() {
       />
       <AutoGrid min={300} gap={16}>
         <FormField
+          inside
           secret
           label={gt('api_key')}
           value={form.key}
@@ -143,6 +141,7 @@ export default function ProviderCard() {
           onChangeText={key => editForm({ key })}
         />
         <FormField
+          inside
           label={gt('max_tokens')}
           value={form.maxTokens}
           keyboardType="numeric"
@@ -164,12 +163,12 @@ export default function ProviderCard() {
       )}
       <View style={styles.buttons}>
         <Actions>
-          <WButton
+          <AiButton
             label={saving ? gt('saving') : tr('common.save')}
             disabled={!status || saving}
             onPress={saveProvider}
           />
-          <WButton
+          <AiButton
             secondary
             label={gt(testing ? 'testing' : 'test')}
             disabled={!status || testing}

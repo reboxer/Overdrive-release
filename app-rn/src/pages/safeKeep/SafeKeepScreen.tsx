@@ -7,14 +7,13 @@ import { useLinkedTab } from '@hooks/savedTab';
 import { useRead } from '@hooks/useRead';
 import LoadFailed from '@components/feedback/LoadFailed';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import ActivityTab, { useQueue } from './ActivityTab';
 import BackupTab from './BackupTab';
 import LimitsTab from './LimitsTab';
 import LinkDialog from './LinkDialog';
 import OverviewTab from './OverviewTab';
-import SafeKeepBadge from './SafeKeepBadge';
 import { sk } from './safeKeepText';
 import {
   loadSafeKeep,
@@ -38,12 +37,8 @@ const TABS: Record<SafeKeepTab, React.ComponentType> = {
   activity: ActivityTab,
 };
 
-export default function SafeKeepScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function SafeKeepScreen() {
+  const t = usePageColors();
   const { page, tab, status, dialog } = useSafeKeep(
     useShallow(s => ({
       page: s.page,
@@ -66,8 +61,6 @@ export default function SafeKeepScreen({
   const Tab = TABS[tab];
   return (
     <TabbedPage<SafeKeepTab>
-      header={header}
-      badge={<SafeKeepBadge />}
       tabs={(Object.keys(TABS) as SafeKeepTab[]).map(id => ({
         id,
         label: sk(`tab_${id}`),

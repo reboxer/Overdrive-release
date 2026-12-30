@@ -10,9 +10,10 @@ import CarMenu from '@components/buttons/CarMenu';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import { GAP, RADIUS } from '../layout';
 import { previewPath, type Mapping } from './model';
-import { Action, Note, Overline, Panel } from './parts';
+import { Action, Note, Panel } from './parts';
 import { restartCamera, saveChange } from './save';
 import { useLivePicture } from './usePictures';
+import Overline from '@components/feedback/Overline';
 
 const EXPLAINED = ['windshield', 'cabin'];
 
@@ -94,7 +95,7 @@ function RoleSelect({
           accessibilityState={{ disabled, expanded: isOpen }}
           disabled={disabled}
           onPress={open}
-          android_ripple={{ color: t.outlineVariant }}
+          android_ripple={t.ripple}
           style={[styles.select, disabled && styles.off]}
         >
           <Text style={[m3.bodyLarge, styles.flex, { color: t.onSurface }]}>
@@ -152,7 +153,7 @@ export default function Roles({ m }: { m: Mapping }) {
   return (
     <>
       <View style={styles.heading}>
-        <Overline text="diagnostics.camera_section_slice_calibration" />
+        <Overline text={tr('diagnostics.camera_section_slice_calibration')} />
       </View>
       <Panel title="diagnostics.camera_role_label" spot="cameraMapping.role">
         <RoleSelect m={m} at={roleAt} disabled={off} onPick={pickRole} />

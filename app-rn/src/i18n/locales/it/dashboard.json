@@ -253,6 +253,7 @@
     "toast_token_regenerated_restart": "Il Daemon potrebbe aver bisogno di riavvio per applicare.",
     "token_masked": "••••••••",
     "tunnel_connecting": "Connessione...",
+    "tunnel_failed": "Errore del tunnel",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

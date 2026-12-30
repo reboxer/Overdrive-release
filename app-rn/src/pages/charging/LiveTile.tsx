@@ -5,11 +5,12 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import AutoGrid from '@components/cards/AutoGrid';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import ProgressBar from '@components/feedback/ProgressBar';
 import type { liveTile } from './chargingFormat';
 import type { ChargingLayout } from './chargingLayoutTypes';
 import { ICON } from './icons';
+import { useTile } from '@theme/surface';
 
 const CAR = sizes.button.height > 48;
 
@@ -20,18 +21,14 @@ export default function LiveTile({
   tile: NonNullable<ReturnType<typeof liveTile>>;
   layout: ChargingLayout;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const face = useTile();
   const fs = sizes.fs;
   const ink = tile.dc ? t.tertiary : t.primary;
   const { size, radius, glyph } = L.heroIcon;
   const small = size < 60;
   return (
-    <View
-      style={[
-        styles.tile,
-        { backgroundColor: t.tile, padding: small ? 16 : 20 },
-      ]}
-    >
+    <View style={[styles.tile, { ...face, padding: small ? 16 : 20 }]}>
       <View style={[styles.head, { gap: small ? 14 : 18 }]}>
         <View
           style={[
@@ -77,7 +74,7 @@ export default function LiveTile({
             {tile.stats.map(([key, value]) => (
               <View
                 key={key}
-                style={[styles.stat, { backgroundColor: t.cssWell }]}
+                style={[styles.stat, { backgroundColor: t.well }]}
               >
                 <Text
                   style={{ color: t.onSurfaceVariant, fontSize: fs.caption }}

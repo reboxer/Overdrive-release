@@ -1,7 +1,7 @@
 // Shared: what the car last heard from the key fob (.ra-keyfob-status).
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { Hint } from './parts';
 import { say, supports } from './proximityDraft';
 import { ageText, keyFobView, keyPresenceView } from './view/keyFob';
@@ -9,7 +9,7 @@ import { useProximityLive } from './useProximityLive';
 import { END } from '@theme/sides';
 
 export default function KeyFobPanel() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const live = useProximityLive(true);
   if (!live) return null;
   const { status, draft } = live;

@@ -79,7 +79,7 @@ function stateText(scan: FactoryScan | null): string | null {
     : tr('recordings.factory_dvr_empty', { folder: scan.folder ?? '' });
 }
 
-export default function FactoryDvrScreen(_props: { header?: React.ReactNode }) {
+export default function FactoryDvrScreen() {
   const t = useTheme();
   const navigation = useNavigation();
   const {
@@ -137,7 +137,7 @@ export default function FactoryDvrScreen(_props: { header?: React.ReactNode }) {
             accessibilityState={{ disabled: busy }}
             disabled={busy}
             onPress={read}
-            android_ripple={{ color: t.outlineVariant, borderless: true }}
+            android_ripple={{ ...t.ripple, borderless: true }}
             style={[styles.refresh, busy && styles.off]}
           >
             <LineIcon
@@ -161,7 +161,7 @@ export default function FactoryDvrScreen(_props: { header?: React.ReactNode }) {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setAt(index)}
-                android_ripple={{ color: t.outlineVariant }}
+                android_ripple={t.ripple}
                 style={styles.row}
               >
                 <Icon name="play_circle" size={24} color={t.onSurfaceVariant} />

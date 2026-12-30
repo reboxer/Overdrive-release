@@ -82,14 +82,7 @@ export async function applyNow() {
         labels[r.field] ? trOr(labels[r.field], null, r.field) : r.field,
       )
       .join(', ');
-    showToast(
-      trOr(
-        'trip.values_rejected',
-        { fields },
-        `Some values rejected: ${fields}`,
-      ),
-      'warn',
-    );
+    showToast(tr('trip.values_rejected', { fields }), 'warn');
   } else {
     showToast(deleting || tr('recording.settings_applied'), 'success');
   }
@@ -104,20 +97,12 @@ async function postSection<T extends { success?: boolean; error?: string }>(
   try {
     reply = await send();
   } catch {
-    throw new Error(
-      trOr(
-        'offline.car_unreachable',
-        null,
-        "Can't reach the car. The command may not have been delivered.",
-      ),
-    );
+    throw new Error(tr('offline.car_unreachable'));
   }
   const data = reply.data;
   if (!reply.ok || !data || data.success !== true) {
     revert(section);
-    throw new Error(
-      data?.error || trOr('errors.generic', null, 'Something went wrong'),
-    );
+    throw new Error(data?.error || tr('errors.generic'));
   }
   return data;
 }

@@ -13,7 +13,7 @@ import { sizes } from '@theme/sizes';
 import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { placeOf } from '../chargingFormat';
 import { pointOf } from './tariffMatch';
@@ -52,7 +52,7 @@ export default function TariffEditor({
   onSaved: (reply: TariffReply, radiusM: number) => void;
   onCancel: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const { config, tariffs: list, sessions } = data;
   // A new one starts from the usual rates: often only the place needs a name.
@@ -187,7 +187,7 @@ export default function TariffEditor({
       {error !== '' && (
         <Text
           accessibilityLiveRegion="polite"
-          style={{ color: t.danger, fontSize: fs.label }}
+          style={{ color: t.bad, fontSize: fs.label }}
         >
           {error}
         </Text>

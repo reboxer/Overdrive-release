@@ -49,7 +49,7 @@ function Row({
       ref={ref}
       accessibilityRole="button"
       onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+      android_ripple={t.ripple}
       style={styles.row}
     >
       {icon && <Icon name={icon} size={24} color={t.primary} />}
@@ -79,7 +79,7 @@ function FilledButton({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.16)' }}
+      android_ripple={t.ripple}
       style={[styles.button, { backgroundColor: t.primary }]}
     >
       <Text style={[m3.labelLarge, { color: t.onPrimary }]}>{label}</Text>
@@ -105,19 +105,20 @@ export default function SecurityPane() {
   );
   return (
     <ScrollView contentContainerStyle={paneStyles.page}>
-      <Text style={[m3.headlineSmall, { color: t.onSurface }]}>
+      <Text style={[paneStyles.headline, { color: t.onSurface }]}>
         {tr('settings.security_title')}
       </Text>
       <Text style={[m3.bodyMedium, styles.mt4, { color: t.onSurfaceVariant }]}>
         {tr('settings.security_subtitle')}
       </Text>
 
-      <View style={styles.mt12}>
+      <View style={styles.mt20}>
         <SectionLabel
+          under
           title={tr('settings.security_overline_lock').toUpperCase()}
         />
       </View>
-      <Text style={[m3.bodyMedium, styles.mb12, { color: t.onSurfaceVariant }]}>
+      <Text style={[m3.bodyMedium, styles.mb8, { color: t.onSurfaceVariant }]}>
         {tr('settings.security_stance_body')}
       </Text>
       <Card style={styles.card}>
@@ -156,6 +157,7 @@ export default function SecurityPane() {
       </Card>
 
       <SectionLabel
+        under
         title={tr('settings.security_byd_tools_title').toUpperCase()}
       />
       <Card style={styles.card}>
@@ -173,6 +175,7 @@ export default function SecurityPane() {
       {s?.nativeAvailable && (
         <>
           <SectionLabel
+            under
             title={tr('settings.native_vehicle_overline').toUpperCase()}
           />
           <Card style={styles.card}>
@@ -199,12 +202,17 @@ export default function SecurityPane() {
       )}
 
       <SectionLabel
+        under
         title={tr('settings.security_overline_recovery').toUpperCase()}
       />
-      <Card style={styles.card}>
+      <View style={[styles.outlined, { borderColor: t.outlineVariant }]}>
         <View style={[styles.pad, styles.recovery]}>
           <View style={styles.mt2}>
-            <Icon name="security_recovery" size={24} color={t.primary} />
+            <Icon
+              name="security_recovery"
+              size={24}
+              color={t.onSurfaceVariant}
+            />
           </View>
           <View style={styles.grow}>
             <Text style={[m3.titleMedium, { color: t.onSurface }]}>
@@ -229,13 +237,14 @@ export default function SecurityPane() {
             </Text>
           </View>
         </View>
-      </Card>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   card: { marginBottom: 20 },
+  outlined: { borderRadius: 8, borderWidth: 1 },
   pad: { padding: 20 },
   padX: { paddingHorizontal: 20, paddingBottom: 20 },
   row: {
@@ -246,10 +255,12 @@ const styles = StyleSheet.create({
   grow: { flex: 1, marginStart: 16 },
   noIcon: { marginStart: 0 },
   end: { marginStart: 16 },
+  // MaterialButton keeps 4 above and below its 40 for the touch.
   button: {
-    marginTop: 8,
+    marginTop: 12,
+    marginBottom: 4,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 8,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 24,
@@ -267,6 +278,6 @@ const styles = StyleSheet.create({
   mt2: { marginTop: 2 },
   mt4: { marginTop: 4 },
   mt6: { marginTop: 6 },
-  mt12: { marginTop: 12 },
-  mb12: { marginBottom: 12 },
+  mt20: { marginTop: 20 },
+  mb8: { marginBottom: 8 },
 });

@@ -1,6 +1,14 @@
-// Car: a card's row that is a switch: an icon, a title with its description, and the switch.
+// Car: a row that is a switch: an icon, a title with its description, and the switch.
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import type { IconName } from '@generated/icons';
@@ -14,13 +22,20 @@ export default function CardSwitchRow({
   value,
   onChange,
   disabled = false,
+  style,
+  titleStyle = m3.titleMedium,
+  descStyle = m3.bodySmall,
 }: {
   icon?: IconName;
   title: string;
-  desc: string;
+  /** More than one: each on a line of its own. */
+  desc?: string | string[];
   value: boolean;
   onChange: (value: boolean) => void;
   disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  titleStyle?: StyleProp<TextStyle>;
+  descStyle?: StyleProp<TextStyle>;
 }) {
   const t = useTheme();
   return (
@@ -29,17 +44,20 @@ export default function CardSwitchRow({
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       onPress={() => onChange(!value)}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
-      style={[styles.row, disabled && styles.off]}
+      android_ripple={t.ripple}
+      style={[styles.row, style, disabled && styles.off]}
     >
       {icon && <Icon name={icon} size={24} color={t.primary} />}
       <View style={styles.words}>
-        <Text style={[m3.titleMedium, { color: t.onSurface }]}>{title}</Text>
-        <Text
-          style={[m3.bodySmall, styles.desc, { color: t.onSurfaceVariant }]}
-        >
-          {desc}
-        </Text>
+        <Text style={[titleStyle, { color: t.onSurface }]}>{title}</Text>
+        {[desc ?? []].flat().map(line => (
+          <Text
+            key={line}
+            style={[descStyle, styles.desc, { color: t.onSurfaceVariant }]}
+          >
+            {line}
+          </Text>
+        ))}
       </View>
       <M3Switch value={value} />
     </Pressable>

@@ -9,7 +9,7 @@ import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { capacityDialog, modelTitle } from './capacityDialog';
 import { ICON } from '../icons';
@@ -21,7 +21,7 @@ const soh = (key: string, args: Record<string, unknown> = {}) =>
   tr(`soh.${key}`, args);
 
 export default function HealthCard({ onShown }: { onShown?: () => void }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const purple = useSohColor();
   const compact = useCompact();
   const h = useHealth();
@@ -108,7 +108,7 @@ export default function HealthCard({ onShown }: { onShown?: () => void }) {
 
   const small = { color: t.outline, fontSize: sizes.fs.caption };
   const tile = (label: string, value: string) => (
-    <View style={[styles.tile, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.tile, { backgroundColor: t.well }]}>
       <Text style={[styles.tileLabel, { color: t.outline }]}>
         {label.toUpperCase()}
       </Text>
@@ -132,7 +132,7 @@ export default function HealthCard({ onShown }: { onShown?: () => void }) {
       icon={ICON.soh}
       iconColor={purple}
       title={say('soh_card_title')}
-      tint="rgba(168, 85, 247, 0.3)"
+      tint="168, 85, 247"
       end={
         <WButton
           danger
@@ -173,7 +173,7 @@ export default function HealthCard({ onShown }: { onShown?: () => void }) {
           style={[
             styles.capacity,
             !compact && styles.grow,
-            { backgroundColor: t.cssWell, borderColor: t.hairline },
+            { backgroundColor: t.well, borderColor: t.hairline },
           ]}
         >
           <Text style={[styles.tileLabel, { color: t.outline }]}>
@@ -210,7 +210,7 @@ export default function HealthCard({ onShown }: { onShown?: () => void }) {
         )}
       </View>
       {hint && (
-        <View style={[styles.hint, { backgroundColor: t.cssWell }]}>
+        <View style={[styles.hint, { backgroundColor: t.well }]}>
           <LineIcon icon={InfoIcon} size={16} color={t.tertiary} />
           <Text
             style={[

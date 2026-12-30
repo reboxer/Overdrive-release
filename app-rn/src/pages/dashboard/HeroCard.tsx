@@ -143,7 +143,7 @@ export default function HeroCard({
         onPress={onVehiclePress}
         accessibilityRole="button"
         accessibilityLabel={vehicleLine}
-        android_ripple={{ color: t.outlineVariant }}
+        android_ripple={t.ripple}
         style={styles.top}
       >
         <Glow color={t.primary} night={night} />
@@ -381,6 +381,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 28,
     gap: 22,
     flexWrap: 'wrap',
+    alignContent: 'center',
   },
   chip: { flexDirection: 'row', alignItems: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4, marginRight: 10 },

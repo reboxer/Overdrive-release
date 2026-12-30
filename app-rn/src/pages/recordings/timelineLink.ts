@@ -1,4 +1,8 @@
 // Shared: when a link (view, t, end, file) or the last choice opens the timeline, and at which moment.
+import { remember, remembered } from '@platform/storage';
+import type { Start } from './timeline/session';
+
+const VIEW = 'byd.events.view';
 const MIN_EPOCH = 1420070400000;
 const DAY = 86400000;
 const NAME =
@@ -27,7 +31,7 @@ function linkTime(value: unknown): number | null {
   return ms < MIN_EPOCH || ms > Date.now() + DAY ? null : ms;
 }
 
-export interface Opening {
+interface Opening {
   timeline: boolean;
   /** Where it starts, playing; without it, where it was left. */
   at?: number;
@@ -35,9 +39,9 @@ export interface Opening {
   end?: number;
 }
 
-export function opening(
+function opening(
   params: Record<string, unknown> | undefined,
-  remembered: boolean,
+  last: boolean,
 ): Opening {
   const view = String(params?.view ?? '')
     .trim()
@@ -57,6 +61,23 @@ export function opening(
     return { timeline: false };
   // A clip whose name says no time can only be opened from the list.
   if (params?.file)
-    return { timeline: remembered && named !== null, at: named ?? undefined };
-  return { timeline: remembered };
+    return { timeline: last && named !== null, at: named ?? undefined };
+  return { timeline: last };
+}
+
+export const keepView = (view: 'list' | 'timeline') => remember(VIEW, view);
+
+/** Where a link, or the last choice, opens the timeline; null: the list. */
+export function timelineStart(
+  params: Record<string, unknown> | undefined,
+): Start | null {
+  const { timeline, at, end } = opening(
+    params,
+    remembered(VIEW) === 'timeline',
+  );
+  if (!timeline) return null;
+  // A file's name is in the car's time, which the timeline knows.
+  return typeof params?.file === 'string' && !params.t
+    ? { file: params.file }
+    : { at, end };
 }

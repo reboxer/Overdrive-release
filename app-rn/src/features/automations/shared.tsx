@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import LoadFailed from '@components/feedback/LoadFailed';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useAutomations } from './automationsStore';
 import type { Names } from './rules/recipe';
 import Spinner from '@components/feedback/Spinner';
@@ -30,7 +30,7 @@ export function Head({
   title: string;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.head}>
       <Text

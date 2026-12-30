@@ -314,7 +314,6 @@ export const hasUnsaved = () => TABS.some(tab => get().dirty[tab]);
 export const rt = {
   users: 0,
   alive: false,
-  intervals: [] as ReturnType<typeof setInterval>[],
   versions: {} as Record<string, number>,
   btRead: null as Promise<void> | null,
   configStamp: 0,

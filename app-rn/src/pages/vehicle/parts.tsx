@@ -3,8 +3,10 @@ import React, { useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
+import SharedNote from '@components/feedback/Note';
+import Round, { type RoundButtonProps } from '@components/buttons/RoundButton';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import PillTabs from '@components/buttons/PillTabs';
 import { ICON } from './icons';
 
@@ -41,7 +43,7 @@ interface TileProps {
 }
 
 function useTileLook(p: TileProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const lit = p.on || !!p.level;
   if (p.disabled || p.muted)
     return {
@@ -55,7 +57,7 @@ function useTileLook(p: TileProps) {
   if (lit) {
     const [fg, bg] =
       p.tone === 'heat'
-        ? [t.danger, t.dangerBg]
+        ? [t.bad, t.dangerBg]
         : p.tone === 'cool'
         ? [t.tertiary, t.tertiarySoft]
         : [t.primary, t.primarySoft];
@@ -65,8 +67,8 @@ function useTileLook(p: TileProps) {
     t,
     lit,
     fg: t.onSurface,
-    bg: p.tone === 'danger' ? t.dangerBg : t.cssWell,
-    chip: p.tone === 'danger' ? t.dangerBg : t.cssWell2,
+    bg: p.tone === 'danger' ? t.dangerBg : t.well,
+    chip: p.tone === 'danger' ? t.dangerBg : t.wellStrong,
     glyph: t.onSurface,
   };
 }
@@ -186,40 +188,23 @@ export function HoldTile({ onHold, ...p }: TileProps & { onHold: () => void }) {
 }
 
 export function RoundButton({
-  icon,
-  label,
-  onPress,
-  disabled,
   fill,
-}: {
-  icon: LineArt;
-  label: string;
-  onPress: () => void;
-  disabled?: boolean;
-  fill?: boolean;
-}) {
-  const t = useWebTokens();
-  const press = useOnce(onPress);
+  onPress,
+  ...button
+}: RoundButtonProps & { fill?: boolean }) {
+  const t = usePageColors();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      disabled={disabled}
-      onPress={press}
-      style={({ pressed }) => [
-        styles.round,
-        fill && { backgroundColor: t.cssWell },
-        pressed && { backgroundColor: t.cssWell2 },
-        disabled && styles.off,
-      ]}
-    >
-      <LineIcon icon={icon} size={18} color={t.onSurface} />
-    </Pressable>
+    <Round
+      {...button}
+      color={t.onSurface}
+      back={fill ? t.well : 'transparent'}
+      onPress={useOnce(onPress)}
+    />
   );
 }
 
 export function Readout({ text, small }: { text: string; small?: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       style={[
@@ -250,7 +235,7 @@ export function Stepper({
   disabled?: boolean;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.stepBlock}>
       <Text
@@ -261,7 +246,7 @@ export function Stepper({
       >
         {title}
       </Text>
-      <View style={[styles.stepper, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.stepper, { backgroundColor: t.well }]}>
         <RoundButton
           icon={ICON.minus}
           label={less}
@@ -291,7 +276,7 @@ export function Segments<V extends string | number>({
   /** Shares the row's whole width. */
   fill?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <PillTabs
       {...props}
@@ -302,7 +287,7 @@ export function Segments<V extends string | number>({
       padH={fill ? 6 : 16}
       pad={2}
       font={sizes.fs.label}
-      back={t.cssWell2}
+      back={t.wellStrong}
     />
   );
 }
@@ -327,7 +312,7 @@ export function PillButton({
   pending?: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const press = useOnce(onPress);
   const [bg, fg, line] = muted
     ? ['transparent', t.onSurfaceVariant, t.outlineVariant]
@@ -335,7 +320,7 @@ export function PillButton({
     ? [t.primarySoft, t.primary, t.primary]
     : main
     ? [t.primary, t.onPrimary, t.primary]
-    : [t.cssWell2, t.onSurface, 'transparent'];
+    : [t.wellStrong, t.onSurface, 'transparent'];
   return (
     <Pressable
       accessibilityRole="button"
@@ -373,7 +358,7 @@ export function Block({
   divider?: boolean;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View
       style={[
@@ -415,7 +400,7 @@ export function SwitchLine({
   onChange: (on: boolean) => void;
   disabled?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={[styles.line, { borderColor: t.hairline }]}>
       <View style={styles.grow}>
@@ -439,37 +424,18 @@ export function SwitchLine({
   );
 }
 
-export function Note({
-  text,
-  tone,
+/** Small text; read aloud when it tells how something went. */
+export const Note = ({
   center,
-}: {
-  text: string;
-  tone?: 'bad' | 'good';
-  center?: boolean;
-}) {
-  const t = useWebTokens();
-  return (
-    <Text
-      accessibilityLiveRegion={tone ? 'polite' : 'none'}
-      style={[
-        {
-          color:
-            tone === 'bad'
-              ? t.bad
-              : tone === 'good'
-              ? t.primary
-              : t.onSurfaceVariant,
-          fontSize: sizes.fs.caption,
-          lineHeight: sizes.fs.caption * 1.4,
-        },
-        center && styles.center,
-      ]}
-    >
-      {text}
-    </Text>
-  );
-}
+  ...note
+}: React.ComponentProps<typeof SharedNote> & { center?: boolean }) => (
+  <SharedNote
+    small
+    spoken={!!note.tone}
+    {...note}
+    style={center && styles.center}
+  />
+);
 
 const styles = StyleSheet.create({
   tiles: {
@@ -509,13 +475,6 @@ const styles = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3 },
   pending: { opacity: 0.4 },
   pressed: { transform: [{ scale: 0.96 }] },
-  round: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   off: { opacity: 0.38 },
   dim: { opacity: 0.45 },
   readout: {

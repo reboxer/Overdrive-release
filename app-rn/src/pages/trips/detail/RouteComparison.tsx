@@ -10,7 +10,7 @@ import MapView, { type LatLon, type MapLine } from '@components/map/MapView';
 import { sizes } from '@theme/sizes';
 import Sparkline from './Sparkline';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { money, num, tripEnergy, type Units } from '@lib/tripFormat';
@@ -30,7 +30,7 @@ type RouteId = keyof typeof COLORS;
 
 /** The routes on one map: worst dashed underneath, then best, then this trip. */
 function CompareMap({ ids }: { ids: Partial<Record<RouteId, Trip['id']>> }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const { data: routes } = useRead(['trips', 'routes', ids], async signal => {
     const lines = await Promise.all(
@@ -58,7 +58,7 @@ function CompareMap({ ids }: { ids: Partial<Record<RouteId, Trip['id']>> }) {
   }, [routes]);
   if (!lines.length)
     return (
-      <View style={[styles.mapNote, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.mapNote, { backgroundColor: t.well }]}>
         <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
           {tr(routes ? 'trip.routes_load_failed' : 'trip.loading_routes')}
         </Text>
@@ -96,7 +96,7 @@ export default function RouteComparison({
   units: Units;
   onOpen: (id: Trip['id']) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const [map, setMap] = useState(false);
   const others = similar.similar ?? [];
@@ -149,7 +149,11 @@ export default function RouteComparison({
   };
 
   return (
-    <WCard icon={ChartNoAxesColumnIcon} title={tr('trip.route_compare.title')}>
+    <WCard
+      icon={ChartNoAxesColumnIcon}
+      fold="never"
+      title={tr('trip.route_compare.title')}
+    >
       {average > 0 && energy > 0 && (
         <View
           style={[

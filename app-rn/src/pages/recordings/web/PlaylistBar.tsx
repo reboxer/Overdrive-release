@@ -2,11 +2,10 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
-import LineIcon from '@components/icons/LineIcon';
+import { Chevron } from '@components/motion/Expand';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
-import { ICON } from './icons';
 import { Chip } from './parts';
 import type { Playlist, Skip, usePlaylist } from './usePlaylist';
 
@@ -18,42 +17,28 @@ const SKIPS: [Skip, string][] = [
   ['unwatchedOnly', 'events.playlist_unwatched_only'],
 ];
 
-export default function PlaylistBar({
-  list,
-}: {
-  list: ReturnType<typeof usePlaylist>;
-}) {
-  const t = useWebTokens();
+type List = ReturnType<typeof usePlaylist>;
+
+/** What plays after each clip; also in the player. */
+export function PlaylistSettings({ list }: { list: List }) {
+  const t = usePageColors();
   const [open, setOpen] = useState(false);
   const { playlist, change } = list;
+  const text = [styles.text, { color: t.onSurface }];
   return (
-    <View style={styles.box}>
-      <View style={styles.bar}>
-        <WButton
-          secondary
-          label={tr('events.playlist_resume')}
-          disabled={list.busy}
-          onPress={list.resume}
-        />
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: open }}
-          onPress={() => setOpen(o => !o)}
-          style={styles.toggle}
-        >
-          <Text style={[styles.text, { color: t.onSurface }]}>
-            {tr('events.playlist_settings')}
-          </Text>
-          <View style={open && styles.up}>
-            <LineIcon icon={ICON.chevron} size={16} color={t.onSurface} />
-          </View>
-        </Pressable>
-      </View>
+    <View>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={() => setOpen(o => !o)}
+        style={styles.toggle}
+      >
+        <Text style={text}>{tr('events.playlist_settings')}</Text>
+        <Chevron open={open} size={16} color={t.onSurface} />
+      </Pressable>
       {open && (
-        <View style={[styles.options, { backgroundColor: t.tile }]}>
-          <Text style={[styles.text, { color: t.onSurface }]}>
-            {tr('events.playlist_after_clip')}
-          </Text>
+        <View style={styles.options}>
+          <Text style={text}>{tr('events.playlist_after_clip')}</Text>
           <SelectField<Playlist['direction']>
             label={tr('events.playlist_after_clip')}
             value={playlist.direction}
@@ -78,9 +63,28 @@ export default function PlaylistBar({
   );
 }
 
+export default function PlaylistBar({ list }: { list: List }) {
+  return (
+    <View style={styles.bar}>
+      <WButton
+        quiet
+        label={tr('events.playlist_resume')}
+        disabled={list.busy}
+        onPress={list.resume}
+      />
+      <PlaylistSettings list={list} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  box: { gap: 8, marginBottom: 12 },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  bar: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    columnGap: 12,
+    marginBottom: 12,
+  },
   toggle: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -88,14 +92,12 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: 8,
   },
-  up: { transform: [{ rotate: '180deg' }] },
   text: { fontSize: 13, fontWeight: '500' },
   options: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
     gap: 10,
-    padding: 14,
-    borderRadius: 16,
+    padding: 8,
   },
 });

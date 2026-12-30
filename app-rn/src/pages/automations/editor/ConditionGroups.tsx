@@ -5,26 +5,31 @@ import type { ConditionGroup, StepOption } from '@api/endpoints/automation';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import BtnGroup from '@components/buttons/BtnGroup';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useTints } from '@features/automations/rules/looks';
 import { AddButton, RoundIcon } from './parts';
 import { Steps } from './StepList';
 import { TrashIcon } from '@components/icons/lucide';
 
+const andOr = () => [
+  { value: 'AND', label: tr('automation.logic_and') },
+  { value: 'OR', label: tr('automation.logic_or') },
+];
+
 export function Logic({
+  options,
   value,
   onChange,
 }: {
+  /** The car's words for them. */
+  options?: { value: string; label: string }[];
   value: string | undefined;
   onChange: (value: string) => void;
 }) {
   return (
     <View style={styles.logic}>
       <BtnGroup
-        options={[
-          { value: 'AND', label: tr('automation.logic_and') },
-          { value: 'OR', label: tr('automation.logic_or') },
-        ]}
+        options={options ?? andOr()}
         value={value || 'AND'}
         onChange={onChange}
       />
@@ -42,7 +47,7 @@ export default function ConditionGroups({
   /** Undefined when none is left. */
   onChange: (groups: ConditionGroup[] | undefined) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [tint, soft] = useTints()('if');
   const change = (i: number, c: Partial<ConditionGroup>) =>
     onChange(groups.map((g, j) => (i === j ? { ...g, ...c } : g)));

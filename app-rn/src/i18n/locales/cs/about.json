@@ -78,6 +78,7 @@
     "check_update_value": "Zkontroluje nejnovější verzi na GitHubu a nainstaluje ji, pokud je novější.",
     "license_title": "Licence",
     "license_value": "MIT — open source. Klepnutím zobrazíte celý text.",
+    "open_link_copied": "Nebyl nalezen žádný prohlížeč. URL zkopírováno: {url}",
     "open_link_failed": "Nelze otevřít odkaz.",
     "package_label": "Sestavení",
     "row_subtitle": "Verze, licence, podpora vývoje.",

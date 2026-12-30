@@ -1,5 +1,5 @@
 // Browser: /api calls for the widgets people build, on the car and in the community.
-import type { Units, WidgetDoc } from './engine';
+import type { Units, WidgetDoc } from './engine/types';
 import { apiRaw } from '@api/client';
 
 const OWN = '/api/widgets/custom';

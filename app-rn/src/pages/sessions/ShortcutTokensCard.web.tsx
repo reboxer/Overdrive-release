@@ -14,7 +14,7 @@ import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { when } from './sessionText';
@@ -31,7 +31,7 @@ interface Created {
 }
 
 function Recipe({ recipe }: { recipe: ShortcutRecipe }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const text = {
     color: t.onSurfaceVariant,
     fontSize: sizes.fs.label,
@@ -70,7 +70,7 @@ function Recipe({ recipe }: { recipe: ShortcutRecipe }) {
 }
 
 export default function ShortcutTokensCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   const [tokens, setTokens] = useState<ShortcutToken[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -147,7 +147,7 @@ export default function ShortcutTokensCard() {
         />
       </View>
       {created && (
-        <View style={[styles.created, { backgroundColor: t.cssWell }]}>
+        <View style={[styles.created, { backgroundColor: t.well }]}>
           <Text style={{ color: t.warning, fontSize: sizes.fs.label }}>
             {say('shown_once')}
           </Text>

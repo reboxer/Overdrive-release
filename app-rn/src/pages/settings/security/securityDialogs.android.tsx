@@ -80,7 +80,7 @@ function PinField({
           accessibilityRole="button"
           accessibilityLabel={hint}
           onPress={() => setShown(v => !v)}
-          android_ripple={{ color: t.outlineVariant, borderless: true }}
+          android_ripple={{ ...t.ripple, borderless: true }}
           style={styles.eye}
         >
           <Svg width={24} height={24} viewBox="0 0 24 24">

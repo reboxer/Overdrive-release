@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import i18next from 'i18next';
 import { tr } from '@i18n/useT';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 type Holes = Record<string, string | number>;
 
@@ -37,10 +37,10 @@ export const labelled = (label: string, value: React.ReactNode) =>
   fill(tr('common.label_value', holesFor({ label, value })), { label, value });
 
 export function Code({ children }: { children: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
-      style={[styles.code, { backgroundColor: t.cssWell, color: t.onSurface }]}
+      style={[styles.code, { backgroundColor: t.well, color: t.onSurface }]}
     >
       {/* Isolated left to right: names and formulas keep their order in an RTL sentence. */}
       {`\u2066${children}\u2069`}
@@ -49,7 +49,7 @@ export function Code({ children }: { children: string }) {
 }
 
 export function Strong({ children }: { children: React.ReactNode }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return <Text style={[styles.strong, { color: t.primary }]}>{children}</Text>;
 }
 
@@ -61,7 +61,7 @@ export function NoteLink({
   label: string;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       accessibilityRole="button"

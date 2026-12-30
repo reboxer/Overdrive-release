@@ -1,16 +1,17 @@
 // Shared: the performance page's building blocks: chart cards, metric cards and their rows of values.
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { gradient } from '@theme/surface';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens, type WebTokens } from '@theme/webTokens';
+import { usePageColors, type PageColors } from '@theme/colors';
 import ProgressBar from '@components/feedback/ProgressBar';
 import type { Level } from './perfText';
 
 const CAR = sizes.button.height > 48;
 
-const levelColor = (level: Level, t: WebTokens, normal: string) =>
+const levelColor = (level: Level, t: PageColors, normal: string) =>
   level === 'danger' ? t.bad : level === 'warning' ? t.warning : normal;
 
 export function ChartCard({
@@ -26,17 +27,23 @@ export function ChartCard({
   title: string;
   /** Beside the title, below it on phones. */
   end?: React.ReactNode;
-  /** Border colour of the highlighted cards. */
+  /** "r, g, b": the border and the lower corner of the highlighted cards. */
   tint?: string;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: t.tile, borderColor: tint ?? t.hairline },
+        { backgroundColor: t.tile, borderColor: t.hairline },
+        tint && {
+          borderColor: `rgba(${tint}, 0.25)`,
+          ...gradient(
+            `linear-gradient(135deg, rgba(${tint}, 0) 0%, rgba(${tint}, 0.05) 100%)`,
+          ),
+        },
       ]}
     >
       <View style={[styles.head, compact && styles.headStacked]}>
@@ -71,9 +78,9 @@ export function Ranges({
   value: number;
   onChange: (value: number) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <View style={[styles.ranges, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.ranges, { backgroundColor: t.well }]}>
       {options.map(o => {
         const on = o.value === value;
         return (
@@ -110,9 +117,9 @@ interface Stat {
 
 /** The numbers above a chart. */
 export function StatsRow({ stats }: { stats: Stat[] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <View style={[styles.stats, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.stats, { backgroundColor: t.well }]}>
       {stats.map(s => (
         <View key={s.label} style={styles.stat}>
           <Text
@@ -140,7 +147,7 @@ export function Legend({
   /** A line above it. */
   hint?: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <>
       {hint && <Text style={[styles.hint, { color: t.outline }]}>{hint}</Text>}
@@ -193,7 +200,7 @@ export function MetricCard({
   level?: Level;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   return (
     <View
@@ -246,7 +253,7 @@ export function Subtitle({
   children: React.ReactNode;
   small?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       style={[
@@ -271,12 +278,12 @@ export function Bar({
   level?: Level;
   color?: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <ProgressBar
       percent={percent}
       color={levelColor(level, t, color ?? t.primary)}
-      back={t.cssWell}
+      back={t.well}
       style={styles.bar}
     />
   );
@@ -284,7 +291,7 @@ export function Bar({
 
 /** Small values under a metric. */
 export function Details({ stats }: { stats: Stat[] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={[styles.details, { borderColor: t.hairline }]}>
       {stats.map(s => (

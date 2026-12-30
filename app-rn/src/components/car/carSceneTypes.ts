@@ -19,9 +19,7 @@ export interface SceneSet {
 
 export type SceneMessage =
   /** Only what changed. */
-  | { set: Partial<SceneSet> }
-  | { effect: SceneEffect }
-  | { surround: string | null };
+  { set: Partial<SceneSet> } | { effect: SceneEffect } | { surround: boolean };
 
 export type SceneState =
   | { state: 'ready' | 'loaded' }
@@ -39,7 +37,7 @@ export interface CarSceneProps {
   /** One still picture on nothing, from above or from the side (browser only). */
   picture?: 'top' | 'side';
   set: SceneSet;
-  /** The live stream's address while the surround view is on (browser only). */
-  surround?: string | null;
+  /** The live cameras around the car (browser only). */
+  surround?: boolean;
   onState?: (s: SceneState) => void;
 }

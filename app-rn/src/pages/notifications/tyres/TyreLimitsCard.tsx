@@ -10,8 +10,8 @@ import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
-import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
+import SettingRow from '@components/rows/SettingRow';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { ChoiceRow } from '@components/rows/controlRows';
@@ -41,7 +41,7 @@ function NumberBox({
   bad: boolean;
   onChange: (text: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [focused, setFocused] = useState(false);
   const car = sizes.button.height > 48;
   return (
@@ -60,8 +60,8 @@ function NumberBox({
         {
           fontSize: car ? sizes.fs.body : sizes.fs.label,
           color: t.onSurface,
-          backgroundColor: t.cssWell,
-          borderColor: bad ? t.danger : focused ? t.primary : t.outlineVariant,
+          backgroundColor: t.well,
+          borderColor: bad ? t.bad : focused ? t.primary : t.outlineVariant,
         },
       ]}
     />
@@ -74,7 +74,7 @@ interface Form {
 }
 
 export default function TyreLimitsCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { data, error } = useRead(['tyreLimits'], getTyreLimits);
   /** Null: as the car has them. */
   const [draft, setForm] = useState<Form | null>(null);
@@ -164,17 +164,24 @@ export default function TyreLimitsCard() {
   const small = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   const unitText = <Text style={[small, styles.unit]}>{UNIT_LABEL[unit]}</Text>;
   return (
-    <WCard icon={GaugeIcon} title={tr('notif.tyre_limits')}>
-      <SettingDesc text={tr('notif.tyre_limits_sub')} />
+    <WCard
+      icon={GaugeIcon}
+      fold="never"
+      title={tr('notif.tyre_limits')}
+      desc={tr('notif.tyre_limits_sub')}
+    >
       <ChoiceRow
+        wide
         name={tr('notif.tyre_unit')}
         desc={tr('notif.tyre_unit_limits_note')}
+        plain
         options={UNITS}
         value={unit}
         onChange={pickUnit}
       />
       {(['front', 'rear'] as const).map(axle => (
         <SettingRow
+          wide
           key={axle}
           name={tr(`notif.tyre_${axle}`)}
           desc={tr('notif.tyre_axle_note')}
@@ -189,6 +196,7 @@ export default function TyreLimitsCard() {
         />
       ))}
       <SettingRow
+        wide
         last
         name={tr('notif.tyre_critical')}
         desc={tr('notif.tyre_critical_note')}
@@ -204,12 +212,18 @@ export default function TyreLimitsCard() {
           {hint}
         </Text>
         <WButton
-          secondary
+          quiet
+          height={sizes.button.height > 48 ? 56 : 40}
           label={tr('notif.tyre_reset')}
           disabled={busy}
           onPress={reset}
         />
-        <WButton label={tr('common.save')} disabled={busy} onPress={save} />
+        <WButton
+          height={sizes.button.height > 48 ? 56 : 40}
+          label={tr('common.save')}
+          disabled={busy}
+          onPress={save}
+        />
       </View>
     </WCard>
   );
@@ -225,7 +239,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 8,
     textAlign: 'center',
-    fontVariant: ['tabular-nums'],
+    fontFamily: 'monospace',
   },
   boxCar: { width: 88, height: 56 },
   unit: { minWidth: 28 },

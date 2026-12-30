@@ -3,20 +3,14 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useNarrow } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { useNarrow, usePagePad } from '@components/layout/layout';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import LineIcon from '@components/icons/LineIcon';
 import { type Period } from './period';
 import { dayStart, pickDay, type DayMarks } from './pickDay';
 import { CalendarDaysIcon } from '@components/icons/lucide';
-
-const dayText = (ms: number) =>
-  new Intl.DateTimeFormat('en', {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date(ms));
+import { fullDay } from '@i18n/dateText';
 
 export default function CustomRange({
   window,
@@ -27,7 +21,8 @@ export default function CustomRange({
   onApply: (window: Period) => void;
   marks?: DayMarks;
 }) {
-  const t = useWebTokens();
+  const padH = usePagePad();
+  const t = usePageColors();
   const narrow = useNarrow();
   // The last 30 days until a range was applied.
   const [range, setRange] = useState(() =>
@@ -36,7 +31,7 @@ export default function CustomRange({
       : { from: dayStart(Date.now(), -30), to: dayStart(Date.now()) },
   );
   const pick = async (end: 'from' | 'to') => {
-    const day = await pickDay(range[end], range.from, range.to, marks);
+    const day = await pickDay(range[end], { ...range, marks });
     if (day === null) return;
     // A From after To (or the other way round) pulls the other end along.
     setRange(r =>
@@ -53,7 +48,7 @@ export default function CustomRange({
         styles.field,
         {
           minHeight: sizes.button.height > 48 ? 56 : 44,
-          backgroundColor: t.cssWell,
+          backgroundColor: t.well,
         },
       ]}
     >
@@ -62,17 +57,13 @@ export default function CustomRange({
         numberOfLines={1}
         style={[styles.text, { color: t.onSurface, fontSize: sizes.fs.label }]}
       >
-        {tr('trip.label_value', { label, value: dayText(range[end]) })}
+        {tr('trip.label_value', { label, value: fullDay(range[end]) })}
       </Text>
     </Pressable>
   );
   return (
     <View
-      style={[
-        styles.row,
-        { paddingHorizontal: sizes.pagePadH },
-        narrow && styles.column,
-      ]}
+      style={[styles.row, { paddingHorizontal: padH }, narrow && styles.column]}
     >
       <View style={[styles.dates, !narrow && styles.datesWide]}>
         {field('from', tr('trip.daterange.from'))}

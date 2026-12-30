@@ -25,15 +25,17 @@ function Chip({ toast }: { toast: Toast }) {
       style={[
         styles.chip,
         {
-          backgroundColor: web ? t.web.well : t.surfaceContainerHighest,
-          borderColor: web ? t.web.cardBorder : t.outlineVariant,
+          backgroundColor: web ? t.page.wellStrong : t.surfaceContainerHighest,
+          borderColor: web ? t.page.outlineVariant : t.outlineVariant,
           opacity: shown,
           transform: [{ translateY }],
         },
       ]}
     >
       {toast.icon}
-      <Text style={[styles.text, { color: web ? t.web.text : t.onSurface }]}>
+      <Text
+        style={[styles.text, { color: web ? t.page.onSurface : t.onSurface }]}
+      >
         {resolveValue(toast.message, toast)}
       </Text>
     </Animated.View>

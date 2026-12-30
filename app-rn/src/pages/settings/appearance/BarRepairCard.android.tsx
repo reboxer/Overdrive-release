@@ -21,7 +21,7 @@ export default function BarRepairCard() {
       accessibilityRole="button"
       disabled={status === 'running'}
       onPress={repair}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+      android_ripple={t.ripple}
       style={[ps.card, styles.card, { backgroundColor: t.surfaceContainer }]}
     >
       <Text style={[ps.rowTitle, { color: t.onSurface }]}>

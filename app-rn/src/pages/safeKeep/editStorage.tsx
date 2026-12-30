@@ -1,4 +1,5 @@
 // Shared: one storage's settings: how long it keeps files, encryption, and new credentials.
+import ActionRow from '@components/buttons/ActionRow';
 import React from 'react';
 import { Image, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { safeKeepApi, type Storage } from '@api/endpoints/safeKeep';
@@ -58,16 +59,17 @@ async function newKey(): Promise<string | null> {
           </View>
         )}
         <Code text={identity} />
-        <View style={styles.buttons}>
-          <WButton secondary label={sk('copy')} onPress={copy} />
+        <ActionRow style={styles.buttons}>
+          <WButton full secondary label={sk('copy')} onPress={copy} />
           {Platform.OS === 'web' && (
             <WButton
+              full
               secondary
               label={sk('download_kit')}
               onPress={() => saveText('overdrive-safekeep-key.txt', kit)}
             />
           )}
-        </View>
+        </ActionRow>
         <Note text={sk('kit_public')} />
         <Code text={recipient} />
         <SavedCheck onChange={on => (saved = on)} />
@@ -133,6 +135,7 @@ export async function editStorage(d: Storage) {
     render: (v, change) => (
       <>
         <FormField
+          inside
           label={sk('name')}
           value={v.name}
           onChangeText={name => change({ name })}
@@ -194,13 +197,15 @@ export async function editStorage(d: Storage) {
         {v.encrypt && (
           <>
             <FormField
+              inside
               mono
               label={sk('recipient')}
               value={v.recipient}
               onChangeText={text => change({ recipient: text })}
             />
-            <View style={styles.buttons}>
+            <ActionRow style={styles.buttons}>
               <WButton
+                full
                 secondary
                 label={sk('generate_key')}
                 onPress={async () => {
@@ -208,13 +213,14 @@ export async function editStorage(d: Storage) {
                   if (key) change({ recipient: key });
                 }}
               />
-            </View>
+            </ActionRow>
           </>
         )}
         {(hasPassword || d.type === 's3') && <Sub text={sk('credentials')} />}
         {d.type === 's3' && (
           <>
             <FormField
+              inside
               label={
                 sk('s3_key') + (d.accessKeyHint ? ` (${d.accessKeyHint})` : '')
               }
@@ -223,6 +229,7 @@ export async function editStorage(d: Storage) {
               onChangeText={accessKeyId => change({ accessKeyId })}
             />
             <FormField
+              inside
               secret
               label={sk('s3_secret_keep')}
               autoComplete="off"
@@ -233,6 +240,7 @@ export async function editStorage(d: Storage) {
         )}
         {hasPassword && (
           <FormField
+            inside
             secret
             label={sk('password_keep')}
             autoComplete="off"
@@ -242,6 +250,7 @@ export async function editStorage(d: Storage) {
         )}
         {d.type === 'sftp' && (
           <FormField
+            inside
             mono
             lines={4}
             label={sk('private_key_keep')}
@@ -311,7 +320,7 @@ const styles = StyleSheet.create({
   rows: { marginTop: 12 },
   centre: { alignItems: 'center', marginVertical: 12 },
   qr: { width: 200, height: 200, marginBottom: 8, backgroundColor: '#FFFFFF' },
-  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  buttons: { marginTop: 10 },
   check: {
     flexDirection: 'row',
     alignItems: 'center',

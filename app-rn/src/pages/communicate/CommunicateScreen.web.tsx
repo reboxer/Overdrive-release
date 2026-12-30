@@ -19,11 +19,7 @@ import TalkCard from './TalkCard';
 
 type Panel = 'talk' | 'message';
 
-export default function CommunicateScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function CommunicateScreen() {
   const compact = useCompact();
   const [panel, setPanel] = useState<Panel>('talk');
   const everyMs = useCommunicate(s => pollDelay(s.status));
@@ -55,7 +51,7 @@ export default function CommunicateScreen({
   }, []);
   if (!compact)
     return (
-      <TabbedPage header={header}>
+      <TabbedPage>
         <View style={styles.row}>
           <TalkCard />
           <MessageCard />
@@ -64,7 +60,6 @@ export default function CommunicateScreen({
     );
   return (
     <TabbedPage<Panel>
-      header={header}
       tabs={(['talk', 'message'] as const).map(id => ({ id, label: say(id) }))}
       active={panel}
       onChange={id => {

@@ -4,7 +4,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { ColorValue, StyleProp, TextStyle } from 'react-native';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 /** The part of the two pages' layouts the cards go by. */
 export interface CardLayout {
@@ -38,10 +38,10 @@ export function SessionFrame({
   label?: string;
   border?: string;
   onPress: () => void;
-  end: React.ReactNode;
+  end: React.ReactNode | ((hovered: boolean) => React.ReactNode);
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole={role}
@@ -62,15 +62,21 @@ export function SessionFrame({
         pressed && styles.pressed,
       ]}
     >
-      <View
-        style={[
-          styles.flex,
-          L.wide ? [styles.side, { columnGap: L.colGap }] : styles.stack,
-        ]}
-      >
-        {children}
-      </View>
-      <View style={[styles.end, { width: L.actionWidth }]}>{end}</View>
+      {({ hovered }: { hovered?: boolean; pressed: boolean }) => (
+        <>
+          <View
+            style={[
+              styles.flex,
+              L.wide ? [styles.side, { columnGap: L.colGap }] : styles.stack,
+            ]}
+          >
+            {children}
+          </View>
+          <View style={[styles.end, { width: L.actionWidth }]}>
+            {typeof end === 'function' ? end(!!hovered) : end}
+          </View>
+        </>
+      )}
     </Pressable>
   );
 }
@@ -93,7 +99,7 @@ export function Readings({
   small: number;
   labelStyle?: StyleProp<TextStyle>;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const rows: (Reading | undefined)[][] = [];
   for (let i = 0; i < items.length; i += columns)
     rows.push(Array.from({ length: columns }, (_, c) => items[i + c]));

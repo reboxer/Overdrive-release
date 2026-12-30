@@ -6,17 +6,17 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { alert } from '@components/dialog/dialog';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { isPoisoned } from './chargingFormat';
 import { ICON } from './icons';
 
 /** "Estimated values", opened by a tap. */
 export function EstimateNote() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [open, setOpen] = useState(false);
   const fs = sizes.fs.label;
   return (
-    <View style={[styles.estimate, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.estimate, { backgroundColor: t.well }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
@@ -52,7 +52,7 @@ export function QualityNote({
   session: ChargingSession;
   short?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const hidden = isPoisoned(s);
   const candidate = !short && s.calibration?.qualified === true;
   if (!hidden && !candidate) return null;

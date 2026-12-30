@@ -106,7 +106,7 @@ export default function VehicleSetupCard({
     <Pressable
       accessibilityRole="button"
       onPress={showDetails}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[styles.card, { backgroundColor: t.surfaceContainerHigh }]}
     >
       <View style={styles.flex}>

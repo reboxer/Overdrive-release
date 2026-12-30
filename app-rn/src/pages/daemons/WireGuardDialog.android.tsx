@@ -120,7 +120,7 @@ function Outlined({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[styles.outlined, grow && styles.flex, { borderColor: t.outline }]}
     >
       <Text style={[m3.labelLarge, { color: t.primary }]}>{label}</Text>

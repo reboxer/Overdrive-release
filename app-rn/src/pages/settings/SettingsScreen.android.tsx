@@ -44,7 +44,7 @@ function Row({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)', borderless: false }}
+      android_ripple={t.ripple}
       style={styles.row}
     >
       <Icon
@@ -75,7 +75,7 @@ function Pane({
   // Classic shows the web page here, so it keeps the web background.
   if (section.key === 'recording')
     return (
-      <View style={[styles.webPane, { backgroundColor: t.web.body }]}>
+      <View style={[styles.webPane, { backgroundColor: t.page.body }]}>
         <RecordingScreen
           onOpen={route =>
             route === 'storage'
@@ -87,7 +87,7 @@ function Pane({
     );
   if (section.key === 'surveillance')
     return (
-      <View style={[styles.webPane, { backgroundColor: t.web.body }]}>
+      <View style={[styles.webPane, { backgroundColor: t.page.body }]}>
         <SurveillanceScreen
           onOpen={route =>
             route === 'storage'
@@ -101,7 +101,7 @@ function Pane({
     );
   if (section.key === 'storage')
     return (
-      <View style={[styles.webPane, { backgroundColor: t.web.body }]}>
+      <View style={[styles.webPane, { backgroundColor: t.page.body }]}>
         <StorageScreen />
       </View>
     );
@@ -112,15 +112,14 @@ function Pane({
   if (section.key === 'adb') return <AdbPane />;
   if (section.key === 'serviceMode')
     return (
-      <View style={[styles.webPane, { backgroundColor: t.web.body }]}>
+      <View style={[styles.webPane, { backgroundColor: t.page.body }]}>
         <ServiceModeScreen />
       </View>
     );
   return <PendingPane title={tr(section.label)} />;
 }
 
-/** The car frame passes no header: the rail is the only chrome. */
-export default function SettingsScreen(_props: { header?: React.ReactNode }) {
+export default function SettingsScreen() {
   const t = useTheme();
   const params = useRoute().params as { section?: SectionKey } | undefined;
   const [current, setCurrent] = useState<SectionKey>('appearance');

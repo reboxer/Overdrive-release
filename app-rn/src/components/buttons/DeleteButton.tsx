@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function DeleteButton({
   icon,
@@ -16,7 +16,7 @@ export default function DeleteButton({
   font?: number;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole="button"

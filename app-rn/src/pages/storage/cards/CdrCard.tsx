@@ -7,7 +7,7 @@ import InfoNote from '@components/feedback/InfoNote';
 import StatusBadge from '@components/feedback/StatusBadge';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { fmtMb, relativeTime } from '@lib/storageFormat';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
@@ -16,7 +16,7 @@ import { useStorage } from '../store/state';
 import { ICON } from './parts';
 
 export function CdrCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { c, hydrated } = useStorage(
     useShallow(s => ({ c: s.cdr, hydrated: s.hydrated })),
   );

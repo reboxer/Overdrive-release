@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   ArrowLeftIcon,
   ChevronLeftIcon,
@@ -31,7 +31,7 @@ export default function HeaderButton({
   disabled?: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const car = sizes.button.height > 48;
   return (
     <Pressable
@@ -42,7 +42,7 @@ export default function HeaderButton({
       onPress={onPress}
       style={[
         styles.button,
-        { minHeight: car ? 56 : 44, backgroundColor: t.cssWell },
+        { minHeight: car ? 56 : 44, backgroundColor: t.well },
         iconAfter && styles.iconAfter,
         iconOnly && [styles.iconOnly, { width: car ? 56 : 44 }],
         disabled && styles.off,

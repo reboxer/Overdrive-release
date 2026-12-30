@@ -201,6 +201,7 @@
     "check_update_value": "בדוק את הגרסה האחרונה ב-GitHub והתקן אם קיימת גרסה חדשה יותר.",
     "license_title": "רישיון",
     "license_value": "‏MIT — קוד פתוח. הקש לצפייה בטקסט המלא.",
+    "open_link_copied": "לא נמצא דפדפן. הקישור הועתק: {url}",
     "open_link_failed": "לא ניתן לפתוח את הקישור.",
     "package_label": "בילד",
     "row_subtitle": "גרסה, רישיון, תמיכה בפיתוח.",

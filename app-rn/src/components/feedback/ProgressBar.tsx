@@ -1,13 +1,15 @@
 // Shared: a bar filled up to a percentage.
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Ramp from '@components/charts/Ramp';
 import { clamp } from '@lib/values';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function ProgressBar({
   percent,
   from = 0,
   color,
+  ramp,
   back,
   height = 8,
   style,
@@ -16,11 +18,13 @@ export default function ProgressBar({
   /** Where the filled part starts. */
   from?: number;
   color?: string;
+  /** Colours the filled part runs through. */
+  ramp?: string[];
   back?: string;
   height?: number;
   style?: StyleProp<ViewStyle>;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const start = clamp(from, 0, 100);
   return (
     <View
@@ -29,7 +33,7 @@ export default function ProgressBar({
         {
           height,
           borderRadius: height / 2,
-          backgroundColor: back ?? t.cssWell2,
+          backgroundColor: back ?? t.wellStrong,
         },
         style,
       ]}
@@ -41,8 +45,11 @@ export default function ProgressBar({
           marginStart: `${start}%`,
           width: `${clamp(percent || 0, 0, 100) - start}%`,
           backgroundColor: color ?? t.primary,
+          overflow: 'hidden',
         }}
-      />
+      >
+        {ramp && <Ramp colors={ramp} />}
+      </View>
     </View>
   );
 }

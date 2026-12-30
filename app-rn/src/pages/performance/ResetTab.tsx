@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { alert } from '@components/dialog/dialog';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { SwitchRow } from '@components/rows/controlRows';
 import { ICON } from './icons';
@@ -31,7 +31,7 @@ const tell = (message: string) =>
   alert({ message, closeLabel: tr('common.close') });
 
 export default function ResetTab() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [chosen, setChosen] = useState<ResetCategory[]>([]);
   const [busy, setBusy] = useState(false);
 

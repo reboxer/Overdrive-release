@@ -8,14 +8,18 @@ export interface RouteDef {
   webPath: string;
   /** i18n key of the title in the browser's page header and phone header; none on pages without one. */
   webTitle?: string;
+  /** i18n key of a line under that title. */
+  webSubtitle?: string;
   /** i18n key of the label in the browser menu and phone header. */
   navLabel: string;
   /** The car shows it as a daemon web page (web background) rather than a native screen. */
   carWeb?: boolean;
-  /** Top block of the page, shared by both platforms. */
-  top?: () => React.ReactNode;
-  /** A page that scrolls itself (a long list); it shows the page header and top block first. */
-  body?: React.ComponentType<{ header: React.ReactNode }>;
+  /** Its name over the page in the car, when another page opens it; the menu's label otherwise. */
+  carTitle?: string;
+  /** Its address in the browser opens the dashboard. */
+  carOnly?: boolean;
+  /** What is under the page's header; none on pages that aren't ported. */
+  body?: React.ComponentType;
   /** Badges at the right of the browser page header. */
   webBadges?: () => React.ReactNode;
 }

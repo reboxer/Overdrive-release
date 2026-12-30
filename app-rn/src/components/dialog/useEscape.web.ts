@@ -4,9 +4,23 @@ import { useLatest } from '@hooks/useLatest';
 
 const open: { current: () => void }[] = [];
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !e.defaultPrevented) open.at(-1)?.current();
-});
+// A text field lets no key past it, so it is seen on the way in, and answered once the field had its say.
+window.addEventListener(
+  'keydown',
+  e => {
+    const top = open.at(-1);
+    if (e.key === 'Escape' && top)
+      setTimeout(() => !e.defaultPrevented && top.current());
+  },
+  true,
+);
+
+// Paper's menus each listen for its release, and would all close at once.
+window.addEventListener(
+  'keyup',
+  e => e.key === 'Escape' && e.stopPropagation(),
+  true,
+);
 
 export function useEscape(close: () => void): void {
   const latest = useLatest(close);

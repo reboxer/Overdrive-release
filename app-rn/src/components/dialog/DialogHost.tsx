@@ -111,12 +111,32 @@ function DialogFrame({
       pointerEvents="none"
       style={[
         StyleSheet.absoluteFill,
-        { backgroundColor: look.scrim, opacity: motion.fade },
+        { backgroundColor: d.full ?? look.scrim, opacity: motion.fade },
       ]}
     />
   );
 
-  if (d.sheet || d.side || d.share) {
+  if (d.full)
+    return (
+      <>
+        {scrim}
+        <Modal
+          visible={open}
+          dismissable={false}
+          dismissableBackButton={dismissable && !busy}
+          onDismiss={() => close(null)}
+          theme={NO_BACKDROP}
+          style={styles.fullSpot}
+          contentContainerStyle={[styles.full, { opacity: motion.fade }]}
+        >
+          <Control.Provider value={{ close, busy, reveal }}>
+            {d.content}
+          </Control.Provider>
+        </Modal>
+      </>
+    );
+
+  if (d.sheet || d.side || d.share || d.top) {
     // BottomSheetDialog opened expanded: up to 640 wide, from the bottom edge, as tall as its content.
     const side = d.side && {
       width: Math.min(d.side, win.width),
@@ -128,6 +148,11 @@ function DialogFrame({
       width: win.width * d.share - 48,
       maxHeight: win.height * 0.95,
     };
+    const top = d.top && {
+      width: Math.min(d.top, win.width - 48),
+      maxHeight: win.height * 0.72,
+      marginTop: win.height * 0.09,
+    };
     return (
       <>
         {scrim}
@@ -138,12 +163,19 @@ function DialogFrame({
           onDismiss={() => close(null)}
           theme={NO_BACKDROP}
           style={
-            share ? styles.center : side ? styles.sideSpot : styles.sheetSpot
+            top
+              ? styles.topSpot
+              : share
+              ? styles.center
+              : side
+              ? styles.sideSpot
+              : styles.sheetSpot
           }
           contentContainerStyle={[
-            share ? look.frame : look.sheet,
+            share || top ? look.frame : look.sheet,
             styles.frame,
-            share ||
+            top ||
+              share ||
               side || {
                 width: Math.min(640, win.width),
                 maxHeight: win.height,
@@ -408,7 +440,11 @@ export default function DialogHost() {
 
 const styles = StyleSheet.create({
   center: { alignItems: 'center' },
+  topSpot: { alignItems: 'center', justifyContent: 'flex-start' },
   sheetSpot: { alignItems: 'center', justifyContent: 'flex-end' },
+  // Under the system bars too.
+  fullSpot: { marginTop: 0, marginBottom: 0 },
+  full: { flex: 1, elevation: 0, backgroundColor: 'transparent' },
   sideSpot: { alignItems: 'flex-end' },
   icon: { alignItems: 'center' },
   iconTitle: { flexDirection: 'row', alignItems: 'center', gap: 16 },

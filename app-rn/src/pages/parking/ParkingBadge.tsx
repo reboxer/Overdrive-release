@@ -3,12 +3,12 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useParking } from '@features/parking/parkingStore';
 import { SquareLetterPIcon } from '@components/icons/lucide';
 
 export default function ParkingBadge() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const status = useParking(s => s.status);
   if (!status) return null;
   const color = !status.enabled
@@ -17,7 +17,7 @@ export default function ParkingBadge() {
     ? t.primary
     : t.warning;
   return (
-    <View style={[styles.badge, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.badge, { backgroundColor: t.well }]}>
       <LineIcon icon={SquareLetterPIcon} size={16} color={color} />
       <Text style={[styles.text, { color }]}>
         {!status.enabled

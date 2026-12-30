@@ -12,12 +12,12 @@ import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import type { IconName } from '@generated/icons';
 import { usePageWidth } from '@components/layout/pageSize';
-import IconButton from '@components/buttons/IconButton';
 import { openAppMenu } from './apps/appMenu';
 import { AppStrip, useLivePackage } from './apps/AppTiles';
 import { KEY } from './ClusterMirrorView';
 import { canResize, cluster, isHosted, useCluster } from './clusterSession';
-import { AppIcon, Btn, Overline, RIPPLE } from './parts';
+import { AppIcon, Btn, SquareButton } from './parts';
+import Overline from '@components/feedback/Overline';
 
 const KEYS: [icon: IconName, label: string, code: number][] = [
   ['back', 'projection.cluster_back', KEY.BACK],
@@ -57,7 +57,7 @@ export default function Dock({
         <Pressable
           accessibilityRole="button"
           disabled={!s.casting || !s.castPackage}
-          android_ripple={RIPPLE}
+          android_ripple={t.ripple}
           onPress={() => openAppMenu(s.castPackage)}
           onLongPress={() => openAppMenu(s.castPackage)}
           style={styles.now}
@@ -78,12 +78,11 @@ export default function Dock({
         </Pressable>
         {!hosted &&
           KEYS.map(([icon, label, code]) => (
-            <IconButton
+            <SquareButton
               key={icon}
               icon={icon}
               label={tr(label)}
               box={56}
-              filled
               onPress={() => onKey(code)}
             />
           ))}
@@ -102,13 +101,12 @@ export default function Dock({
             onPress={() => cluster.toggleAdjust()}
           />
         )}
-        <IconButton
+        <SquareButton
           icon={full ? 'fullscreen_exit' : 'fullscreen'}
           label={tr(
             full ? 'projection.fullscreen_exit' : 'projection.fullscreen_enter',
           )}
           box={56}
-          filled
           disabled={!s.casting && !full}
           onPress={() => onFull(!full)}
         />
@@ -121,11 +119,10 @@ export default function Dock({
           disabled={!s.casting && !s.layoutBusy}
           onPress={() => cluster.stop()}
         />
-        <IconButton
+        <SquareButton
           icon="settings"
           label={tr('projection.settings_title')}
           box={56}
-          filled
           onPress={onSettings}
         />
       </View>

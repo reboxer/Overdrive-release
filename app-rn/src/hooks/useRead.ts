@@ -62,6 +62,7 @@ export function useRead<T>(
         : every,
     // Also on coming back to the app, but not what is only read once.
     refetchOnWindowFocus: every !== undefined,
+    refetchOnReconnect: every !== undefined,
     staleTime: fresh,
     placeholderData: keep ? keepPreviousData : undefined,
   });

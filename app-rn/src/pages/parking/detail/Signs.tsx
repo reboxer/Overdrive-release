@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { ParkingSession } from '@api/endpoints/parking';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { levelOf } from '@lib/parkingFormat';
@@ -22,7 +22,7 @@ export default function Signs({
   reading: boolean;
   onReadAgain: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const canRead = useParking(
     st => !!(st.status?.running && st.status.signageModels),
@@ -41,6 +41,7 @@ export default function Signs({
   return (
     <WCard
       icon={SquareLetterPIcon}
+      fold="never"
       title={tr('parking.signage')}
       headerEnd={
         reading ? (

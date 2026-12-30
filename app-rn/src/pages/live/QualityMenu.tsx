@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { chooseQuality, QUALITIES, useLiveSession } from './liveSession';
 import { GLASS } from '@theme/glass';
 import Popover from '@components/buttons/Popover';
@@ -14,7 +14,7 @@ const car = sizes.button.height > 48;
 const name = (id: string) => tr(`stream.quality_${id.toLowerCase()}`);
 
 export default function QualityMenu({ small }: { small: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const quality = useLiveSession(s => s.quality);
   // The car hasn't said yet which one it keeps.
   if (!quality) return null;
@@ -50,7 +50,7 @@ export default function QualityMenu({ small }: { small: boolean }) {
               style={({ pressed }) => [
                 styles.option,
                 { minHeight: car ? 56 : 44 },
-                pressed && { backgroundColor: t.cssWell2 },
+                pressed && { backgroundColor: t.wellStrong },
                 on && { backgroundColor: t.secondaryContainer },
               ]}
             >

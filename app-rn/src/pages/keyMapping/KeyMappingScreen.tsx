@@ -1,17 +1,13 @@
 // Shared: Key Mapping: what the steering-wheel and dash buttons do, and the dashboard's own buttons.
-import React, { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useLinkedTab } from '@hooks/savedTab';
-import { useInFront } from '@hooks/useInFront';
 import { useOnFocus } from '@hooks/useOnFocus';
-import { sizes } from '@theme/sizes';
 import Hero from '@components/layout/Hero';
-import Icon from '@components/icons/Icon';
 import LoadFailed from '@components/feedback/LoadFailed';
-import PageTabs from '@components/layout/PageTabs';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { km } from './actionText';
 import AddTab from './AddTab';
@@ -25,8 +21,10 @@ import {
   saveConfig,
   useKeymap,
 } from './keymapStore';
-import TabPane from '@components/layout/TabPane';
 import Skeleton from '@components/feedback/Skeleton';
+import TabbedPage from '@components/layout/TabbedPage';
+import { KeyboardIcon } from '@components/icons/lucide';
+import { useRead } from '@hooks/useRead';
 
 const CHECK_EVERY = 5500;
 /** About 44 seconds: the service can take that long after the car starts. */
@@ -41,25 +39,15 @@ function useServiceCheck() {
       saving: s.saving,
     })),
   );
-  const shown = useInFront();
-  // Starts over after a save, on another tab and on coming back.
-  useEffect(() => {
-    if (!waiting || !shown || saving) return;
-    let left = CHECKS;
-    const timer = setInterval(() => {
-      refreshService();
-      if (--left === 0) clearInterval(timer);
-    }, CHECK_EVERY);
-    return () => clearInterval(timer);
-  }, [waiting, shown, saving, tab]);
+  // Starts over after a save and on another tab.
+  useRead(['keyMapping', 'service', tab], async () => refreshService(), {
+    every: (_, seen) => seen.reads < CHECKS && CHECK_EVERY,
+    off: !waiting || saving,
+  });
 }
 
-export default function KeyMappingScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function KeyMappingScreen() {
+  const t = usePageColors();
   const { page, enabled, saving, tab } = useKeymap(
     useShallow(s => ({
       page: s.page,
@@ -69,8 +57,7 @@ export default function KeyMappingScreen({
     })),
   );
   useLinkedTab(['add', 'bindings'], openTab);
-  const scroll = useRef<ScrollView>(null);
-  const bodyAt = useRef(0);
+  const [preset, setPreset] = useState<{ y: number; key: number }>();
   useServiceCheck();
   useOnFocus(() => {
     loadKeymap();
@@ -94,62 +81,53 @@ export default function KeyMappingScreen({
     return tab === 'bindings' ? (
       <BindingsTab />
     ) : (
-      <AddTab
-        onPreset={y => scroll.current?.scrollTo({ y: bodyAt.current + y })}
-      />
+      <AddTab onPreset={y => setPreset({ y, key: Date.now() })} />
     );
   };
   return (
-    <ScrollView
-      ref={scroll}
-      style={[styles.flex, { backgroundColor: t.body }]}
-      contentContainerStyle={styles.page}
-      keyboardShouldPersistTaps="handled"
-    >
-      {header}
-      <Hero
-        icon={(size, color) => (
-          <Icon name="key_mapping" size={size} color={color} />
-        )}
-        title={km('enable')}
-        badge={km(enabled ? 'badge_on' : 'badge_off')}
-        badgeOn={enabled}
-        desc={km('enable_desc')}
-        toggle={
-          <Toggle
-            label={km('enable')}
-            value={enabled}
-            disabled={page !== 'ready' || saving}
-            onChange={on => saveConfig({ enabled: on })}
-          />
-        }
-      />
-      {page === 'ready' && (
-        <PageTabs
-          tabs={[
-            { id: 'bindings', label: km('tab_bindings') },
-            { id: 'add', label: km('tab_add') },
-          ]}
-          active={tab}
-          onChange={id => {
-            saveTab('key-mapping', id);
-            openTab(id);
+    <TabbedPage
+      hero={
+        <Hero
+          on={enabled}
+          icon={KeyboardIcon}
+          title={km('enable')}
+          badgeByTitle
+          asRow
+          badge={{
+            state: enabled ? 'active' : 'inactive',
+            text: km(enabled ? 'badge_on' : 'badge_off'),
           }}
+          desc={km('enable_desc')}
+          control={
+            <Toggle
+              label={km('enable')}
+              value={enabled}
+              disabled={page !== 'ready' || saving}
+              onChange={on => saveConfig({ enabled: on })}
+            />
+          }
         />
-      )}
-      <View
-        onLayout={e => (bodyAt.current = e.nativeEvent.layout.y)}
-        style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}
-      >
-        <TabPane id={tab}>{body()}</TabPane>
-      </View>
-    </ScrollView>
+      }
+      tabs={
+        page === 'ready'
+          ? [
+              { id: 'bindings', label: km('tab_bindings') },
+              { id: 'add', label: km('tab_add') },
+            ]
+          : undefined
+      }
+      active={tab}
+      onChange={id => {
+        saveTab('key-mapping', id);
+        openTab(id);
+      }}
+      scrollTo={preset}
+    >
+      {body()}
+    </TabbedPage>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  page: { paddingBottom: 32 },
-  body: { gap: 16, paddingTop: 16 },
   skeleton: { height: 280, borderRadius: 20, opacity: 0.6 },
 });

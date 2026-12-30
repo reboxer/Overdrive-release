@@ -11,8 +11,8 @@ import Hero from '@components/layout/Hero';
 import LineIcon from '@components/icons/LineIcon';
 import SettingRow from '@components/rows/SettingRow';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
+import { usePageColors } from '@theme/colors';
+import AutoGrid from '@components/cards/AutoGrid';
 import WCard from '@components/cards/WCard';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
 import BriefingLearn from './BriefingLearn';
@@ -32,6 +32,7 @@ import {
   SlidersHorizontalIcon,
   WifiOffIcon,
 } from '@components/icons/lucide';
+import { AiButton } from '../parts';
 
 type Stage =
   | 'loading'
@@ -54,7 +55,7 @@ function useStage(): Stage {
 }
 
 function Notice({ view }: { view: Exclude<Stage, 'ready'> }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const navigation = useNavigation();
   const text = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   if (view === 'loading' || view === 'preparing')
@@ -93,7 +94,7 @@ function Notice({ view }: { view: Exclude<Stage, 'ready'> }) {
           {bt(`${view}_title`)}
         </Text>
         <Text style={[styles.noticeText, text]}>{bt(`${view}_desc`)}</Text>
-        <WButton label={label} onPress={press} />
+        <AiButton label={label} onPress={press} />
       </View>
     </WCard>
   );
@@ -122,7 +123,7 @@ function SettingsCard({ onVoiceSettings }: { onVoiceSettings: () => void }) {
       >
         {assistantOff && speaks && (
           <View style={styles.rowButton}>
-            <WButton
+            <AiButton
               secondary
               label={bt('voice_settings')}
               onPress={onVoiceSettings}
@@ -162,7 +163,7 @@ function ForgetCard() {
         name={bt('forget_title')}
         desc={bt('forget_desc')}
         control={
-          <WButton
+          <AiButton
             danger
             secondary
             label={bt('forget')}
@@ -174,8 +175,7 @@ function ForgetCard() {
   );
 }
 
-/** Drawn above the tab's cards, across the page. */
-export function BriefingHero() {
+function BriefingHero() {
   const { loaded, enabled } = useBriefing(
     useShallow(s => ({
       loaded: !!s.data,
@@ -184,12 +184,12 @@ export function BriefingHero() {
   );
   return (
     <Hero
-      icon={(size, color) => (
-        <LineIcon icon={NavigationIcon} size={size} color={color} />
-      )}
+      flush
+      on={enabled}
+      icon={NavigationIcon}
       title={bt('title')}
       desc={bt('intro')}
-      toggle={
+      control={
         <Toggle
           label={bt('title')}
           value={enabled}
@@ -217,11 +217,14 @@ export default function TripBriefingTab({
   const ready = view === 'ready';
   return (
     <>
+      <BriefingHero />
       {!ready && <Notice view={view} />}
-      {ready && <BriefingLearn />}
-      {view !== 'loading' && view !== 'error' && (
-        <SettingsCard onVoiceSettings={onVoiceSettings} />
-      )}
+      <AutoGrid min={400} gap={16}>
+        {ready && <BriefingLearn />}
+        {view !== 'loading' && view !== 'error' && (
+          <SettingsCard onVoiceSettings={onVoiceSettings} />
+        )}
+      </AutoGrid>
       {ready && <RoutinesCard />}
       {ready && places && <PlacesCard />}
       {ready && <ForgetCard />}

@@ -1,6 +1,7 @@
 // Shared: formatters and text order in the app's language, each built once: building one takes a millisecond or two on
 // Android, too long for every row (or every comparison of a sort).
 import i18next from 'i18next';
+import { useCarSettings } from '@hooks/carSettings';
 
 const built = new Map<string, unknown>();
 
@@ -19,16 +20,26 @@ function once<T>(
   return made;
 }
 
+/** Times go by the car's 12/24-hour setting, once it has one. */
+function clocked(options: Intl.DateTimeFormatOptions) {
+  const { clock24h } = useCarSettings.getState();
+  if (clock24h === null || !(options.hour || options.timeStyle)) return options;
+  // hour12: false would write midnight as 24:05 on some systems.
+  return { ...options, hourCycle: clock24h ? 'h23' : 'h12' } as const;
+}
+
 export const dateFormat = (
-  options: Intl.DateTimeFormatOptions,
+  style: Intl.DateTimeFormatOptions,
   language: string | undefined = i18next.language,
-) =>
-  once(
+) => {
+  const options = clocked(style);
+  return once(
     'date',
     options,
     language,
     () => new Intl.DateTimeFormat(language, options),
   );
+};
 
 export const numberFormat = (options: Intl.NumberFormatOptions) => {
   const { language } = i18next;

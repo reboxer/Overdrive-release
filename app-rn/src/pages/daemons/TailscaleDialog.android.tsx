@@ -311,7 +311,7 @@ export default function TailscaleDialog({ onClose }: { onClose: () => void }) {
                   'success',
                 );
               }}
-              android_ripple={{ color: t.outlineVariant }}
+              android_ripple={t.ripple}
               style={styles.endpoint}
             >
               <Text style={[m3.bodySmall, styles.mono, { color: t.primary }]}>

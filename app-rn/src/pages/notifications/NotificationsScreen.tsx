@@ -1,11 +1,12 @@
 // Shared: Notifications: the log, what Telegram and push deliver, and the vehicle setup alerts depend on.
+import { usePagePad } from '@components/layout/layout';
 import React, { useRef } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { useOnFocus } from '@hooks/useOnFocus';
 import { sizes } from '@theme/sizes';
 import PageTabs from '@components/layout/PageTabs';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import DevicesTab from './push/DevicesTab';
 import { LogList, LogSelectionBar, LogTop } from './log/LogTab';
 import { loadLog, useNotifLog } from './log/notifLogStore';
@@ -31,7 +32,7 @@ const TAB = {
 };
 
 function StatusBanner() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const banner = useNotifPage(s => s.banner);
   if (!banner) return null;
   const look = {
@@ -53,12 +54,8 @@ function StatusBanner() {
   );
 }
 
-export default function NotificationsScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function NotificationsScreen() {
+  const padH = usePagePad();
   const [tab, , pressTab] = useSavedTab<TabId>('notifications', TABS);
   const selecting = useNotifLog(s => s.selecting);
   const scroll = useRef<ScrollView>(null);
@@ -69,47 +66,48 @@ export default function NotificationsScreen({
   useOnFocus(() => () => setBanner(null));
 
   const log = tab === 'log';
-  const pad = { paddingHorizontal: sizes.pagePadH };
+  const pad = { paddingHorizontal: padH };
   const Tab = tab === 'log' ? null : TAB[tab];
   return (
-    <ScrollView
-      ref={scroll}
-      style={[styles.flex, { backgroundColor: t.body }]}
-      contentContainerStyle={styles.page}
-      keyboardShouldPersistTaps="handled"
-      stickyHeaderIndices={[1]}
-    >
-      <View>
-        {header}
-        <PageTabs<TabId>
-          tabs={TABS.map(id => ({ id, label: tr(`notif.tab_${id}`) }))}
-          active={tab}
-          onChange={id => {
-            pressTab(id);
-            setBanner(null);
-            scroll.current?.scrollTo({ y: 0, animated: false });
-          }}
-        />
-        <View style={[styles.top, pad]}>
-          <StatusBanner />
-          {log && <LogTop />}
-        </View>
-      </View>
-      <View style={pad}>
-        {log && selecting && (
-          <View style={styles.selection}>
-            <LogSelectionBar />
+    <View style={styles.flex}>
+      <PageTabs<TabId>
+        tabs={TABS.map(id => ({ id, label: tr(`notif.tab_${id}`) }))}
+        active={tab}
+        onChange={id => {
+          pressTab(id);
+          setBanner(null);
+          scroll.current?.scrollTo({ y: 0, animated: false });
+        }}
+      />
+      <ScrollView
+        ref={scroll}
+        style={styles.flex}
+        contentContainerStyle={styles.page}
+        keyboardShouldPersistTaps="handled"
+        stickyHeaderIndices={[1]}
+      >
+        <View>
+          <View style={[styles.top, pad]}>
+            <StatusBanner />
+            {log && <LogTop />}
           </View>
-        )}
-      </View>
-      <TabPane id={tab} style={[log ? styles.list : styles.body, pad]}>
-        {Tab ? (
-          <Tab />
-        ) : (
-          <LogList onPage={() => scroll.current?.scrollTo({ y: 0 })} />
-        )}
-      </TabPane>
-    </ScrollView>
+        </View>
+        <View style={pad}>
+          {log && selecting && (
+            <View style={styles.selection}>
+              <LogSelectionBar />
+            </View>
+          )}
+        </View>
+        <TabPane id={tab} style={[log ? styles.list : styles.body, pad]}>
+          {Tab ? (
+            <Tab />
+          ) : (
+            <LogList onPage={() => scroll.current?.scrollTo({ y: 0 })} />
+          )}
+        </TabPane>
+      </ScrollView>
+    </View>
   );
 }
 

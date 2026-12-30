@@ -17,10 +17,17 @@ const EVENT_COLOR: Record<string, string> = {
 /** Motion first, so what was recognised is drawn over it. */
 const rank = (type: string) => (type === 'motion' ? 0 : 1);
 
+export interface Mark {
+  at: number;
+  color: string;
+}
+
 export default function ScrubBar({
   position,
   duration,
   sidecar,
+  colors = EVENT_COLOR,
+  marks = sidecar?.deterrents?.map(d => ({ at: d.tMs, color: '#FFB870' })),
   color,
   height,
   inset = 12,
@@ -31,6 +38,10 @@ export default function ScrubBar({
   position: number;
   duration: number;
   sidecar?: Sidecar | null;
+  /** By kind of event. */
+  colors?: Record<string, string>;
+  /** Single moments; the deterrents, unless given. */
+  marks?: Mark[];
   color: string;
   height: number;
   inset?: number;
@@ -61,7 +72,7 @@ export default function ScrubBar({
                 {
                   left: at(e.start),
                   width: percent(e.end - e.start, 0, duration),
-                  backgroundColor: EVENT_COLOR[e.type] ?? EVENT_COLOR.motion,
+                  backgroundColor: colors[e.type] ?? colors.motion,
                 },
               ]}
             />
@@ -74,12 +85,13 @@ export default function ScrubBar({
           ]}
         />
         {known &&
-          (sidecar?.deterrents ?? []).map((d, i) => (
+          marks?.map((m, i) => (
             <View
               key={i}
               style={[
                 styles.pin,
-                { top: (height - BAND) / 2 - 4, left: at(d.tMs) },
+                { top: (height - BAND) / 2 - 4, left: at(m.at) },
+                { backgroundColor: m.color },
               ]}
             />
           ))}
@@ -140,7 +152,6 @@ const styles = StyleSheet.create({
     height: 6,
     marginLeft: -3,
     borderRadius: 3,
-    backgroundColor: '#FFB870',
   },
   thumb: {
     position: 'absolute',

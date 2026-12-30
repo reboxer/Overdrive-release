@@ -8,7 +8,7 @@ import { sizes } from '@theme/sizes';
 import Chart, { type Plot } from '@components/charts/Chart';
 import { areaPath, linePath } from '@components/charts/linePath';
 import PillTabs from '@components/buttons/PillTabs';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { useCompact } from '@components/layout/layout';
 import { dateTime } from '../chargingFormat';
@@ -31,7 +31,7 @@ export default function SocChart({
   hours: number;
   onHours: (hours: number) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   const { known, from, to } = useMemo(() => {
     const list = history.filter(p => p.soc != null);
@@ -116,6 +116,7 @@ export default function SocChart({
   return (
     <WCard
       icon={ICON.cell}
+      fold="never"
       title={tr('charge.chart_soc_title')}
       headerEnd={compact ? undefined : tabs}
     >

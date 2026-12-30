@@ -7,7 +7,6 @@ import { carFileSize } from '@i18n/carFormat';
 import { num } from '@i18n/number';
 import type { ClipStorage, Health } from '@platform/diagnosticsNative';
 import { useTheme, type Theme } from '@theme/colors';
-import { medium } from '@theme/fonts';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
 import type { IconName } from '@generated/icons';
@@ -56,7 +55,7 @@ function Tile({
       accessibilityRole={onPress && 'button'}
       onPress={onPress}
       onLongPress={onHold}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[styles.tile, { backgroundColor: t.surfaceContainerHigh }]}
     >
       <View style={styles.head}>
@@ -238,7 +237,7 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
   label: { marginTop: 14, letterSpacing: 0.7, textTransform: 'uppercase' },
-  value: { marginTop: 2, fontVariant: ['tabular-nums'], ...medium },
+  value: { marginTop: 2, fontVariant: ['tabular-nums'], fontWeight: '700' },
   tunnel: {
     flexDirection: 'row',
     alignItems: 'center',

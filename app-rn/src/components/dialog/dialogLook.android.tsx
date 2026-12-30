@@ -119,7 +119,7 @@ export function DialogItem({
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
       onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+      android_ripple={t.ripple}
       style={styles.item}
     >
       {selected !== undefined && (

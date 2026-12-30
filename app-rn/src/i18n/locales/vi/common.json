@@ -149,6 +149,11 @@
     "car_unreachable": "Không thể kết nối với xe. Lệnh có thể chưa đến được xe.",
     "back_online": "Đã kết nối lại. Chạm để làm mới.",
     "connecting": "Đang kết nối với xe · dữ liệu lúc {time}",
-    "not_sent": "Xe đang ngoại tuyến nên thao tác này chưa được gửi. Hãy thử lại khi xe kết nối lại."
+    "not_sent": "Xe đang ngoại tuyến nên thao tác này chưa được gửi. Hãy thử lại khi xe kết nối lại.",
+    "retry_in": "Tự động thử lại · lần tiếp theo sau {n} giây",
+    "retry_now": "Thử lại ngay",
+    "retrying": "Tự động thử lại · đang thử…",
+    "service_down": "Camera Daemon không chạy",
+    "service_start": "Bắt đầu Camera Daemon từ màn hình Daemons để truy cập trang này."
   }
 }

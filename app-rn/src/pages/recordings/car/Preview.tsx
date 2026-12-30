@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Clip } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
-import { carFileSize } from '@i18n/carFormat';
+import { clipSize } from '@i18n/bytes';
 import { dayAndTime } from '@i18n/dateText';
 import VideoPlayer from '@components/media/VideoPlayer';
 import { useTheme } from '@theme/colors';
@@ -77,7 +77,7 @@ export default function Preview({
         `recordings.recording_preview_storage_${storageOf(clip) ?? 'unknown'}`,
       ),
     ],
-    ['file_size', carFileSize(clip.size)],
+    ['file_size', clipSize(clip.size)],
   ];
   return (
     <View
@@ -148,7 +148,7 @@ export default function Preview({
           accessibilityRole="button"
           accessibilityState={{ expanded: details }}
           onPress={() => setDetails(d => !d)}
-          android_ripple={{ color: t.outlineVariant }}
+          android_ripple={t.ripple}
           style={[styles.toggle, { backgroundColor: t.surfaceContainerHigh }]}
         >
           <Text style={[styles.toggleText, medium, { color: t.onSurface }]}>

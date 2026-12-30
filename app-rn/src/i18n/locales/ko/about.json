@@ -100,6 +100,7 @@
     "check_update_value": "최신 GitHub 릴리스를 확인하고 최신 버전인 경우 설치하십시오.",
     "license_title": "라이센스",
     "license_value": "MIT 오픈소스. 전체 텍스트를 보기 위해 누르십시오.",
+    "open_link_copied": "브라우저가 없습니다. URL 복사: {url}",
     "open_link_failed": "링크를 열지 못했어요",
     "package_label": "건설",
     "row_subtitle": "버전, 라이선스, 지원 개발.",

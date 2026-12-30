@@ -1,14 +1,14 @@
 // Shared: an insight written now, and the ones written every day or week.
+import FormSelect from '@components/forms/FormSelect';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import { INSIGHT_MODES } from '@api/endpoints/genAi';
+import { usePageWidth } from '@components/layout/pageSize';
 import AutoGrid from '@components/cards/AutoGrid';
 import FormField, { FormGroup } from '@components/forms/FormField';
-import SelectField from '@components/forms/SelectField';
 import TimePicker from '@components/forms/TimePicker';
-import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
 import { gt } from '../assistantText';
@@ -18,7 +18,7 @@ import {
   saveInsights,
   useGenAi,
 } from '../genAiStore';
-import { Actions, InlineNote } from '../parts';
+import { AiButton, Actions, InlineNote } from '../parts';
 import { ClockIcon } from '@components/icons/lucide';
 
 const SPARK = '<path d="M12 3v18M3 12h18"/><path d="m5 5 14 14"/>';
@@ -35,6 +35,13 @@ const DAYS = [
 const modes = () =>
   INSIGHT_MODES.map(value => ({ value, label: gt(`mode_${value}`) }));
 
+/** Two fields side by side, one under the other on a phone. */
+const Pair = ({ children }: { children: React.ReactNode }) => (
+  <AutoGrid min={usePageWidth() > 600 ? 120 : 600} gap={16}>
+    {children}
+  </AutoGrid>
+);
+
 function NowCard() {
   const { form, busy, ready } = useGenAi(
     useShallow(s => ({
@@ -47,24 +54,22 @@ function NowCard() {
     })),
   );
   return (
-    <WCard icon={SPARK} title={gt('generate_insight')} style={styles.card}>
-      <AutoGrid min={220} gap={16}>
-        <FormGroup label={gt('insight_type')}>
-          <SelectField
-            stretch
-            label={gt('insight_type')}
-            options={modes()}
-            value={form.nowMode}
-            onChange={nowMode => editInsight({ nowMode })}
-          />
-        </FormGroup>
+    <WCard insight icon={SPARK} title={gt('generate_insight')}>
+      <Pair>
+        <FormSelect
+          label={gt('insight_type')}
+          options={modes()}
+          value={form.nowMode}
+          onChange={nowMode => editInsight({ nowMode })}
+        />
         <FormField
+          inside
           label={gt('optional_focus')}
           value={form.nowPrompt}
           maxLength={600}
           onChangeText={nowPrompt => editInsight({ nowPrompt })}
         />
-      </AutoGrid>
+      </Pair>
       <View style={styles.rows}>
         <SwitchRow
           last
@@ -75,7 +80,7 @@ function NowCard() {
         />
       </View>
       <Actions>
-        <WButton
+        <AiButton
           label={gt(busy ? 'generating' : 'generate_now')}
           disabled={busy || !ready}
           onPress={generateInsight}
@@ -95,11 +100,7 @@ function ScheduleCard() {
   );
   const off = form.insightSchedule === 'off';
   return (
-    <WCard
-      icon={ClockIcon}
-      title={gt('dashboard_insights')}
-      style={styles.card}
-    >
+    <WCard icon={ClockIcon} title={gt('dashboard_insights')}>
       <SwitchRow
         last
         name={gt('show_on_dashboard')}
@@ -107,19 +108,16 @@ function ScheduleCard() {
         value={form.insightDashboard}
         onChange={insightDashboard => editInsight({ insightDashboard })}
       />
-      <AutoGrid min={220} gap={16}>
-        <FormGroup label={gt('frequency')}>
-          <SelectField
-            stretch
-            label={gt('frequency')}
-            options={(['off', 'daily', 'weekly'] as const).map(value => ({
-              value,
-              label: gt(`freq_${value}`),
-            }))}
-            value={form.insightSchedule}
-            onChange={insightSchedule => editInsight({ insightSchedule })}
-          />
-        </FormGroup>
+      <Pair>
+        <FormSelect
+          label={gt('frequency')}
+          options={(['off', 'daily', 'weekly'] as const).map(value => ({
+            value,
+            label: gt(`freq_${value}`),
+          }))}
+          value={form.insightSchedule}
+          onChange={insightSchedule => editInsight({ insightSchedule })}
+        />
         <FormGroup label={gt('local_time')}>
           <TimePicker
             everyMinute
@@ -132,27 +130,21 @@ function ScheduleCard() {
             }
           />
         </FormGroup>
-      </AutoGrid>
+      </Pair>
       {form.insightSchedule === 'weekly' && (
-        <FormGroup label={gt('day')}>
-          <SelectField
-            stretch
-            label={gt('day')}
-            options={DAYS.map((d, i) => ({ value: i + 1, label: gt(d) }))}
-            value={form.insightDay}
-            onChange={insightDay => editInsight({ insightDay })}
-          />
-        </FormGroup>
-      )}
-      <FormGroup label={gt('schedule_type')}>
-        <SelectField
-          stretch
-          label={gt('schedule_type')}
-          options={modes()}
-          value={form.insightMode}
-          onChange={insightMode => editInsight({ insightMode })}
+        <FormSelect
+          label={gt('day')}
+          options={DAYS.map((d, i) => ({ value: i + 1, label: gt(d) }))}
+          value={form.insightDay}
+          onChange={insightDay => editInsight({ insightDay })}
         />
-      </FormGroup>
+      )}
+      <FormSelect
+        label={gt('schedule_type')}
+        options={modes()}
+        value={form.insightMode}
+        onChange={insightMode => editInsight({ insightMode })}
+      />
       <View style={styles.rows}>
         <SwitchRow
           last
@@ -166,12 +158,12 @@ function ScheduleCard() {
       </View>
       <InlineNote text={gt('schedule_note')} />
       <Actions>
-        <WButton
+        <AiButton
           label={gt(busy ? 'saving' : 'save_settings')}
           disabled={busy}
           onPress={saveInsights}
         />
-        <WButton
+        <AiButton
           secondary
           label={gt('open_automations')}
           onPress={() => navigation.navigate('automations' as never)}
@@ -191,6 +183,5 @@ export default function InsightCards() {
 }
 
 const styles = StyleSheet.create({
-  card: { flex: 1 },
   rows: { marginTop: 12 },
 });

@@ -11,8 +11,6 @@ interface Props {
   children: React.ReactNode;
   /** Around a whole page: fills it. */
   page?: boolean;
-  /** Stays above the message: the page's header. */
-  header?: React.ReactNode;
 }
 
 export default class CrashGuard extends React.Component<
@@ -29,7 +27,6 @@ export default class CrashGuard extends React.Component<
     if (!this.state.broken) return this.props.children;
     return (
       <View style={this.props.page && styles.page}>
-        {this.props.header}
         <EmptyState
           icon={TriangleExclamationPointIcon}
           title={tr('errors.generic')}

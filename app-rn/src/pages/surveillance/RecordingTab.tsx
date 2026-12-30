@@ -1,6 +1,7 @@
 // Shared: the Surveillance page's Recording tab (surveillance.html data-tab="recording"): parked
 // clip buffers, quality, codec, frame rate and clip length (Apply), layout, telemetry overlay,
 // status indicator and fisheye strength, and the storage link.
+import { secs } from './detection/parts';
 import Unsaved from '@components/feedback/Unsaved';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -9,7 +10,7 @@ import { sizes } from '@theme/sizes';
 import LinkCard from '@components/cards/LinkCard';
 import SettingRow from '@components/rows/SettingRow';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ICONS } from '@features/dashcam/recordingIcons';
 import { tr } from '@i18n/useT';
 import QualityRows from '@features/dashcam/QualityRows';
@@ -20,10 +21,9 @@ import { type Config } from './survCore';
 import { saveLayout, survRec, useSurvRec } from './survRecording';
 import { useSurv } from './survStore';
 import { EyeIcon } from '@components/icons/lucide';
-const secs = (n: number) => tr('recording.unit_seconds', { n });
 
 function Timeline({ pre, post }: { pre: number; post: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const label = (color: string) => [
     styles.tlLabel,
     { color, fontSize: sizes.fs.caption },
@@ -42,19 +42,19 @@ function Timeline({ pre, post }: { pre: number; post: number }) {
           </Text>
         </View>
         <View
-          style={[styles.seg, styles.event, { backgroundColor: t.warningSoft }]}
+          style={[styles.seg, styles.event, { backgroundColor: t.primary }]}
         >
-          <Text style={label(t.warning)}>
+          <Text style={label(t.onPrimary)}>
             {tr('surveillance.timeline_event')}
           </Text>
         </View>
         <View
           style={[
             styles.seg,
-            { flex: post / 20, backgroundColor: t.primarySoft },
+            { flex: post / 20, backgroundColor: t.warningSoft },
           ]}
         >
-          <Text style={label(t.primary)}>
+          <Text style={label(t.warning)}>
             {tr('surveillance.timeline_post')}
           </Text>
         </View>

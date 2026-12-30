@@ -14,10 +14,11 @@ import { useTimer } from '@hooks/useTimer';
 import { ACTORS, type Place } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ROWS, type Filters, type Row } from './filters';
 import { ICON } from './icons';
 import { Chip } from './parts';
+import { useTile } from '@theme/surface';
 
 const SEARCH_DELAY = 250;
 const LONGEST = 64;
@@ -117,7 +118,7 @@ function PlaceSearch({
   hits?: number;
   onChange: (text: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [text, setText] = useStateFor(value, () => value);
   const timer = useTimer();
   const commit = (v: string, wait = 0) =>
@@ -125,7 +126,7 @@ function PlaceSearch({
       if (v.trim() !== value) onChange(v.trim());
     }, wait);
   return (
-    <View style={[styles.search, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.search, { backgroundColor: t.well }]}>
       <LineIcon icon={ICON.search} size={16} color={t.onSurfaceVariant} />
       <TextInput
         value={text}
@@ -173,7 +174,8 @@ export function FilterPanel({
   hits,
   onChange,
 }: Props & { hits?: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const { width } = useWindowDimensions();
   const phone = width <= 600;
   const TONE: Record<string, [string, string]> = {
@@ -182,7 +184,7 @@ export function FilterPanel({
     CRITICAL: [t.badSoft, t.bad],
   };
   return (
-    <View style={[styles.panel, { backgroundColor: t.tile }]}>
+    <View style={[styles.panel, tile]}>
       {ROWS.map(row => {
         const list = choices(row, places);
         const chips = (

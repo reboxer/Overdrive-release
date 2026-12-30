@@ -4,13 +4,13 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 
 export default function WidgetBuilderScreen() {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <TabbedPage header={null}>
+    <TabbedPage>
       <WCard style={styles.card}>
         <View style={styles.notice}>
           <Text

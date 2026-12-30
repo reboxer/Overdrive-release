@@ -1,21 +1,22 @@
 // Shared: which button, by name, by pressing it, or by its code; and how it is pressed.
+import { SelectRow } from '@components/rows/controlRows';
+import FormField from '@components/forms/FormField';
 import React, { useEffect, useState } from 'react';
 import { AppState, StyleSheet, Text, View } from 'react-native';
 import { useOnFocus } from '@hooks/useOnFocus';
 import { captureKeys } from '@platform/hardwareKeys';
 import { sizes } from '@theme/sizes';
-import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { SwitchRow } from '@components/rows/controlRows';
 import { km, pressText } from './actionText';
 import { BUTTONS, OWN_FUNCTION, pressTypesOf } from './keyButtons';
 import { codeOf, withButton, withKeycode, withPress } from './keyForm';
 import { editForm, useKeymap } from './keymapStore';
-import { Hint, Labelled, WideSelectRow } from './parts';
+import { Hint } from './parts';
 
 function Capture() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const form = useKeymap(s => s.form);
   const [on, setOn] = useState(false);
   // The car's buttons are taken only while this is on screen.
@@ -45,7 +46,7 @@ function Capture() {
             ? { borderColor: t.primary, backgroundColor: t.primarySoft }
             : [
                 styles.idle,
-                { borderColor: t.outline, backgroundColor: t.cssWell },
+                { borderColor: t.outline, backgroundColor: t.well },
               ],
         ]}
       >
@@ -64,18 +65,17 @@ function Capture() {
         label={km(on ? 'capture_stop' : 'capture')}
         onPress={() => setOn(!on)}
       />
-      <Labelled label={km('manual_keycode')}>
-        <TextInputField
-          stretch
-          keyboardType="numeric"
-          maxLength={6}
-          value={form.keycode}
-          onChangeText={v =>
-            editForm(f => ({ ...withKeycode(f, v), captured: false }))
-          }
-        />
-      </Labelled>
-      <Hint text={km('manual_keycode_help')} />
+      <FormField
+        inside
+        label={km('manual_keycode')}
+        hint={km('manual_keycode_help')}
+        keyboardType="numeric"
+        maxLength={6}
+        value={form.keycode}
+        onChangeText={v =>
+          editForm(f => ({ ...withKeycode(f, v), captured: false }))
+        }
+      />
     </>
   );
 }
@@ -86,7 +86,7 @@ export default function KeyPicker() {
   const types = pressTypesOf(code);
   return (
     <>
-      <WideSelectRow
+      <SelectRow
         name={km('known_button')}
         value={form.button}
         onChange={v => editForm(f => withButton(f, v))}
@@ -101,7 +101,7 @@ export default function KeyPicker() {
       />
       {form.button === 'custom' && <Capture />}
       {OWN_FUNCTION[code] && <Hint warn text={km(OWN_FUNCTION[code])} />}
-      <WideSelectRow
+      <SelectRow
         name={km('press_type')}
         value={form.press}
         disabled={types.length < 2}

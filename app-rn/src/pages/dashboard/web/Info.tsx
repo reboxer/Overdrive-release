@@ -1,16 +1,22 @@
 // Browser: the Dashboard's Main info card.
+import { startSide } from '@theme/sides';
 import React, { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import type { BluetoothRadio } from '@api/endpoints/browserDashboard.web';
 import { tr } from '@i18n/useT';
-import Toggle from '@components/forms/Toggle';
 import { finite } from '@lib/values';
 import { lockFact, onOff } from './carGlance';
 import { useDash, type Health } from './dashStore';
 import { driveState } from './driveState';
 import { above, dist, num, odometer, percent, type Units } from './format';
-import { Figure, ICON, Ico } from './parts';
+import { hint } from '@platform/hint';
+
+import { CardHead, DashCard, Figure, Grip, ICON, MiniToggle } from './parts';
+import AutoGrid from '@components/cards/AutoGrid';
+import { useCompact } from '@components/layout/layout';
+import { usePageColors } from '@theme/colors';
 import type { CarRange, LearnedRange } from './range';
 import { useWifi } from './wifi';
 import {
@@ -22,7 +28,7 @@ import {
   RouteIcon,
   SignalIcon,
 } from '@components/icons/lucide';
-import type { LineArt } from '@components/icons/LineIcon';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 
 const ICONS = {
   battery: BatteryIcon,
@@ -39,31 +45,58 @@ function Metric({
   label,
   text,
   look,
-  className = '',
+  plain = false,
+  corner,
   children,
 }: {
   icon: LineArt;
   label: string;
   text: string;
-  look?: string;
-  className?: string;
+  look?: 'good' | 'muted' | 'small' | 'small muted' | '';
+  /** The text is a name, not a value with units. */
+  plain?: boolean;
+  /** At the top end. */
+  corner?: React.ReactNode;
   children?: React.ReactNode;
 }) {
+  const t = usePageColors();
+  const value = [
+    styles.value,
+    { color: t.onSurface, textAlign: startSide() },
+    look?.includes('small') && styles.small,
+    look === 'good' && { color: t.primary },
+    look?.includes('muted') && { color: t.onSurfaceVariant },
+  ];
   return (
-    <div className={`db-metric ${className}`}>
-      <span>
-        <Ico d={icon} size={14} />
-        {label}
-      </span>
-      <strong className={look}>
-        <Figure text={text} />
-      </strong>
+    <View style={[styles.metric, { backgroundColor: t.well }]}>
+      <View style={[styles.name, !!corner && styles.nameBeside]}>
+        <LineIcon icon={icon} size={14} color={t.onSurfaceVariant} />
+        <Text style={[styles.nameText, { color: t.onSurfaceVariant }]}>
+          {label}
+        </Text>
+      </View>
+      {corner && <View style={styles.corner}>{corner}</View>}
+      {plain ? (
+        <Text style={value}>{text}</Text>
+      ) : (
+        <Figure text={text} style={value} unit={styles.unit} />
+      )}
       {children}
-    </div>
+    </View>
+  );
+}
+
+function Detail({ children }: { children: React.ReactNode }) {
+  const t = usePageColors();
+  return (
+    <Text style={[styles.detail, { color: t.onSurfaceVariant }]}>
+      {children}
+    </Text>
   );
 }
 
 function Network() {
+  const t = usePageColors();
   const navigation = useNavigation();
   const n = useDash(s => s.status?.network) ?? {};
   const wifi = useWifi();
@@ -77,53 +110,59 @@ function Network() {
       : n.type === 'ethernet'
       ? tr('dashboard.chip_ethernet')
       : null;
+  const noteText = [styles.note, { color: t.onSurfaceVariant }];
+  const about = tr('dashboard.wifi_note_title');
   return (
-    <div className="db-metric wifi">
-      <span>
-        <Ico d={ICONS.network} size={14} />
-        {tr('dashboard.metric_network')}
-      </span>
-      {has && (
-        <div className="db-mini-switch">
-          <Toggle
+    <Metric
+      plain
+      icon={ICONS.network}
+      label={tr('dashboard.metric_network')}
+      text={name ?? tr('status.no_network')}
+      corner={
+        has && (
+          <MiniToggle
             value={wifi.on === true}
             disabled={wifi.busy}
             label={tr(`dashboard.wifi_turn_${wifi.on ? 'off' : 'on'}`)}
             onChange={wifi.toggle}
           />
-        </div>
-      )}
-      <strong>{name ?? tr('status.no_network')}</strong>
-      <div className="db-net">
-        {name && n.ip && <small>{n.ip}</small>}
+        )
+      }
+    >
+      <View style={styles.net}>
+        {name && n.ip && <Detail>{n.ip}</Detail>}
         {n.type === 'wifi' && finite(n.rssiDbm) && n.rssiDbm < 0 && (
-          <small>{n.rssiDbm} dBm</small>
+          <Detail>{n.rssiDbm} dBm</Detail>
         )}
         {has && (
-          <button
-            type="button"
-            aria-expanded={note}
-            aria-label={tr('dashboard.wifi_note_title')}
-            title={tr('dashboard.wifi_note_title')}
-            onClick={() => setNote(!note)}
+          <Pressable
+            ref={hint(about)}
+            accessibilityRole="button"
+            accessibilityLabel={about}
+            accessibilityState={{ expanded: note }}
+            onPress={() => setNote(!note)}
+            style={styles.about}
           >
-            <Ico d={ICONS.info} size={16} />
-          </button>
+            <LineIcon
+              icon={ICONS.info}
+              size={16}
+              color={note ? t.primary : t.onSurfaceVariant}
+            />
+          </Pressable>
         )}
-      </div>
+      </View>
       {has && wifi.held && (
-        <button
-          type="button"
-          className="db-note"
-          onClick={() => navigation.navigate('daemons' as never)}
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('daemons' as never)}
         >
-          {tr('dashboard.wifi_keepalive_held')}
-        </button>
+          <Text style={noteText}>{tr('dashboard.wifi_keepalive_held')}</Text>
+        </Pressable>
       )}
       {has && note && (
-        <p className="db-note">{tr('dashboard.wifi_cloud_note')}</p>
+        <Text style={noteText}>{tr('dashboard.wifi_cloud_note')}</Text>
       )}
-    </div>
+    </Metric>
   );
 }
 
@@ -135,7 +174,12 @@ const RADIO: Record<number, 'off' | 'turning_on' | 'on' | 'turning_off'> = {
 };
 
 /** What the car's Bluetooth radio reports, never a saved setting (core.js bluetoothStatus). */
-function radio(r: BluetoothRadio = {}, health: Health) {
+function radio(
+  r: BluetoothRadio = {},
+  health: Health,
+): Pick<React.ComponentProps<typeof Metric>, 'text' | 'look'> & {
+  detail: string;
+} {
   const own = r.state === undefined ? undefined : RADIO[r.state];
   const name = (s: string) =>
     s === 'on' || s === 'off' ? onOff(s === 'on') : tr(`status.bluetooth_${s}`);
@@ -182,6 +226,7 @@ export default function Info({
   own: CarRange;
   learned: LearnedRange | null;
 }) {
+  const wide = !useCompact();
   const { status, health, car, learnedFirst } = useDash(
     useShallow(s => ({
       status: s.status,
@@ -224,72 +269,124 @@ export default function Info({
     above(hevKm) > 0 &&
     hevKm! <= total + 1;
   return (
-    <div className="db-metrics">
-      <Metric
-        icon={ICONS.battery}
-        label={tr('dashboard.metric_battery')}
-        text={finite(soc) ? percent(soc) : '--'}
+    <DashCard>
+      <CardHead
+        kicker={tr('dashboard.kicker_vehicle')}
+        title={tr('dashboard.card_info')}
+        end={<Grip />}
       />
-      <Metric
-        icon={ICONS.range}
-        label={
-          !ownLeads
-            ? learnedName
-            : learned || !learnedFirst
-            ? carName
-            : tr('dashboard.metric_range')
-        }
-        text={learned && !ownLeads ? dist(learned.km, units) : ownText}
-      >
-        {other && <small>{other}</small>}
-      </Metric>
-      {fuel > 0 && (
+      <AutoGrid min={wide ? 150 : 1} fill={wide} most={2}>
         <Metric
-          icon={ICON.fuel}
-          label={tr('vehicle.fuel')}
-          text={`${Math.round(fuel)}%${
-            own.fuelKm > 0 ? ` · ${dist(own.fuelKm, units)}` : ''
-          }`}
+          icon={ICONS.battery}
+          label={tr('dashboard.metric_battery')}
+          text={finite(soc) ? percent(soc) : '--'}
         />
-      )}
-      <Metric
-        icon={ICONS.plug}
-        label="12V"
-        text={voltsKnown ? `${num(volts, 1)}V` : '--'}
-      />
-      <Metric
-        icon={ICON.bolt}
-        label={tr('dashboard.metric_power')}
-        text={status ? onOff(driveState(status).on) : '--'}
-      />
-      <Network />
-      <Metric
-        icon={ICONS.bluetooth}
-        label={tr('dashboard.metric_bluetooth')}
-        text={bluetooth.text}
-        look={bluetooth.look}
-      >
-        {bluetooth.detail && <small>{bluetooth.detail}</small>}
-      </Metric>
-      <Metric
-        icon={ICON.lock}
-        label={tr('dashboard.metric_lock')}
-        text={lockFact(car).text}
-      />
-      {finite(total) && total >= 0 && (
         <Metric
-          icon={ICONS.odometer}
-          label={tr('charge.detail_odometer')}
-          text={odometer(total, units)}
+          icon={ICONS.range}
+          label={
+            !ownLeads
+              ? learnedName
+              : learned || !learnedFirst
+              ? carName
+              : tr('dashboard.metric_range')
+          }
+          text={learned && !ownLeads ? dist(learned.km, units) : ownText}
         >
-          {split && (
-            <small>
-              {tr('automation.mode_ev')} {odometer(evKm!, units)} ·{' '}
-              {tr('automation.mode_hev')} {odometer(hevKm!, units)}
-            </small>
-          )}
+          {other && <Detail>{other}</Detail>}
         </Metric>
-      )}
-    </div>
+        {fuel > 0 && (
+          <Metric
+            icon={ICON.fuel}
+            label={tr('vehicle.fuel')}
+            text={`${Math.round(fuel)}%${
+              own.fuelKm > 0 ? ` · ${dist(own.fuelKm, units)}` : ''
+            }`}
+          />
+        )}
+        <Metric
+          icon={ICONS.plug}
+          label="12V"
+          text={voltsKnown ? `${num(volts, 1)}V` : '--'}
+        />
+        <Metric
+          icon={ICON.bolt}
+          label={tr('dashboard.metric_power')}
+          text={status ? onOff(driveState(status).on) : '--'}
+        />
+        <Network />
+        <Metric
+          icon={ICONS.bluetooth}
+          label={tr('dashboard.metric_bluetooth')}
+          text={bluetooth.text}
+          look={bluetooth.look}
+        >
+          {bluetooth.detail && <Detail>{bluetooth.detail}</Detail>}
+        </Metric>
+        <Metric
+          icon={ICON.lock}
+          label={tr('dashboard.metric_lock')}
+          text={lockFact(car).text}
+        />
+        {finite(total) && total >= 0 && (
+          <Metric
+            icon={ICONS.odometer}
+            label={tr('charge.detail_odometer')}
+            text={odometer(total, units)}
+          >
+            {split && (
+              <Detail>
+                {tr('automation.mode_ev')} {odometer(evKm!, units)} ·{' '}
+                {tr('automation.mode_hev')} {odometer(hevKm!, units)}
+              </Detail>
+            )}
+          </Metric>
+        )}
+      </AutoGrid>
+    </DashCard>
   );
 }
+
+const styles = StyleSheet.create({
+  metric: {
+    flexGrow: 1,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+  },
+  name: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
+  nameBeside: { paddingEnd: 44 },
+  nameText: {
+    flexShrink: 1,
+    fontSize: 12,
+    fontWeight: '500',
+    lineHeight: 15.6,
+  },
+  corner: { position: 'absolute', top: 2, end: 8 },
+  value: {
+    fontSize: 22,
+    fontWeight: '600',
+    lineHeight: 25.3,
+  },
+  small: { fontSize: 15, lineHeight: 17.25 },
+  unit: { marginStart: 3, fontSize: 13 },
+  detail: { marginTop: 4, fontSize: 13, fontWeight: '500', lineHeight: 16.9 },
+  net: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 10,
+  },
+  about: {
+    width: 24,
+    height: 24,
+    marginTop: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  note: { marginTop: 8, fontSize: 12, lineHeight: 16.8 },
+});

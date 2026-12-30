@@ -1,4 +1,5 @@
 // Shared: the session the car is parked in now, above the list (parking.js renderHero).
+import { usePagePad } from '@components/layout/layout';
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { parkingAsset, type ParkingSession } from '@api/endpoints/parking';
@@ -7,7 +8,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import AuthImage from '@components/media/AuthImage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   energyText,
   gpsText,
@@ -19,6 +20,7 @@ import {
 import { useParkingLayout } from '../parkingLayout';
 import { LiveTag } from './Tags';
 import { SquareLetterPIcon } from '@components/icons/lucide';
+import { useTile } from '@theme/surface';
 
 export default function OpenSession({
   session: s,
@@ -27,7 +29,9 @@ export default function OpenSession({
   session: ParkingSession;
   onOpen: (id: string) => void;
 }) {
-  const t = useWebTokens();
+  const padH = usePagePad();
+  const t = usePageColors();
+  const tile = useTile();
   const L = useParkingLayout();
   const [badPicture, setBadPicture] = useState('');
   const level = levelOf(s);
@@ -118,7 +122,7 @@ export default function OpenSession({
           style={[
             styles.stat,
             L.phone && styles.statPhone,
-            { backgroundColor: t.cssWell },
+            { backgroundColor: t.well },
           ]}
         >
           <Text style={{ color: t.onSurfaceVariant, fontSize: L.smallFs }}>
@@ -143,7 +147,7 @@ export default function OpenSession({
       onError={() => setBadPicture(s.sessionId)}
       style={[
         styles.picture,
-        { backgroundColor: t.cssWell },
+        { backgroundColor: t.well },
         L.wide
           ? styles.pictureWide
           : L.phone
@@ -161,10 +165,10 @@ export default function OpenSession({
       style={({ pressed }) => [
         styles.card,
         {
-          marginHorizontal: sizes.pagePadH,
+          marginHorizontal: padH,
           padding: L.heroPad,
           gap: L.heroGap,
-          backgroundColor: t.tile,
+          ...tile,
         },
         L.wide && styles.cardWide,
         pressed && styles.pressed,

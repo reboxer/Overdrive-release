@@ -1,60 +1,87 @@
 // Shared: a filled button (.btn .btn-primary / .btn-secondary / .btn-danger).
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function WButton({
   label,
+  icon,
   onPress,
   danger = false,
   secondary = false,
+  quiet = false,
+  bare = false,
   disabled = false,
   full = false,
+  large = false,
+  height = sizes.button.height,
 }: {
   label: string;
+  /** Before the words. */
+  icon?: LineArt;
   onPress: () => void;
   danger?: boolean;
-  /** Tonal well button (.btn-secondary); with danger, red text on the well. */
+  /** Tonal button (.btn-secondary); with danger, red text on the well. */
   secondary?: boolean;
+  /** Grey (.pagination-btn). */
+  quiet?: boolean;
+  /** Only its words (.btn-ghost). */
+  bare?: boolean;
   disabled?: boolean;
   /** Stretches to the row (.surv-block-btn). */
   full?: boolean;
+  /** Words as large as the page's text, in the car. */
+  large?: boolean;
+  height?: number;
 }) {
-  const t = useWebTokens();
-  const bg = secondary ? t.cssWell2 : danger ? t.badSoft : t.primary;
-  const fg = danger ? t.bad : secondary ? t.onSurface : t.onPrimary;
+  const t = usePageColors();
+  const fontSize =
+    large && sizes.button.height > 48 ? sizes.fs.body : sizes.button.font;
+  const [bg, fg] = danger
+    ? [secondary ? t.wellStrong : t.badSoft, t.bad]
+    : bare
+    ? ['transparent', t.onSurfaceVariant]
+    : quiet
+    ? [t.wellStrong, t.onSurface]
+    : secondary
+    ? [t.secondaryContainer, t.onSecondaryContainer]
+    : [t.primary, t.onPrimary];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
+      // Faded as one, or dark words nearly vanish on it.
+      needsOffscreenAlphaCompositing={disabled}
       style={[
         styles.btn,
         {
-          minHeight: sizes.button.height,
+          minHeight: height,
+          paddingHorizontal: height < 48 ? 16 : 20,
           backgroundColor: bg,
         },
         full && styles.full,
         disabled && styles.off,
       ]}
     >
-      <Text style={[styles.label, { color: fg, fontSize: sizes.fs.label }]}>
-        {label}
-      </Text>
+      {icon && <LineIcon icon={icon} size={18} color={fg} />}
+      <Text style={[styles.label, { color: fg, fontSize }]}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   btn: {
+    flexDirection: 'row',
+    gap: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 20,
     borderRadius: 999,
   },
-  off: { opacity: 0.5 },
+  off: { opacity: 0.45 },
   full: { alignSelf: 'stretch' },
   label: { fontWeight: '600' },
 });

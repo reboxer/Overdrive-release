@@ -2,11 +2,13 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Clip } from '@api/endpoints/recordings';
-import { timeOfDay } from '@i18n/dateText';
+import { useTile } from '@theme/surface';
 import { tr } from '@i18n/useT';
 import { downloadMedia } from '@platform/media';
+import Animated from 'react-native-reanimated';
+import { savedGlow } from '@components/motion/motion';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { actorsOf } from '@lib/clip';
 import ClipPicture from '../ClipPicture';
 import type { SafeKeep } from '../useClipSafeKeep';
@@ -15,6 +17,7 @@ import { ICON } from './icons';
 import { badgeText, openSafeKeep } from './safeKeepSheet';
 import {
   bytesText,
+  clipTime,
   deterrentTexts,
   distanceText,
   severityOf,
@@ -28,6 +31,7 @@ import type { Join } from './useJoin';
 export default function ClipCard({
   clip,
   width,
+  justSaved,
   selected,
   safeKeep,
   join,
@@ -36,6 +40,8 @@ export default function ClipCard({
 }: {
   clip: Clip;
   width: number;
+  /** It was still being recorded a moment ago. */
+  justSaved?: boolean;
   /** Null while nothing is being chosen. */
   selected: boolean | null;
   safeKeep: SafeKeep;
@@ -43,7 +49,8 @@ export default function ClipCard({
   onPress: () => void;
   onDelete: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const [missing, setMissing] = useState(false);
   const kept = safeKeep.on ? safeKeep.states[clip.filename] : undefined;
   const severity = severityOf(clip);
@@ -52,7 +59,15 @@ export default function ClipCard({
   const storage = storageText(clip.storage);
   const soft = { color: t.onSurfaceVariant };
   /** Buttons and pills stand out from the card's own colour. */
-  const raised = clip.watched ? t.cssWell : t.cssWell2;
+  const storageColors: Record<string, [string, string]> = {
+    SD_CARD: [t.primarySoft, t.primary],
+    USB: [t.tertiarySoft, t.tertiary],
+  };
+  const distanceColors: Record<string, [string, string]> = {
+    VERY_CLOSE: [t.badSoft, t.bad],
+    CLOSE: [t.warningSoft, t.warning],
+  };
+  const raised = t.well;
   const strong = { color: t.onSurface };
 
   const pill = (
@@ -93,24 +108,22 @@ export default function ClipCard({
   );
   const distance = distanceText(clip);
   return (
-    <View
+    <Animated.View
       style={[
         styles.card,
-        {
-          width,
-          backgroundColor: clip.watched ? t.cssWell2 : t.primarySoft,
-          borderColor: selected ? t.primary : 'transparent',
+        tile,
+        justSaved && savedGlow(t.primary),
+        { width },
+        selected && {
+          boxShadow: `0 0 0 2px ${t.primary}`,
         },
       ]}
     >
-      {!clip.watched && (
-        <View style={[styles.fresh, { backgroundColor: t.primary }]} />
-      )}
       {/* The card's own buttons lie over this, beside it for a screen reader. */}
       <Pressable
         accessibilityRole={selected === null ? 'button' : 'checkbox'}
         accessibilityState={selected === null ? {} : { checked: selected }}
-        accessibilityLabel={`${typeText(clip)}, ${timeOfDay(clip.timestamp)}, ${
+        accessibilityLabel={`${typeText(clip)}, ${clipTime(clip)}, ${
           clip.filename
         }`}
         onPress={onPress}
@@ -119,10 +132,16 @@ export default function ClipCard({
       <View pointerEvents="box-none" style={styles.picture}>
         <View
           pointerEvents="none"
-          style={[StyleSheet.absoluteFill, styles.dark]}
+          style={[
+            StyleSheet.absoluteFill,
+            styles.empty,
+            { backgroundColor: t.wellStrong },
+          ]}
         >
           {missing && (
-            <Text style={styles.missing}>{tr('events.no_preview')}</Text>
+            <Text style={[styles.missing, soft]}>
+              {tr('events.no_preview')}
+            </Text>
           )}
         </View>
         <View
@@ -174,7 +193,11 @@ export default function ClipCard({
             accessibilityRole="button"
             disabled={selected !== null}
             onPress={() => openSafeKeep(safeKeep, clip.filename)}
-            style={[styles.over, styles.kept]}
+            style={[
+              styles.over,
+              styles.kept,
+              { backgroundColor: KEPT[kept.state ?? ''] ?? OVER },
+            ]}
           >
             {kept.locked && (
               <LineIcon icon={ICON.lock} size={12} color="#FFFFFF" />
@@ -183,25 +206,46 @@ export default function ClipCard({
           </Pressable>
         )}
       </View>
-      <View pointerEvents="box-none" style={styles.info}>
-        <View pointerEvents="none" style={styles.line}>
+      <View
+        pointerEvents="box-none"
+        style={[
+          styles.info,
+          !clip.watched && { backgroundColor: t.primarySoft },
+        ]}
+      >
+        {!clip.watched && (
+          <View style={[styles.fresh, { backgroundColor: t.primary }]} />
+        )}
+        <View
+          pointerEvents="none"
+          style={[
+            styles.state,
+            { backgroundColor: clip.watched ? t.tile : t.primary },
+          ]}
+        >
           <LineIcon
             icon={clip.watched ? ICON.check : ICON.dot}
-            size={12}
-            color={clip.watched ? t.onSurfaceVariant : t.primary}
+            size={14}
+            color={clip.watched ? t.onSurfaceVariant : t.onPrimary}
           />
           <Text
             style={[
-              styles.state,
-              { color: clip.watched ? t.onSurfaceVariant : t.primary },
+              styles.stateText,
+              { color: clip.watched ? t.onSurfaceVariant : t.onPrimary },
             ]}
           >
             {tr(clip.watched ? 'events.watched_clip' : 'events.unwatched_clip')}
           </Text>
         </View>
         <View pointerEvents="none" style={styles.line}>
-          <Text style={[styles.time, strong]}>{timeOfDay(clip.timestamp)}</Text>
-          {!!storage && pill('storage', storage)}
+          <Text style={[styles.time, strong]}>{clipTime(clip)}</Text>
+          {!!storage &&
+            pill(
+              'storage',
+              storage,
+              ICON[clip.storage as keyof typeof ICON],
+              storageColors[clip.storage ?? ''],
+            )}
         </View>
         {!!place && (
           <View pointerEvents="none" style={styles.line}>
@@ -232,14 +276,20 @@ export default function ClipCard({
                 ? [t.warningSoft, t.warning]
                 : [t.tertiarySoft, t.tertiary],
             )}
-          {!!distance && pill('distance', distance)}
+          {!!distance &&
+            pill(
+              'distance',
+              distance,
+              undefined,
+              distanceColors[clip.peakProximity ?? ''],
+            )}
           {deterrentTexts(clip).map(d => pill(d, d))}
         </View>
         <View pointerEvents="box-none" style={styles.foot}>
           <Text
             pointerEvents="none"
             numberOfLines={1}
-            style={[styles.name, { color: t.outline }]}
+            style={[styles.name, soft]}
           >
             {clip.filename}
           </Text>
@@ -260,17 +310,28 @@ export default function ClipCard({
               {action(ICON.download, tr('common.download'), () =>
                 downloadMedia(clip.videoUrl, clip.filename),
               )}
-              {action(ICON.bin, tr('common.delete'), onDelete, t.bad)}
+              {action(ICON.bin, tr('common.delete'), onDelete)}
             </>
           )}
         </View>
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
+const OVER = 'rgba(0, 0, 0, 0.66)';
+const KEPT: Record<string, string> = {
+  saved: 'rgba(22, 163, 74, 0.92)',
+  uploading: 'rgba(37, 99, 235, 0.92)',
+  queued: 'rgba(217, 119, 6, 0.92)',
+  waiting: 'rgba(217, 119, 6, 0.92)',
+  failed: 'rgba(220, 38, 38, 0.92)',
+};
+
+const SMALL = { height: 20, borderRadius: 8 };
+
 const styles = StyleSheet.create({
-  card: { borderRadius: 20, overflow: 'hidden', borderWidth: 2 },
+  card: { borderRadius: 20, overflow: 'hidden' },
   fresh: {
     position: 'absolute',
     start: 0,
@@ -280,14 +341,13 @@ const styles = StyleSheet.create({
     zIndex: 1,
   },
   picture: { width: '100%', aspectRatio: 16 / 9 },
-  dark: {
+  empty: {
     alignItems: 'center',
     justifyContent: 'center',
     // Under the play button.
     paddingTop: 76,
-    backgroundColor: '#0B1411',
   },
-  missing: { color: '#8A9A93', fontSize: 12 },
+  missing: { fontSize: 12 },
   seen: { opacity: 0.5 },
   play: {
     position: 'absolute',
@@ -300,6 +360,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    boxShadow: '0 0 0 2px rgba(255, 255, 255, 0.6)',
   },
   over: {
     position: 'absolute',
@@ -309,13 +370,13 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 12,
     paddingHorizontal: 9,
-    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+    backgroundColor: 'rgba(0, 0, 0, 0.62)',
   },
-  overText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
-  type: { top: 10, start: 12 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  meta: { bottom: 10, end: 10 },
-  kept: { bottom: 10, start: 12 },
+  overText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
+  type: { top: 8, start: 8 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  meta: { bottom: 8, end: 8, ...SMALL },
+  kept: { bottom: 8, start: 8, ...SMALL },
   check: {
     position: 'absolute',
     top: 10,
@@ -330,19 +391,28 @@ const styles = StyleSheet.create({
   unchecked: { borderColor: '#FFFFFF', backgroundColor: 'rgba(0, 0, 0, 0.4)' },
   info: { flexGrow: 1, padding: 14, gap: 6 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  state: { fontSize: 11, fontWeight: '600' },
-  time: { flex: 1, fontSize: 16, fontWeight: '600' },
-  place: { flex: 1, fontSize: 13 },
+  state: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 6,
+    height: 26,
+    paddingHorizontal: 10,
+    borderRadius: 7,
+  },
+  stateText: { fontSize: 12, fontWeight: '800' },
+  time: { flex: 1, fontSize: 15, fontWeight: '700' },
+  place: { flex: 1, fontSize: 12 },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    height: 24,
-    borderRadius: 12,
+    height: 26,
+    borderRadius: 13,
     paddingHorizontal: 9,
   },
-  pillText: { fontSize: 11, fontWeight: '600' },
+  pillText: { fontSize: 12, fontWeight: '600' },
   foot: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -350,7 +420,7 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     minHeight: 40,
   },
-  name: { flex: 1, minWidth: 0, fontSize: 11 },
+  name: { flex: 1, minWidth: 0, fontSize: 12 },
   action: {
     width: 36,
     height: 36,

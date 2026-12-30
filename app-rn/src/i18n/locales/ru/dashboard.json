@@ -215,6 +215,7 @@
     "toast_token_regenerated_restart": "Даймон может потребовать перезагрузки для применения.",
     "token_masked": "••••••••",
     "tunnel_connecting": "Подключение...",
+    "tunnel_failed": "Туннельная ошибка",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

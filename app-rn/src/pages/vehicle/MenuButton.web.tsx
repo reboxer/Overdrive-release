@@ -5,11 +5,11 @@ import { tr } from '@i18n/useT';
 import { useWebChrome } from '@app/web/WebChrome';
 import { useWebLayout } from '@hooks/useWebLayout';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { MenuIcon } from '@components/icons/lucide';
 
 export default function MenuButton() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { openMenu } = useWebChrome();
   if (useWebLayout() !== 'phone') return null;
   return (

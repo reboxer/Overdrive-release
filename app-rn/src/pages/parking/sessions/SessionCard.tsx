@@ -6,7 +6,7 @@ import { timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ICON, type ParkingIcon } from '@features/parking/icons';
 import {
   energyLabel,
@@ -83,7 +83,7 @@ function SentryChip({
   session: ParkingSession;
   layout: ParkingLayout;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const armed = s.sentryState === 'armed';
   const warn = !armed && s.sentryState !== 'lock_wait';
   return (
@@ -93,7 +93,7 @@ function SentryChip({
         styles.round,
         {
           minHeight: L.chipHeight,
-          backgroundColor: warn ? t.warningSoft : t.cssWell2,
+          backgroundColor: warn ? t.warningSoft : t.wellStrong,
         },
       ]}
     >
@@ -127,7 +127,7 @@ interface Props {
 }
 
 function SessionCard({ session: s, current, layout: L, onOpen }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const level = levelOf(s);
   const tones = {

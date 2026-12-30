@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function SettingHint({
   text,
@@ -11,7 +11,7 @@ export default function SettingHint({
   text: string;
   dim?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs.label;
   return (
     <Text
@@ -19,7 +19,7 @@ export default function SettingHint({
         styles.hint,
         dim && styles.dim,
         {
-          backgroundColor: t.cssWell,
+          backgroundColor: t.well,
           color: t.onSurfaceVariant,
           fontSize: fs,
           lineHeight: fs * 1.5,

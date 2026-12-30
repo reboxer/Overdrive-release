@@ -22,8 +22,8 @@ export const useCarUnits = () => useRead(['carUnits'], read).data ?? UNKNOWN;
 
 export const distText = (km: number, u: CarUnits, decimals = 0) =>
   `${(u.mi ? km * KM_TO_MI : km).toFixed(decimals)} ${u.mi ? 'mi' : 'km'}`;
-export const speedText = (kmh: number, u: CarUnits) =>
-  `${Math.round(u.mi ? kmh * KM_TO_MI : kmh)} ${u.mi ? 'mph' : 'km/h'}`;
+export const speedText = (kmh: number, u: CarUnits, decimals = 0) =>
+  `${(u.mi ? kmh * KM_TO_MI : kmh).toFixed(decimals)} ${u.mi ? 'mph' : 'km/h'}`;
 
 export function pressureText(kpa: number, u: CarUnits): string {
   if (u.pressure === 'kpa') return `${Math.round(kpa)} kPa`;

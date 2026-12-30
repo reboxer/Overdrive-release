@@ -14,7 +14,7 @@ import { sizes } from '@theme/sizes';
 import { showDialog, type DialogAction } from '@components/dialog/dialog';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import SliderTrack from '@components/forms/SliderTrack';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { distUnit, inUnit, num, type Units } from '@lib/tripFormat';
 import { clamp } from '@lib/values';
 import { KM_TO_MI } from '@lib/units';
@@ -41,7 +41,7 @@ function Content({
   start: number;
   onPick: (value: number) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const { busy } = useDialogControl();
   const [value, setValue] = useState(start);

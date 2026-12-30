@@ -1,6 +1,5 @@
 // Design tokens copied from the OverDrive app.
-// native: res/values(-night)/colors_m3.xml. web: computed styles of the web pages (dark measured;
-// the web light values are not measured yet).
+// The car's own screens: res/values(-night)/colors_m3.xml. `page`: every page with classic's web look.
 import { useColorScheme } from './scheme';
 
 const dark = {
@@ -13,6 +12,8 @@ const dark = {
   onSurface: '#E6EDE9',
   onSurfaceVariant: '#B2C4BC',
   outlineVariant: '#24332D',
+  /** What spreads under a finger in the car (android_ripple). */
+  ripple: { color: '#24332D' },
   surfaceContainer: '#081915',
   outline: '#7D918B',
   secondary: '#B1CCC0',
@@ -25,39 +26,44 @@ const dark = {
   // status_success / status_warning / colorError.
   statusSuccess: '#5BD382',
   statusWarning: '#FFB870',
+  status: {
+    success: { ink: '#5BD382', face: '#06331FCC' },
+    warning: { ink: '#FFB870', face: '#33240CCC' },
+    danger: { ink: '#FFB4AB', face: '#3A1512CC' },
+    info: { ink: '#85CFFF', face: '#062F42CC' },
+  },
   error: '#FFB4AB',
   errorContainer: '#93000A',
   onErrorContainer: '#FFDAD6',
   tertiary: '#85CFFF',
-  web: {
+  page: {
     body: '#0E1311',
     card: '#161B19',
-    hero: '#1A1F1D',
-    cardBorder: '#3F4944',
-    text: '#DEE4E0',
-    sub: '#BFC9C3',
-    muted: '#899692',
-    well: '#2F3432',
+    outlineVariant: '#3F4944',
+    onSurface: '#DEE4E0',
+    onSurfaceVariant: '#BFC9C3',
+    outline: '#899692',
+    wellStrong: '#2F3432',
     tabsBg: 'rgba(14, 19, 17, 0.94)',
     tabsRing: 'rgba(255, 255, 255, 0.07)',
-    tabActiveBg: '#334B43',
-    tabActiveText: '#CDE8DC',
-    tabText: '#BFC9C3',
+    secondaryContainer: '#334B43',
+    onSecondaryContainer: '#CDE8DC',
     primary: '#5DDBB6',
+    primaryContainer: '#00513B',
     onPrimary: '#003828',
     sidebar: '#1A1F1D',
     sidebarBorder: 'rgba(255, 255, 255, 0.07)',
-    well2: '#242927',
-    hairline: 'rgba(255, 255, 255, 0.06)',
-    groupLine: '#3F4944',
+    well: '#242927',
+    hairline: 'rgba(255, 255, 255, 0.07)',
     online: '#5BD382',
-    danger: '#EF4444',
-    dangerBg: 'rgba(239, 68, 68, 0.18)',
+    dangerBg: 'rgba(255, 180, 171, 0.14)',
     bottomNavBg: 'rgba(14, 19, 17, 0.62)',
     tile: '#1A1F1D',
     tileRaised: '#242927',
     primarySoft: 'rgba(93, 219, 182, 0.13)',
     warning: '#FFB870',
+    chartWarning: '#FBBF24',
+    battery: ['#2DD4BF', '#06B6D4', '#3B82F6'],
     warningSoft: 'rgba(255, 184, 112, 0.14)',
     onWarningSoft: '#FFB870',
     bad: '#FFB4AB',
@@ -69,6 +75,13 @@ const dark = {
     tertiarySoft: 'rgba(133, 207, 255, 0.12)',
     successSoft: 'rgba(91, 211, 130, 0.14)',
     sheen: 'rgba(255, 255, 255, 0.035)',
+    tileShadow:
+      'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px rgba(0, 0, 0, 0.22)',
+    carTileShadow:
+      'inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 1px 3px rgba(0, 0, 0, 0.35)',
+    glowA: 'rgba(93, 219, 182, 0.09)',
+    glowB: 'rgba(133, 207, 255, 0.06)',
+    press: 'rgba(222, 228, 224, 0.12)',
   },
 };
 
@@ -84,6 +97,7 @@ const light: Theme = {
   onSurface: '#181C1A',
   onSurfaceVariant: '#3F4944',
   outlineVariant: '#BFC9C3',
+  ripple: { color: '#BFC9C3' },
   surfaceContainer: '#ECEFEC',
   outline: '#6F7975',
   secondary: '#4B635A',
@@ -95,39 +109,44 @@ const light: Theme = {
   surfaceVariant: '#DBE5DD',
   statusSuccess: '#1F7A3F',
   statusWarning: '#A6601C',
+  status: {
+    success: { ink: '#1F7A3F', face: '#B5EFCBCC' },
+    warning: { ink: '#A6601C', face: '#FFDDB8CC' },
+    danger: { ink: '#BA1A1A', face: '#FFDAD6CC' },
+    info: { ink: '#00658F', face: '#CBE6FFCC' },
+  },
   error: '#BA1A1A',
   errorContainer: '#FFDAD6',
   onErrorContainer: '#410002',
   tertiary: '#00658F',
-  web: {
-    body: '#F7FAF7',
+  page: {
+    body: '#EEF2EF',
     card: '#FFFFFF',
-    hero: '#ECEFEC',
-    cardBorder: '#BFC9C3',
-    text: '#181C1A',
-    sub: '#3F4944',
-    muted: '#6F7975',
-    well: '#E0E4E1',
-    tabsBg: 'rgba(247, 250, 247, 0.94)',
-    tabsRing: 'rgba(0, 0, 0, 0.07)',
-    tabActiveBg: '#CDE8DC',
-    tabActiveText: '#072019',
-    tabText: '#3F4944',
+    outlineVariant: '#BFC9C3',
+    onSurface: '#181C1A',
+    onSurfaceVariant: '#3F4944',
+    outline: '#6F7975',
+    wellStrong: '#E3E8E4',
+    tabsBg: 'rgba(238, 242, 239, 0.95)',
+    tabsRing: 'rgba(24, 28, 26, 0.08)',
+    secondaryContainer: '#CDE8DC',
+    onSecondaryContainer: '#072019',
     primary: '#007A62',
+    primaryContainer: '#78F3CC',
     onPrimary: '#FFFFFF',
     sidebar: '#ECEFEC',
     sidebarBorder: 'rgba(0, 0, 0, 0.07)',
-    well2: '#E6E9E6',
-    hairline: 'rgba(0, 0, 0, 0.06)',
-    groupLine: '#BFC9C3',
+    well: '#F1F4F0',
+    hairline: 'rgba(24, 28, 26, 0.08)',
     online: '#1F7A3F',
-    danger: '#BA1A1A',
     dangerBg: 'rgba(186, 26, 26, 0.12)',
-    bottomNavBg: 'rgba(247, 250, 247, 0.62)',
+    bottomNavBg: 'rgba(238, 242, 239, 0.72)',
     tile: '#FFFFFF',
     tileRaised: '#FFFFFF',
     primarySoft: 'rgba(0, 122, 98, 0.10)',
     warning: '#A6601C',
+    chartWarning: '#B45309',
+    battery: ['#0F766E', '#0369A1', '#1D4ED8'],
     warningSoft: 'rgba(166, 96, 28, 0.12)',
     onWarningSoft: '#181C1A',
     bad: '#BA1A1A',
@@ -139,9 +158,22 @@ const light: Theme = {
     tertiarySoft: 'rgba(0, 101, 143, 0.09)',
     successSoft: 'rgba(31, 122, 63, 0.12)',
     sheen: 'rgba(255, 255, 255, 0)',
+    tileShadow:
+      '0 0 0 1px rgba(24, 28, 26, 0.04), 0 1px 2px rgba(24, 28, 26, 0.05), 0 10px 28px rgba(24, 28, 26, 0.06)',
+    carTileShadow:
+      '0 0 0 1px rgba(24, 28, 26, 0.06), 0 1px 3px rgba(24, 28, 26, 0.08)',
+    glowA: 'rgba(0, 122, 98, 0.07)',
+    glowB: 'rgba(0, 101, 143, 0.05)',
+    press: 'rgba(24, 28, 26, 0.10)',
   },
 };
 
 export function useTheme(): Theme {
   return useColorScheme() === 'light' ? light : dark;
+}
+
+export type PageColors = Theme['page'];
+
+export function usePageColors(): PageColors {
+  return useTheme().page;
 }

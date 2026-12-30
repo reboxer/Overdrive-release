@@ -13,7 +13,6 @@ import {
 } from '@platform/diagnosticsNative';
 import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
-import { medium } from '@theme/fonts';
 import { m3 } from '@theme/m3type';
 import { showDialog } from '@components/dialog/dialog';
 import { useDialogControl } from '@components/dialog/DialogHost';
@@ -177,13 +176,11 @@ function Report({ r }: { r: ReturnType<typeof describe> }) {
     <View style={[styles.rule, { backgroundColor: t.outlineVariant }]} />
   );
   return (
-    <View style={styles.page}>
+    <View style={[styles.page, { backgroundColor: t.surfaceContainerHigh }]}>
       <View style={styles.header}>
         <Icon name="battery_health" size={40} color={t.primary} />
         <View style={styles.flex}>
-          <Text
-            style={[m3.headlineSmall, styles.title, { color: t.onSurface }]}
-          >
+          <Text style={[m3.headlineSmall, { color: t.onSurface }]}>
             {tr('diagnostics.battery_health_title')}
           </Text>
           <Text
@@ -407,7 +404,6 @@ const styles = StyleSheet.create({
     gap: 14,
     marginBottom: 20,
   },
-  title: { ...medium },
   hero: {
     alignItems: 'center',
     marginBottom: GAP,

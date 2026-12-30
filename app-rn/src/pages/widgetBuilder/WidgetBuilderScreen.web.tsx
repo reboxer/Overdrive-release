@@ -16,7 +16,7 @@ import {
 import { useBuilder, type Section } from './web/builderStore';
 import CommunityTab, { useCommunityList } from './web/CommunityTab';
 import DesignTab from './web/DesignTab';
-import type { Units } from './web/engine';
+import type { Units } from './web/engine/types';
 import { loadMine } from './web/mine';
 import MineTab from './web/MineTab';
 import { startHistory } from './web/readings';
@@ -98,7 +98,6 @@ export default function WidgetBuilderScreen() {
   const Body = SECTIONS[section][0];
   return (
     <TabbedPage<Section>
-      header={null}
       tabs={(Object.keys(SECTIONS) as Section[]).map(id => ({
         id,
         label: say(SECTIONS[id][1]),

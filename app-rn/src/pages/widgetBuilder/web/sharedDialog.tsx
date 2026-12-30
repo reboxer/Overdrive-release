@@ -9,7 +9,7 @@ import { useDialogControl } from '@components/dialog/DialogHost';
 import { formDialog } from '@components/dialog/formDialog';
 import FormField from '@components/forms/FormField';
 import { RateStars } from '@components/forms/Stars';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import Note from '@components/feedback/Note';
 import {
@@ -21,7 +21,7 @@ import {
   remove,
   report,
 } from './communityStore';
-import { Widget } from './engine';
+import { Widget } from './engine/widget';
 import Facts from './Facts';
 import { editShared } from './sharing';
 import { signalLabel } from './signals';
@@ -50,7 +50,7 @@ const askReport = (id: string) =>
   });
 
 function Details({ item }: { item: SharedWidget }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const dialog = useDialogControl();
   const soft = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   const reads = item.widget ? new Widget(item.widget).signals() : [];

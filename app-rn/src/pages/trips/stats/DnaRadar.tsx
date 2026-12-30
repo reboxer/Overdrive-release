@@ -6,7 +6,7 @@ import SvgLabel from '@components/charts/SvgLabel';
 import type { DrivingDna } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import type { Units } from '@lib/tripFormat';
 import { CRITERIA, criterionTip, valueOf } from './criteria';
@@ -14,9 +14,13 @@ import { PLACED, READING } from '@theme/sides';
 import { PentagonIcon } from '@components/icons/lucide';
 const COLOR = '#00D4AA';
 const TIP_WIDTH = 260;
+/** The chart grows no more from this width on. */
+const WIDEST = 444;
 /** The touch area around a point. */
 const REACH = 64;
 const LABEL_FS = 13;
+/** Which way each label runs from its corner: centred, to the right, to the left. */
+const SIDE = [0, 1, 1, -1, -1];
 /** From the outer ring to the labels. */
 const LABEL_GAP = 22;
 
@@ -27,13 +31,13 @@ export default function DnaRadar({
   dna: DrivingDna | null;
   units: Units;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const [size, setSize] = useState(0);
   const [open, setOpen] = useState(-1);
   const [hovered, setHovered] = useState(-1);
   const centre = size / 2;
-  const radius = centre * 0.84;
+  const radius = Math.min(size, WIDEST) * 0.21;
   // A pentagon is shorter below its centre than above it, so the box is not square.
   const middle = radius + LABEL_GAP + 10;
   const height =
@@ -54,7 +58,7 @@ export default function DnaRadar({
   const criterion = CRITERIA[shown];
   const small = { fontSize: fs.caption, lineHeight: fs.caption * 1.4 };
   return (
-    <WCard icon={PentagonIcon} title={tr('trip.dna.title')}>
+    <WCard icon={PentagonIcon} fold="never" title={tr('trip.dna.title')}>
       <View
         style={[styles.chart, PLACED, { height }]}
         onLayout={e => setSize(e.nativeEvent.layout.width)}
@@ -96,7 +100,15 @@ export default function DnaRadar({
               )}
               {dna &&
                 dots.map((p, i) => (
-                  <Circle key={i} cx={p.x} cy={p.y} r={5} fill={COLOR} />
+                  <Circle
+                    key={i}
+                    cx={p.x}
+                    cy={p.y}
+                    r={5}
+                    fill={COLOR}
+                    stroke={t.tile}
+                    strokeWidth={2}
+                  />
                 ))}
               {CRITERIA.map((c, i) => {
                 const label = tr(`trip.criteria.${c.text}.label`);
@@ -106,7 +118,10 @@ export default function DnaRadar({
                 return (
                   <SvgLabel
                     key={c.field}
-                    x={Math.min(size - half - 2, Math.max(half + 2, p.x))}
+                    x={Math.min(
+                      size - half - 2,
+                      Math.max(half + 2, p.x + half * SIDE[i]),
+                    )}
                     y={p.y + 4}
                     fontSize={LABEL_FS}
                     fontWeight="600"

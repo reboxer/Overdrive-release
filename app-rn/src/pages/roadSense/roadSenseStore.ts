@@ -8,7 +8,11 @@ import {
   type Section,
 } from '@api/endpoints/roadSense';
 import { tr } from '@i18n/useT';
-import { syncBlindSpot, syncRoadSenseOverlay } from '@platform/overlays';
+import {
+  overlaysAllowed,
+  syncBlindSpot,
+  syncRoadSenseOverlay,
+} from '@platform/overlays';
 import { showToast } from '@platform/toast';
 import { same } from '@lib/values';
 import { makeQueue } from '@lib/queue';
@@ -204,9 +208,17 @@ function alignSoon() {
   }, 120);
 }
 
+/** Shows the camera view on the car, or says what keeps it from showing. */
+async function showBlindSpot() {
+  syncBlindSpot();
+  if (!(await overlaysAllowed())) showToast(say('bs_needs_overlay'), 'error');
+}
+
 export async function setBlindSpot(bsEnabled: boolean) {
-  if (await change('blindspot', { bsEnabled }, { enabled: bsEnabled }))
-    syncBlindSpot();
+  if (!(await change('blindspot', { bsEnabled }, { enabled: bsEnabled })))
+    return;
+  if (bsEnabled) await showBlindSpot();
+  else syncBlindSpot();
 }
 
 async function startPreview(side: Side) {
@@ -228,7 +240,7 @@ async function startPreview(side: Side) {
   if (!get().config.bsPreview) return;
   await api.view(view);
   alignSoon();
-  syncBlindSpot();
+  await showBlindSpot();
 }
 
 /**

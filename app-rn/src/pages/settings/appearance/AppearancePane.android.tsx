@@ -78,7 +78,7 @@ function DriveModeCard() {
     >
       <SwitchCardRow
         title={tr('settings.drive_mode_window_title')}
-        meta={[
+        desc={[
           tr('settings.drive_mode_window_desc'),
           ...(state.status ? [state.status] : []),
         ]}
@@ -129,7 +129,7 @@ function NavigationCard({
             accessibilityState={{ checked: p.visible }}
             accessibilityLabel={p.label}
             onPress={() => toggle(p.key, !p.visible)}
-            android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+            android_ripple={t.ripple}
             style={[
               styles.navRow,
               { borderBottomColor: t.outlineVariant },
@@ -162,7 +162,7 @@ function NavigationCard({
             onChange(readAppearance());
             showToast(tr('settings.navigation_reset_done'), 'success');
           }}
-          android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+          android_ripple={t.ripple}
           style={styles.textButton}
         >
           <Text style={[styles.textButtonLabel, { color: t.primary }]}>
@@ -211,7 +211,7 @@ export default function AppearancePane() {
       >
         <SwitchCardRow
           title={tr('settings.new_interface_title')}
-          meta={[tr('settings.new_interface_desc')]}
+          desc={[tr('settings.new_interface_desc')]}
           value={app.newInterface}
           onChange={on => saveFlag('newInterface', on)}
         />
@@ -220,7 +220,7 @@ export default function AppearancePane() {
             <Divider />
             <SwitchCardRow
               title={tr('settings.show_advanced_title')}
-              meta={[tr('settings.show_advanced_desc')]}
+              desc={[tr('settings.show_advanced_desc')]}
               value={app.advanced}
               onChange={on => saveFlag('advanced', on)}
             />
@@ -229,7 +229,7 @@ export default function AppearancePane() {
         <Divider />
         <SwitchCardRow
           title={tr('about.settings_react_native_title')}
-          meta={[tr('about.settings_react_native_desc')]}
+          desc={[tr('about.settings_react_native_desc')]}
           value
           onChange={switchToClassic}
         />
@@ -246,7 +246,7 @@ export default function AppearancePane() {
       <Pressable
         accessibilityRole="button"
         onPress={pickLanguage}
-        android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+        android_ripple={t.ripple}
         style={[
           ps.card,
           styles.rowCard,

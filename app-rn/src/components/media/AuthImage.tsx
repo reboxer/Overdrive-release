@@ -1,7 +1,16 @@
 // Shared: an image from the car API that needs the session token (the car sends it as a header;
 // the browser fetches it and shows a blob URL).
 import React, { useEffect, useState } from 'react';
-import { Image, Platform, type ImageStyle, type StyleProp } from 'react-native';
+import {
+  Image,
+  Platform,
+  View,
+  type ImageStyle,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { PRIVATE } from '@components/privacy/PrivateCover';
+import { useCarSettings } from '@hooks/carSettings';
 import { useLatest } from '@hooks/useLatest';
 import { BASE_URL } from '@api/transport';
 import { getSession } from '@platform/auth';
@@ -24,6 +33,7 @@ export default function AuthImage({
   // undefined until the session is read.
   const [jwt, setJwt] = useState<string | null | undefined>(undefined);
   const web = Platform.OS === 'web';
+  const hidden = useCarSettings(s => s.privacy);
   // A new onError must not fetch the picture again.
   const failed = useLatest(onError);
   useEffect(() => {
@@ -60,6 +70,7 @@ export default function AuthImage({
       if (url) URL.revokeObjectURL(url);
     };
   }, [path, web, jwt, failed]);
+  if (hidden) return <View style={[style as ViewStyle, PRIVATE]} />;
   if (web)
     return blobUrl ? (
       <Image source={{ uri: blobUrl }} style={style} resizeMode={resizeMode} />

@@ -51,17 +51,6 @@ export function Note({ text, gap = 6 }: { text: string; gap?: number }) {
   );
 }
 
-export function Overline({ text }: { text: string }) {
-  const t = useTheme();
-  return (
-    <Text
-      style={[m3.labelMedium, styles.overline, { color: t.onSurfaceVariant }]}
-    >
-      {tr(text)}
-    </Text>
-  );
-}
-
 export function Radios<T extends string | number>({
   options,
   value,
@@ -86,7 +75,7 @@ export function Radios<T extends string | number>({
             accessibilityState={{ checked: on, disabled }}
             disabled={disabled}
             onPress={() => onChange(o.value)}
-            android_ripple={{ color: t.outlineVariant }}
+            android_ripple={t.ripple}
             style={[styles.radio, disabled && styles.off]}
           >
             <View
@@ -176,7 +165,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: RADIUS,
   },
-  overline: { letterSpacing: 0.7, textTransform: 'uppercase' },
   radios: { marginTop: 8 },
   radio: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
   circle: { width: 32, marginEnd: 8, alignItems: 'center' },

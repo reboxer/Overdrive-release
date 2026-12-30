@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import LogCard from './LogCard';
 import LogFilters from './logFilters';
@@ -24,12 +24,13 @@ import {
   SquareCheckBigIcon,
   TrashIcon,
 } from '@components/icons/lucide';
+import { useTile } from '@theme/surface';
 
 const car = sizes.button.height > 48;
 
 /** Filters, then how many there are, with Select and Clear all. */
 export function LogTop() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { total, status, items, selecting } = useNotifLog(
     useShallow(s => ({
       total: s.total,
@@ -53,7 +54,7 @@ export function LogTop() {
       style={[
         styles.round,
         car && styles.roundCar,
-        { backgroundColor: on ? t.secondaryContainer : t.cssWell },
+        { backgroundColor: on ? t.secondaryContainer : t.well },
       ]}
     >
       <LineIcon
@@ -95,7 +96,7 @@ export function LogTop() {
 }
 
 export function LogSelectionBar() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { selected, items } = useNotifLog(
     useShallow(s => ({ selected: s.selected, items: s.items })),
   );
@@ -145,11 +146,12 @@ function Notice({
   icon?: LineArt;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   return (
-    <View style={[styles.notice, { backgroundColor: t.tile }]}>
+    <View style={[styles.notice, tile]}>
       {icon && (
-        <View style={[styles.noticeIcon, { backgroundColor: t.cssWell }]}>
+        <View style={[styles.noticeIcon, { backgroundColor: t.well }]}>
           <LineIcon icon={icon} size={28} color={t.onSurfaceVariant} />
         </View>
       )}
@@ -178,7 +180,7 @@ function Notice({
 }
 
 export function LogList({ onPage }: { onPage: () => void }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const s = useNotifLog(
     useShallow(s => ({
       page: s.page,

@@ -25,7 +25,6 @@ export function useTripLayout(): TripLayout {
     badge: { size: 48, radius: 16, font: 20 },
     actionWidth: 44,
     deleteSize: 40,
-    deleteTouch: false,
     filter: {
       height: 38,
       padH: small ? 11 : 14,

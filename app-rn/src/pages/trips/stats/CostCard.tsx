@@ -4,7 +4,7 @@ import { StyleSheet, Text } from 'react-native';
 import type { Trip } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   distUnit,
   hasSocPair,
@@ -46,7 +46,7 @@ export default function CostCard({
   units: Units;
   width: number;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const unit = distUnit(units);
   const use = averageUse(trips, units);

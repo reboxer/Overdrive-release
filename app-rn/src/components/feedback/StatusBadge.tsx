@@ -2,9 +2,9 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
-type BadgeState = 'active' | 'inactive' | 'errored';
+export type BadgeState = 'active' | 'inactive' | 'errored';
 
 export default function StatusBadge({
   state,
@@ -13,10 +13,10 @@ export default function StatusBadge({
   state: BadgeState;
   text: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const look = {
     active: { backgroundColor: t.successSoft, color: t.online },
-    inactive: { backgroundColor: t.cssWell2, color: t.onSurfaceVariant },
+    inactive: { backgroundColor: t.wellStrong, color: t.onSurfaceVariant },
     errored: { backgroundColor: t.badSoft, color: t.bad },
   }[state];
   return (
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
   badge: {
     alignSelf: 'center',
     flexShrink: 0,
-    maxWidth: '60%',
+    maxWidth: 220,
     minHeight: 28,
     paddingVertical: 5,
     paddingHorizontal: 12,

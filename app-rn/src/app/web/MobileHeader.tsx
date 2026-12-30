@@ -4,46 +4,66 @@ import logoDark from '../../../assets/app-icon-glyph-dark.webp';
 import logoLight from '../../../assets/app-icon-glyph-light.webp';
 import type { RouteDef } from '@app/navigation/types';
 import { tr } from '@i18n/useT';
-import { useTheme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
+import { usePageTitle } from '@hooks/pageTitle';
 import ThemeButton from './ThemeButton';
 import { useWebChrome } from './WebChrome';
 import { useColorScheme } from '@theme/scheme';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   route: RouteDef;
-  /** One of the bottom bar's pages: the app mark leads instead of Back. */
-  primary: boolean;
+  /** The app mark is for the bottom bar's pages, the menu for pages without that bar. */
+  lead: 'mark' | 'menu' | 'back';
   onBack: () => void;
 }
 
 /** Phone layout: lead button, page name, search and theme. */
-export default function MobileHeader({ route, primary, onBack }: Props) {
-  const t = useTheme().web;
-  const { openSearch } = useWebChrome();
+export default function MobileHeader({ route, lead, onBack }: Props) {
+  const t = usePageColors();
+  const own = usePageTitle(route.id);
+  const { openSearch, openMenu } = useWebChrome();
   const logo = useColorScheme() === 'light' ? logoLight : logoDark;
+  // Beside the menu button, search comes before the theme.
+  const menu = lead === 'menu';
+  const search = (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={tr('common.search')}
+      onPress={openSearch}
+      style={styles.search}
+    >
+      <LineIcon icon={WEB_ICONS.search} size={22} color={t.onSurface} />
+    </Pressable>
+  );
   return (
     <View style={styles.header}>
-      <Pressable onPress={primary ? undefined : onBack} style={styles.lead}>
-        {primary ? (
-          <Image source={{ uri: logo }} style={styles.mark} />
-        ) : (
-          <LineIcon icon={WEB_ICONS.back} size={24} color={t.text} />
-        )}
-      </Pressable>
-      <Text numberOfLines={1} style={[styles.title, { color: t.text }]}>
-        {tr(route.navLabel)}
-      </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={tr('common.search')}
-        onPress={openSearch}
-        style={styles.search}
+        accessibilityLabel={
+          {
+            mark: undefined,
+            menu: tr('vehicle.menu'),
+            back: tr('common.back'),
+          }[lead]
+        }
+        disabled={lead === 'mark'}
+        onPress={menu ? openMenu : onBack}
+        style={styles.lead}
       >
-        <LineIcon icon={WEB_ICONS.search} size={22} color={t.text} />
+        {lead === 'mark' ? (
+          <Image source={{ uri: logo }} style={styles.mark} />
+        ) : (
+          <LineIcon icon={WEB_ICONS[lead]} size={24} color={t.onSurface} />
+        )}
       </Pressable>
+      <Text numberOfLines={1} style={[styles.title, { color: t.onSurface }]}>
+        {own ?? tr(route.navLabel)}
+      </Text>
+      {menu && search}
       <ThemeButton plain />
+      {!menu && search}
     </View>
   );
 }

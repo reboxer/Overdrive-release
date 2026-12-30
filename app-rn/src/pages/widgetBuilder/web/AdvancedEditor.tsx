@@ -2,7 +2,8 @@
 import React from 'react';
 import { changeLayer } from './actions';
 import { useBuilder } from './builderStore';
-import { TYPES, type Layer } from './engine';
+import type { Layer } from './engine/types';
+import { TYPES } from './engine/layerTypes';
 import { Section, Seg } from './fields';
 import { GeoEditor, isStyle, StyleEditor } from './layerFields';
 import { Feeds, PartsEditor } from './objects';

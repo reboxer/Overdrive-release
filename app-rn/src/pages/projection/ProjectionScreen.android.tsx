@@ -10,14 +10,15 @@ import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
-import IconButton from '@components/buttons/IconButton';
+import { SquareButton } from './parts';
 import { AppPicker } from './apps/AppTiles';
 import { Commands, type MirrorRef } from './ClusterMirrorView';
 import { cluster, isLive, useCluster } from './clusterSession';
 import Dock from './Dock';
-import { Overline } from './parts';
+
 import SettingsPanel from './SettingsPanel';
 import Stage from './Stage';
+import Overline from '@components/feedback/Overline';
 
 const GAP = 12;
 const STAGE_MIN = 160;
@@ -28,7 +29,7 @@ function PickerTop({ onSettings }: { onSettings: () => void }) {
   return (
     <View style={styles.picker}>
       <View style={[styles.hero, { backgroundColor: t.surfaceContainer }]}>
-        <View style={[styles.cluster, { borderColor: t.outline }]}>
+        <View style={[styles.cluster, { borderColor: t.outlineVariant }]}>
           <Overline text={tr('projection.cluster_label')} />
         </View>
         <View style={styles.words}>
@@ -39,11 +40,10 @@ function PickerTop({ onSettings }: { onSettings: () => void }) {
             {tr('projection.picker_hint')}
           </Text>
         </View>
-        <IconButton
+        <SquareButton
           icon="settings"
           label={tr('projection.settings_title')}
           onPress={onSettings}
-          filled
         />
       </View>
       {!!notice && (
@@ -61,7 +61,7 @@ function PickerTop({ onSettings }: { onSettings: () => void }) {
   );
 }
 
-export default function ProjectionScreen(_props: { header: React.ReactNode }) {
+export default function ProjectionScreen() {
   const s = useCluster();
   const live = isLive(s);
   const front = useInFront();
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   area: { flex: 1 },
   filled: { flexGrow: 1, justifyContent: 'center' },
   live: { alignItems: 'center', gap: GAP },
-  picker: { gap: 16 },
+  picker: { gap: 12 },
   hero: {
     flexDirection: 'row',
     alignItems: 'center',

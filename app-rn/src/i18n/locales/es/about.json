@@ -145,6 +145,7 @@
     "check_update_value": "Busca la última versión en GitHub e instálala si es más reciente.",
     "license_title": "Licencia",
     "license_value": "MIT, código abierto. Toca para ver el texto completo.",
+    "open_link_copied": "No se encontró ningún navegador. URL copiada: {url}",
     "open_link_failed": "No se pudo abrir el enlace.",
     "package_label": "Compilación",
     "row_subtitle": "Versión, licencia y apoyo al desarrollo.",

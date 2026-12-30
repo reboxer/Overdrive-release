@@ -10,20 +10,14 @@ export interface Sizes {
     padH: number;
     marginTop: number;
   };
-  /** Revamp hero card: icon tile, title and description. */
+  /** A page's status card. */
   hero: {
     icon: number;
     iconRadius: number;
     glyph: number;
-    title: number;
-    titleLine: number;
-    desc: number;
-    descLine: number;
-    /** The browser sets the description beside the title instead of under it. */
-    descInline: boolean;
     marginTop: number;
   };
-  button: { height: number };
+  button: { height: number; font: number };
   /** Type scale (design-tokens.css --fs-*; the car raises each step). */
   fs: {
     caption: number;
@@ -32,5 +26,8 @@ export interface Sizes {
     title: number;
     headline: number;
   };
+  /** Text fields. The first three: with the label inside, whose middle is at labelAt. */
+  field: { height: number; textTop: number; labelAt: number; font: number };
+  select: { height: number; font: number };
   card: { marginTop: number };
 }

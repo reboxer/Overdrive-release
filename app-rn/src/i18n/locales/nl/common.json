@@ -149,6 +149,11 @@
     "car_unreachable": "De auto is niet bereikbaar. De opdracht is mogelijk niet aangekomen.",
     "back_online": "Weer verbonden. Tik om te vernieuwen.",
     "connecting": "Verbinding maken met de auto · gegevens van {time}",
-    "not_sent": "De auto is offline, dus dit is niet verzonden. Probeer het opnieuw zodra hij weer bereikbaar is."
+    "not_sent": "De auto is offline, dus dit is niet verzonden. Probeer het opnieuw zodra hij weer bereikbaar is.",
+    "retry_in": "Automatisch opnieuw proberen · volgende poging over {n} s",
+    "retry_now": "Nu opnieuw proberen",
+    "retrying": "Automatisch opnieuw proberen · bezig…",
+    "service_down": "Camera-daemon niet actief",
+    "service_start": "Start de camera-daemon via het scherm Daemons om deze pagina te openen."
   }
 }

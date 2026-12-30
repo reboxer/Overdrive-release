@@ -126,6 +126,7 @@
     "check_update_value": "Kiểm tra bản phát hành GitHub mới nhất và cài đặt nếu mới hơn.",
     "license_title": "Giấy phép",
     "license_value": "MIT — mã nguồn mở. Nhấn để xem toàn văn.",
+    "open_link_copied": "Không tìm thấy trình duyệt. URL sao chép: {url}",
     "open_link_failed": "Không thể mở liên kết.",
     "package_label": "Bản dựng",
     "row_subtitle": "Phiên bản, giấy phép, hỗ trợ phát triển.",

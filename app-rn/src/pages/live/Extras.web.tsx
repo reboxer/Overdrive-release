@@ -10,7 +10,7 @@ import { setImmersive, useImmersive } from '@hooks/immersive';
 import { sizes } from '@theme/sizes';
 import { confirm } from '@components/dialog/dialog';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   toggleListening,
   useCabinAudio,
@@ -169,7 +169,7 @@ const COMMANDS: Command[] = [
 ];
 
 function Actions({ small }: { small: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { data: paths } = useRead(['remotePaths'], getRemotePaths);
   const [busy, setBusy] = useState<string | null>(null);
   const running = useRef(false);
@@ -240,7 +240,7 @@ function Actions({ small }: { small: boolean }) {
             }}
             style={({ pressed }) => [
               styles.command,
-              pressed && { backgroundColor: t.cssWell2 },
+              pressed && { backgroundColor: t.wellStrong },
               busy !== null && styles.off,
             ]}
           >
@@ -311,7 +311,7 @@ function toggleFull(on: boolean) {
 }
 
 export default function Extras({ small }: { small: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const navigation = useNavigation<any>();
   const focused = useIsFocused();
   const cabin = useCabinAudio(s => s.state);

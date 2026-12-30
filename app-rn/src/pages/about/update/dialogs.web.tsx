@@ -16,7 +16,6 @@ import {
   type UpdatePreview,
   type UpdateVersion,
 } from '@api/endpoints/update';
-import i18n from '@i18n';
 import { change } from '@api/queries';
 import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
@@ -26,7 +25,7 @@ import Checkbox from '@components/forms/Checkbox';
 import LineIcon from '@components/icons/LineIcon';
 import NoticeRows, { type Notice } from '../NoticeRows';
 import PillTabs from '@components/buttons/PillTabs';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { firstLines, highlights } from './notes';
 import {
@@ -38,6 +37,7 @@ import {
   RefreshCcwIcon,
   TriangleExclamationPointIcon,
 } from '@components/icons/lucide';
+import { fullDay } from '@i18n/dateText';
 
 const ICON = {
   clock: ClockIcon,
@@ -49,7 +49,7 @@ const ICON = {
 };
 
 function Title({ children }: { children: React.ReactNode }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       accessibilityRole="header"
@@ -61,7 +61,7 @@ function Title({ children }: { children: React.ReactNode }) {
 }
 
 function Small({ children }: { children: React.ReactNode }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text style={[styles.small, { color: t.onSurfaceVariant }]}>
       {children}
@@ -70,7 +70,7 @@ function Small({ children }: { children: React.ReactNode }) {
 }
 
 function DoneIcon() {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={[styles.done, { backgroundColor: t.primarySoft }]}>
       <LineIcon icon={ICON.done} size={26} color={t.primary} />
@@ -79,11 +79,11 @@ function DoneIcon() {
 }
 
 function Notes({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   if (!text) return null;
   return (
     <ScrollView
-      style={[styles.notes, { backgroundColor: t.cssWell }]}
+      style={[styles.notes, { backgroundColor: t.well }]}
       nestedScrollEnabled
     >
       <Text style={[styles.notesText, { color: t.onSurfaceVariant }]}>
@@ -103,7 +103,7 @@ function Rich({
   values?: Record<string, string | number>;
   tinted?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Trans
       i18nKey={text}
@@ -112,7 +112,7 @@ function Rich({
         strong: (
           <Text style={[styles.strong, tinted && { color: t.warning }]} />
         ),
-        code: <Text style={[styles.code, { backgroundColor: t.cssWell2 }]} />,
+        code: <Text style={[styles.code, { backgroundColor: t.wellStrong }]} />,
       }}
     />
   );
@@ -121,7 +121,7 @@ function Rich({
 const AUTO = ['updateSettings'];
 /** Off until the car has answered, so it never promises what isn't saved. */
 function AutoInstall() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { data } = useRead(AUTO, updateApi.settings);
   const [saving, setSaving] = useState(false);
   const on = data?.enabled === true;
@@ -211,7 +211,7 @@ function Channel({
 }
 
 function Report() {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={[styles.report, { backgroundColor: t.warningSoft }]}>
       <Text style={[styles.reportHow, { color: t.onSurface }]}>
@@ -262,7 +262,7 @@ function VersionCard({
   version: UpdateVersion;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const name = v.version || v.tag;
   const notes = firstLines(highlights(name, v.releaseNotes), 3);
   const installed = v.relation === 'current';
@@ -273,7 +273,7 @@ function VersionCard({
       onPress={onPress}
       style={({ pressed }) => [
         styles.version,
-        { backgroundColor: pressed ? t.cssWell2 : t.cssWell },
+        { backgroundColor: pressed ? t.wellStrong : t.well },
       ]}
     >
       <View style={styles.versionTop}>
@@ -292,11 +292,7 @@ function VersionCard({
         )}
         {published && !isNaN(published.getTime()) && (
           <Text style={[styles.date, { color: t.onSurfaceVariant }]}>
-            {published.toLocaleDateString(i18n.language, {
-              year: 'numeric',
-              month: 'short',
-              day: 'numeric',
-            })}
+            {fullDay(published.getTime())}
           </Text>
         )}
       </View>
@@ -329,7 +325,7 @@ export function Catalog({
   onRetry: () => void;
   onSwitched: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { height } = useWindowDimensions();
   const message =
     error ||
@@ -454,7 +450,7 @@ export function Offer({
   target: Target;
   preview: UpdatePreview;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.gap}>
       <View>
@@ -485,7 +481,7 @@ export interface Step {
 }
 
 export function Progress({ target, step }: { target: Target; step: Step }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const unknown = step.percent === undefined && !step.failed;
   return (
     <View style={styles.gap}>
@@ -505,7 +501,7 @@ export function Progress({ target, step }: { target: Target; step: Step }) {
             progress={(step.percent ?? 0) / 100}
             indeterminate={unknown}
             color={t.primary}
-            style={[styles.bar, { backgroundColor: t.cssWell2 }]}
+            style={[styles.bar, { backgroundColor: t.wellStrong }]}
           />
         </View>
         {!!step.message && <Small>{step.message}</Small>}
@@ -514,7 +510,7 @@ export function Progress({ target, step }: { target: Target; step: Step }) {
         <View
           style={[
             styles.away,
-            { backgroundColor: t.cssWell, borderColor: t.outlineVariant },
+            { backgroundColor: t.well, borderColor: t.outlineVariant },
           ]}
         >
           <Text style={[styles.awayText, { color: t.onSurfaceVariant }]}>

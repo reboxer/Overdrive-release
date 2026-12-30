@@ -11,7 +11,7 @@ import { medium } from '@theme/fonts';
 import { keyOf } from '@lib/clip';
 import type { SafeKeep } from '../useClipSafeKeep';
 import ClipRow from './ClipRow';
-import { EmptyPane, Pill } from './parts';
+import { EmptyPane, Pill, type MenuEntry } from './parts';
 import type { Library } from './useLibrary';
 import Skeleton from '@components/feedback/Skeleton';
 
@@ -47,7 +47,7 @@ export default function ClipList({
   onPress,
   onHold,
   onShare,
-  onDelete,
+  menuOf,
   onClear,
 }: {
   library: Library;
@@ -62,7 +62,7 @@ export default function ClipList({
   onPress: (clip: Clip) => void;
   onHold: (clip: Clip) => void;
   onShare: (clip: Clip) => void;
-  onDelete: (clip: Clip) => void;
+  menuOf: (clip: Clip) => MenuEntry[];
   onClear: () => void;
 }) {
   const t = useTheme();
@@ -110,7 +110,7 @@ export default function ClipList({
           onPress={onPress}
           onHold={onHold}
           onShare={onShare}
-          onDelete={onDelete}
+          menuOf={menuOf}
         />
       ),
     [
@@ -123,7 +123,7 @@ export default function ClipList({
       onPress,
       onHold,
       onShare,
-      onDelete,
+      menuOf,
     ],
   );
 

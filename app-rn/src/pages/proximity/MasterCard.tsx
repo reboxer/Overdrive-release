@@ -17,7 +17,7 @@ export default function MasterCard({
   onChange: (on: boolean) => void;
 }) {
   const theme = useTheme();
-  const t = theme.web;
+  const t = theme.page;
   const { phone } = useWidth();
   const live = useProximityLive(true);
   const saving = useProximity(s => s.saving);
@@ -28,15 +28,15 @@ export default function MasterCard({
       style={[
         styles.card,
         phone && styles.cardPhone,
-        { backgroundColor: t.card, borderColor: t.cardBorder },
+        { backgroundColor: t.card, borderColor: t.outlineVariant },
       ]}
     >
       {!phone && (
-        <View style={[styles.icon, { backgroundColor: t.well }]}>
+        <View style={[styles.icon, { backgroundColor: t.wellStrong }]}>
           <LineIcon
             icon={ICON.power}
             size={25}
-            color={t.sub}
+            color={t.onSurfaceVariant}
             strokeWidth={1.7}
           />
         </View>
@@ -48,7 +48,7 @@ export default function MasterCard({
             style={[
               styles.title,
               phone && styles.titlePhone,
-              { color: t.text },
+              { color: t.onSurface },
             ]}
           >
             {say('master_title')}
@@ -62,7 +62,7 @@ export default function MasterCard({
                     backgroundColor: theme.primaryContainer,
                     borderColor: 'transparent',
                   }
-                : { color: t.sub, borderColor: t.cardBorder },
+                : { color: t.onSurfaceVariant, borderColor: t.outlineVariant },
             ]}
           >
             {say(
@@ -76,7 +76,7 @@ export default function MasterCard({
         </View>
         <Text
           accessibilityLiveRegion="polite"
-          style={[styles.desc, { color: t.sub }]}
+          style={[styles.desc, { color: t.onSurfaceVariant }]}
         >
           {live ? liveView(live).master : say('master_initial_detail')}
         </Text>

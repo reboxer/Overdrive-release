@@ -42,7 +42,7 @@ function entries(): Entry[] {
   const pages = new Map(
     WEB_NAV.filter(e => !hidden(e)).flatMap(e => {
       const route = e.href && routeForHref(e.href);
-      return route ? [[e.href, { e, route }] as const] : [];
+      return route && route.body ? [[e.href, { e, route }] as const] : [];
     }),
   );
   const out: Entry[] = [...pages.values()].map(({ e, route }) => ({

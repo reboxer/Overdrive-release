@@ -1,10 +1,10 @@
-// Shared: a time of day as an hour and a minute select.
+// Shared: a time of day as an hour and a minute select, and a second one where that matters.
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import { two } from '@lib/values';
 import SelectField from './SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 const choices = (count: number, step = 1) =>
   Array.from({ length: count }, (_, i) => ({
@@ -18,6 +18,7 @@ const MINUTES = choices(60);
 export default function TimePicker({
   hour,
   min,
+  sec,
   onChange,
   everyMinute = false,
   disabled,
@@ -27,7 +28,8 @@ export default function TimePicker({
   /** With min, -1 while there is no time yet. */
   hour: number;
   min: number;
-  onChange: (h: number, m: number) => void;
+  sec?: number;
+  onChange: (h: number, m: number, s: number) => void;
   /** Any minute, not just the quarters. */
   everyMinute?: boolean;
   disabled?: boolean;
@@ -35,32 +37,40 @@ export default function TimePicker({
   /** Outlined in red. */
   invalid?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const select = (
+    options: typeof HOURS,
+    value: number,
+    pick: (value: number) => void,
+  ) => (
+    <SelectField
+      width={84}
+      label={label}
+      options={options}
+      value={value}
+      disabled={disabled}
+      placeholder="--"
+      invalid={invalid}
+      onChange={pick}
+    />
+  );
+  const colon = (
+    <Text style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.body }}>
+      :
+    </Text>
+  );
+  const [h, m, s] = [hour, min, sec ?? 0].map(n => Math.max(0, n));
   return (
     <View style={styles.time}>
-      <SelectField
-        width={84}
-        label={label}
-        options={HOURS}
-        value={hour}
-        disabled={disabled}
-        placeholder="--"
-        invalid={invalid}
-        onChange={h => onChange(h, Math.max(0, min))}
-      />
-      <Text style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.body }}>
-        :
-      </Text>
-      <SelectField
-        width={84}
-        label={label}
-        options={everyMinute ? MINUTES : QUARTERS}
-        value={min}
-        disabled={disabled}
-        placeholder="--"
-        invalid={invalid}
-        onChange={m => onChange(Math.max(0, hour), m)}
-      />
+      {select(HOURS, hour, v => onChange(v, m, s))}
+      {colon}
+      {select(everyMinute ? MINUTES : QUARTERS, min, v => onChange(h, v, s))}
+      {sec !== undefined && (
+        <>
+          {colon}
+          {select(MINUTES, sec, v => onChange(h, m, v))}
+        </>
+      )}
     </View>
   );
 }

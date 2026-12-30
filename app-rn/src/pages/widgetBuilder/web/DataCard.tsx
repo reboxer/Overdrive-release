@@ -11,10 +11,10 @@ import SliderTrack from '@components/forms/SliderTrack';
 import StatusBadge from '@components/feedback/StatusBadge';
 import TextInputField from '@components/forms/TextInputField';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { useBuilder } from './builderStore';
-import { mqttValue, num } from './engine';
+import { mqttValue, num } from './engine/values';
 import { Chip, Chips, Heading, Seg } from './fields';
 import { ICON } from './icons';
 import {
@@ -55,7 +55,7 @@ function Row({
   inline?: boolean;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const stacked = useCompact() && !inline;
   return (
     <View
@@ -91,7 +91,7 @@ function Row({
 }
 
 function Value({ now, none }: { now: ReadingText | null; none: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       style={[
@@ -252,7 +252,7 @@ function Rows() {
 }
 
 function UnitChoice() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const units = useBuilder(s => s.units);
   return (
     <View style={styles.units}>

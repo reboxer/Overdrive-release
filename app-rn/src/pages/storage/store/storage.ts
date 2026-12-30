@@ -61,26 +61,21 @@ export const storage = {
       rt.cdrShown = true;
       loadCdr().catch(() => {});
     }
-    rt.pollTimer = setInterval(tick, 10000);
     resumeSdFormat();
   },
 
   stop() {
     rt.alive = false;
-    if (rt.pollTimer) clearInterval(rt.pollTimer);
     if (rt.warmingTimer) clearTimeout(rt.warmingTimer);
     if (rt.sdPollTimer) clearTimeout(rt.sdPollTimer);
     if (rt.cdrTimer) clearTimeout(rt.cdrTimer);
-    rt.pollTimer = rt.warmingTimer = rt.sdPollTimer = rt.cdrTimer = null;
+    rt.warmingTimer = rt.sdPollTimer = rt.cdrTimer = null;
     rt.cdrDirty = {};
   },
 
-  /** A screen came back to the front: read again now. */
-  resume() {
-    if (!rt.alive || !get().hydrated) return;
-    loadKeepUsbPower().catch(() => {});
-    tick();
-  },
+  /** Every 10 seconds while the page is on screen. */
+  tick,
+  loadKeepUsbPower,
 
   // ---- Staged edits ----
 

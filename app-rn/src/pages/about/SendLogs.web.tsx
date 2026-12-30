@@ -7,20 +7,21 @@ import { tr } from '@i18n/useT';
 import { copyText } from '@platform/clipboard';
 import { openUrl } from '@platform/openUrl';
 import { showToast } from '@platform/toast';
-import { useTheme } from '@theme/colors';
 import { showDialog } from '@components/dialog/dialog';
 import SectionLabel from '@components/cards/SectionLabel';
+import { useTile } from '@theme/surface';
+import { usePageColors } from '@theme/colors';
 
 const PLACES = ['discord', 'github', 'whatsapp'];
 
 function Code({ code }: { code: string }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <View style={styles.dialog}>
       <Text selectable style={[styles.code, { color: t.primary }]}>
         {code}
       </Text>
-      <Text style={[styles.small, { color: t.sub }]}>
+      <Text style={[styles.small, { color: t.onSurfaceVariant }]}>
         {tr('logs.uploaded_where')}
       </Text>
       <View style={styles.places}>
@@ -71,7 +72,7 @@ function LogRow({
   info: LogInfo;
   last: boolean;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const [step, setStep] = useState<Step>('idle');
   const say = (part: keyof LogInfo, otherwise: string) =>
     tr(`logs.desc.${daemon}.${part}`, {
@@ -106,18 +107,18 @@ function LogRow({
       ]}
     >
       <View style={styles.copy}>
-        <Text style={[styles.name, { color: t.text }]}>
+        <Text style={[styles.name, { color: t.onSurface }]}>
           {say('name', daemon)}
         </Text>
-        <Text style={[styles.small, { color: t.sub }]}>
+        <Text style={[styles.small, { color: t.onSurfaceVariant }]}>
           {say('component', tr('logs.component_unavailable'))}
         </Text>
-        <Text style={[styles.small, { color: t.sub }]}>
+        <Text style={[styles.small, { color: t.onSurfaceVariant }]}>
           {tr('logs.when_to_send') +
             say('sendWhen', tr('logs.send_when_unavailable'))}
         </Text>
       </View>
-      <Text style={[styles.action, { color: t.sub }]}>
+      <Text style={[styles.action, { color: t.onSurfaceVariant }]}>
         {step === 'sent'
           ? '✓'
           : tr(step === 'sending' ? 'logs.uploading' : 'logs.send')}
@@ -127,7 +128,8 @@ function LogRow({
 }
 
 export default function SendLogs() {
-  const t = useTheme().web;
+  const t = usePageColors();
+  const tile = useTile();
   // An older daemon has no such page: stays hidden.
   const { data: logs } = useRead(['logs'], getLogs);
   const daemons = (logs?.available && logs.daemons) || [];
@@ -139,7 +141,7 @@ export default function SendLogs() {
         title={tr('logs.section_title')}
         sub={tr('logs.section_sub')}
       />
-      <View style={[styles.card, { backgroundColor: t.tile }]}>
+      <View style={[styles.card, tile]}>
         {daemons.map((daemon, i) => (
           <LogRow
             key={daemon}
@@ -149,7 +151,7 @@ export default function SendLogs() {
           />
         ))}
       </View>
-      <Text style={[styles.hint, { color: t.muted }]}>
+      <Text style={[styles.hint, { color: t.outline }]}>
         {tr('logs.section_hint')}
       </Text>
     </View>

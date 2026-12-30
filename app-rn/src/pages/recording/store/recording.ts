@@ -59,23 +59,20 @@ export const recording = {
     if (!rt.alive) return;
     set(s => ({ saved: clone(s.config), hydrated: true }));
     markChanged();
-    rt.intervals.push(
-      setInterval(() => {
-        reloadConfig();
-        if (hasUnsaved()) refreshCodecAvailability();
-        today.tick();
-      }, 10000),
-    );
-    pollStatus();
-    rt.intervals.push(setInterval(pollStatus, 3000));
   },
+
+  /** Every 10 seconds while the page is on screen. */
+  refresh() {
+    reloadConfig();
+    if (hasUnsaved()) refreshCodecAvailability();
+    today.tick();
+  },
+  pollStatus,
 
   stop() {
     rt.users = Math.max(0, rt.users - 1);
     if (rt.users > 0) return;
     rt.alive = false;
-    rt.intervals.forEach(clearInterval);
-    rt.intervals = [];
     today.stop();
     dashcam.stop();
   },

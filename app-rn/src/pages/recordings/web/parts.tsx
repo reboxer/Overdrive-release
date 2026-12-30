@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import PillTabs from '@components/buttons/PillTabs';
 import { CheckIcon, XIcon } from '@components/icons/lucide';
 
@@ -27,10 +27,10 @@ export function Chip({
   hint?: string;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [bg, fg] = on
     ? tone ?? [t.secondaryContainer, t.onSecondaryContainer]
-    : [t.cssWell, t.onSurfaceVariant];
+    : [t.well, t.onSurfaceVariant];
   return (
     <Pressable
       accessibilityRole="button"
@@ -57,6 +57,7 @@ export function Chip({
 /** A toolbar button: an icon, with a label and a count when it has them. */
 export function ToolButton({
   icon,
+  iconColor,
   label,
   hint,
   on = false,
@@ -64,7 +65,8 @@ export function ToolButton({
   expanded,
   onPress,
 }: {
-  icon: LineArt;
+  icon?: LineArt;
+  iconColor?: string;
   label?: string;
   hint: string;
   on?: boolean;
@@ -72,7 +74,7 @@ export function ToolButton({
   expanded?: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const color = on ? t.onSecondaryContainer : t.onSurface;
   return (
     <Pressable
@@ -82,11 +84,17 @@ export function ToolButton({
       onPress={onPress}
       style={[
         styles.tool,
-        { backgroundColor: on ? t.secondaryContainer : t.cssWell },
+        { backgroundColor: on ? t.secondaryContainer : t.well },
         !label && styles.toolIcon,
       ]}
     >
-      <LineIcon icon={icon} size={18} color={color} />
+      {icon && (
+        <LineIcon
+          icon={icon}
+          size={18}
+          color={on ? color : iconColor ?? color}
+        />
+      )}
       {label && <Text style={[styles.toolText, { color }]}>{label}</Text>}
       {!!count && (
         <View style={[styles.badge, { backgroundColor: t.primary }]}>

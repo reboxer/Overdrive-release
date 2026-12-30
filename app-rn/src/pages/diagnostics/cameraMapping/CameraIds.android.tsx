@@ -18,9 +18,10 @@ import {
   previewPath,
   type Mapping,
 } from './model';
-import { EndAction, Note, Overline, Panel, Radios, SwitchNote } from './parts';
+import { EndAction, Note, Panel, Radios, SwitchNote } from './parts';
 import { saveChange, saveFailed } from './save';
 import { useSnapshot } from './usePictures';
+import Overline from '@components/feedback/Overline';
 
 const currentCamera = (id: number) =>
   tr('diagnostics.camera_mapping_current_format', {
@@ -202,7 +203,7 @@ export function PairCard({ m, ids }: { m: Mapping; ids: Ids }) {
           accessibilityState={{ disabled: off }}
           disabled={off}
           onPress={ids.swap}
-          android_ripple={{ color: t.outlineVariant }}
+          android_ripple={t.ripple}
           style={[
             styles.swap,
             { backgroundColor: t.secondaryContainer },
@@ -261,11 +262,11 @@ export function ManualIds({ m, ids }: { m: Mapping; ids: Ids }) {
         accessibilityState={{ expanded: open, disabled: off }}
         disabled={off}
         onPress={() => setOpen(!open)}
-        android_ripple={{ color: t.outlineVariant }}
+        android_ripple={t.ripple}
         style={styles.toggle}
       >
         <View style={styles.flex}>
-          <Overline text="diagnostics.camera_advanced_ids_toggle" />
+          <Overline text={tr('diagnostics.camera_advanced_ids_toggle')} />
         </View>
         <View style={open && styles.turned}>
           <Icon name="expand" size={20} color={t.onSurfaceVariant} />

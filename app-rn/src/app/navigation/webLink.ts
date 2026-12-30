@@ -23,6 +23,7 @@ export function appLink(url: string | null | undefined): AppLink | null {
   }
   const session = /^\/session\/(.+)$/.exec(m[3] ?? '');
   if (session) params.id = session[1];
-  else if (m[3]) params.tab = m[3];
+  // The address keeps its first #tab when another one is opened.
+  else if (m[3]) params.tab ??= m[3];
   return { route: route.id, params };
 }

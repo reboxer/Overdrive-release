@@ -25,6 +25,7 @@ import { optionsOf } from '@features/automations/rules/schema';
 import RuleCard from './RuleCard';
 import { Head, useNames, Waiting } from '@features/automations/shared';
 import EmptyState from '@components/feedback/EmptyState';
+import { PlusIcon } from '@components/icons/lucide';
 
 function Editor() {
   const { g, schema, busy, ready } = useAutomations(
@@ -81,6 +82,8 @@ export default function GroupsTab() {
       <Head title={tr('automation.groups_title')}>
         <BackupButtons of="groups" />
         <WButton
+          secondary
+          icon={PlusIcon}
           label={tr('automation.new_group')}
           onPress={() => openGroup()}
         />

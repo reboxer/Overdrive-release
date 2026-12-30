@@ -2,13 +2,13 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useParkingLayout } from '../parkingLayout';
-import Loop from '@components/motion/Loop';
 import { LIVE_DOT } from '@components/motion/motion';
+import Dot from '@components/feedback/Dot';
 
 export function LiveTag() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const L = useParkingLayout();
   return (
     <View
@@ -17,10 +17,7 @@ export function LiveTag() {
         { minHeight: L.chipHeight, backgroundColor: t.primarySoft },
       ]}
     >
-      <Loop
-        motion={LIVE_DOT}
-        style={[styles.dot, { backgroundColor: t.primary }]}
-      />
+      <Dot color={t.primary} size={6} motion={LIVE_DOT} />
       <Text style={[styles.text, { color: t.primary, fontSize: L.smallFs }]}>
         {tr('parking.live_tag')}
       </Text>
@@ -40,10 +37,10 @@ export function Tag({
   /** On a well the green text would be too faint. */
   onWell?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const L = useParkingLayout();
   const look = !tone
-    ? { backgroundColor: t.cssWell2, color: t.onSurfaceVariant }
+    ? { backgroundColor: t.wellStrong, color: t.onSurfaceVariant }
     : tone === 'good'
     ? {
         backgroundColor: t.primarySoft,
@@ -67,7 +64,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     borderRadius: 999,
   },
-  dot: { width: 6, height: 6, borderRadius: 3 },
   text: { fontWeight: '700', letterSpacing: 0.5 },
   tag: {
     flexShrink: 0,

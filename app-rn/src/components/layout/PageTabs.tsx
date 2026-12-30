@@ -4,8 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
 import Svg, { Polyline } from 'react-native-svg';
 import { sizes } from '@theme/sizes';
-import { useNarrow } from './layout';
-import { useWebTokens } from '@theme/webTokens';
+import { useCompact, useNarrow, usePagePad } from './layout';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import Animated from 'react-native-reanimated';
 import {
@@ -19,7 +19,7 @@ interface PageTab<Id extends string> {
   label: string;
 }
 
-interface Props<Id extends string> {
+export interface PageTabsProps<Id extends string> {
   tabs: PageTab<Id>[];
   active: Id;
   onChange: (id: Id) => void;
@@ -57,8 +57,10 @@ export default function PageTabs<Id extends string>({
   active,
   onChange,
   apply,
-}: Props<Id>) {
-  const t = useWebTokens();
+}: PageTabsProps<Id>) {
+  const padH = usePagePad();
+  const compact = useCompact();
+  const t = usePageColors();
   const s = sizes.tabs;
   const iconOnly = useNarrow();
   // More tabs than a phone fits: the row scrolls instead of cutting the labels.
@@ -69,11 +71,12 @@ export default function PageTabs<Id extends string>({
         styles.bar,
         {
           height: s.height,
-          marginTop: s.marginTop,
-          marginHorizontal: sizes.pagePadH,
+          marginTop: compact ? 12 : s.marginTop,
+          marginHorizontal: padH,
           borderRadius: s.height / 2,
           backgroundColor: t.tabsBg,
           borderColor: t.tabsRing,
+          boxShadow: '0 6px 18px rgba(0, 0, 0, 0.12)',
         },
       ]}
     >
@@ -88,14 +91,14 @@ export default function PageTabs<Id extends string>({
               onPress={() => onChange(tab.id)}
               style={[
                 styles.tab,
-                scrolls && styles.tabFit,
+                scrolls ? styles.tabFit : styles.tabEven,
                 {
                   height: s.tabHeight,
                   borderRadius: s.tabHeight / 2,
                   // Tabs of equal width centre their label: more padding would only cut it.
                   paddingHorizontal: scrolls ? s.padH : 8,
                 },
-                { backgroundColor: on ? t.tabActiveBg : 'transparent' },
+                { backgroundColor: on ? t.secondaryContainer : 'transparent' },
                 PICK_FACE,
               ]}
             >
@@ -105,7 +108,7 @@ export default function PageTabs<Id extends string>({
                   styles.label,
                   {
                     fontSize: s.font,
-                    color: on ? t.tabActiveText : t.tabText,
+                    color: on ? t.onSecondaryContainer : t.onSurfaceVariant,
                   },
                   PICK_TEXT,
                 ]}
@@ -123,6 +126,8 @@ export default function PageTabs<Id extends string>({
           accessibilityState={{ disabled: !apply.enabled || apply.saving }}
           disabled={!apply.enabled || apply.saving}
           onPress={apply.onPress}
+          // Faded as one, or the dark words nearly vanish on it.
+          needsOffscreenAlphaCompositing
           style={[
             styles.apply,
             {
@@ -175,8 +180,9 @@ const styles = StyleSheet.create({
   },
   track: { flex: 1, flexDirection: 'row', gap: 4, minWidth: 0 },
   scrollTrack: { gap: 4, flexGrow: 1 },
-  tabFit: { flexGrow: 1, flexShrink: 0, flexBasis: 'auto' },
-  tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minWidth: 0 },
+  tabFit: { flexGrow: 1 },
+  tabEven: { flex: 1 },
+  tab: { alignItems: 'center', justifyContent: 'center', minWidth: 0 },
   label: { fontWeight: '600' },
   apply: {
     flexDirection: 'row',
@@ -185,6 +191,6 @@ const styles = StyleSheet.create({
     marginStart: 4,
     gap: 8,
   },
-  applyOff: { opacity: 0.38 },
+  applyOff: { opacity: 0.55 },
   applyText: { fontWeight: '600' },
 });

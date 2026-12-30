@@ -2,18 +2,18 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import i18next from '@i18n';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
+import SettingRow from '@components/rows/SettingRow';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { loadPush, removeDevice, usePush } from './pushStore.web';
 import { TabletIcon } from '@components/icons/lucide';
+import { dayAndTime } from '@i18n/dateText';
 
 export default function DevicesTab() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { devices, me, busy } = usePush(
     useShallow(s => ({ devices: s.devices, me: s.me, busy: s.busy })),
   );
@@ -21,8 +21,12 @@ export default function DevicesTab() {
     loadPush();
   }, []);
   return (
-    <WCard icon={TabletIcon} title={tr('notif.registered_devices')}>
-      <SettingDesc text={tr('notif.devices_sub')} />
+    <WCard
+      icon={TabletIcon}
+      fold="never"
+      title={tr('notif.registered_devices')}
+      desc={tr('notif.devices_sub')}
+    >
       {!devices.length && (
         <Text
           style={[
@@ -35,6 +39,7 @@ export default function DevicesTab() {
       )}
       {devices.map((d, i) => (
         <SettingRow
+          wide
           key={d.id}
           last={i === devices.length - 1}
           name={
@@ -47,12 +52,13 @@ export default function DevicesTab() {
           desc={[
             tr('notif.device_last_seen', {
               time: d.lastSeenAt
-                ? new Date(d.lastSeenAt).toLocaleString(i18next.language)
+                ? dayAndTime(d.lastSeenAt)
                 : tr('notif.device_never'),
             }),
           ]}
           control={
             <WButton
+              height={40}
               danger
               label={tr(
                 d.id === me

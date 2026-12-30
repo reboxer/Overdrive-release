@@ -3,8 +3,9 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ChevronRightIcon } from '@components/icons/lucide';
+import { useTile } from '@theme/surface';
 
 export default function LinkCard({
   icon,
@@ -17,7 +18,8 @@ export default function LinkCard({
   desc: string;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   return (
     <Pressable
       accessibilityRole="link"
@@ -25,13 +27,13 @@ export default function LinkCard({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: t.tile,
+          ...tile,
           minHeight: sizes.button.height > 48 ? 88 : 72,
         },
         pressed && { opacity: 0.85 },
       ]}
     >
-      <View style={[styles.icon, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.icon, { backgroundColor: t.well }]}>
         <LineIcon icon={icon} size={20} color={t.onSurfaceVariant} />
       </View>
       <View style={styles.text}>

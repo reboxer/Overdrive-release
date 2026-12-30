@@ -6,7 +6,7 @@ import type { DrivingDna } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import type { Units } from '@lib/tripFormat';
 import { CRITERIA, criterionTip, valueOf } from './criteria';
 import { GaugeTile, GaugePill, Ring } from './Gauge';
@@ -35,7 +35,7 @@ export default function ScoreCard({
   units: Units;
   width: number;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const score = Math.round(dna?.overall || 0);
   const tier = tierOf(score);
@@ -43,7 +43,7 @@ export default function ScoreCard({
     excellent: [t.primary, t.primarySoft],
     good: [t.tertiary, t.tertiarySoft],
     average: [t.onWarningSoft, t.warningSoft],
-    poor: [t.danger, t.badSoft],
+    poor: [t.bad, t.badSoft],
   };
   const scored = !!dna && score > 0;
   const name = tr(
@@ -65,7 +65,7 @@ export default function ScoreCard({
       <View style={styles.zones}>
         {TIERS.map(x => {
           const on = scored && x.id === tier.id;
-          const [fg, bg] = on ? ink[x.id] : [t.onSurfaceVariant, t.cssWell2];
+          const [fg, bg] = on ? ink[x.id] : [t.onSurfaceVariant, t.wellStrong];
           return (
             <View key={x.id} style={[styles.zone, { backgroundColor: bg }]}>
               {on && (
@@ -99,7 +99,13 @@ export default function ScoreCard({
     <GaugeTile
       icon={StarIcon}
       title={tr('trip.card.driver_score')}
-      tint={scored ? `${tier.color}1A` : undefined}
+      tint={
+        scored
+          ? tier.id === 'good'
+            ? [`${tier.color}14`, '#0EA5E90F']
+            : [`${tier.color}1A`, `${tier.color}0A`]
+          : undefined
+      }
       note={note}
       width={width}
     >
@@ -119,7 +125,7 @@ export default function ScoreCard({
       <GaugePill
         text={scored ? name : '--'}
         ink={scored ? ink[tier.id][0] : t.onSurfaceVariant}
-        back={scored ? ink[tier.id][1] : t.cssWell2}
+        back={scored ? ink[tier.id][1] : t.wellStrong}
       />
     </GaugeTile>
   );

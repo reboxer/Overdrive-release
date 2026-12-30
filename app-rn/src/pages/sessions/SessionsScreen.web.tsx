@@ -10,7 +10,7 @@ import { sizes } from '@theme/sizes';
 import { useRead } from '@hooks/useRead';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import TabbedPage from '@components/layout/TabbedPage';
@@ -28,12 +28,8 @@ const ICON = {
 const say = (key: string, args: Record<string, unknown> = {}) =>
   tr(`sessions.${key}`, args);
 
-export default function SessionsScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function SessionsScreen() {
+  const t = usePageColors();
   const { data: sessions, failed } = useRead(KEY, sessionsApi.list, {
     every: 60000,
   });
@@ -89,7 +85,7 @@ export default function SessionsScreen({
   ];
 
   return (
-    <TabbedPage header={header}>
+    <TabbedPage>
       <WCard icon={ICON.screen} title={say('this_browser_title')}>
         {sessions ? (
           <SettingRow
@@ -124,7 +120,7 @@ export default function SessionsScreen({
           <Text
             style={[
               styles.count,
-              { backgroundColor: t.cssWell2, color: t.onSurfaceVariant },
+              { backgroundColor: t.wellStrong, color: t.onSurfaceVariant },
             ]}
           >
             {others.length}

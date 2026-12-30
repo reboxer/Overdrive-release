@@ -151,6 +151,11 @@
     "car_unreachable": "Can't reach the car. The command may not have been delivered.",
     "back_online": "Connected again. Tap to refresh.",
     "connecting": "Connecting to the car · showing data from {time}",
-    "not_sent": "The car is offline, so this wasn't sent. Try again when it's back."
+    "not_sent": "The car is offline, so this wasn't sent. Try again when it's back.",
+    "retry_in": "Retrying automatically · next try in {n} s",
+    "retry_now": "Retry now",
+    "retrying": "Retrying automatically · trying now…",
+    "service_down": "Camera Daemon Not Running",
+    "service_start": "Start the Camera Daemon from the Daemons screen to access this page."
   }
 }

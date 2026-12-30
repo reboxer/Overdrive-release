@@ -9,7 +9,7 @@ import {
   playSound,
   uploadSound,
 } from '@api/endpoints/audioLibrary';
-import { sizeText } from '@i18n/bytes';
+import { carSizeText } from '@i18n/bytes';
 import { tr } from '@i18n/useT';
 import { canPickFile, pickFile } from '@platform/pickFile';
 import { dataUrl } from '@platform/readFile';
@@ -18,6 +18,7 @@ import { confirm } from '@components/dialog/dialog';
 import SettingRow from '@components/rows/SettingRow';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
+import { UploadIcon } from '@components/icons/lucide';
 
 const say = (key: string) => tr(`automation.audio_${key}`);
 const fail = (text: string) => showToast(text, 'error');
@@ -99,6 +100,7 @@ export default function AudioCard() {
           canPickFile && (
             <WButton
               secondary
+              icon={UploadIcon}
               label={say('upload')}
               disabled={busy}
               onPress={() => then(upload())}
@@ -111,7 +113,7 @@ export default function AudioCard() {
           key={s.name}
           last={i === sounds.length - 1}
           name={s.name}
-          desc={sizeText(s.size)}
+          desc={carSizeText(s.size)}
           control={
             <View style={styles.buttons}>
               <WButton

@@ -38,7 +38,7 @@ function Tile({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={detail ? `${label}, ${detail}` : label}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[styles.tile, { backgroundColor: t.surfaceContainerHigh }]}
     >
       <Icon name={icon} size={24} color={t.primary} />

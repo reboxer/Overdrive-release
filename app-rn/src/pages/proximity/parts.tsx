@@ -1,4 +1,5 @@
 // Shared: the pieces the Proximity cards are made of (.ra-*): the same sizes in the car and the browser.
+import SharedNote from '@components/feedback/Note';
 import React from 'react';
 import {
   Pressable,
@@ -10,7 +11,7 @@ import {
 } from 'react-native';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { say } from './proximityDraft';
 import { usePageWidth } from '@components/layout/pageSize';
 import Toggle from '@components/forms/Toggle';
@@ -35,7 +36,7 @@ export function Card({
   style?: StyleProp<ViewStyle>;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phone } = useWidth();
   return (
     <View
@@ -81,7 +82,7 @@ export function Hint({
   alert?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={style}>
       <Text
@@ -95,19 +96,9 @@ export function Hint({
 }
 
 /** Text on a darker box. */
-export function Note({ text }: { text: string }) {
-  const t = useWebTokens();
-  return (
-    <Text
-      style={[
-        styles.note,
-        { color: t.onSurfaceVariant, backgroundColor: t.card },
-      ]}
-    >
-      {text}
-    </Text>
-  );
-}
+export const Note = ({ text }: { text: string }) => (
+  <SharedNote boxed text={text} style={styles.note} />
+);
 
 /** A setting that is on or off; the whole row switches it. */
 export function Rule({
@@ -130,7 +121,7 @@ export function Rule({
   disabled: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phone } = useWidth();
   return (
     <Pressable
@@ -193,7 +184,7 @@ export function Field({
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={[styles.field, style]}>
       <Text style={[styles.fieldLabel, { color: t.onSurfaceVariant }]}>
@@ -236,7 +227,7 @@ export function NumberField({
 }
 
 export function ErrorBox({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       accessibilityRole="alert"
@@ -272,14 +263,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 19, fontWeight: '600' },
   titlePhone: { fontSize: 17 },
   hint: { fontSize: 10, lineHeight: 15.5 },
-  note: {
-    paddingVertical: 10,
-    paddingHorizontal: 12,
-    borderRadius: 8,
-    overflow: 'hidden',
-    fontSize: 11,
-    lineHeight: 17.6,
-  },
+  note: { fontSize: 11, lineHeight: 17.6 },
   rule: { flexDirection: 'row', alignItems: 'center', gap: 13 },
   icon: { width: 32, alignItems: 'center' },
   iconPhone: { width: 22, alignItems: 'center' },

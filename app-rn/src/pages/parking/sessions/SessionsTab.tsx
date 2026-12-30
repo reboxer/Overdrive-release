@@ -1,13 +1,13 @@
 // Shared: the Sessions tab: the open session, the range pills, then the sessions grouped by day.
+import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
 import type { ParkingSession } from '@api/endpoints/parking';
 import { groupByDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
-import { sizes } from '@theme/sizes';
 import PillTabs from '@components/buttons/PillTabs';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import OpenSession from './OpenSession';
 import { useParkingLayout } from '../parkingLayout';
@@ -18,9 +18,9 @@ import Skeleton from '@components/feedback/Skeleton';
 import { useRise } from '@components/motion/useRise';
 import EmptyState from '@components/feedback/EmptyState';
 import { SquareLetterPIcon } from '@components/icons/lucide';
+import { useTile } from '@theme/surface';
 
 type Row =
-  | { kind: 'header' }
   | { kind: 'open'; session: ParkingSession }
   | { kind: 'filters' }
   | { kind: 'day'; label: string }
@@ -42,14 +42,14 @@ function Notice(
     'title' | 'text' | 'children'
   >,
 ) {
-  const t = useWebTokens();
+  const tile = useTile();
   return (
     <EmptyState
       {...notice}
       icon={SquareLetterPIcon}
       iconSize={56}
       big
-      style={[styles.notice, { backgroundColor: t.tile }]}
+      style={[styles.notice, tile]}
     />
   );
 }
@@ -89,7 +89,6 @@ function Empty({
 }
 
 interface Props {
-  header: React.ReactNode;
   list: SessionList;
   days: number;
   onDays: (days: number) => void;
@@ -99,20 +98,20 @@ interface Props {
 }
 
 export default function SessionsTab({
-  header,
   list,
   days,
   onDays,
   onOpen,
   onEnabled,
 }: Props) {
-  const t = useWebTokens();
+  const padH = usePagePad();
+  const t = usePageColors();
   const layout = useParkingLayout();
   const current = useParking(s => s.status?.current ?? null);
   const { status, sessions, hasMore } = list;
 
   const rows = useMemo<Row[]>(() => {
-    const out: Row[] = [{ kind: 'header' }];
+    const out: Row[] = [];
     if (current) out.push({ kind: 'open', session: current });
     out.push({ kind: 'filters' });
     if (status === 'loading')
@@ -136,10 +135,8 @@ export default function SessionsTab({
 
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
-      const pad = { paddingHorizontal: sizes.pagePadH };
+      const pad = { paddingHorizontal: padH };
       switch (item.kind) {
-        case 'header':
-          return <View style={styles.header}>{header}</View>;
         case 'open':
           return <OpenSession session={item.session} onOpen={onOpen} />;
         case 'filters':
@@ -168,7 +165,7 @@ export default function SessionsTab({
                 {
                   color: t.onSurfaceVariant,
                   fontSize: layout.subFs,
-                  marginHorizontal: sizes.pagePadH + 4,
+                  marginHorizontal: padH + 4,
                 },
               ]}
             >
@@ -229,8 +226,8 @@ export default function SessionsTab({
       }
     },
     [
-      header,
       onOpen,
+      padH,
       days,
       onDays,
       onEnabled,
@@ -251,14 +248,12 @@ export default function SessionsTab({
       keyExtractor={rowKey}
       getItemType={row => row.kind}
       contentContainerStyle={styles.content}
-      style={{ backgroundColor: t.body }}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingBottom: 32 },
-  header: { paddingBottom: 16 },
+  content: { paddingTop: 16, paddingBottom: 32 },
   filters: { paddingBottom: 8 },
   day: { marginTop: 10, marginBottom: 8, fontWeight: '700' },
   card: { paddingBottom: 10 },

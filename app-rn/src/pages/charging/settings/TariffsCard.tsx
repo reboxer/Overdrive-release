@@ -12,7 +12,7 @@ import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useNarrow } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { money } from '@lib/tripFormat';
@@ -54,7 +54,7 @@ export default function TariffsCard({
   /** Past charges may cost something else now. */
   onChanged: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const narrow = useNarrow();
   const fs = sizes.fs;
   const { tariffs: list, config, units, reloadTariffs } = data;
@@ -120,7 +120,7 @@ export default function TariffsCard({
         {
           width: size,
           height: size,
-          backgroundColor: look.back ?? t.cssWell,
+          backgroundColor: look.back ?? t.well,
         },
       ]}
     >
@@ -213,7 +213,7 @@ export default function TariffsCard({
             setEditing(x.id);
           })}
           {button(ICON.trash, tr('common.delete'), () => remove(x.id), {
-            color: t.danger,
+            color: t.bad,
           })}
         </View>
       </View>

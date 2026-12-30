@@ -3,36 +3,38 @@ import React, { useCallback, useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Rect } from 'react-native-svg';
 import type { DataUsageDay } from '@api/endpoints/performance';
-import i18next from '@i18n';
 import { sizeText } from '@i18n/bytes';
 import { sizes } from '@theme/sizes';
 import Chart, { type Plot } from '@components/charts/Chart';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import { ICON } from './icons';
 import { NoChart, NoChartText } from './LineChart';
 import { ChartCard, Legend, Ranges, StatsRow } from './parts';
 import { labelled, LINE, say } from './perfText';
 import { setUsageEnabled, useRanges, useUsage } from './reportStore';
+import { dateFormat } from '@i18n/formats';
 
 const HEIGHT = 250;
 
 /** The car's day keys name a day, not a moment: read and shown in UTC. */
 const dayText = (key: string, style: Intl.DateTimeFormatOptions) =>
-  new Date(`${key}T12:00:00Z`).toLocaleDateString(i18next.language, {
-    ...style,
-    timeZone: 'UTC',
-  });
+  dateFormat({ ...style, timeZone: 'UTC' }).format(
+    new Date(`${key}T12:00:00Z`),
+  );
 const short = (d: DataUsageDay) =>
   dayText(d.date, { day: 'numeric', month: 'numeric' });
 
 function UsageChart({ days }: { days: DataUsageDay[] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const most = Math.max(1048576, ...days.map(d => d.total));
   const ticks = useMemo(
     () =>
-      [0, 0.25, 0.5, 0.75, 1].map(at => ({ at, label: sizeText(most * at) })),
+      [0, 0.25, 0.5, 0.75, 1].map(at => ({
+        at,
+        label: sizeText(most * at, 1),
+      })),
     [most],
   );
   const points = useMemo(
@@ -41,11 +43,11 @@ function UsageChart({ days }: { days: DataUsageDay[] }) {
         x: (i + 0.5) / days.length,
         lines: [
           dayText(d.date, { weekday: 'short', day: 'numeric', month: 'short' }),
-          labelled(say('data_usage_total'), sizeText(d.total)),
-          labelled(say('data_usage_wifi'), sizeText(d.wifi)),
-          labelled(say('data_usage_mobile'), sizeText(d.mobile)),
+          labelled(say('data_usage_total'), sizeText(d.total, 1)),
+          labelled(say('data_usage_wifi'), sizeText(d.wifi, 1)),
+          labelled(say('data_usage_mobile'), sizeText(d.mobile, 1)),
           ...(d.other > 0
-            ? [labelled(say('data_usage_other'), sizeText(d.other))]
+            ? [labelled(say('data_usage_other'), sizeText(d.other, 1))]
             : []),
         ],
       })),
@@ -100,7 +102,7 @@ function UsageChart({ days }: { days: DataUsageDay[] }) {
 }
 
 export default function DataTab() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const usage = useUsage();
   const range = useRanges(s => s.days);
   const days = usage?.days ?? [];
@@ -116,7 +118,7 @@ export default function DataTab() {
       icon={ICON.bars}
       iconColor={t.tertiary}
       title={say('data_usage_title')}
-      tint={t.primaryRing}
+      tint="0, 212, 170"
       end={
         <View style={styles.toggle}>
           <Text style={quiet}>{say('data_usage_enabled')}</Text>
@@ -155,7 +157,7 @@ export default function DataTab() {
               ] as const
             ).map(([key, bytes]) => ({
               label: say(key),
-              value: sizeText(bytes ?? 0),
+              value: sizeText(bytes ?? 0, 1),
             }))}
           />
           {days.length ? (

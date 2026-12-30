@@ -1,4 +1,6 @@
 // Browser: plays live 16-bit sound as it arrives.
+import pcmPlayer from './worklets/pcmPlayer?worker&url';
+
 export interface LivePlayer {
   play: (pcm: ArrayBuffer) => void;
   /** Drops what hasn't been heard yet. */
@@ -27,7 +29,7 @@ export async function openLivePlayer(): Promise<LivePlayer | undefined> {
   // Plain http pages have no worklets: there each packet is scheduled after the one before.
   if (context.audioWorklet && context.sampleRate === DEFAULT_RATE) {
     try {
-      await context.audioWorklet.addModule('/worklets/pcm-player.js');
+      await context.audioWorklet.addModule(pcmPlayer);
       ring = new AudioWorkletNode(context, 'pcm-player', {
         numberOfInputs: 0,
         numberOfOutputs: 1,

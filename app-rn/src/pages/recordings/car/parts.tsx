@@ -34,7 +34,7 @@ export function Pill({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       onPress={onPress}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[
         styles.pill,
         { backgroundColor: filled ? t.primary : t.secondaryContainer },
@@ -52,21 +52,12 @@ export function Segments<T extends string>({
   items,
   value,
   onChange,
-  tall,
-  plain,
-  fill,
   spot,
 }: {
   items: { id: T; label: string }[];
   /** Null when none is the current one. */
   value: T | null;
   onChange: (id: T) => void;
-  /** 56 high instead of 48. */
-  tall?: boolean;
-  /** Without the track behind them. */
-  plain?: boolean;
-  /** The items share the whole width. */
-  fill?: boolean;
   /** The guide's name for it. */
   spot?: string;
 }) {
@@ -76,11 +67,7 @@ export function Segments<T extends string>({
     <View
       ref={ref}
       accessibilityRole="tablist"
-      style={[
-        styles.track,
-        tall && styles.trackTall,
-        plain ? styles.trackPlain : { backgroundColor: t.surfaceContainerHigh },
-      ]}
+      style={[styles.track, { backgroundColor: t.surfaceContainerHigh }]}
     >
       {items.map(i => {
         const on = i.id === value;
@@ -90,14 +77,13 @@ export function Segments<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(i.id)}
-            style={[styles.segment, fill && styles.segmentFill]}
+            style={styles.segment}
           >
             <View
-              // Flattened away while plain, it comes back without its corners.
+              // Flattened away while not picked, it comes back without its corners.
               collapsable={false}
               style={[
                 styles.segmentFace,
-                tall && styles.segmentFaceTall,
                 on && { backgroundColor: t.primaryContainer },
               ]}
             >
@@ -106,7 +92,6 @@ export function Segments<T extends string>({
                 style={[
                   styles.segmentText,
                   medium,
-                  tall && styles.segmentTextTall,
                   { color: on ? t.onPrimaryContainer : t.onSurfaceVariant },
                 ]}
               >
@@ -127,18 +112,21 @@ export function Chip({
   on,
   onPress,
   closes,
+  plain,
 }: {
   label: string;
   icon?: IconName;
   on: boolean;
   onPress: () => void;
   closes?: boolean;
+  /** No check mark while on. */
+  plain?: boolean;
 }) {
   const t = useTheme();
   const ink = on ? t.onSecondaryContainer : t.onSurfaceVariant;
   const glyph = (name: IconName) => () =>
     <Icon name={name} size={18} color={ink} />;
-  const start = icon ?? (on && !closes ? 'check' : undefined);
+  const start = icon ?? (on && !closes && !plain ? 'check' : undefined);
   return (
     <View style={styles.chipTouch}>
       <PaperChip
@@ -231,7 +219,13 @@ export function EmptyPane({
   return (
     <View style={styles.empty}>
       <View
-        style={[styles.emptyTile, { backgroundColor: t.surfaceContainerHigh }]}
+        style={[
+          styles.emptyTile,
+          {
+            backgroundColor: t.surfaceContainerHigh,
+            borderColor: t.outlineVariant,
+          },
+        ]}
       >
         <Icon name={icon} size={40} color={t.onSurfaceVariant} />
       </View>
@@ -265,12 +259,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     gap: 2,
   },
-  trackTall: { height: 56, borderRadius: 28 },
-  trackPlain: { paddingHorizontal: 0, gap: 4 },
   segment: { justifyContent: 'center' },
-  segmentFill: { flex: 1 },
-  segmentFaceTall: { height: 42, borderRadius: 21, alignItems: 'center' },
-  segmentTextTall: { fontSize: 15 },
   segmentFace: {
     height: 34,
     borderRadius: 17,
@@ -299,11 +288,12 @@ const styles = StyleSheet.create({
   emptyTile: {
     width: 80,
     height: 80,
-    borderRadius: 24,
+    borderRadius: 8,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyTitle: { marginTop: 16, fontSize: 16, textAlign: 'center' },
+  emptyTitle: { marginTop: 14, fontSize: 16, textAlign: 'center' },
   emptyBody: {
     maxWidth: 360,
     marginTop: 6,

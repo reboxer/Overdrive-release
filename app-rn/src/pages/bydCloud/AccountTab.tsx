@@ -1,15 +1,16 @@
 // Shared: the BYD app account OverDrive signs in with.
+import ActionRow from '@components/buttons/ActionRow';
+import FormSelect from '@components/forms/FormSelect';
 import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useStateFor } from '@hooks/useStateFor';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import FormField, { FormGroup } from '@components/forms/FormField';
-import SelectField from '@components/forms/SelectField';
+import FormField from '@components/forms/FormField';
 import { SettingDesc } from '@components/rows/SettingRow';
 import StatusLine from '@components/rows/StatusLine';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import {
@@ -19,14 +20,21 @@ import {
   useCloudStatus,
 } from './bydCloudStore';
 import { countryOf, countryOptions, regionName } from './countries';
-import { CloudIcon } from '@components/icons/lucide';
+import {
+  CloudIcon,
+  LightbulbIcon,
+  ZapIcon,
+  SaveIcon,
+} from '@components/icons/lucide';
+import { Chevron } from '@components/motion/Expand';
+import LineIcon from '@components/icons/LineIcon';
 
 const say = (key: string) => tr(`surveillance.${key}`);
 const STEPS = [1, 2, 3, 4, 5, 6, 7, 8];
 
 /** How to use a second BYD profile, folded until tapped. */
 function Recommendation() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [open, setOpen] = useState(false);
   const text = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   return (
@@ -35,13 +43,23 @@ function Recommendation() {
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen(!open)}
+        style={styles.tipHead}
       >
-        <Text
-          style={[styles.bold, { color: t.onSurface, fontSize: sizes.fs.body }]}
-        >
-          {tr('byd_cloud.recommend_title')}
-        </Text>
-        <Text style={[text, styles.step]}>{tr('byd_cloud.recommend_sub')}</Text>
+        <LineIcon icon={LightbulbIcon} size={20} color={t.primary} />
+        <View style={styles.tipText}>
+          <Text
+            style={[
+              styles.bold,
+              { color: t.onSurface, fontSize: sizes.fs.body },
+            ]}
+          >
+            {tr('byd_cloud.recommend_title')}
+          </Text>
+          <Text style={[text, styles.step]}>
+            {tr('byd_cloud.recommend_sub')}
+          </Text>
+        </View>
+        <Chevron open={open} size={16} color={t.outline} />
       </Pressable>
       {open &&
         STEPS.map(n => (
@@ -86,20 +104,16 @@ export default function AccountTab() {
     <WCard icon={CloudIcon} title={tr('byd_cloud.account_title')}>
       <SettingDesc text={say('byd_cloud_hint')} />
       <Recommendation />
-      <FormGroup
-        label={tr('byd_cloud.country')}
+      <FormSelect
         hint={tr('byd_cloud.country_supporting')}
-      >
-        <SelectField
-          stretch
-          label={tr('byd_cloud.country')}
-          options={options}
-          value={country}
-          disabled={off}
-          onChange={setCountry}
-        />
-      </FormGroup>
+        label={tr('byd_cloud.country')}
+        options={options}
+        value={country}
+        disabled={off}
+        onChange={setCountry}
+      />
       <FormField
+        inside
         disabled
         label={say('byd_region')}
         value={regionName(chosen.region)}
@@ -110,6 +124,7 @@ export default function AccountTab() {
         })}
       />
       <FormField
+        inside
         label={say('byd_email')}
         placeholder={say('byd_email_placeholder')}
         keyboardType="email-address"
@@ -119,6 +134,7 @@ export default function AccountTab() {
         onChangeText={setEmail}
       />
       <FormField
+        inside
         secret
         label={say('byd_password')}
         placeholder={say(
@@ -131,6 +147,7 @@ export default function AccountTab() {
         onChangeText={setPassword}
       />
       <FormField
+        inside
         secret
         label={say('byd_pin')}
         placeholder={verified ? say('byd_pin_placeholder_keep') : '123456'}
@@ -142,8 +159,10 @@ export default function AccountTab() {
         disabled={off}
         onChangeText={text => setPin(text.replace(/\D/g, ''))}
       />
-      <View style={styles.buttons}>
+      <ActionRow style={styles.buttons}>
         <WButton
+          full
+          icon={SaveIcon}
           label={say(
             busy === 'save'
               ? 'byd_saving'
@@ -155,20 +174,24 @@ export default function AccountTab() {
           onPress={save}
         />
         <WButton
+          full
           secondary
+          icon={ZapIcon}
           label={say(busy === 'test' ? 'byd_test_testing' : 'test_connection')}
           disabled={off || !verified}
           onPress={testAccount}
         />
-      </View>
+      </ActionRow>
       <StatusLine message={message} />
     </WCard>
   );
 }
 
 const styles = StyleSheet.create({
+  tipHead: { flexDirection: 'row', gap: 12 },
+  tipText: { flex: 1 },
   tip: { marginTop: 14, padding: 16, borderRadius: 12 },
   bold: { fontWeight: '600' },
   step: { marginTop: 6, lineHeight: 20 },
-  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 20 },
+  buttons: { marginTop: 20 },
 });

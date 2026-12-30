@@ -4,14 +4,14 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { usePageWidth } from '@components/layout/pageSize';
 
 export interface ModeOption<V extends string> {
   value: V;
   name: string;
   desc: string;
-  icon: LineArt;
+  icon?: LineArt;
   /** Can't be chosen now. */
   disabled?: boolean;
 }
@@ -50,10 +50,15 @@ export default function ModeCards<V extends string>({
   tiles = false,
   busy = false,
 }: Props<V>) {
-  const t = useWebTokens();
+  const t = usePageColors();
   // Text beside the chip needs the whole width of a small screen.
   const alone = usePageWidth() < 600 && !tiles;
-  const pad = tiles ? (sizes.button.height > 48 ? 18 : 14) : 16;
+  const car = sizes.button.height > 48;
+  // The car draws the row cards smaller.
+  const small = car && !tiles;
+  const pad = tiles ? (car ? 18 : 14) : car ? 12 : 16;
+  const nameSize = tiles ? sizes.fs.body : car ? 13 : 14;
+  const descSize = tiles ? sizes.fs.label : car ? 11 : 12;
   return (
     <View accessibilityRole="radiogroup" style={styles.grid}>
       {options.map(o => {
@@ -72,33 +77,37 @@ export default function ModeCards<V extends string>({
               style={[
                 styles.card,
                 tiles ? styles.tile : styles.rowCard,
+                small && styles.rowSmall,
                 { padding: pad, paddingEnd: tiles ? pad : 44 },
                 on
                   ? { backgroundColor: t.primarySoft, borderColor: t.primary }
-                  : { backgroundColor: t.cssWell, borderColor: 'transparent' },
+                  : { backgroundColor: t.well, borderColor: 'transparent' },
                 off && styles.busy,
               ]}
             >
-              <View
-                style={[
-                  styles.chip,
-                  tiles ? styles.chipTile : styles.chipRow,
-                  { backgroundColor: on ? t.primary : t.cssWell2 },
-                ]}
-              >
-                <LineIcon
-                  icon={o.icon}
-                  size={tiles ? 20 : 22}
-                  color={on ? t.onPrimary : t.onSurfaceVariant}
-                />
-              </View>
+              {!!o.icon && (
+                <View
+                  style={[
+                    styles.chip,
+                    tiles ? styles.chipTile : styles.chipRow,
+                    small && styles.chipSmall,
+                    { backgroundColor: on ? t.primary : t.wellStrong },
+                  ]}
+                >
+                  <LineIcon
+                    icon={o.icon}
+                    size={tiles ? 20 : car ? 16 : 22}
+                    color={on ? t.onPrimary : t.onSurfaceVariant}
+                  />
+                </View>
+              )}
               <View style={tiles ? undefined : styles.body}>
                 <Text
                   style={[
                     styles.name,
                     {
                       color: t.onSurface,
-                      fontSize: tiles ? sizes.fs.body : 14,
+                      fontSize: nameSize,
                     },
                   ]}
                 >
@@ -109,8 +118,8 @@ export default function ModeCards<V extends string>({
                     styles.desc,
                     {
                       color: t.onSurfaceVariant,
-                      fontSize: tiles ? sizes.fs.label : 12,
-                      lineHeight: (tiles ? sizes.fs.label : 12) * 1.4,
+                      fontSize: descSize,
+                      lineHeight: descSize * 1.4,
                     },
                   ]}
                 >
@@ -143,10 +152,12 @@ const styles = StyleSheet.create({
     gap: 14,
     minHeight: 88,
   },
+  rowSmall: { gap: 24, minHeight: 0 },
   tile: { flexDirection: 'column' },
   busy: { opacity: 0.55 },
   chip: { alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
   chipRow: { width: 44, height: 44 },
+  chipSmall: { width: 32, height: 32, borderRadius: 9 },
   chipTile: { width: 40, height: 40, marginBottom: 12 },
   body: { flex: 1, minWidth: 0 },
   name: { fontWeight: '600', lineHeight: 18 },

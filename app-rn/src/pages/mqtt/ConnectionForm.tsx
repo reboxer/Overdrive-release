@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import type { MqttConnection, MqttSettings } from '@api/endpoints/mqtt';
 import { interval } from '@i18n/interval';
 import { tr } from '@i18n/useT';
-import ChoiceCards from '@components/forms/ChoiceCards';
+import SelectField from '@components/forms/SelectField';
 import FormField, { FormGroup } from '@components/forms/FormField';
 import { useCompact } from '@components/layout/layout';
 import { SettingDesc } from '@components/rows/SettingRow';
@@ -14,7 +14,7 @@ import TextLink from '@components/buttons/TextLink';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
-import { CirclePlusIcon } from '@components/icons/lucide';
+import { SettingsIcon } from '@components/icons/lucide';
 const say = (key: string) => tr(`mqtt.${key}`);
 
 export type Draft = Omit<MqttSettings, 'port' | 'password'> & {
@@ -87,6 +87,15 @@ type TextKey =
   | 'clientId'
   | 'discoveryPrefix';
 
+/** Side by side, two to a row. */
+const PAIRED: TextKey[] = [
+  'brokerUrl',
+  'port',
+  'username',
+  'password',
+  'clientId',
+];
+
 export default function ConnectionForm({
   draft: d,
   busy,
@@ -107,7 +116,7 @@ export default function ConnectionForm({
     label: string,
     more: Partial<React.ComponentProps<typeof FormField>> = {},
   ) => (
-    <View style={styles.cell}>
+    <View style={!compact && PAIRED.includes(key) && styles.half}>
       <FormField
         label={say(label)}
         value={d[key]}
@@ -144,7 +153,7 @@ export default function ConnectionForm({
   const optional = { placeholder: say('opt_placeholder') };
   return (
     <WCard
-      icon={CirclePlusIcon}
+      icon={SettingsIcon}
       title={say(d.id ? 'edit_connection' : 'add_connection')}
     >
       <SettingDesc text={say('tailscale_hint')} />
@@ -172,17 +181,23 @@ export default function ConnectionForm({
           autoComplete: 'off',
         })}
       </View>
-      {field('clientId', 'field_client_id', { placeholder: say('auto_gen') })}
-      <FormGroup label={say('label_qos')}>
-        <ChoiceCards
-          options={['0', '1'].map(value => ({
-            value,
-            label: say(`qos_${value}`),
-          }))}
-          value={String(d.qos)}
-          onChange={qos => onChange({ qos: Number(qos) })}
-        />
-      </FormGroup>
+      <View style={row}>
+        {field('clientId', 'field_client_id', { placeholder: say('auto_gen') })}
+        <View style={!compact && styles.half}>
+          <FormGroup label={say('label_qos')}>
+            <SelectField
+              stretch
+              label={say('label_qos')}
+              options={['0', '1'].map(value => ({
+                value,
+                label: say(`qos_${value}`),
+              }))}
+              value={String(d.qos)}
+              onChange={qos => onChange({ qos: Number(qos) })}
+            />
+          </FormGroup>
+        </View>
+      </View>
       <SliderField
         label={say('field_min_interval')}
         text={interval(d.minIntervalSeconds)}
@@ -244,8 +259,8 @@ export default function ConnectionForm({
 }
 
 const styles = StyleSheet.create({
-  pair: { flexDirection: 'row', gap: 16 },
-  cell: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', minWidth: 0 },
+  pair: { flexDirection: 'row', gap: 12 },
+  half: { flex: 1, minWidth: 0 },
   flags: { marginTop: 16 },
   buttons: {
     flexDirection: 'row',

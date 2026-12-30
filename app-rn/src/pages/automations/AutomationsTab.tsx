@@ -7,7 +7,7 @@ import { canPickFile } from '@platform/pickFile';
 import { sizes } from '@theme/sizes';
 import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import type { BackupOf } from '@api/endpoints/automation';
@@ -38,7 +38,11 @@ import {
 import RuleCard from './RuleCard';
 import { Head, useNames, Waiting } from '@features/automations/shared';
 import { SwitchRow } from '@components/rows/controlRows';
+import { DownloadIcon, PlusIcon, UploadIcon } from '@components/icons/lucide';
+import { useCompact } from '@components/layout/layout';
 import EmptyState from '@components/feedback/EmptyState';
+import Dot from '@components/feedback/Dot';
+import { CALM_DOT } from '@components/motion/motion';
 
 const SORT_TEXTS = { enabled: 'enabled_first', disabled: 'disabled_first' };
 const sortText = (s: (typeof SORTS)[number]) =>
@@ -51,11 +55,13 @@ export function BackupButtons({ of }: { of: BackupOf }) {
     <View style={styles.buttons}>
       <WButton
         secondary
+        icon={DownloadIcon}
         label={tr('automation.backup_export')}
         onPress={() => exportAll(of)}
       />
       <WButton
         secondary
+        icon={UploadIcon}
         label={tr('automation.backup_import')}
         onPress={() => importAll(of)}
       />
@@ -64,7 +70,7 @@ export function BackupButtons({ of }: { of: BackupOf }) {
 }
 
 function List() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { automations, schema, sort, failed } = useAutomations(
     useShallow(s => ({
       automations: s.automations,
@@ -74,6 +80,7 @@ function List() {
     })),
   );
   const names = useNames();
+  const compact = useCompact();
   if (!automations)
     return <Waiting failed={failed.automations || failed.schema} />;
   const list = sorted(automations, sort);
@@ -95,6 +102,8 @@ function List() {
     <>
       <Head title={tr('automation.list_title')}>
         <WButton
+          secondary
+          icon={PlusIcon}
           label={tr('automation.add_automation')}
           onPress={() => openForm(null)}
         />
@@ -134,8 +143,21 @@ function List() {
             onEdit={() => openForm(id, a)}
             onDelete={() => removeAutomation(id)}
           >
-            <View style={styles.mode}>
-              <View style={[styles.dot, { backgroundColor: dot }]} />
+            <View style={[styles.mode, compact && styles.modeNarrow]}>
+              <View style={styles.state}>
+                <Dot
+                  color={dot}
+                  motion={mode === 'automatic' ? CALM_DOT : undefined}
+                />
+                <Text
+                  style={{
+                    color: t.onSurfaceVariant,
+                    fontSize: sizes.fs.label,
+                  }}
+                >
+                  {tr(`automation.mode_${mode}`)}
+                </Text>
+              </View>
               <SelectField
                 label={tr('automation.mode_label')}
                 options={modeOptions()}
@@ -191,6 +213,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
-  mode: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  mode: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  modeNarrow: { flexDirection: 'column', alignItems: 'stretch' },
+  state: { flexDirection: 'row', alignItems: 'center', gap: 8 },
 });

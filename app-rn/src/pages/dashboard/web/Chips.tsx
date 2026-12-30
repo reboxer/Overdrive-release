@@ -1,13 +1,18 @@
 // Browser: surveillance, recording, GPS, connection and auto-start, as chips in the hero.
+import { ago } from '@i18n/dateText';
 import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Loop from '@components/motion/Loop';
+import { liveRing } from '@components/motion/motion';
+import { usePageColors } from '@theme/colors';
+import { hint } from '@platform/hint';
+import { TOUCH, type Press } from './look';
 import { useNavigation } from '@react-navigation/native';
 import { dayAndTime } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import type { AutoStart, CarStatus } from '@api/endpoints/browserDashboard.web';
 import { clockAt } from '@lib/clip';
 import type { Health } from './dashStore';
-import { ago } from './format';
-import { Ico } from './parts';
 import {
   ClockIcon,
   EthernetPortIcon,
@@ -18,7 +23,7 @@ import {
   ShieldOffIcon,
   SignalIcon,
 } from '@components/icons/lucide';
-import type { LineArt } from '@components/icons/LineIcon';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 
 const WIFI = '<path d="M12 20h.01"/>';
 const BARS = [
@@ -45,24 +50,49 @@ interface ChipLook {
 }
 
 function Chip({ text, tone, icon, to }: ChipLook & { to?: string }) {
+  const t = usePageColors();
   const navigation = useNavigation();
+  const [ink, face] = {
+    good: [t.primary, t.primarySoft],
+    warn: [t.warning, t.warningSoft],
+    alert: [t.bad, t.badSoft],
+    plain: [t.onSurfaceVariant, t.well],
+  }[tone ?? 'plain'];
+  const look = [styles.chip, { backgroundColor: face }];
   const inside = (
     <>
-      {icon ? <Ico d={icon} size={14} /> : <span className="db-live" />}
-      <span>{text}</span>
+      {icon ? (
+        <LineIcon icon={icon} size={14} color={ink} />
+      ) : (
+        <Loop
+          motion={liveRing(ink)}
+          style={[styles.live, { backgroundColor: ink }]}
+        />
+      )}
+      <Text
+        numberOfLines={1}
+        style={[styles.text, { color: ink }, tone && styles.toned]}
+      >
+        {text}
+      </Text>
     </>
   );
-  const look = { className: `db-chip ${tone ?? ''}`, title: text };
   return to ? (
-    <button
-      type="button"
-      {...look}
-      onClick={() => navigation.navigate(to as never)}
+    <Pressable
+      ref={hint(text)}
+      accessibilityRole="button"
+      onPress={() => navigation.navigate(to as never)}
+      style={({ hovered }: Press) => [
+        look,
+        hovered && { boxShadow: `inset 0 0 0 1px ${ink}` },
+      ]}
     >
       {inside}
-    </button>
+    </Pressable>
   ) : (
-    <span {...look}>{inside}</span>
+    <View ref={hint(text)} style={look}>
+      {inside}
+    </View>
   );
 }
 
@@ -173,7 +203,7 @@ export default function Chips({
 }) {
   if (!s)
     return (
-      <div className="db-chips">
+      <View style={styles.chips}>
         <Chip
           text={say('chip_surveillance_pending')}
           icon={ShieldIcon}
@@ -186,10 +216,10 @@ export default function Chips({
             : connection({}, health))}
           to="network"
         />
-      </div>
+      </View>
     );
   return (
-    <div className="db-chips">
+    <View style={styles.chips}>
       <Chip {...guard(s)} to="surveillance" />
       {s.recordingStatus?.isRecording && (
         <Chip
@@ -207,6 +237,22 @@ export default function Chips({
       {s.autoStartObservation && (
         <Chip {...autoStart(s.autoStartObservation, health)} />
       )}
-    </div>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 18 },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    maxWidth: '100%',
+    height: TOUCH ? 40 : 30,
+    paddingHorizontal: TOUCH ? 14 : 10,
+    borderRadius: 20,
+  },
+  text: { flexShrink: 1, fontSize: 13, fontWeight: '500' },
+  toned: { fontWeight: '600' },
+  live: { width: 8, height: 8, marginEnd: 2, borderRadius: 4 },
+});

@@ -7,7 +7,7 @@ import type {
 } from '@api/endpoints/charging';
 import { shortDay, timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
-import type { WebTokens } from '@theme/webTokens';
+import type { PageColors } from '@theme/colors';
 import { dist, money, num, type Units } from '@lib/tripFormat';
 import { pointOf } from './settings/tariffMatch';
 
@@ -42,12 +42,12 @@ export const kindLabel = (s: ChargingSession) => {
   return tr(`charge.type_${kind === 'unk' ? 'unknown' : kind}`);
 };
 
-export function kindTone(kind: Kind, t: WebTokens) {
+export function kindTone(kind: Kind, t: PageColors) {
   if (kind === 'dc') return { back: t.tertiarySoft, ink: t.tertiary };
   if (kind === 'fast') return { back: t.primarySoft, ink: t.primary };
   if (kind === 'slow')
     return { back: t.secondaryContainer, ink: t.onSecondaryContainer };
-  return { back: t.cssWell2, ink: t.onSurfaceVariant };
+  return { back: t.wellStrong, ink: t.onSurfaceVariant };
 }
 
 /** Anything but a complete reading of the metered counter is marked with a ~. */

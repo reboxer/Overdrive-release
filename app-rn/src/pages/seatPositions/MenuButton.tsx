@@ -5,7 +5,7 @@ import { sizes } from '@theme/sizes';
 import DropMenu from '@components/buttons/DropMenu';
 import RoundButton from '@components/buttons/RoundButton';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { EllipsisVerticalIcon } from '@components/icons/lucide';
 
 export interface MenuItem {
@@ -25,12 +25,12 @@ export default function MenuButton({
   label: string;
   items: MenuItem[];
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const size = sizes.button.height;
   return (
     <DropMenu
       width={MENU_WIDTH}
-      style={{ backgroundColor: t.cssWell }}
+      style={{ backgroundColor: t.well }}
       trigger={(open, isOpen) => (
         <RoundButton
           icon={EllipsisVerticalIcon}
@@ -59,7 +59,7 @@ export default function MenuButton({
                   borderTopWidth: 1,
                   borderTopColor: t.outlineVariant,
                 },
-                pressed && { backgroundColor: t.cssWell2 },
+                pressed && { backgroundColor: t.wellStrong },
               ]}
             >
               <LineIcon icon={i.icon} size={18} color={color} />

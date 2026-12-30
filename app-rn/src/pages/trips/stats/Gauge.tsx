@@ -5,9 +5,10 @@ import Svg, { Circle } from 'react-native-svg';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import Pill from '@components/feedback/Pill';
+import { gradient, useTile } from '@theme/surface';
 
 const SIZE = 140;
 const RADIUS = 58;
@@ -16,17 +17,17 @@ const LENGTH = 2 * Math.PI * RADIUS;
 export function Ring({
   share,
   color,
-  glow = 6,
+  glow,
   children,
 }: {
   /** 0 to 1. */
   share: number;
   color: string;
-  /** How much wider the soft arc behind the bright one is. */
+  /** A soft arc behind the bright one, this much wider; without it the ring itself is thicker. */
   glow?: number;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const arc = clamp(share, 0, 1) * LENGTH;
   const circle = {
     cx: SIZE / 2,
@@ -41,17 +42,19 @@ export function Ring({
         <Circle {...circle} stroke={t.hairline} strokeWidth={8} />
         {arc > 0 && (
           <>
+            {glow && (
+              <Circle
+                {...circle}
+                stroke={color}
+                strokeOpacity={0.3}
+                strokeWidth={8 + glow}
+                strokeDasharray={`${arc},${LENGTH}`}
+              />
+            )}
             <Circle
               {...circle}
               stroke={color}
-              strokeOpacity={0.3}
-              strokeWidth={8 + glow}
-              strokeDasharray={`${arc},${LENGTH}`}
-            />
-            <Circle
-              {...circle}
-              stroke={color}
-              strokeWidth={8}
+              strokeWidth={glow ? 8 : 14}
               strokeDasharray={`${arc},${LENGTH}`}
             />
           </>
@@ -79,13 +82,14 @@ export function GaugeTile({
 }: {
   icon: LineArt;
   title: string;
-  /** Colour washed over the tile. */
-  tint?: string;
+  /** Two colours washed over the tile, from corner to corner. */
+  tint?: [string, string];
   note?: React.ReactNode;
   width: number;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const compact = useCompact();
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -97,19 +101,19 @@ export function GaugeTile({
       onPress={() => setOpen(o => !o)}
       onHoverIn={() => setHovered(true)}
       onHoverOut={() => setHovered(false)}
-      style={[
-        styles.tile,
-        { width, padding: compact ? 16 : 20, backgroundColor: t.tile },
-      ]}
+      style={[styles.tile, { width, padding: compact ? 16 : 20, ...tile }]}
     >
       {tint && (
         <View
           pointerEvents="none"
-          style={[styles.tint, { backgroundColor: tint }]}
+          style={[
+            styles.tint,
+            gradient(`linear-gradient(135deg, ${tint[0]} 0%, ${tint[1]} 100%)`),
+          ]}
         />
       )}
       <View style={styles.title}>
-        <View style={[styles.icon, { backgroundColor: t.cssWell }]}>
+        <View style={[styles.icon, { backgroundColor: t.well }]}>
           <LineIcon icon={icon} size={20} color={t.onSurfaceVariant} />
         </View>
         <Text

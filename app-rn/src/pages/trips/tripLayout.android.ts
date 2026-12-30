@@ -16,7 +16,6 @@ const wide: TripLayout = {
   badge: { size: 56, radius: 18, font: 22 },
   actionWidth: 56,
   deleteSize: 56,
-  deleteTouch: true,
   filter: { height: 56, padH: 22, checkGap: 8, font: sizes.fs.body },
   custom: { height: 62, padStart: 18, padEnd: 22 },
   summaryCols: 0,

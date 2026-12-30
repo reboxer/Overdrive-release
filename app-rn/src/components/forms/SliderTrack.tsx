@@ -1,9 +1,9 @@
 // Shared: the rail and thumb of a range slider (input type="range"); as wide as its style makes it.
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Ramp from '@components/charts/Ramp';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { PLACED } from '@theme/sides';
 import SliderInput from './SliderInput';
 import { percent, type SliderProps } from './sliderTypes';
@@ -19,7 +19,7 @@ interface Props extends SliderProps {
 
 export default function SliderTrack({ tick, ramp, style, ...props }: Props) {
   const { value, min, max, disabled } = props;
-  const t = useWebTokens();
+  const t = usePageColors();
   const car = sizes.button.height > 48;
   const thumb = car ? 24 : 20;
   return (
@@ -37,25 +37,12 @@ export default function SliderTrack({ tick, ramp, style, ...props }: Props) {
           pointerEvents="none"
           style={[styles.ramp, { borderColor: t.outlineVariant }]}
         >
-          <Svg width="100%" height="100%">
-            <Defs>
-              <LinearGradient id="ramp" x1="0" x2="1" y1="0" y2="0">
-                {ramp.map((c, i) => (
-                  <Stop
-                    key={i}
-                    offset={i / Math.max(1, ramp.length - 1)}
-                    stopColor={c}
-                  />
-                ))}
-              </LinearGradient>
-            </Defs>
-            <Rect width="100%" height="100%" fill="url(#ramp)" />
-          </Svg>
+          <Ramp colors={ramp} />
         </View>
       ) : (
         <View
           pointerEvents="none"
-          style={[styles.rail, { backgroundColor: t.cssWell2 }]}
+          style={[styles.rail, { backgroundColor: t.wellStrong }]}
         />
       )}
       <View

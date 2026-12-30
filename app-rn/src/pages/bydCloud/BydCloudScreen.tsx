@@ -11,11 +11,10 @@ import { SettingDesc } from '@components/rows/SettingRow';
 import StatusBadge from '@components/feedback/StatusBadge';
 import StatusLine from '@components/rows/StatusLine';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import AccountTab from './AccountTab';
-import BydCloudBadge from './BydCloudBadge';
 import {
   clearAccount,
   setMerge,
@@ -76,7 +75,7 @@ function pushRows(p: CloudPush): InfoRow[] {
 }
 
 function Empty({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <WCard>
       <Text
@@ -164,11 +163,7 @@ function AdvancedTab() {
   );
 }
 
-export default function BydCloudScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function BydCloudScreen() {
   const [tab, , pressTab] = useSavedTab<TabId>('byd-cloud', TABS);
   const { data: status, failed } = useCloudStatus();
   const { busy, message } = useBydCloud(
@@ -182,8 +177,6 @@ export default function BydCloudScreen({
   ];
   return (
     <TabbedPage<TabId>
-      header={header}
-      badge={<BydCloudBadge />}
       tabs={TABS.map(id => ({ id, label: tr(`byd_cloud.tab_${id}`) }))}
       active={tab}
       onChange={pressTab}

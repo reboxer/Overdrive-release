@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { Trip } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { inUnit, speedUnit, type Units } from '@lib/tripFormat';
 import { HIGH, LOW, NORMAL, type Drive } from './telemetry';
@@ -28,7 +28,7 @@ export default function SpeedHistogram({
   drive: Drive;
   units: Units;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const data = useMemo(() => {
     const speeds = drive.samples.map(s => s.s || 0);
@@ -71,7 +71,7 @@ export default function SpeedHistogram({
   ];
   const caption = { color: t.onSurfaceVariant, fontSize: fs.caption };
   return (
-    <WCard icon={ICON} title={tr('trip.speed_dist.title')}>
+    <WCard icon={ICON} fold="never" title={tr('trip.speed_dist.title')}>
       {data.bars.map(b => (
         <View key={b.from} style={styles.line}>
           <Text numberOfLines={1} style={[caption, styles.label]}>
@@ -106,7 +106,7 @@ export default function SpeedHistogram({
       </View>
       <View style={styles.facts}>
         {facts.map(([key, value]) => (
-          <View key={key} style={[styles.fact, { backgroundColor: t.cssWell }]}>
+          <View key={key} style={[styles.fact, { backgroundColor: t.well }]}>
             <Text style={caption}>
               {tr(key)}{' '}
               <Text style={[styles.factValue, { color: t.onSurface }]}>

@@ -1,4 +1,5 @@
 // Shared: one kind of clips: where they go, how much there is, the limit and the advice on it.
+import { useCompact } from '@components/layout/layout';
 import Unsaved from '@components/feedback/Unsaved';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -7,7 +8,7 @@ import type { LineArt } from '@components/icons/LineIcon';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import Slider from '@components/forms/Slider';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ICONS } from '@features/dashcam/recordingIcons';
 import { tr } from '@i18n/useT';
 import {
@@ -53,11 +54,12 @@ const CARD: Record<
   },
 };
 
-const NO_LIMIT = () => trOr('storage.no_limit', null, 'No Limit');
+const NO_LIMIT = () => tr('storage.no_limit');
 
 export function CategoryCard({ section }: { section: Section }) {
   const s = useStorage();
-  const t = useWebTokens();
+  const t = usePageColors();
+  const compact = useCompact();
   const [typeKey, limitKey] = FIELDS[section];
   const type = s.config[typeKey] as StorageType;
   const limit = s.config[limitKey] as number;
@@ -79,13 +81,9 @@ export function CategoryCard({ section }: { section: Section }) {
     if (loaded && configured !== 'INTERNAL' && active === 'INTERNAL') {
       const vol =
         configured === 'SD_CARD'
-          ? trOr('events.storage_sd_card', null, 'SD card')
-          : trOr('events.storage_usb', null, 'USB');
-      fallback = trOr(
-        'surveillance.storage_fallback_warning',
-        { volume: vol },
-        `${vol} unavailable — saving to internal storage`,
-      );
+          ? tr('events.storage_sd_card')
+          : tr('events.storage_usb');
+      fallback = tr('surveillance.storage_fallback_warning', { volume: vol });
     }
     path = s.survInfo.path
       ? tr('surveillance.events_saved_to', {
@@ -160,14 +158,14 @@ export function CategoryCard({ section }: { section: Section }) {
     right = tr('surveillance.size_limit_dash');
   } else if (section === 'trips' && s.tripUsage) {
     const u = s.tripUsage;
-    const lim = ` / ${trOr('storage.unit_mb', { n: limit }, `${limit} MB`)}`;
+    const lim = ` / ${tr('storage.unit_mb', { n: limit })}`;
     if (limit === 0)
       used = `${formatSize(
         u.unit === 'KB' ? u.usedMb * 1024 : u.usedMb * 1024 * 1024,
       )} / ${NO_LIMIT()}`;
     else if (u.unit === 'KB') used = sizeUnit('KB', u.usedMb) + lim;
     else if (u.usedMb === 0 && u.count > 0)
-      used = `< ${trOr('storage.unit_mb', { n: 1 }, '1 MB')}${lim}`;
+      used = `< ${tr('storage.unit_mb', { n: 1 })}${lim}`;
     else used = sizeUnit('MB', u.usedMb) + lim;
     right = tr('trip.stored', { count: u.count });
     const p =
@@ -260,19 +258,21 @@ export function CategoryCard({ section }: { section: Section }) {
         ]}
         last
         control={
-          <View>
-            <Slider
-              value={Math.min(limit, max)}
-              min={100}
-              max={max}
-              step={100}
-              label={limit === 0 ? NO_LIMIT() : fmtMb(limit)}
-              disabled={!loaded || limit === 0}
-              onChange={x => storage.setLimit(section, x)}
-              ends={[fmtMb(100), fmtMb(max)]}
-            />
+          <View style={styles.limit}>
+            <View style={compact && styles.flex}>
+              <Slider
+                value={Math.min(limit, max)}
+                min={100}
+                max={max}
+                step={100}
+                label={limit === 0 ? NO_LIMIT() : fmtMb(limit)}
+                disabled={!loaded || limit === 0}
+                onChange={x => storage.setLimit(section, x)}
+                ends={[fmtMb(100), fmtMb(max)]}
+              />
+            </View>
             <CheckRow
-              end
+              beside
               label={NO_LIMIT()}
               value={limit === 0}
               disabled={!loaded}
@@ -288,6 +288,7 @@ export function CategoryCard({ section }: { section: Section }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
+  limit: { flexDirection: 'row', gap: 12, alignSelf: 'stretch' },
   usage: { paddingTop: 16 },
   name: { fontWeight: '600' },
   warnText: { marginTop: 4 },

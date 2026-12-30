@@ -7,7 +7,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import AutoGrid from '@components/cards/AutoGrid';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { dist, money, num } from '@lib/tripFormat';
 import { clamp } from '@lib/values';
 import {
@@ -18,6 +18,7 @@ import {
 } from '../chargingFormat';
 import { ICON } from '../icons';
 import type { Charging } from '../useCharging';
+import { useTile } from '@theme/surface';
 
 const HOUR = 3600000;
 const RADIUS = 48;
@@ -39,7 +40,8 @@ function newest(
 }
 
 function BatteryCard({ data }: { data: Charging }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const fs = sizes.fs;
   const { summary, soc: history, units } = data;
   const live = summary?.live;
@@ -54,7 +56,7 @@ function BatteryCard({ data }: { data: Charging }) {
   const circle = { cx: 60, cy: 60, r: RADIUS, fill: 'none', strokeWidth: 8 };
   const meta = { color: t.onSurfaceVariant, fontSize: fs.label };
   return (
-    <View style={[styles.battery, { backgroundColor: t.tile }]}>
+    <View style={[styles.battery, tile]}>
       <View style={styles.gauge}>
         <View style={styles.fromTop}>
           <Svg width={120} height={120}>
@@ -111,11 +113,12 @@ function ValueCard({
   unit?: string;
   note?: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const fs = sizes.fs;
   const muted = { color: t.onSurfaceVariant };
   return (
-    <View style={[styles.card, { backgroundColor: t.tile }]}>
+    <View style={[styles.card, tile]}>
       <View
         style={[
           styles.icon,

@@ -1,7 +1,7 @@
 // Browser: a small round button with only an icon.
 import React from 'react';
 import RoundButton from '@components/buttons/RoundButton';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import type { LineArt } from '@components/icons/LineIcon';
 
 export default function IconAction({
@@ -19,9 +19,9 @@ export default function IconAction({
   disabled?: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [back, color] = {
-    plain: [t.cssWell2, t.onSurface],
+    plain: [t.wellStrong, t.onSurface],
     main: [t.primarySoft, t.primary],
     danger: [t.badSoft, t.bad],
   }[look];

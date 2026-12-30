@@ -29,8 +29,8 @@ export default function IconButton({
   size?: number;
   /** Of the button around the icon. */
   box?: number;
-  /** On a patch of its own. */
-  filled?: boolean;
+  /** On a patch of its own, or of this colour. */
+  filled?: boolean | string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
@@ -42,7 +42,10 @@ export default function IconButton({
         { width: box, height: box, borderRadius: box / 2 },
         filled && [
           styles.filled,
-          { backgroundColor: t.surfaceContainerHighest },
+          {
+            backgroundColor:
+              filled === true ? t.surfaceContainerHighest : filled,
+          },
         ],
         disabled && styles.off,
         style,
@@ -54,7 +57,7 @@ export default function IconButton({
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onPress}
-        android_ripple={{ color: t.outlineVariant, borderless: true }}
+        android_ripple={{ ...t.ripple, borderless: true }}
         style={styles.button}
       >
         <Icon name={icon} size={size} color={color ?? t.onSurfaceVariant} />

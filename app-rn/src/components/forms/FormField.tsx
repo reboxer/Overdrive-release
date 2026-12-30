@@ -1,4 +1,4 @@
-// Shared: a labelled field of a form (.form-group, .md-field): the label above, the help below.
+// Shared: a labelled field of a form: the label above (.form-group) or inside (.md-field), the help below.
 import React, { useState } from 'react';
 import {
   Platform,
@@ -12,7 +12,8 @@ import {
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
+import InsideLabel from './InsideLabel';
 import { EyeIcon, EyeOffIcon } from '@components/icons/lucide';
 
 /** Any control under a label. */
@@ -20,17 +21,20 @@ export function FormGroup({
   label,
   hint,
   error,
+  inside = false,
   children,
 }: {
   label?: string;
   hint?: string;
   error?: string | null;
+  /** The control shows its label itself. */
+  inside?: boolean;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.group}>
-      {label !== undefined && (
+      {label !== undefined && !inside && (
         <Text
           style={[
             styles.label,
@@ -46,6 +50,7 @@ export function FormGroup({
           accessibilityLiveRegion={error ? 'polite' : 'none'}
           style={[
             styles.hint,
+            inside && styles.hintInside,
             {
               color: error ? t.bad : t.onSurfaceVariant,
               fontSize: sizes.fs.caption,
@@ -84,6 +89,8 @@ interface Props
   lines?: number;
   /** Fixed-width text (configs, URLs). */
   mono?: boolean;
+  /** The label inside the box (.md-field). */
+  inside?: boolean;
 }
 
 export default function FormField({
@@ -96,18 +103,22 @@ export default function FormField({
   secret = false,
   lines,
   mono = false,
+  inside = false,
+  placeholder,
   onBlur,
   ...input
 }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [focused, setFocused] = useState(false);
   const [shown, setShown] = useState(false);
+  const up = focused || !!value;
   return (
-    <FormGroup label={label} hint={hint} error={error}>
+    <FormGroup label={label} hint={hint} error={error} inside={inside}>
       <View style={disabled && styles.off}>
         <TextInput
           {...input}
           value={value}
+          placeholder={inside && !focused ? undefined : placeholder}
           accessibilityLabel={name ?? label}
           // Android focuses a field that becomes editable, and scrolls to it.
           editable={!disabled || Platform.OS !== 'web'}
@@ -129,20 +140,32 @@ export default function FormField({
               minHeight: lines
                 ? lines * sizes.fs.label * 1.5 + 24
                 : sizes.button.height,
-              fontSize: lines ? sizes.fs.label : sizes.fs.body,
+              fontSize: lines
+                ? sizes.fs.label
+                : inside
+                ? sizes.fs.body
+                : sizes.field.font,
               color: t.onSurface,
-              backgroundColor: t.cssWell,
+              backgroundColor: t.well,
               borderColor: error
-                ? t.danger
+                ? t.bad
                 : focused
                 ? t.primary
                 : t.outlineVariant,
             },
             !!lines && styles.lines,
+            inside && [
+              styles.inside,
+              { paddingTop: sizes.field.textTop },
+              !lines && { height: sizes.field.height },
+            ],
             mono && styles.mono,
-            secret && { paddingEnd: sizes.button.height },
+            secret && { paddingEnd: sizes.button.height + 4 },
           ]}
         />
+        {inside && !!label && (
+          <InsideLabel text={label} up={up} active={focused} />
+        )}
         {secret && (
           <Pressable
             accessibilityRole="button"
@@ -167,8 +190,10 @@ const styles = StyleSheet.create({
   group: { alignSelf: 'stretch', marginTop: 16 },
   label: { marginBottom: 6, fontWeight: '500' },
   hint: { marginTop: 6, lineHeight: 18 },
+  hintInside: { marginHorizontal: 16 },
+  inside: { paddingBottom: 6, paddingHorizontal: 15 },
   off: { opacity: 0.5 },
-  input: { paddingHorizontal: 14, borderWidth: 1, borderRadius: 8 },
+  input: { paddingHorizontal: 14, borderWidth: 1, borderRadius: 14 },
   lines: { paddingVertical: 12, textAlignVertical: 'top' },
   mono: { fontFamily: 'monospace' },
   eye: {

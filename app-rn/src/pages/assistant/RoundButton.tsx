@@ -2,17 +2,17 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Round, { type RoundButtonProps } from '@components/buttons/RoundButton';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 /** Without an icon, a square that means stop. */
 export default function RoundButton({
   look,
   ...button
 }: RoundButtonProps & { look: 'main' | 'quiet' | 'live' }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [back, ink] = {
     main: [t.primary, t.onPrimary],
-    quiet: [t.cssWell2, t.onSurface],
+    quiet: [t.wellStrong, t.onSurface],
     live: [t.badSoft, t.bad],
   }[look];
   return (

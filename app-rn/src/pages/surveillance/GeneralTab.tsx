@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import type { AssistControl } from '@api/endpoints/surveillance';
 import InfoNote from '@components/feedback/InfoNote';
-import ModeCards from '@components/forms/ModeCards';
+import ChoiceCards from '@components/forms/ChoiceCards';
 import SettingRow from '@components/rows/SettingRow';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
@@ -183,21 +183,20 @@ function MainCard() {
         name={tr('surveillance.accoff_mode')}
         desc={tr('surveillance.accoff_mode_desc')}
         control={
-          <ModeCards<AccOffMode>
-            columns={2}
-            busy={!hydrated}
+          <ChoiceCards<AccOffMode>
+            disabled={!hydrated}
             value={c.accOffMode}
             onChange={v => surv.setAccOffMode(v)}
             options={[
               {
                 value: 'smart',
-                name: tr('surveillance.accoff_smart'),
+                label: tr('surveillance.accoff_smart'),
                 desc: tr('surveillance.accoff_hint_smart'),
                 icon: SparklesIcon,
               },
               {
                 value: 'continuous',
-                name: tr('surveillance.accoff_continuous'),
+                label: tr('surveillance.accoff_continuous'),
                 desc: tr('surveillance.accoff_hint_continuous'),
                 icon: FilmIcon,
               },

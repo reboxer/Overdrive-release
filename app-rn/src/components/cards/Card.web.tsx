@@ -1,7 +1,7 @@
 // Browser: a settings card (bg-elevated, hairline border, 12px corners).
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useTheme } from '@theme/colors';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   children: React.ReactNode;
@@ -17,7 +17,7 @@ export default function Card({
   accent = false,
   style,
 }: Props) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <View
       style={[
@@ -25,7 +25,7 @@ export default function Card({
         padded && styles.padded,
         accent
           ? { backgroundColor: t.primarySoftCard, borderColor: t.primaryRing }
-          : { backgroundColor: t.well2, borderColor: t.hairline },
+          : { backgroundColor: t.well, borderColor: t.hairline },
         style,
       ]}
     >

@@ -5,9 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import FormField from '@components/forms/FormField';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
-import { shortWhen } from '../assistantText';
+import { usePageColors } from '@theme/colors';
 import {
   forgetAll,
   forgetOne,
@@ -15,7 +13,8 @@ import {
   useHandsFree,
   vt,
 } from './handsFreeStore';
-import { Actions } from '../parts';
+import { AiButton, Actions } from '../parts';
+import { shortWhen } from '@i18n/dateText';
 
 function useProgress(): string {
   const { config, status, training, trained } = useHandsFree(
@@ -43,7 +42,7 @@ function useProgress(): string {
 }
 
 export default function VoiceTraining() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { config, saving, training, trainBusy } = useHandsFree(
     useShallow(s => ({
       config: s.config,
@@ -82,11 +81,11 @@ export default function VoiceTraining() {
             >
               {vt(v.music ? 'enroll_voice_music' : 'enroll_voice_trained', {
                 name: who,
-                when: v.trainedAt ? shortWhen(v.trainedAt, false) : '',
+                when: v.trainedAt ? shortWhen(v.trainedAt) : '',
               })}
               {v.match === false && ` · ${vt('enroll_voice_rematch')}`}
             </Text>
-            <WButton
+            <AiButton
               secondary
               label={vt('enroll_voice_forget')}
               disabled={locked}
@@ -97,6 +96,7 @@ export default function VoiceTraining() {
       })}
       <View style={styles.name}>
         <FormField
+          inside
           label={vt('enroll_name')}
           value={name}
           maxLength={24}
@@ -105,20 +105,20 @@ export default function VoiceTraining() {
         />
       </View>
       <Actions>
-        <WButton
+        <AiButton
           secondary
           label={vt('enroll_start')}
           disabled={locked || !config.enabled}
           onPress={() => train(false, name)}
         />
-        <WButton
+        <AiButton
           secondary
           label={vt('enroll_music_start')}
           disabled={locked || !config.enabled}
           onPress={() => train(true, name)}
         />
         {trained && (
-          <WButton
+          <AiButton
             secondary
             label={vt('enroll_clear')}
             disabled={locked}

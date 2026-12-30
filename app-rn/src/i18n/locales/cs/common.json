@@ -121,6 +121,11 @@
     "car_unreachable": "Auto není dostupné. Příkaz možná nebyl doručen.",
     "back_online": "Znovu připojeno. Klepnutím obnovíte stránku.",
     "connecting": "Připojuje se k autu · poslední data: {time}",
-    "not_sent": "Auto je offline, takže se to neodeslalo. Zkuste to znovu, až bude zase dostupné."
+    "not_sent": "Auto je offline, takže se to neodeslalo. Zkuste to znovu, až bude zase dostupné.",
+    "retry_in": "Automatické opakování · další pokus za {n} s",
+    "retry_now": "Zkusit znovu hned",
+    "retrying": "Automatické opakování · zkouším teď…",
+    "service_down": "Služba kamery není spuštěna",
+    "service_start": "Pro přístup na tuto stránku spusťte služby kamery na obrazovce Služby."
   }
 }

@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { useChartTouch } from '@components/charts/useChartTouch';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { inUnit, speedUnit, type Units } from '@lib/tripFormat';
 import { clamp } from '@lib/values';
@@ -34,7 +34,7 @@ const Plot = memo(function ChartPlot({
   width,
   height,
 }: PlotProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const w = width - PAD.left - PAD.right;
   const h = height - PAD.top - PAD.bottom;
   const { samples, at, soc, totalMs } = drive;
@@ -174,7 +174,7 @@ function Scrubber({
   height,
   scrub,
 }: PlotProps & { scrub: Scrub }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const index = scrub(s => s.index);
   // Nothing picked yet: the read-out would only hide the start of the chart.
   if (index === 0) return null;
@@ -205,7 +205,7 @@ function Scrubber({
         style={[
           styles.tip,
           READING,
-          { backgroundColor: t.hero, borderColor: t.cardBorder },
+          { backgroundColor: t.tile, borderColor: t.outlineVariant },
           x > width / 2 ? { right: width - x + 10 } : { left: x + 10 },
         ]}
       >
@@ -231,7 +231,7 @@ export default function SpeedPedalChart({
   scrub: Scrub;
   units: Units;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const height = useCompact() ? 160 : 220;
   const [width, setWidth] = useState(0);
@@ -261,10 +261,14 @@ export default function SpeedPedalChart({
   const shares: [string, number, string][] = [
     ['accelerating', share.accelerating, t.onSurface],
     ['coasting', share.coasting, t.tertiary],
-    ['braking', share.braking, t.danger],
+    ['braking', share.braking, t.bad],
   ];
   return (
-    <WCard icon={ActivityIcon} title={tr('trip.timeline.speed_pedal_title')}>
+    <WCard
+      icon={ActivityIcon}
+      fold="never"
+      title={tr('trip.timeline.speed_pedal_title')}
+    >
       <View style={styles.legend}>
         {legend.map(l => (
           <View key={l.key} style={styles.key}>

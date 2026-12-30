@@ -3,15 +3,15 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { SeatPosition } from '@api/endpoints/positions';
 import { tr } from '@i18n/useT';
-import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useCompact } from '@components/layout/layout';
 import MenuButton, { type MenuItem } from './MenuButton';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import AxesDetails from './AxesDetails';
 import { ICON } from './icons';
 import { colourOf, hasAxes, usesLabel } from './seatModel';
+import { useTile } from '@theme/surface';
 
 export type RowAction =
   | 'apply'
@@ -45,9 +45,11 @@ export default function PositionRow({
   canAutomate,
   onAction,
 }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const compact = useCompact();
-  const caption = { fontSize: sizes.fs.caption };
+  const caption = { fontSize: 12 };
+  const tiny = { fontSize: 11 };
   const mine = p.source === 'user';
   const colour = colourOf(p);
   const swatch = colour ? palette[colour - 1] : undefined;
@@ -72,9 +74,7 @@ export default function PositionRow({
   }
 
   const chip = (text: string, color: string) => (
-    <Text
-      style={[styles.chip, caption, { color, borderColor: t.outlineVariant }]}
-    >
+    <Text style={[styles.chip, tiny, { color, borderColor: t.outlineVariant }]}>
       {text}
     </Text>
   );
@@ -84,20 +84,15 @@ export default function PositionRow({
         styles.row,
         compact && styles.wrap,
         {
-          backgroundColor: t.tile,
-          borderColor: applied ? t.primary : 'transparent',
+          ...tile,
+          borderColor: applied ? t.primary : t.outlineVariant,
         },
       ]}
     >
       <LineIcon icon={ICON.seat} size={44} color={t.onSurfaceVariant} />
       <View style={styles.main}>
         <View style={styles.nameLine}>
-          <Text
-            style={[
-              styles.name,
-              { color: t.onSurface, fontSize: sizes.fs.body },
-            ]}
-          >
+          <Text style={[styles.name, { color: t.onSurface, fontSize: 15 }]}>
             {p.name}
           </Text>
           {!mine &&
@@ -119,11 +114,7 @@ export default function PositionRow({
             >
               <LineIcon icon={ICON.bolt} size={12} color={t.onSurfaceVariant} />
               <Text
-                style={[
-                  styles.chipText,
-                  caption,
-                  { color: t.onSurfaceVariant },
-                ]}
+                style={[styles.chipText, tiny, { color: t.onSurfaceVariant }]}
               >
                 {usesLabel(uses)}
               </Text>
@@ -187,8 +178,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: 14,
-    paddingVertical: 14,
-    paddingHorizontal: 16,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
     borderWidth: 1,
     borderRadius: 16,
   },

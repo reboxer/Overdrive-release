@@ -1,10 +1,12 @@
 // Browser: sees and uses OverDrive's own window in the car, below the cover shown while the car is off.
+import { useWebLayout } from '@hooks/useWebLayout';
 import React from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { useOnFocus } from '@hooks/useOnFocus';
+import ThemeButton from '@app/web/ThemeButton';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import DevButton from './DevButton';
 import {
@@ -23,7 +25,7 @@ const START = {
 };
 
 function SessionStrip({ narrow }: { narrow: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phase, message } = useDevView(
     useShallow(s => ({ phase: s.phase, message: s.message })),
   );
@@ -80,33 +82,32 @@ function whileOpen() {
   };
 }
 
-export default function RemoteDevViewScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function RemoteDevViewScreen() {
+  const t = usePageColors();
   const { width } = useWindowDimensions();
   useOnFocus(whileOpen);
   return (
-    <TabbedPage header={header}>
+    <TabbedPage>
       <View style={styles.page}>
-        <View>
-          <Text
-            accessibilityRole="header"
-            style={[
-              styles.title,
-              {
-                color: t.onSurface,
-                fontSize: clamp(width * 0.03, 24, 34),
-              },
-            ]}
-          >
-            {say('page_title')}
-          </Text>
-          <Text style={[styles.subtitle, { color: t.onSurfaceVariant }]}>
-            {say('subtitle')}
-          </Text>
+        <View style={styles.head}>
+          <View style={styles.flex}>
+            <Text
+              accessibilityRole="header"
+              style={[
+                styles.title,
+                {
+                  color: t.onSurface,
+                  fontSize: clamp(width * 0.03, 24, 34),
+                },
+              ]}
+            >
+              {say('page_title')}
+            </Text>
+            <Text style={[styles.subtitle, { color: t.onSurfaceVariant }]}>
+              {say('subtitle')}
+            </Text>
+          </View>
+          {useWebLayout() !== 'phone' && <ThemeButton />}
         </View>
         <SessionStrip narrow={width <= 620} />
         <Viewer />
@@ -117,6 +118,7 @@ export default function RemoteDevViewScreen({
 
 const styles = StyleSheet.create({
   page: { width: '100%', maxWidth: 1600, alignSelf: 'center', gap: 14 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   title: { marginBottom: 4, fontWeight: '700' },
   subtitle: { fontSize: 16, lineHeight: 22.4 },
   strip: {

@@ -1,17 +1,18 @@
 // Browser: the widget as a file: to read, copy, save, or open another.
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { copyText } from '@platform/clipboard';
 import { pickFile } from '@platform/pickFile';
 import { saveText } from '@platform/saveText';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
-import { useWebTokens, type WebTokens } from '@theme/webTokens';
+import { usePageColors, type PageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import Note from '@components/feedback/Note';
 import { openFile } from './actions';
 import { useBuilder } from './builderStore';
-import { carBytes, cleanDoc, type WidgetDoc } from './engine';
+import type { WidgetDoc } from './engine/types';
+import { carBytes, cleanDoc } from './engine/checks';
 import { useMine } from './mine';
 import { shownNumber } from './signals';
 import { say } from './text';
@@ -41,7 +42,7 @@ async function chooseFile() {
 }
 
 /** One line of the file: names, formulas, words and numbers in their own colours. */
-function Line({ text, t }: { text: string; t: WebTokens }) {
+function Line({ text, t }: { text: string; t: PageColors }) {
   const [, name = '', value = '', comma = ''] =
     /^(\s*(?:"[^"]*": )?)(.*?)(,?)$/.exec(text) ?? [];
   const tint = value.startsWith('"=')
@@ -50,18 +51,18 @@ function Line({ text, t }: { text: string; t: WebTokens }) {
     ? t.onSurface
     : /^-?\d/.test(value)
     ? t.primary
-    : undefined;
+    : t.onSurfaceVariant;
   return (
     <>
-      <span style={{ color: t.tertiary }}>{name}</span>
-      <span style={{ color: tint }}>{value}</span>
+      <Text style={{ color: t.tertiary }}>{name}</Text>
+      <Text style={{ color: tint }}>{value}</Text>
       {`${comma}\n`}
     </>
   );
 }
 
 export default function FilePane() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const maxBytes = useMine(s => s.limits.maxBytes);
   const doc = cleanDoc(useBuilder(s => s.doc));
   const json = JSON.stringify(doc, null, 2);
@@ -90,27 +91,32 @@ export default function FilePane() {
           })}
         </Text>
       </View>
-      <pre
-        dir="ltr"
-        style={{
-          margin: 0,
-          padding: '12px 14px',
-          overflow: 'auto',
-          borderRadius: 12,
-          background: t.cssWell,
-          color: t.onSurfaceVariant,
-          font: '12px/1.5 monospace',
-        }}
+      <ScrollView
+        horizontal
+        style={[styles.file, { backgroundColor: t.well }]}
+        contentContainerStyle={styles.code}
       >
-        {json.split('\n').map((line, i) => (
-          <Line key={i} text={line} t={t} />
-        ))}
-      </pre>
+        <Text style={[styles.text, { color: t.onSurfaceVariant }]}>
+          {json.split('\n').map((line, i) => (
+            <Line key={i} text={line} t={t} />
+          ))}
+        </Text>
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   pane: { gap: 12, marginTop: 14 },
+  // A file reads left to right in every language.
+  file: { borderRadius: 12, direction: 'ltr' },
+  code: { paddingVertical: 12, paddingHorizontal: 14 },
+  text: {
+    fontFamily: 'monospace',
+    fontSize: 12,
+    lineHeight: 18,
+    textAlign: 'left',
+    writingDirection: 'ltr',
+  },
   row: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 },
 });

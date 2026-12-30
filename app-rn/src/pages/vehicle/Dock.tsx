@@ -13,7 +13,7 @@ import { GUARDS } from '@api/endpoints/automation';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useRead } from '@hooks/useRead';
 import {
   loadSettings,
@@ -39,6 +39,7 @@ import { Sound, System } from './panels/system';
 import { readStepUp } from './stores/stepUpStore';
 import { useVehicle } from './stores/vehicleStore';
 import { usePageSize } from '@components/layout/pageSize';
+import { useTile } from '@theme/surface';
 
 const car = sizes.button.height > 48;
 
@@ -163,7 +164,8 @@ export default function Dock({
   toEnd?: boolean;
   onOpen: (id: string | null) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const { width, height } = usePageSize();
   const system = useVehicle(s => s.system);
   const marks = useMarks();
@@ -189,7 +191,7 @@ export default function Dock({
 
   const Body = tab?.body;
   return (
-    <View style={[styles.dock, { backgroundColor: t.tile }]}>
+    <View style={[styles.dock, tile]}>
       {Body && (
         <ScrollView
           key={open}

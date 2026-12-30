@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import LineIcon from '@components/icons/LineIcon';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { ICON } from './icons';
 import { Card, Field, Hint, Note } from './parts';
@@ -42,7 +42,7 @@ function PhoneRow({
   phone: DraftPhone;
   disabled: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const name = phone.name || say('approved_phone');
   const shown = sameAddress(phone.address, live.viewAddress);
   return (
@@ -89,7 +89,7 @@ function PhoneRow({
 }
 
 export default function PhoneCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const live = useProximityLive(true);
   const { saving, refreshing, devices } = useProximity(
     useShallow(s => ({
@@ -133,6 +133,7 @@ export default function PhoneCard() {
     >
       <Field label={say('live_phone')} style={styles.first}>
         <SelectField
+          small
           stretch
           label={say('live_phone')}
           disabled={saving || !draft.phones.length}
@@ -188,6 +189,7 @@ export default function PhoneCard() {
       <View style={styles.add}>
         <Field label={say('add_paired_phone')} style={styles.grow}>
           <SelectField
+            small
             stretch
             label={say('add_paired_phone')}
             disabled={saving || full || !free.length}
@@ -209,6 +211,7 @@ export default function PhoneCard() {
         </Field>
         <WButton
           secondary
+          height={44}
           label={say('add')}
           disabled={saving || full || !chosen}
           onPress={() => {

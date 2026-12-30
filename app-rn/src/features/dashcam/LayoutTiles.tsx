@@ -3,19 +3,19 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import { Radio } from '@components/forms/ModeCards';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 
 type Layout = 'standard' | 'dashcam';
 
 function Diagram({ kind, on }: { kind: Layout; on: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const cell = [
     styles.cell,
     { backgroundColor: on ? t.primary : t.outline, opacity: on ? 0.85 : 0.45 },
   ];
   return (
-    <View style={[styles.diagram, { backgroundColor: t.cssWell2 }]}>
+    <View style={[styles.diagram, { backgroundColor: t.wellStrong }]}>
       {kind === 'standard' ? (
         <>
           <View style={styles.line}>
@@ -52,7 +52,7 @@ export default function LayoutTiles({
   onChange: (v: Layout) => void;
   disabled?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const pad = sizes.button.height > 48 ? 18 : 14;
   const options: { value: Layout; label: string }[] = [
     { value: 'standard', label: tr('recording.layout_standard') },
@@ -77,7 +77,7 @@ export default function LayoutTiles({
                 { padding: pad },
                 on
                   ? { backgroundColor: t.primarySoft, borderColor: t.primary }
-                  : { backgroundColor: t.cssWell, borderColor: 'transparent' },
+                  : { backgroundColor: t.well, borderColor: 'transparent' },
               ]}
             >
               <Diagram kind={o.value} on={on} />

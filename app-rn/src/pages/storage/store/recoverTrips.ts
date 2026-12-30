@@ -1,9 +1,9 @@
 // Shared: gets lost trips back.
 import { storageApi as api } from '@api/endpoints/externalStorage';
 import { showToast } from '@platform/toast';
-import { trOr } from '@lib/storageFormat';
 import { get, set, rt } from './state';
 import { loadTrips } from './read';
+import { tr } from '@i18n/useT';
 
 export async function recoverTrips() {
   if (get().recover.running) return;
@@ -15,9 +15,7 @@ export async function recoverTrips() {
   }) => {
     const msg =
       data.message ||
-      (data.success
-        ? trOr('trip.recover.done', null, 'Recovery complete.')
-        : trOr('trip.recover.failed', null, 'Recovery failed.'));
+      (data.success ? tr('trip.recover.done') : tr('trip.recover.failed'));
     set({ recover: { running: false, result: msg } });
     showToast(
       msg,
@@ -32,11 +30,7 @@ export async function recoverTrips() {
     if (attempt > 200) {
       finish({
         success: false,
-        message: trOr(
-          'trip.recover.timeout',
-          null,
-          'Recovery is taking too long. Check the Trips tab shortly.',
-        ),
+        message: tr('trip.recover.timeout'),
       });
       return;
     }
@@ -53,10 +47,7 @@ export async function recoverTrips() {
     if (!ok || data?.error) {
       finish({
         success: false,
-        message:
-          data?.message ||
-          data?.error ||
-          trOr('trip.recover.failed', null, 'Recovery failed.'),
+        message: data?.message || data?.error || tr('trip.recover.failed'),
       });
       return;
     }
@@ -65,7 +56,7 @@ export async function recoverTrips() {
   } catch {
     finish({
       success: false,
-      message: trOr('trip.recover.failed', null, 'Recovery failed.'),
+      message: tr('trip.recover.failed'),
     });
   }
 }

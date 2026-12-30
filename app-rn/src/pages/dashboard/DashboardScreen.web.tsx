@@ -3,57 +3,37 @@
 import React, { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useTranslation } from 'react-i18next';
-import { useOnFocus } from '@hooks/useOnFocus';
 import ThemeButton from '@app/web/ThemeButton';
 import TabbedPage from '@components/layout/TabbedPage';
 import { useRead } from '@hooks/useRead';
-import { useWebTokens, type WebTokens } from '@theme/webTokens';
+import { StyleSheet, Text, View } from 'react-native';
+import { usePageColors } from '@theme/colors';
+import { useCompact } from '@components/layout/layout';
+import { usePageWidth } from '@components/layout/pageSize';
+import CardGrid from './web/CardGrid';
 import Charging from './web/Charging';
 import Commands from './web/Commands';
-import { readCar, useDash, watchStatus } from './web/dashStore';
+import { useCarState, useCarStatus, useDash } from './web/dashStore';
 import { num } from './web/format';
 import type { Units } from './web/format';
 import Hero from './web/Hero';
 import Info from './web/Info';
-import Location from './web/Location';
+import Location, { MAP_ROOM } from './web/Location';
 import { FaultsCard, InsightCard } from './web/Notices';
-import { CardHead, ICON, Ico } from './web/parts';
 import { carRange, learnedRange } from './web/range';
 import { readDrain, readFaults, readInsight } from './web/reads';
 import { useCardOrder, type CardId } from './web/useCardOrder';
-import './web/dash.css';
-import { useColorScheme } from '@theme/scheme';
-import { GripVerticalIcon } from '@components/icons/lucide';
-const TITLES: Record<CardId, [kicker: string, title: string]> = {
-  commands: ['dashboard.kicker_commands', 'dashboard.card_commands'],
-  charging: ['charge.kicker', 'charge.card_title'],
-  location: ['dashboard.kicker_position', 'dashboard.card_location'],
-  info: ['dashboard.kicker_vehicle', 'dashboard.card_info'],
+import { useDashSize } from './web/look';
+import type { Cell } from './web/pack';
+
+const SPANS: Record<CardId, number> = {
+  commands: 2,
+  charging: 1,
+  location: 2,
+  info: 2,
 };
 
-/** The theme's colours for dash.css. */
-const colours = (t: WebTokens) =>
-  ({
-    '--tile': t.tile,
-    '--text': t.onSurface,
-    '--sub': t.onSurfaceVariant,
-    '--outline': t.outline,
-    '--well': t.cssWell,
-    '--well-2': t.cssWell2,
-    '--primary': t.primary,
-    '--primary-soft': t.primarySoft,
-    '--on-primary': t.onPrimary,
-    '--tertiary': t.tertiary,
-    '--tertiary-soft': t.tertiarySoft,
-    '--warning': t.warning,
-    '--warning-soft': t.warningSoft,
-    '--bad': t.bad,
-    '--bad-soft': t.badSoft,
-    '--online': t.online,
-    '--sheen': t.sheen,
-    '--more': t.secondaryContainer,
-    '--on-more': t.onSecondaryContainer,
-  } as React.CSSProperties);
+type Id = CardId | 'hero' | 'insight' | 'faults';
 
 function useSlowReads() {
   const { i18n } = useTranslation();
@@ -72,18 +52,20 @@ function useSlowReads() {
 
 function Cards() {
   const { t: tr } = useTranslation();
-  const t = useWebTokens();
-  const light = useColorScheme() === 'light';
+  const t = usePageColors();
   const { status, reply } = useDash(
     useShallow(s => ({
       status: s.status,
       reply: s.learned,
     })),
   );
-  useOnFocus(watchStatus);
-  useRead(['dashboard'], readCar, { every: 6000 });
+  useCarStatus();
+  useCarState();
   const { insight, drain, faults } = useSlowReads();
-  const { order, drag, grid, cards, start, place } = useCardOrder();
+  const [order, setOrder] = useCardOrder();
+  const { phone, cols, gap } = useDashSize();
+  const compact = useCompact();
+  const phoneWide = usePageWidth() < 768;
 
   const units: Units = {
     mi: status?.distanceUnit === 'mi',
@@ -94,101 +76,117 @@ function Cards() {
     return { own: range, learned: learnedRange(range, reply) };
   }, [status, reply]);
 
-  const head = (id: CardId) => (
-    <CardHead
-      kicker={tr(TITLES[id][0])}
-      title={tr(TITLES[id][1])}
-      start={
-        id === 'charging' && (
-          <div className="db-tile">
-            <Ico d={ICON.bolt} size={20} />
-          </div>
-        )
-      }
-      end={
-        <button
-          type="button"
-          tabIndex={-1}
-          className="db-grip"
-          aria-label={tr('dashboard.drag_to_reorder')}
-          onPointerDown={start(id)}
-        >
-          <Ico d={GripVerticalIcon} size={18} />
-        </button>
-      }
-    />
-  );
-  const body: Record<CardId, React.ReactNode> = {
-    commands: <Commands />,
-    charging: <Charging />,
-    location: <Location head={head('location')} />,
-    info: <Info units={units} own={own} learned={learned} />,
+  const fixed: Cell<Id>[] = [{ id: 'hero', span: 2, rows: cols === 4 ? 2 : 1 }];
+  if (insight)
+    fixed.push({
+      id: 'insight',
+      span: 1,
+      at: { col: cols - 1, row: phone ? 3 : cols === 2 ? 2 : 0 },
+    });
+  if (faults.length) fixed.push({ id: 'faults', span: 1 });
+  const cards = order.map(id => ({
+    id,
+    // Without the summary beside it, it takes that room too.
+    span: Math.min(cols, id === 'charging' && !insight ? 2 : SPANS[id]),
+    min: id === 'location' && !phone ? MAP_ROOM : undefined,
+  }));
+  const card = (id: Id) => {
+    switch (id) {
+      case 'hero':
+        return <Hero units={units} own={own} learned={learned} />;
+      case 'insight':
+        return (
+          insight && (
+            <InsightCard
+              key={insight.id ?? insight.createdAt}
+              insight={insight}
+            />
+          )
+        );
+      case 'faults':
+        return <FaultsCard faults={faults} />;
+      case 'commands':
+        return <Commands />;
+      case 'charging':
+        return <Charging slim={!!insight} />;
+      case 'location':
+        return <Location />;
+      case 'info':
+        return <Info units={units} own={own} learned={learned} />;
+    }
   };
 
   return (
-    <div className={`db ${light ? 'is-light' : ''}`} style={colours(t)}>
-      <header className="db-top">
-        <div>
-          <h1>{tr('dashboard.heading')}</h1>
-          <p>{tr('dashboard.subtitle')}</p>
+    <View style={[styles.page, phoneWide && styles.wide]}>
+      <View style={[styles.top, compact && styles.topCompact]}>
+        <View style={styles.titles}>
+          {!compact && (
+            <>
+              <Text
+                role="heading"
+                aria-level={1}
+                style={[styles.title, { color: t.onSurface }]}
+              >
+                {tr('dashboard.heading')}
+              </Text>
+              <Text style={[styles.subtitle, { color: t.onSurfaceVariant }]}>
+                {tr('dashboard.subtitle')}
+              </Text>
+            </>
+          )}
           {drain && (
-            <p className="db-drain">
+            <Text
+              style={[
+                styles.drain,
+                compact && styles.drainCompact,
+                { color: t.onSurface },
+              ]}
+            >
               {tr(`dashboard.parked_drain${drain.kwh === null ? '' : '_kwh'}`, {
                 soc: `${num(drain.soc, 1)}%`,
                 kwh: num(drain.kwh ?? 0, 1),
               })}
-            </p>
+            </Text>
           )}
-        </div>
-        <ThemeButton />
-      </header>
-      <div ref={grid} className={`db-grid ${insight ? '' : 'no-insight'}`}>
-        <Hero units={units} own={own} learned={learned} />
-        {insight && (
-          <InsightCard
-            key={insight.id ?? insight.createdAt}
-            insight={insight}
-          />
-        )}
-        {faults.length > 0 && <FaultsCard faults={faults} />}
-        {order.map(id => (
-          <section
-            key={id}
-            ref={el => {
-              cards.current[id] = el;
-            }}
-            className={`db-card db-${id} ${
-              drag?.id === id ? 'db-dragged' : ''
-            }`}
-            style={place(id)}
-          >
-            {id !== 'location' && head(id)}
-            {body[id]}
-          </section>
-        ))}
-        {drag && (
-          <div
-            className={`db-ghost db-${drag.id}`}
-            style={{
-              order: drag.order.indexOf(drag.id) + 1,
-              height: drag.height,
-              minHeight: 0,
-            }}
-          />
-        )}
-      </div>
-    </div>
+        </View>
+        {!compact && <ThemeButton />}
+      </View>
+      <CardGrid<Id>
+        cols={cols}
+        gap={gap}
+        fixed={fixed}
+        cards={cards}
+        onOrder={next => setOrder(next as CardId[])}
+        render={card}
+      />
+    </View>
   );
 }
 
-export default function DashboardScreen({
-  header,
-}: {
-  header?: React.ReactNode;
-}) {
+export default function DashboardScreen() {
   return (
-    <TabbedPage header={header}>
+    <TabbedPage>
       <Cards />
     </TabbedPage>
   );
 }
+
+const styles = StyleSheet.create({
+  page: { width: '100%', maxWidth: 1392 },
+  // The page's own margins are wider than this page's on a phone.
+  wide: { width: 'auto', marginHorizontal: -8 },
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+    marginTop: 8,
+    marginBottom: 20,
+  },
+  topCompact: { marginTop: 0, marginBottom: 0 },
+  titles: { flexShrink: 1 },
+  title: { fontSize: 32, fontWeight: '700', lineHeight: 36.8 },
+  subtitle: { marginTop: 4, fontSize: 13, lineHeight: 18.2 },
+  drain: { marginTop: 8, fontSize: 13, fontWeight: '600', lineHeight: 18.2 },
+  drainCompact: { marginTop: 0, marginBottom: 12 },
+});

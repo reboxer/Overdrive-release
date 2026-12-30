@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { num } from '@lib/tripFormat';
 import {
@@ -60,11 +60,11 @@ function read(json?: string): [string, string][] {
 }
 
 export default function MicroMoments({ json }: { json?: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const items = read(json);
   return (
-    <WCard icon={ClockIcon} title={tr('trip.micro.title')}>
+    <WCard icon={ClockIcon} fold="never" title={tr('trip.micro.title')}>
       {items.length === 0 && (
         <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
           {tr('trip.no_micro_data')}
@@ -78,7 +78,7 @@ export default function MicroMoments({ json }: { json?: string }) {
             i > 0 && { borderTopWidth: 1, borderTopColor: t.hairline },
           ]}
         >
-          <View style={[styles.icon, { backgroundColor: t.cssWell }]}>
+          <View style={[styles.icon, { backgroundColor: t.well }]}>
             <LineIcon icon={ICONS[key]} size={18} color={t.onSurfaceVariant} />
           </View>
           <View style={styles.text}>

@@ -169,7 +169,7 @@ export default function OverlayPane() {
 
   return (
     <ScrollView contentContainerStyle={paneStyles.page}>
-      <Text style={[m3.headlineSmall, { color: t.onSurface }]}>
+      <Text style={[paneStyles.headline, { color: t.onSurface }]}>
         {tr('settings.section_overlay')}
       </Text>
       <Text style={[m3.bodyMedium, styles.mt4, { color: t.onSurfaceVariant }]}>

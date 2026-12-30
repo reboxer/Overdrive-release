@@ -1,7 +1,11 @@
 // Browser: the formulas the simple choices write, and reading them back.
-import type { Layer } from './engine';
-import { CAR_AUTO, evaluate, ROAD_AUTO, type Widget } from './engine';
-import { color, num, TYPES, type BuiltLayer } from './engine';
+import type { Layer } from './engine/types';
+import { hexOf } from './engine/colour';
+import { isColour, num } from './engine/values';
+import { evaluate } from './engine/evaluate';
+import { CAR_AUTO, ROAD_AUTO, TYPES } from './engine/layerTypes';
+import type { BuiltLayer } from './engine/layer';
+import { Widget } from './engine/widget';
 import { conversionOf, isNumeric, signalOf } from './signals';
 
 const NAME = '[a-z_][a-z0-9_]*';
@@ -182,8 +186,7 @@ export function freeze(
   }
   if (kind === 'bool') return v ? undefined : false;
   if (kind === 'col') {
-    if (v && typeof v === 'object')
-      return color.hex((v as { col: number }).col);
+    if (isColour(v)) return hexOf(v.col);
     return typeof v === 'string' ? v : 'text';
   }
   if (!layer) return '';

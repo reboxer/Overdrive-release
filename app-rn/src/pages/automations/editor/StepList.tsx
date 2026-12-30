@@ -5,7 +5,7 @@ import type { Step, StepOption } from '@api/endpoints/automation';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useAutomations } from '@features/automations/automationsStore';
 import { icon, useTints, type Hue } from '@features/automations/rules/looks';
 import { maxDepth } from '@features/automations/rules/schema';
@@ -52,7 +52,7 @@ export function Steps({
   /** Their order doesn't matter. */
   fixed?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [tint, soft] = useTints()(hue);
   const deepest = useAutomations(s => depth >= maxDepth(s.schema));
   const swap = (i: number, j: number) => {
@@ -131,7 +131,7 @@ export default function StepList({
   hue,
   ...steps
 }: { label: string } & React.ComponentProps<typeof Steps>) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [tint, soft] = useTints()(hue);
   return (
     <View

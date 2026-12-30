@@ -66,7 +66,7 @@ export default function ThemeTiles({
               accessibilityRole="radio"
               accessibilityState={{ selected: on }}
               onPress={() => onChange(tile.key)}
-              android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+              android_ripple={t.ripple}
               style={[
                 styles.tile,
                 {

@@ -1,12 +1,13 @@
 // Shared: one charge in the list (charging.js _renderSessionCards).
 import React, { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import CardDelete from '@components/buttons/CardDelete';
 import type { ChargingSession } from '@api/endpoints/charging';
 import { timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { dist, money, type Units } from '@lib/tripFormat';
 import ProgressBar from '@components/feedback/ProgressBar';
 import {
@@ -33,6 +34,7 @@ import {
 import type { ChargingLayout } from '../chargingLayoutTypes';
 import { ICON } from '../icons';
 import { QualityNote } from '../Notes';
+import { LIVE_DOT } from '@components/motion/motion';
 
 /** Where it was, else what it cost, else how far the car had gone. */
 function context(s: ChargingSession, cost: string, units: Units): Reading {
@@ -54,13 +56,14 @@ function context(s: ChargingSession, cost: string, units: Units): Reading {
 }
 
 export function LiveBadge() {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pill
       text={tr('charge.in_progress')}
       ink={t.primary}
       back={t.primarySoft}
       dot={t.primary}
+      beat={LIVE_DOT}
       style={styles.chip}
     />
   );
@@ -81,7 +84,7 @@ function SessionCard({
   onOpen,
   onDelete,
 }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const kind = kindOf(s);
   const tone = kindTone(kind, t);
@@ -124,28 +127,19 @@ function SessionCard({
       role="button"
       label={`${kindLabel(s)}, ${energy}`}
       onPress={() => onOpen(s.id)}
-      end={
+      end={hovered => (
         <>
           <LineIcon icon={ICON.chevron} size={20} color={t.onSurfaceVariant} />
           {!s.inProgress && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr('charge.delete_session_title')}
+            <CardDelete
+              label={tr('charge.delete_session_title')}
+              size={L.actionWidth}
+              cardHovered={hovered}
               onPress={() => onDelete(s.id)}
-              style={[
-                styles.delete,
-                { width: L.actionWidth, height: L.actionWidth },
-              ]}
-            >
-              <LineIcon
-                icon={ICON.trash}
-                size={18}
-                color={t.onSurfaceVariant}
-              />
-            </Pressable>
+            />
           )}
         </>
-      }
+      )}
     >
       <View style={L.wide && styles.primary}>
         <View style={styles.wrap}>
@@ -156,7 +150,7 @@ function SessionCard({
             </Text>
           </View>
           {power > 0 && (
-            <View style={[styles.chip, { backgroundColor: t.cssWell2 }]}>
+            <View style={[styles.chip, { backgroundColor: t.wellStrong }]}>
               <Text style={[styles.strong, chip, { color: t.onSurface }]}>
                 {`${guessedPower ? '≈' : ''}${kw(power)}`}
               </Text>
@@ -275,11 +269,4 @@ const styles = StyleSheet.create({
   metrics: { rowGap: 12 },
   metricsWide: { flex: 2, flexBasis: 0 },
   quality: { marginTop: 8 },
-  delete: {
-    marginTop: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 999,
-    opacity: 0.7,
-  },
 });

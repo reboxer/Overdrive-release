@@ -14,8 +14,8 @@ import Svg, {
 } from 'react-native-svg';
 import SvgLabel from '@components/charts/SvgLabel';
 import { dashboardApi } from '@api/endpoints/dashboard';
-import AuthImage from '@components/media/AuthImage';
-import { useWebTokens } from '@theme/webTokens';
+import CarFromSide from '@components/car/CarFromSide';
+import { usePageColors } from '@theme/colors';
 import { Card, useWidth } from './parts';
 import { say } from './proximityDraft';
 import { useProximity, type ProximityState } from './proximityStore';
@@ -58,7 +58,7 @@ function Marker({
   label: string;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <>
       <Path
@@ -73,7 +73,7 @@ function Marker({
       />
       <G x={x} y={y}>
         <Circle r={22} fill={color} opacity={0.1} />
-        <Circle r={16} fill={t.cssWell} stroke={color} strokeWidth={1} />
+        <Circle r={16} fill={t.well} stroke={color} strokeWidth={1} />
         {children}
         <SvgLabel y={30} fontSize={10} fill={t.onSurface} textAnchor="middle">
           {label}
@@ -84,7 +84,7 @@ function Marker({
 }
 
 function VehiclePicture() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { data: model, failed: unknown } = useRead(
     ['selectedModel'],
     async () => (await dashboardApi.selectedModel())?.modelId ?? '',
@@ -99,7 +99,7 @@ function VehiclePicture() {
         </Text>
       ) : (
         model !== null && (
-          <AuthImage
+          <CarFromSide
             path={`/api/models/art?id=${encodeURIComponent(model)}`}
             style={styles.picture}
             onError={() => setNoPicture(true)}
@@ -111,7 +111,7 @@ function VehiclePicture() {
 }
 
 export default function LiveCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phone } = useWidth();
   const live = useProximityLive(true);
   const stream = useProximity(s => s.stream);

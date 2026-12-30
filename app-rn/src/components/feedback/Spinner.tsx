@@ -8,7 +8,7 @@ import {
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { LOADER_IN } from '@components/motion/motion';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function Spinner({
   style,
@@ -19,7 +19,7 @@ export default function Spinner({
   /** For something just pressed or a picture that stopped: at once, not after a moment. */
   instant?: boolean;
 }) {
-  const { primary } = useWebTokens();
+  const { primary } = usePageColors();
   return (
     <Animated.View style={[style, !instant && LOADER_IN]}>
       <ActivityIndicator color={primary} {...rest} />

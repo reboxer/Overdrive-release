@@ -10,8 +10,8 @@ import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
 import { Pill, Segments } from './parts';
-import { useTimeline } from './timeline/native';
-import { pickTimelineDay } from './timeline/pickDay';
+import { DayPill, LivePill } from '../timeline/Pills';
+import type { Session } from '../timeline/session';
 import Skeleton from '@components/feedback/Skeleton';
 import IconButton from '@components/buttons/IconButton';
 
@@ -38,47 +38,81 @@ export function ViewSwitch({
   );
 }
 
-/** The timeline's row: the day it is at, and Live. */
-export function TimelineHeader({ children }: { children: React.ReactNode }) {
+/** How many clips there are, and how much they take. */
+function Summary({ stats }: { stats: LibraryStats | null | undefined }) {
+  const t = useTheme();
+  const summary =
+    stats === undefined
+      ? null
+      : stats === null
+      ? tr('recordings.recordings_summary_index_down')
+      : tr('recordings.recordings_summary_format', {
+          today: stats.totalTodayCount ?? 0,
+          total: stats.totalCount ?? 0,
+          size: carFileSize(stats.totalSize ?? 0),
+        });
+  return summary === null ? (
+    <Skeleton
+      style={[styles.skeleton, { backgroundColor: t.surfaceContainerHigh }]}
+    />
+  ) : (
+    <Text
+      numberOfLines={2}
+      style={[styles.summary, { color: t.onSurfaceVariant }]}
+    >
+      {summary}
+    </Text>
+  );
+}
+
+/** Settings on its Recording section, with a way back here. */
+const openSettings = (navigation: { navigate: (...to: never) => void }) =>
+  navigation.navigate(
+    ...(['settings', { section: 'recording', back: true }] as never),
+  );
+
+const FactoryDvrButton = () => {
   const t = useTheme();
   const navigation = useNavigation();
-  const day = useTimeline(s => s.dayText);
-  const pill = (
-    icon: React.ReactNode,
-    text: string,
-    onPress: () => void,
-    label?: string,
-  ) => (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      android_ripple={{ color: t.outlineVariant }}
-      style={[styles.datePill, { backgroundColor: t.surfaceContainerHigh }]}
-    >
-      {icon}
-      <Text style={[styles.actionText, medium, { color: t.onSurface }]}>
-        {text}
-      </Text>
-    </Pressable>
+  return (
+    <IconButton
+      filled={t.surfaceContainerHigh}
+      size={22}
+      icon="sd_card"
+      label={tr('recordings.factory_dvr_open')}
+      onPress={() => navigation.navigate('factoryDvr' as never)}
+    />
   );
+};
+
+/** The timeline's row: the day it is at, and Live. */
+export function TimelineHeader({
+  stats,
+  session,
+  onLive,
+  children,
+}: {
+  stats: LibraryStats | null | undefined;
+  session: Session;
+  onLive: () => void;
+  children: React.ReactNode;
+}) {
+  const t = useTheme();
+  const navigation = useNavigation();
   return (
     <View style={styles.row}>
+      <Summary stats={stats} />
       {children}
       <View style={styles.push} />
-      {pill(
-        <Icon name="events" size={20} color={t.onSurfaceVariant} />,
-        day,
-        pickTimelineDay,
-        `${tr('recordings.timeline_cd_date')}, ${day}`,
-      )}
-      {pill(<View style={styles.live} />, tr('recordings.timeline_live'), () =>
-        navigation.navigate('live' as never),
-      )}
+      <DayPill session={session} />
+      <LivePill onPress={onLive} />
+      <FactoryDvrButton />
       <IconButton
+        filled={t.surfaceContainerHigh}
+        size={22}
         icon="settings"
         label={tr('recordings.recordings_action_settings')}
-        onPress={() => navigation.navigate('recording' as never)}
+        onPress={() => openSettings(navigation)}
       />
     </View>
   );
@@ -104,30 +138,9 @@ export function Header({
 }) {
   const t = useTheme();
   const navigation = useNavigation();
-  const summary =
-    stats === undefined
-      ? null
-      : stats === null
-      ? tr('recordings.recordings_summary_index_down')
-      : tr('recordings.recordings_summary_format', {
-          today: stats.totalTodayCount ?? 0,
-          total: stats.totalCount ?? 0,
-          size: carFileSize(stats.totalSize ?? 0),
-        });
   return (
     <View style={styles.row}>
-      {summary === null ? (
-        <Skeleton
-          style={[styles.skeleton, { backgroundColor: t.surfaceContainerHigh }]}
-        />
-      ) : (
-        <Text
-          numberOfLines={2}
-          style={[styles.summary, { color: t.onSurfaceVariant }]}
-        >
-          {summary}
-        </Text>
-      )}
+      <Summary stats={stats} />
       {children}
       <View
         style={[styles.search, { backgroundColor: t.surfaceContainerHigh }]}
@@ -157,18 +170,16 @@ export function Header({
         accessibilityLabel={tr('recordings.recording_library_select')}
         onPress={onSelect}
       />
+      <FactoryDvrButton />
       <IconButton
-        icon="sd_card"
-        label={tr('recordings.factory_dvr_open')}
-        onPress={() => navigation.navigate('factoryDvr' as never)}
-      />
-      <IconButton
+        filled={t.surfaceContainerHigh}
+        size={22}
         icon="settings"
         label={tr('recordings.recordings_action_settings')}
         onPress={() =>
-          navigation.navigate(
-            (watching ? 'surveillance' : 'recording') as never,
-          )
+          watching
+            ? navigation.navigate('surveillance' as never)
+            : openSettings(navigation)
         }
       />
     </View>
@@ -204,7 +215,7 @@ export function SelectionBar({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[styles.action, disabled && styles.off]}
     >
       {icon && <Icon name={icon} size={20} color={ink} />}
@@ -265,20 +276,4 @@ const styles = StyleSheet.create({
   actionText: { fontSize: 14 },
   off: { opacity: 0.38 },
   push: { flex: 1 },
-  datePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    height: 40,
-    paddingStart: 10,
-    paddingEnd: 12,
-    borderRadius: 20,
-    overflow: 'hidden',
-  },
-  live: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
-    backgroundColor: '#FF5449',
-  },
 });

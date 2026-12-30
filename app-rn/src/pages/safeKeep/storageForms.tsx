@@ -150,12 +150,14 @@ async function onlineForm(type: StorageType, relinkId?: string) {
         {v.ownApp && (
           <>
             <FormField
+              inside
               label={sk(type === 'dropbox' ? 'app_key' : 'client_id')}
               value={v.clientId}
               onChangeText={clientId => change({ clientId })}
             />
             {type === 'gdrive' && (
               <FormField
+                inside
                 secret
                 label={sk('client_secret')}
                 autoComplete="off"
@@ -198,6 +200,7 @@ async function nextcloudForm(d?: Storage) {
     render: (v, change) => (
       <>
         <FormField
+          inside
           label={sk('server_url')}
           keyboardType="url"
           value={v.server}
@@ -251,18 +254,21 @@ async function webdavForm() {
     render: (v, change) => (
       <>
         <FormField
+          inside
           label={sk('webdav_url')}
           keyboardType="url"
           value={v.url}
           onChangeText={url => change({ url })}
         />
         <FormField
+          inside
           label={sk('username')}
           autoComplete="off"
           value={v.username}
           onChangeText={username => change({ username })}
         />
         <FormField
+          inside
           secret
           label={sk('password')}
           autoComplete="off"
@@ -307,12 +313,14 @@ async function sftpForm() {
     render: (v, change) => (
       <>
         <FormField
+          inside
           label={sk('host')}
           keyboardType="url"
           value={v.host}
           onChangeText={host => change({ host })}
         />
         <FormField
+          inside
           label={sk('port')}
           keyboardType="numeric"
           maxLength={5}
@@ -320,12 +328,14 @@ async function sftpForm() {
           onChangeText={port => change({ port })}
         />
         <FormField
+          inside
           label={sk('username')}
           autoComplete="off"
           value={v.username}
           onChangeText={username => change({ username })}
         />
         <FormField
+          inside
           secret
           label={sk('password_opt')}
           autoComplete="off"
@@ -333,6 +343,7 @@ async function sftpForm() {
           onChangeText={password => change({ password })}
         />
         <FormField
+          inside
           mono
           lines={4}
           label={sk('private_key')}
@@ -340,6 +351,7 @@ async function sftpForm() {
           onChangeText={privateKey => change({ privateKey })}
         />
         <FormField
+          inside
           secret
           label={sk('passphrase')}
           autoComplete="off"
@@ -347,6 +359,7 @@ async function sftpForm() {
           onChangeText={passphrase => change({ passphrase })}
         />
         <FormField
+          inside
           label={sk('root_path')}
           value={v.rootPath}
           onChangeText={rootPath => change({ rootPath })}
@@ -453,33 +466,39 @@ async function s3Form() {
           }}
         />
         <FormField
+          inside
           label={sk('s3_endpoint')}
           keyboardType="url"
           value={v.endpoint}
           onChangeText={endpoint => change({ endpoint })}
         />
         <FormField
+          inside
           label={sk('s3_region')}
           value={v.region}
           onChangeText={region => change({ region })}
         />
         <FormField
+          inside
           label={sk('s3_bucket')}
           value={v.bucket}
           onChangeText={bucket => change({ bucket })}
         />
         <FormField
+          inside
           label={sk('s3_prefix')}
           value={v.prefix}
           onChangeText={prefix => change({ prefix })}
         />
         <FormField
+          inside
           label={sk('s3_key')}
           autoComplete="off"
           value={v.key}
           onChangeText={key => change({ key })}
         />
         <FormField
+          inside
           secret
           label={sk('s3_secret')}
           autoComplete="off"

@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   InfoIcon,
   TriangleExclamationPointIcon,
@@ -19,7 +19,7 @@ export default function InfoNote({
   warning?: boolean;
   warnIcon?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.button.height > 48 ? sizes.fs.label : 13;
   return (
     <View

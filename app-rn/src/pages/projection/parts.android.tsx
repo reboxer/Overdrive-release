@@ -6,23 +6,11 @@ import { medium } from '@theme/fonts';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
 import type { IconName } from '@generated/icons';
-import { M3Switch } from '@components/forms/M3SwitchRow';
+import IconButton from '@components/buttons/IconButton';
+import CardSwitchRow from '@components/rows/CardSwitchRow';
 import { useCluster } from './clusterSession';
 
-export const RIPPLE = { color: 'rgba(255, 255, 255, 0.08)' };
 export const OFF = 0.38;
-
-export function Overline({ text, color }: { text: string; color?: string }) {
-  const t = useTheme();
-  return (
-    <Text
-      accessibilityRole="header"
-      style={[styles.overline, { color: color ?? t.onSurfaceVariant }]}
-    >
-      {text}
-    </Text>
-  );
-}
 
 /** A title and the line under it. */
 export function Words({ title, desc }: { title: string; desc?: string }) {
@@ -39,35 +27,14 @@ export function Words({ title, desc }: { title: string; desc?: string }) {
   );
 }
 
-export function SwitchLine({
-  title,
-  desc,
-  value,
-  onChange,
-  disabled = false,
-}: {
-  title: string;
-  desc?: string;
-  value: boolean;
-  onChange: (on: boolean) => void;
-  disabled?: boolean;
-}) {
-  return (
-    <View style={styles.line}>
-      <Words title={title} desc={desc} />
-      <Pressable
-        accessibilityRole="switch"
-        accessibilityLabel={title}
-        accessibilityState={{ checked: value, disabled }}
-        disabled={disabled}
-        onPress={() => onChange(!value)}
-        style={[styles.switch, disabled && styles.off]}
-      >
-        <M3Switch key={String(value)} value={value} />
-      </Pressable>
-    </View>
-  );
-}
+export const SwitchLine = (row: React.ComponentProps<typeof CardSwitchRow>) => (
+  <CardSwitchRow
+    {...row}
+    style={styles.line}
+    titleStyle={styles.rowTitle}
+    descStyle={styles.rowMeta}
+  />
+);
 
 /** A card's row that opens something. */
 export function OpenRow({
@@ -85,7 +52,7 @@ export function OpenRow({
   return (
     <Pressable
       accessibilityRole="button"
-      android_ripple={RIPPLE}
+      android_ripple={t.ripple}
       onPress={onPress}
       style={styles.openRow}
     >
@@ -93,6 +60,23 @@ export function OpenRow({
       <Words title={title} desc={desc} />
       <Icon name="chevron_right" size={24} color={t.onSurfaceVariant} />
     </Pressable>
+  );
+}
+
+/** A button with only an icon, on an outlined square. */
+export function SquareButton(
+  button: Omit<
+    React.ComponentProps<typeof IconButton>,
+    'filled' | 'color' | 'style'
+  >,
+) {
+  const t = useTheme();
+  return (
+    <IconButton
+      {...button}
+      filled={t.surfaceContainerHigh}
+      style={[styles.square, { borderColor: t.outlineVariant }]}
+    />
   );
 }
 
@@ -135,7 +119,7 @@ export function Btn({
         accessibilityLabel={label}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        android_ripple={RIPPLE}
+        android_ripple={t.ripple}
         onPress={onPress}
         style={[styles.btn, { minHeight: height }, bare && styles.btnBare]}
       >
@@ -208,23 +192,11 @@ export function AppIcon({ pkg, size }: { pkg: string; size: number }) {
 }
 
 const styles = StyleSheet.create({
-  overline: {
-    fontSize: 12,
-    lineHeight: 16,
-    letterSpacing: 0.96,
-    textTransform: 'uppercase',
-    ...medium,
-  },
+  square: { borderRadius: 8, borderWidth: 1 },
   words: { flex: 1 },
   rowTitle: { fontSize: 15, lineHeight: 24, ...medium },
   rowMeta: { fontSize: 13, lineHeight: 17, marginTop: 2 },
-  line: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: 48,
-    gap: 12,
-  },
-  switch: { minHeight: 48, justifyContent: 'center' },
+  line: { minHeight: 48, gap: 12, padding: 0 },
   off: { opacity: OFF },
   openRow: {
     flexDirection: 'row',

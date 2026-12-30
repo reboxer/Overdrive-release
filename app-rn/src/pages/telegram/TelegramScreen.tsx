@@ -1,4 +1,5 @@
 // Shared: the Telegram bot: its token, the paired account, and when it runs.
+import ActionRow from '@components/buttons/ActionRow';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -18,10 +19,9 @@ import StatusBadge from '@components/feedback/StatusBadge';
 import StatusLine from '@components/rows/StatusLine';
 import TabbedPage from '@components/layout/TabbedPage';
 import TextLink from '@components/buttons/TextLink';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import TelegramBadge from './TelegramBadge';
 import { useSavedTab } from '@hooks/savedTab';
 import { SwitchRow } from '@components/rows/controlRows';
 import {
@@ -39,6 +39,9 @@ import {
   LockIcon,
   SendIcon,
   UserIcon,
+  XIcon,
+  CheckIcon,
+  TrashIcon,
 } from '@components/icons/lucide';
 
 const say = (key: string, vars: Record<string, string | number> = {}) =>
@@ -58,6 +61,7 @@ function BotTab({ status }: { status: TelegramStatus | null }) {
     <WCard icon={SendIcon} title={say('bot_title')}>
       <SettingDesc text={say('bot_hint')} />
       <FormField
+        inside
         secret
         label={say('token')}
         placeholder={status?.configured ? say('token_keep') : undefined}
@@ -67,21 +71,25 @@ function BotTab({ status }: { status: TelegramStatus | null }) {
         disabled={busy}
         onChangeText={setToken}
       />
-      <View style={styles.buttons}>
+      <ActionRow style={styles.buttons}>
         <WButton
+          full
+          icon={CheckIcon}
           label={say('connect_test')}
           disabled={busy}
           onPress={connect}
         />
         {status?.configured && (
           <WButton
+            full
             secondary
+            icon={TrashIcon}
             label={say('clear_token')}
             disabled={busy}
             onPress={clearBot}
           />
         )}
-      </View>
+      </ActionRow>
       <StatusLine message={botMessage} />
     </WCard>
   );
@@ -89,7 +97,7 @@ function BotTab({ status }: { status: TelegramStatus | null }) {
 
 /** The PIN and the time it has left. */
 function Pin({ pin, expiresAt }: { pin: string; expiresAt: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const seconds = Math.max(0, Math.floor((expiresAt - useNow()) / 1000));
   const time = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(
     2,
@@ -115,7 +123,7 @@ function Pin({ pin, expiresAt }: { pin: string; expiresAt: number }) {
 }
 
 function PairTab({ status }: { status: TelegramStatus | null }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { busy, pinMessage } = useTelegram(
     useShallow(s => ({ busy: s.busy, pinMessage: s.pinMessage })),
   );
@@ -127,6 +135,7 @@ function PairTab({ status }: { status: TelegramStatus | null }) {
         headerEnd={<StatusBadge state="active" text={say('badge_paired')} />}
       >
         <InfoBox
+          roomy
           rows={[
             {
               label: say('owner_name'),
@@ -146,6 +155,7 @@ function PairTab({ status }: { status: TelegramStatus | null }) {
           <WButton
             full
             danger
+            icon={XIcon}
             label={say('unpair')}
             disabled={busy}
             onPress={unpair}
@@ -226,32 +236,23 @@ function PreferencesTab({ status }: { status: TelegramStatus | null }) {
   );
 }
 
-export default function TelegramScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function TelegramScreen() {
   const [tab, , pressTab] = useSavedTab<TabId>('telegram', TABS);
   const { data: status, failed } = useTelegramStatus();
   const bot = status?.configured && (status.botFirstName || status.botUsername);
   const Tab = { bot: BotTab, pair: PairTab, preferences: PreferencesTab }[tab];
   return (
     <TabbedPage<TabId>
-      header={
-        <>
-          {header}
-          {bot && tab === 'bot' && (
-            <Hero
-              icon={(size, color) => (
-                <LineIcon icon={CircleCheckBigIcon} size={size} color={color} />
-              )}
-              title={bot}
-              desc={status.botUsername ? `@${status.botUsername}` : ''}
-            />
-          )}
-        </>
+      hero={
+        bot && (
+          <Hero
+            on
+            icon={CircleCheckBigIcon}
+            title={bot}
+            desc={status.botUsername ? `@${status.botUsername}` : ''}
+          />
+        )
       }
-      badge={<TelegramBadge />}
       tabs={TABS.map(id => ({ id, label: say(`tab_${id}`) }))}
       active={tab}
       onChange={pressTab}
@@ -263,7 +264,7 @@ export default function TelegramScreen({
 }
 
 const styles = StyleSheet.create({
-  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16 },
+  buttons: { marginTop: 16 },
   block: { marginTop: 14 },
   pin: {
     alignItems: 'center',

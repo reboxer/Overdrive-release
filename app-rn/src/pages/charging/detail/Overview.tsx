@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import { openUrl } from '@platform/openUrl';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { dist, money, type Units } from '@lib/tripFormat';
 import {
   dateTime,
@@ -32,9 +32,11 @@ import { EstimateNote } from '../Notes';
 import { pointOf } from '../settings/tariffMatch';
 import { END } from '@theme/sides';
 import ProgressBar from '@components/feedback/ProgressBar';
+import { useTile } from '@theme/surface';
 
 export function Overview({ session: s }: { session: ChargingSession }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const { overviewRow: row } = useChargingLayout();
   const fs = sizes.fs;
   const now = isChargingNow(s);
@@ -99,7 +101,7 @@ export function Overview({ session: s }: { session: ChargingSession }) {
                   styles.map,
                   {
                     minHeight: sizes.button.height > 48 ? 56 : 44,
-                    backgroundColor: t.cssWell,
+                    backgroundColor: t.well,
                   },
                 ]}
               >
@@ -118,9 +120,7 @@ export function Overview({ session: s }: { session: ChargingSession }) {
       ),
     });
   return (
-    <View
-      style={[styles.panel, { backgroundColor: t.tile }, row && styles.row]}
-    >
+    <View style={[styles.panel, tile, row && styles.row]}>
       {items.map((x, i) => (
         <View
           key={i}
@@ -131,7 +131,7 @@ export function Overview({ session: s }: { session: ChargingSession }) {
             i > 0 && (row ? styles.lineStart : styles.lineTop),
           ]}
         >
-          <View style={[styles.icon, { backgroundColor: t.cssWell }]}>
+          <View style={[styles.icon, { backgroundColor: t.well }]}>
             <LineIcon icon={x.icon} size={20} color={t.onSurfaceVariant} />
           </View>
           <View style={styles.flex}>{x.body}</View>
@@ -155,7 +155,8 @@ export function Metrics({
   units: Units;
   onEditCost: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const { twoCols } = useChargingLayout();
   const fs = sizes.fs;
   const now = isChargingNow(s);
@@ -256,7 +257,7 @@ export function Metrics({
     { color: t.onSurfaceVariant, fontSize: fs.caption },
   ];
   return (
-    <View style={[styles.panel, { backgroundColor: t.tile }]}>
+    <View style={[styles.panel, tile]}>
       <View style={twoCols && styles.row}>
         {columns.map((lines, c) => (
           <View

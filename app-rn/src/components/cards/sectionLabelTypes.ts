@@ -4,4 +4,6 @@ export interface SectionLabelProps {
   sub?: string;
   /** The browser's smaller, muted heading for a block inside a section. */
   minor?: boolean;
+  /** Under a card that keeps its own space below it (car). */
+  under?: boolean;
 }

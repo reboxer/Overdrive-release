@@ -447,14 +447,14 @@ async function toggleDi5ParkedKeepAlive(on: boolean) {
 // ---- actions ----
 
 export const surv = {
-  /** Called by each screen that shows the page; the first one loads and starts polling. */
+  /** Called by each screen that shows the page; the first one loads. */
   async start() {
     rt.users++;
     if (rt.users > 1) return;
     rt.alive = true;
     rt.versions = {};
     set(initialSurv());
-    rt.intervals.push(startDetection());
+    startDetection();
     const loaded = await loadConfig();
     if (!rt.alive) return;
     set({ failed: !loaded });
@@ -468,31 +468,27 @@ export const surv = {
     if (!rt.alive) return;
     set(s => ({ saved: clone(s.config), hydrated: loaded }));
     markChanged();
-    rt.intervals.push(
-      setInterval(() => {
-        reloadConfig();
-        refreshStorageType();
-        tickRecordingTabs();
-        refreshUnifiedRecording();
-        loadSchedule();
-        loadParking();
-        loadGeocoding();
-        tickDetection();
-        today.tick();
-      }, 10000),
-    );
-    pollStatus();
-    rt.intervals.push(setInterval(pollStatus, 3000));
-    refreshImpactStatus();
-    rt.intervals.push(setInterval(refreshImpactStatus, 5000));
   },
+
+  /** Every 10 seconds while the page is on screen. */
+  refresh() {
+    reloadConfig();
+    refreshStorageType();
+    tickRecordingTabs();
+    refreshUnifiedRecording();
+    loadSchedule();
+    loadParking();
+    loadGeocoding();
+    tickDetection();
+    today.tick();
+  },
+  pollStatus,
+  refreshImpactStatus,
 
   stop() {
     rt.users = Math.max(0, rt.users - 1);
     if (rt.users > 0) return;
     rt.alive = false;
-    rt.intervals.forEach(clearInterval);
-    rt.intervals = [];
     today.stop();
   },
 

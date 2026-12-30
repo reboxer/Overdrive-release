@@ -4,9 +4,9 @@ import { routeForHref } from '@app/navigation/routes';
 import { navText } from '@app/navigation/navText';
 import { WEB_BOTTOM_NAV, WEB_NAV } from '@generated/webNav';
 import { tr } from '@i18n/useT';
-import { useTheme } from '@theme/colors';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   current: string;
@@ -14,6 +14,8 @@ interface Props {
   onMore: () => void;
 }
 
+/** Pages without a bottom bar on a phone (app-shell.js BOTTOM_NAV_SKIP). */
+export const NO_BOTTOM_BAR = ['vehicle', 'remoteDevView'];
 export const BOTTOM_ROUTES = WEB_BOTTOM_NAV.map(href => routeForHref(href)?.id);
 
 function Item({
@@ -27,12 +29,15 @@ function Item({
   active: boolean;
   onPress: () => void;
 }) {
-  const t = useTheme().web;
-  const color = active ? t.tabActiveText : t.sub;
+  const t = usePageColors();
+  const color = active ? t.onSecondaryContainer : t.onSurfaceVariant;
   return (
     <Pressable onPress={onPress} style={styles.item} accessibilityLabel={label}>
       <View
-        style={[styles.indicator, active && { backgroundColor: t.tabActiveBg }]}
+        style={[
+          styles.indicator,
+          active && { backgroundColor: t.secondaryContainer },
+        ]}
       >
         <LineIcon icon={svg} size={22} color={color} />
       </View>
@@ -45,7 +50,7 @@ function Item({
 
 /** Phone layout: four main pages, then More, which opens the whole menu. */
 export default function BottomNav({ current, onOpen, onMore }: Props) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const onPrimary = BOTTOM_ROUTES.includes(current);
   return (
     <View

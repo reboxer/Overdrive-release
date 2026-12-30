@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 
 export default function InfoBar({
@@ -14,9 +14,9 @@ export default function InfoBar({
   action: string;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <View style={[styles.bar, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.bar, { backgroundColor: t.well }]}>
       <Text
         style={[
           styles.text,

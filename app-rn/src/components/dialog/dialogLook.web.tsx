@@ -3,7 +3,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import type {
   DialogButtonProps,
   DialogItemProps,
@@ -11,18 +11,18 @@ import type {
 } from './dialogLookTypes';
 
 export function useDialogLook(): DialogLook {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   return {
     frame: {
-      backgroundColor: t.hero,
-      borderColor: t.cardBorder,
+      backgroundColor: t.tile,
+      borderColor: t.outlineVariant,
       borderWidth: StyleSheet.hairlineWidth,
       borderRadius: 24,
     },
     sheet: {
-      backgroundColor: t.hero,
-      borderColor: t.cardBorder,
+      backgroundColor: t.tile,
+      borderColor: t.outlineVariant,
       borderWidth: StyleSheet.hairlineWidth,
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
@@ -53,7 +53,7 @@ export function DialogButton({
   disabled,
   onPress,
 }: DialogButtonProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const danger = dangerous || errorLabel;
   const main = primary || danger;
   return (
@@ -65,7 +65,7 @@ export function DialogButton({
         styles.btn,
         {
           minHeight: sizes.button.height,
-          backgroundColor: danger ? t.danger : main ? t.primary : t.cssWell,
+          backgroundColor: danger ? t.badSoft : main ? t.primary : t.well,
         },
         disabled && styles.off,
       ]}
@@ -74,8 +74,8 @@ export function DialogButton({
         style={[
           styles.btnText,
           {
-            color: danger ? '#FFFFFF' : main ? t.onPrimary : t.onSurface,
-            fontSize: sizes.fs.label,
+            color: danger ? t.bad : main ? t.onPrimary : t.onSurface,
+            fontSize: sizes.button.font,
           },
         ]}
       >
@@ -92,7 +92,7 @@ export function DialogItem({
   disabled,
   onPress,
 }: DialogItemProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole={selected === undefined ? 'button' : 'radio'}

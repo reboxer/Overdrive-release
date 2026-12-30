@@ -1,5 +1,4 @@
 // Shared: Trip Briefing's words for places, days and routines.
-import i18next from 'i18next';
 import {
   NAV_APPS,
   type BriefingPlace,
@@ -7,6 +6,7 @@ import {
   type NavApp,
 } from '@api/endpoints/tripBriefing';
 import { tr } from '@i18n/useT';
+import { timeOfDay } from '@i18n/dateText';
 
 export const NAME_MAX = 40;
 
@@ -62,10 +62,7 @@ export function whenText(r: BriefingRoutine): string {
   const day = bt(r.dayType === 'WEEKEND' ? 'weekends' : 'weekdays');
   const m = /^(\d{1,2}):(\d{2})/.exec(r.time ?? '');
   if (!m) return day;
-  const time = new Date(2000, 0, 1, +m[1], +m[2]).toLocaleTimeString(
-    i18next.language,
-    { hour: '2-digit', minute: '2-digit' },
-  );
+  const time = timeOfDay(new Date(2000, 0, 1, +m[1], +m[2]).getTime());
   return `${day} · ${bt('usually', { time })}`;
 }
 
@@ -96,4 +93,4 @@ export function cleanName(typed: string): string {
   return /[^\s\p{Cf}\p{M}\u115f\u1160\u3164\uffa0]/u.test(name) ? name : '';
 }
 
-export const number = (n: number) => n.toLocaleString(i18next.language);
+export { bigNumber as number } from '@i18n/number';

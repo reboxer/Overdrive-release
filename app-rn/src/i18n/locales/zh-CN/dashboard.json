@@ -198,6 +198,7 @@
     "toast_token_regenerated_restart": "令牌已重新生成。守护进程可能需要重启才能生效。",
     "token_masked": "••••••••",
     "tunnel_connecting": "连接...",
+    "tunnel_failed": "隧道错误",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

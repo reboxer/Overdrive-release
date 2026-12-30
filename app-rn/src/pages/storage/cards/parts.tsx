@@ -1,9 +1,10 @@
 // Shared: small parts of the Storage page's cards.
+import SharedDot from '@components/feedback/Dot';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import ProgressBar from '@components/feedback/ProgressBar';
 import { RotateCcwIcon, RouteIcon, TrashIcon } from '@components/icons/lucide';
 
@@ -16,9 +17,9 @@ export const ICON = {
 
 export const fs = () => sizes.fs;
 
-export function Dot({ color }: { color: string }) {
-  return <View style={[styles.dot, { backgroundColor: color }]} />;
-}
+export const Dot = ({ color }: { color: string }) => (
+  <SharedDot color={color} style={styles.dot} />
+);
 
 /** A thin usage bar (.storage-bar / .st-vol-bar). */
 export const Bar = ({ pct, thin = false }: { pct: number; thin?: boolean }) => (
@@ -31,7 +32,7 @@ export const Bar = ({ pct, thin = false }: { pct: number; thin?: boolean }) => (
 
 /** The amber note with a dot (.storage-fallback-banner). */
 export function Banner({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View
       accessibilityLiveRegion="polite"
@@ -51,16 +52,16 @@ export function CheckRow({
   value,
   onChange,
   disabled,
-  end = false,
+  beside = false,
 }: {
   label: string;
-  /** Lined up under the slider (.st-no-limit). */
-  end?: boolean;
+  /** After a slider, in line with its track. */
+  beside?: boolean;
   value: boolean;
   onChange: (v: boolean) => void;
   disabled?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -68,7 +69,7 @@ export function CheckRow({
       disabled={disabled}
       onPress={() => onChange(!value)}
       hitSlop={8}
-      style={[styles.check, end && styles.checkEnd, disabled && styles.dim]}
+      style={[styles.check, beside && styles.beside, disabled && styles.dim]}
     >
       <View
         style={[
@@ -101,7 +102,7 @@ export function CheckRow({
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   dim: { opacity: 0.45 },
-  dot: { width: 8, height: 8, borderRadius: 4, marginEnd: 8 },
+  dot: { marginEnd: 8 },
   bar: { marginTop: 12, marginBottom: 8 },
   barThin: { marginTop: 10 },
   banner: {
@@ -118,7 +119,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 8,
   },
-  checkEnd: { alignSelf: 'flex-end' },
+  beside: { height: sizes.button.height > 48 ? 56 : 44, marginTop: 0 },
   box: {
     width: 20,
     height: 20,

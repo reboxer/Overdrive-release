@@ -1,11 +1,13 @@
 // Shared: the Period Summary tiles above the list (its title is for screen readers only).
+import { usePagePad } from '@components/layout/layout';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@theme/colors';
 import { sizes } from '@theme/sizes';
+import { useTile } from '@theme/surface';
 import type { SummaryTile } from '@lib/tripFormat';
 import type { TripLayout } from '../tripLayoutTypes';
 import { tr } from '@i18n/useT';
+import { usePageColors } from '@theme/colors';
 
 const GAP = 10;
 
@@ -15,7 +17,9 @@ interface Props {
 }
 
 export default function PeriodSummary({ tiles, layout: L }: Props) {
-  const t = useTheme().web;
+  const padH = usePagePad();
+  const t = usePageColors();
+  const face = useTile();
   const [width, setWidth] = useState(0);
   // CSS grid auto-fit with minmax(100px, 1fr): as many 100px tiles as fit, stretched.
   // One row until measured: a tall first draw would push the trips off the screen.
@@ -33,7 +37,7 @@ export default function PeriodSummary({ tiles, layout: L }: Props) {
     <View
       accessibilityLabel={tr('trip.period_summary')}
       onLayout={e => setWidth(e.nativeEvent.layout.width)}
-      style={[styles.card, { marginHorizontal: sizes.pagePadH }]}
+      style={[styles.card, { marginHorizontal: padH }]}
     >
       {rows.map((row, r) => (
         <View key={r} style={[styles.row, r > 0 && styles.rowGap]}>
@@ -44,7 +48,7 @@ export default function PeriodSummary({ tiles, layout: L }: Props) {
                 style={[
                   styles.tile,
                   {
-                    backgroundColor: t.tile,
+                    ...face,
                     paddingVertical: L.summaryPad.v,
                     paddingHorizontal: L.summaryPad.h,
                   },
@@ -53,7 +57,7 @@ export default function PeriodSummary({ tiles, layout: L }: Props) {
                 <Text
                   style={[
                     styles.label,
-                    { color: t.sub, fontSize: sizes.fs.caption },
+                    { color: t.onSurfaceVariant, fontSize: sizes.fs.caption },
                   ]}
                 >
                   {tile.label}
@@ -62,7 +66,7 @@ export default function PeriodSummary({ tiles, layout: L }: Props) {
                   style={[
                     styles.value,
                     {
-                      color: t.text,
+                      color: t.onSurface,
                       fontSize: L.summaryValueFs,
                       lineHeight: Math.ceil(L.summaryValueFs * 1.2),
                     },

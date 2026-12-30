@@ -1,6 +1,5 @@
-// Browser: projection is only in the car; its address shows an empty page.
-import type React from 'react';
+// Browser: projection is only in the car; its address opens the dashboard.
 
-export default function ProjectionScreen(_props: { header: React.ReactNode }) {
+export default function ProjectionScreen() {
   return null;
 }

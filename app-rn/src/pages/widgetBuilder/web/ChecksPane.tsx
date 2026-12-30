@@ -3,9 +3,9 @@ import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useBuilder } from './builderStore';
-import { MAX_LAYERS } from './engine';
+import { MAX_LAYERS } from './engine/widget';
 import { typeLabel } from './library';
 import { blockers, unknownWords } from './problems';
 import { signalOf, usedSignals } from './signals';
@@ -37,8 +37,8 @@ export function useChecks(): { checks: Check[]; issues: number } {
   );
   return useMemo(() => {
     const wrong = blockers({ doc, widget });
-    const skipped = widget.layers.filter(l => l.error);
-    const loops = widget.layers.filter(l => l.loop && !l.error);
+    const skipped = widget.layers.filter(l => !l.def);
+    const loops = widget.layers.filter(l => l.loop);
     const used = usedSignals(widget);
     const known = used.filter(signalOf);
     const unknown = used.filter(k => !signalOf(k));
@@ -131,7 +131,7 @@ export function useChecks(): { checks: Check[]; issues: number } {
 }
 
 export function ChecksPane({ checks }: { checks: Check[] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const look = {
     ok: { backgroundColor: t.primarySoft, color: t.primary },
     info: { backgroundColor: t.tertiarySoft, color: t.tertiary },

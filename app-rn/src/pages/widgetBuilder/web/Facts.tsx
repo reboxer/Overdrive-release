@@ -5,7 +5,7 @@ import type { SharedWidget } from './customWidgets';
 import { sizes } from '@theme/sizes';
 import { Rating } from '@components/forms/Stars';
 import StatusBadge from '@components/feedback/StatusBadge';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { shownNumber } from './signals';
 import { say } from './text';
 
@@ -16,7 +16,7 @@ export default function Facts({
   item: SharedWidget;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.facts}>
       <Rating

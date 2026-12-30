@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import DevButton from './DevButton';
 import {
   endSession,
@@ -35,7 +35,7 @@ function Hint() {
 }
 
 function State() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const s = useDevView(
     useShallow(v => ({
       running: v.phase === 'running',
@@ -109,7 +109,7 @@ function KeyboardField({
 }
 
 export default function Viewer() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { width } = useWindowDimensions();
   const phone = width <= 620;
   const { running, shooting } = useDevView(

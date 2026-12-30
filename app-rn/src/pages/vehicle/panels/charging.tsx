@@ -5,7 +5,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import SliderTrack from '@components/forms/SliderTrack';
 import TimePicker from '@components/forms/TimePicker';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   dragCap,
   editSchedule,
@@ -35,7 +35,7 @@ export function Labelled({
   text: string;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.labelled}>
       <Text
@@ -52,7 +52,7 @@ export function Labelled({
 }
 
 function Schedule() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { schedule: s, busy } = useCarCharging(
     useShallow(s => ({ schedule: s.schedule, busy: s.busy })),
   );

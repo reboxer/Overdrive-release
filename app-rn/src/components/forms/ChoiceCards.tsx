@@ -3,14 +3,22 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import { useNarrow } from '@components/layout/layout';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { Radio } from './ModeCards';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 interface Props<V extends string> {
-  options: { value: V; label: string; desc?: string; icon?: React.ReactNode }[];
+  options: {
+    value: V;
+    label: string;
+    desc?: string;
+    icon?: LineArt | React.ReactElement;
+  }[];
   value: V | null;
   onChange: (value: V) => void;
   disabled?: boolean;
+  /** Titles no larger than a row's, in the car too, and a bolder mark. */
+  small?: boolean;
   /** Side by side, on wide screens. */
   across?: number;
 }
@@ -20,12 +28,13 @@ export default function ChoiceCards<V extends string>({
   value,
   onChange,
   disabled,
+  small = false,
   across = 2,
 }: Props<V>) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const car = sizes.button.height > 48;
   const columns = useNarrow() ? 1 : across;
-  const pad = car ? 18 : 14;
+  const pad = !car ? 14 : small ? 16 : 18;
   return (
     <View style={styles.grid}>
       {options.map(o => {
@@ -42,10 +51,11 @@ export default function ChoiceCards<V extends string>({
             <View
               style={[
                 styles.card,
+                small && styles.edge,
                 { padding: pad, paddingEnd: car ? 52 : 44 },
                 on
                   ? { backgroundColor: t.primarySoft, borderColor: t.primary }
-                  : { backgroundColor: t.cssWell, borderColor: 'transparent' },
+                  : { backgroundColor: t.well, borderColor: 'transparent' },
               ]}
             >
               {o.icon && (
@@ -53,10 +63,18 @@ export default function ChoiceCards<V extends string>({
                   style={[
                     styles.chip,
                     car && styles.chipCar,
-                    { backgroundColor: t.cssWell2 },
+                    { backgroundColor: on ? t.primary : t.wellStrong },
                   ]}
                 >
-                  {o.icon}
+                  {React.isValidElement(o.icon) ? (
+                    o.icon
+                  ) : (
+                    <LineIcon
+                      icon={o.icon as LineArt}
+                      size={20}
+                      color={on ? t.onPrimary : t.onSurfaceVariant}
+                    />
+                  )}
                 </View>
               )}
               <Text
@@ -64,7 +82,7 @@ export default function ChoiceCards<V extends string>({
                   styles.label,
                   {
                     color: t.onSurface,
-                    fontSize: car ? sizes.fs.title : sizes.fs.body,
+                    fontSize: car && !small ? sizes.fs.title : sizes.fs.body,
                   },
                 ]}
               >
@@ -99,6 +117,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', margin: -6 },
   cell: { padding: 6 },
   card: { flex: 1, borderWidth: 1, borderRadius: 14 },
+  edge: { borderWidth: 2 },
   chip: {
     width: 36,
     height: 36,

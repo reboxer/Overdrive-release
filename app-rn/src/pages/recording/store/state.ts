@@ -217,7 +217,6 @@ export const tabLoaded = (tab: TabId) => {
 export const rt = {
   users: 0,
   alive: false,
-  intervals: [] as ReturnType<typeof setInterval>[],
   notLoadedToastAt: null as number | null,
   telemetryWriteVersion: 0,
   telemetryInFlight: 0,

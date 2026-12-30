@@ -83,7 +83,24 @@ export interface Sidecar {
   events?: { start: number; end: number; type: string; maxConf?: number }[];
   stats?: Record<string, number>;
   deterrents?: { type: string; tMs: number }[];
-  lens?: { raw?: boolean } & Record<string, unknown>;
+  /** Recorded as the lens saw it (raw), and how to straighten it. */
+  lens?: {
+    raw?: boolean;
+    model?: string;
+    aspect?: number;
+    strip?: number;
+    frame?: { height?: number };
+  };
+  /** Where each camera is in the picture, for the dashcam view. */
+  grid?: {
+    v?: number;
+    frame?: { width?: number; height?: number };
+    tiles?: string[];
+    aspect?: number;
+    strip?: number;
+    raw?: boolean;
+    dashcam?: { split?: number; cells?: string[] };
+  };
 }
 
 export interface SafeKeepState {

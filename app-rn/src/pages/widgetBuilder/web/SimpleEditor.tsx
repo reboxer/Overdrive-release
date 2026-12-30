@@ -4,12 +4,14 @@ import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import SelectField from '@components/forms/SelectField';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import Note from '@components/feedback/Note';
 import { changeLayer, setSimple } from './actions';
 import { useWidget } from './builderStore';
-import { num, TYPES, type Layer } from './engine';
+import type { Layer } from './engine/types';
+import { num } from './engine/values';
+import { TYPES } from './engine/layerTypes';
 import { NumberInput, Prop, Section, Seg, Swatches } from './fields';
 import {
   CONDITIONS,
@@ -74,7 +76,7 @@ function FullNow({ reading, full }: { reading: string; full: number }) {
 }
 
 function Level({ layer }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const key = levelKey(layer.type);
   const now = readFraction(layer[key]);
   if (now ? !isNumeric(now.key) : isFormula(layer[key]))
@@ -293,7 +295,7 @@ function StepsRow({
   now: Steps;
   onChange: (s: Steps) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const unit = signalUnit(now.key);
   const at = (part: 'red' | 'amber', tint: string) => (
     <View style={styles.row}>
@@ -312,7 +314,7 @@ function StepsRow({
   );
   return (
     <View style={styles.steps}>
-      {at('red', t.danger)}
+      {at('red', t.bad)}
       {at('amber', t.warning)}
     </View>
   );

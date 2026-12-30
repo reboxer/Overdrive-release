@@ -1,7 +1,7 @@
 // Browser: a made-up car for trying a widget: a few situations, and a second of driving or charging in them.
 import { clamp, finite } from '@lib/values';
 import type { Signal } from './customWidgets';
-import type { Readings } from './engine';
+import type { Readings } from './engine/types';
 
 type Numbers = Record<string, number>;
 

@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import AutoGrid from '@components/cards/AutoGrid';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { openTemplate } from './actions';
 import { useBuilder } from './builderStore';
@@ -13,7 +13,7 @@ import { say } from './text';
 import WidgetStill from './WidgetStill';
 
 export default function TemplatesCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const current = useBuilder(s => s.template);
   const list = React.useMemo(templates, []);
   return (
@@ -29,7 +29,7 @@ export default function TemplatesCard() {
               onPress={() => openTemplate(id)}
               style={[
                 styles.item,
-                { backgroundColor: on ? t.secondaryContainer : t.cssWell },
+                { backgroundColor: on ? t.secondaryContainer : t.well },
               ]}
             >
               <WidgetStill doc={doc} height={62} />
@@ -43,7 +43,7 @@ export default function TemplatesCard() {
                     },
                   ]}
                 >
-                  {doc.name}
+                  {id === 'blank' ? say('tpl.blank') : doc.name}
                 </Text>
                 <Text
                   style={{

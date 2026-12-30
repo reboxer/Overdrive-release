@@ -21,9 +21,10 @@ const digits = (n: number, decimals: number) =>
     useGrouping: false,
   }).format(n);
 
-export function sizeText(bytes: number): string {
+/** `most` decimals under 10. */
+export function sizeText(bytes: number, most = 2): string {
   const [n, unit] = split(bytes);
-  const decimals = !unit || n >= 100 ? 0 : n >= 10 ? 1 : 2;
+  const decimals = !unit || n >= 100 ? 0 : n >= 10 ? 1 : most;
   return tr(`storage.unit_${UNITS[unit]}`, { n: digits(n, decimals) });
 }
 
@@ -34,3 +35,19 @@ export function carSizeText(bytes: number): string {
     n: digits(n, [0, 1, 1, 2, 2][unit]),
   });
 }
+
+/** A recording's size: counted in thousands, with one decimal (RecordingSizeFormatter). */
+export function clipSize(bytes: number): string {
+  const step = bytes >= 1e9 ? 3 : bytes >= 1e6 ? 2 : bytes >= 1e3 ? 1 : 0;
+  return tr(`recording.size_${UNITS[step]}`, {
+    n: digits(bytes / 1000 ** step, step ? 1 : 0),
+  });
+}
+
+/** Memory stays in MB, with a decimal when there is one. */
+export const megabytes = (mb: number) =>
+  tr('storage.unit_mb', {
+    n: numberFormat({ maximumFractionDigits: 1, useGrouping: false }).format(
+      mb,
+    ),
+  });

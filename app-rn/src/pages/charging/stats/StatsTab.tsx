@@ -7,7 +7,7 @@ import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import type { Period } from '@components/calendar/period';
 import PillTabs from '@components/buttons/PillTabs';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { money, num } from '@lib/tripFormat';
 import { isApproximate, kindOf, type Totals } from '../chargingFormat';
@@ -52,7 +52,7 @@ export default function StatsTab({
   /** The whole period's. */
   totals: Totals;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const layout = useChargingLayout();
   const { summary: s, sessions, units, config } = data;
@@ -69,7 +69,11 @@ export default function StatsTab({
             time: x.startTime,
             value: x.energyAdded!,
             color:
-              kind === 'dc' ? t.tertiary : kind === 'unk' ? t.muted : t.primary,
+              kind === 'dc'
+                ? t.tertiary
+                : kind === 'unk'
+                ? t.outline
+                : t.primary,
             lines: [
               `${mark}${plain(x.energyAdded!)} kWh`,
               ...((x.cost ?? 0) > 0
@@ -156,7 +160,11 @@ export default function StatsTab({
       />
       <Pair row={layout.twoCols}>
         {energy.length > 0 && (
-          <WCard icon={ICON.bolt} title={tr('charge.chart_energy_title')}>
+          <WCard
+            icon={ICON.bolt}
+            fold="never"
+            title={tr('charge.chart_energy_title')}
+          >
             <Text style={caption}>{tr('charge.chart_energy_sub')}</Text>
             <View style={styles.legend}>
               <View style={[styles.mark, { backgroundColor: t.primary }]} />
@@ -183,6 +191,7 @@ export default function StatsTab({
         {ever && (
           <WCard
             icon={ICON.clock}
+            fold="never"
             title={tr('charge.lifetime_stats_title')}
             style={layout.twoCols && styles.fill}
           >
@@ -218,12 +227,20 @@ export default function StatsTab({
       </Pair>
       <Pair row={layout.twoCols}>
         {trend.length > 1 && (
-          <WCard icon={ICON.health} title={tr('charge.chart_soh_title')}>
+          <WCard
+            icon={ICON.health}
+            fold="never"
+            title={tr('charge.chart_soh_title')}
+          >
             <HealthChart trend={trend} />
           </WCard>
         )}
         {hasCosts && (
-          <WCard icon={ICON.wallet} title={tr('charge.chart_cost_title')}>
+          <WCard
+            icon={ICON.wallet}
+            fold="never"
+            title={tr('charge.chart_cost_title')}
+          >
             <BarChart
               bars={costs}
               height={180}
@@ -239,7 +256,7 @@ export default function StatsTab({
           <LineIcon
             icon={ICON.bolt}
             size={48}
-            color={t.muted}
+            color={t.outline}
             strokeWidth={1.6}
           />
           <Text

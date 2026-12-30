@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import { tr } from '@i18n/useT';
 import Checkbox from '@components/forms/Checkbox';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { Hint, Pair, Rule, useWidth } from './parts';
 import { controls, say, zonesNeeded } from './proximityDraft';
 import { edit, toggleZone, useProximity } from './proximityStore';
@@ -13,7 +13,7 @@ import { zoneView } from './view/zones';
 import { useProximityLive } from './useProximityLive';
 
 function ZoneStatus() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const live = useProximityLive(true);
   if (!live) return null;
   const { state, title, detail } = zoneView(live);
@@ -34,7 +34,7 @@ function ZoneStatus() {
 }
 
 export default function SafeZones() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phone } = useWidth();
   const navigation = useNavigation();
   const live = useProximityLive();

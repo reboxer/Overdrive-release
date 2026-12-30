@@ -5,17 +5,19 @@ import { dateFormat } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ChevronLeftIcon, ChevronRightIcon } from '@components/icons/lucide';
 
 /** The times of what the last N days hold. */
 export type DayMarks = (days: number, signal: AbortSignal) => Promise<number[]>;
 
 /** Which days can be picked, when not every past one can, and their dots. */
-interface DayInfo {
+export interface DayLimits {
   min: number;
-  open: (day: number) => boolean;
-  dot: (day: number) => 'plain' | 'alert' | null;
+  /** Today, unless given. */
+  max?: number;
+  open?: (day: number) => boolean;
+  dot?: (day: number) => 'plain' | 'alert' | null;
 }
 
 const DAY_MS = 86400000;
@@ -38,30 +40,28 @@ const text = (ms: number, options: Intl.DateTimeFormatOptions) =>
 export default function MonthGrid({
   start,
   selected: chosen,
-  from,
-  to,
+  from = 0,
+  to = 0,
   marks,
   days,
-  first,
   onPick,
 }: {
   /** The month shown first holds this day. */
   start: number;
   selected: number[];
   /** The days between them are tinted. */
-  from: number;
-  to: number;
+  from?: number;
+  to?: number;
   marks?: DayMarks;
-  days?: DayInfo;
-  /** The days from this one on can be picked, not the past ones. */
-  first?: number;
+  days?: DayLimits;
   onPick: (day: number) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const [month, setMonth] = useState(() => monthStart(start));
   const [marked, setMarked] = useState<Set<number>>(new Set());
   const today = dayStart(Date.now());
+  const last = days?.max ?? today;
   const car = sizes.button.height > 48;
   const cell = car ? 56 : 48;
 
@@ -84,12 +84,11 @@ export default function MonthGrid({
   const weeks = [0, 1, 2, 3, 4, 5]
     .map(w => [0, 1, 2, 3, 4, 5, 6].map(d => dayStart(sunday, w * 7 + d)))
     // Under this many marks, no room for weeks of another month.
-    .filter(w => !days || w.some(ms => monthStart(ms) === month));
+    .filter(w => !days?.dot || w.some(ms => monthStart(ms) === month));
   const nav = (label: string, icon: LineArt, shift: number) => {
     const target = monthStart(month, shift);
     const off =
-      (first !== undefined && target < monthStart(first)) ||
-      (!!days && (target < monthStart(days.min) || target > monthStart(today)));
+      !!days && (target < monthStart(days.min) || target > monthStart(last));
     return (
       <Pressable
         accessibilityRole="button"
@@ -103,7 +102,7 @@ export default function MonthGrid({
             width: cell,
             height: cell,
             borderRadius: cell / 2,
-            backgroundColor: t.cssWell,
+            backgroundColor: t.well,
           },
           off && styles.closed,
         ]}
@@ -142,10 +141,9 @@ export default function MonthGrid({
           {week.map(ms => {
             const selected = chosen.includes(ms);
             const closed =
-              first === undefined
-                ? ms > today || (!!days && !days.open(ms))
-                : ms < first;
-            const mark = days?.dot(ms) ?? (marked.has(ms) ? 'marked' : null);
+              ms > last ||
+              (!!days && (ms < days.min || days.open?.(ms) === false));
+            const mark = days?.dot?.(ms) ?? (marked.has(ms) ? 'marked' : null);
             const other = monthStart(ms) !== month;
             const ink = selected
               ? t.onPrimary
@@ -157,7 +155,7 @@ export default function MonthGrid({
               : ms >= from && ms <= to
               ? t.primarySoft
               : ms === today
-              ? t.cssWell
+              ? t.well
               : 'transparent';
             return (
               <Pressable
@@ -187,7 +185,7 @@ export default function MonthGrid({
                   <View
                     style={[
                       styles.dot,
-                      days && styles.dotLarge,
+                      days?.dot && styles.dotLarge,
                       {
                         backgroundColor: selected
                           ? t.onPrimary

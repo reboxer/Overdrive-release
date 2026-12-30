@@ -7,11 +7,8 @@ import React, {
   useState,
 } from 'react';
 import { StyleSheet, View } from 'react-native';
-import {
-  useIsFocused,
-  useNavigation,
-  useRoute,
-} from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
+import { useInFront } from '@hooks/useInFront';
 import { useImmersiveWhile } from '@hooks/immersive';
 import { useBackKey } from '@hooks/useBackKey';
 import type { Clip } from '@api/endpoints/recordings';
@@ -34,20 +31,18 @@ import {
   type RecordingsView,
 } from './car/Header';
 import Preview from './car/Preview';
-import { timeline } from './car/timeline/native';
-import Timeline from './car/timeline/Timeline';
 import { useLibrary } from './car/useLibrary';
 import { keyOf } from '@lib/clip';
-import { opening, timeOfFile, type Opening } from './timelineLink';
+import { Session, type Start } from './timeline/session';
+import Timeline from './timeline/Timeline';
+import { keepView, timelineStart, timeOfFile } from './timelineLink';
 import { useLinkedClip } from './useLinkedClip';
 import { useClipSafeKeep } from './useClipSafeKeep';
+import { useLatest } from '@hooks/useLatest';
 
 const SEARCH_DELAY = 300;
-/** A link to a stretch of time shows this many times as much. */
-const LINK_ZOOM = 2.2;
 
-/** The car frame passes no header: the rail is the only chrome. */
-export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
+export default function RecordingsScreen() {
   const navigation = useNavigation();
   const params = useRoute().params as Record<string, unknown> | undefined;
   const [filters, setFilters] = useState<Filters>(() => ({
@@ -62,13 +57,16 @@ export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
   const [reading, setReading] = useState(false);
   const [durations, setDurations] = useState<Record<string, number>>({});
   const [left, setLeft] = useState({ width: 0, height: 0 });
-  /** What the timeline opens at; it stays, hidden, once it has been on screen. */
-  const [day, setDay] = useState<Opening | null>(() => {
-    const first = opening(params, timeline.remembered());
-    return first.timeline ? first : null;
+  const onLive = () => navigation.navigate('live' as never);
+  /** Made when the timeline is first shown; behind the list it stays as it was. */
+  const [session, setSession] = useState<Session | null>(() => {
+    const start = timelineStart(params);
+    return start && new Session(start, onLive);
   });
-  const [view, setView] = useState<RecordingsView>(day ? 'timeline' : 'list');
-  const focused = useIsFocused();
+  const [view, setView] = useState<RecordingsView>(
+    session ? 'timeline' : 'list',
+  );
+  const inFront = useInFront();
   /** Where the clip in the player is, in ms, while it plays. */
   const playhead = useRef<number | null>(null);
   const library = useLibrary(filters);
@@ -99,40 +97,35 @@ export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
   }
   // A link the timeline takes leaves the list's player alone.
   const forList = useMemo(
-    () =>
-      opening(params, timeline.remembered()).timeline ? undefined : params,
+    () => (timelineStart(params) ? undefined : params),
     [params],
   );
   useLinkedClip(forList, setOpen);
 
-  const showTimeline = useCallback(
-    (to: Omit<Opening, 'timeline'>) => {
-      setFull(false);
-      setSelected(null);
-      setOpen(null);
-      setView('timeline');
-      if (!day) setDay({ timeline: true, ...to });
-      else if (to.at) {
-        if (to.end) timeline.setSpan((to.end - to.at) * LINK_ZOOM);
-        timeline.jump(to.at, true);
-      }
-    },
-    [day],
-  );
+  const showTimeline = (to: Start) => {
+    setFull(false);
+    setSelected(null);
+    setOpen(null);
+    setView('timeline');
+    if (session) session.goTo(to);
+    else setSession(new Session(to, onLive));
+  };
   const followed = useRef(params);
   useEffect(() => {
     if (params === followed.current) return;
     followed.current = params;
     if (!params) return;
-    const next = opening(params, timeline.remembered());
-    if (next.timeline) showTimeline(next);
+    const next = timelineStart(params);
+    if (next) showTimeline(next);
     else setView('list');
-  }, [params, showTimeline]);
+    // Only another link moves it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [params]);
 
   const startOf = (clip: Clip) => timeOfFile(clip.filename) ?? clip.timestamp;
   const changeView = (next: RecordingsView) => {
     if (next === view) return;
-    timeline.remember(next === 'timeline');
+    keepView(next);
     if (next === 'list') setView('list');
     // A clip playing in the list carries on from the same moment.
     else if (open && playhead.current !== null)
@@ -188,6 +181,15 @@ export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
     (clip: Clip) => void removeClips([clip]),
     [removeClips],
   );
+  // The row has its own share button.
+  const kept = useLatest(safeKeep);
+  const menuOf = useCallback(
+    (clip: Clip) =>
+      menuFor(clip, kept.current, () => removeOne(clip)).filter(
+        e => e.id !== 'share',
+      ),
+    [kept, removeOne],
+  );
   const chosen = () => rows.filter(c => selected?.has(keyOf(c)));
   const all = async () => {
     setReading(true);
@@ -197,13 +199,14 @@ export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
     setSelected(s => s && new Set((list ?? rows).map(keyOf)));
   };
 
-  const known = library.status === 'ready' || library.status === 'refreshing';
   return (
     <View style={[styles.page, full && styles.pageFull]}>
-      {view === 'timeline' && !full && (
-        <TimelineHeader>{viewSwitch}</TimelineHeader>
+      {session && view === 'timeline' && !full && (
+        <TimelineHeader stats={library.stats} session={session} onLive={onLive}>
+          {viewSwitch}
+        </TimelineHeader>
       )}
-      {day && (
+      {session && (
         <View
           style={[
             styles.timeline,
@@ -212,12 +215,10 @@ export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
           ]}
         >
           <Timeline
-            at={day.at}
-            end={day.end}
-            shown={focused && view === 'timeline'}
+            session={session}
+            shown={inFront && view === 'timeline'}
             full={full && view === 'timeline'}
             onFull={setFull}
-            onLive={() => navigation.navigate('live' as never)}
           />
         </View>
       )}
@@ -249,7 +250,6 @@ export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
           onChange={change}
           stats={library.stats}
           places={library.places}
-          total={known ? library.total : undefined}
           onOpenSheet={() => openFilterSheet(filters, library.places, change)}
         />
       </View>
@@ -285,7 +285,7 @@ export default function RecordingsScreen(_props: { header?: React.ReactNode }) {
             onPress={press}
             onHold={hold}
             onShare={shareOne}
-            onDelete={removeOne}
+            menuOf={menuOf}
             onClear={() => change({ ...CLEAR, date: null, segment: 'all' })}
           />
         </View>

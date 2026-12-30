@@ -1,22 +1,15 @@
 // Shared: Parking: the Sessions / Settings tabs, and an opened session laid over the list so the list keeps
 // its place.
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { usePagePad } from '@components/layout/layout';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import { deleteParkingSession } from '@api/endpoints/parking';
 import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
-import { sizes } from '@theme/sizes';
 import { showDialog } from '@components/dialog/dialog';
 import PageTabs from '@components/layout/PageTabs';
-import { useWebTokens } from '@theme/webTokens';
 import ParkingSettingsCard from '@features/parking/ParkingSettingsCard';
 import {
   loadGeo,
@@ -63,8 +56,8 @@ async function askDelete(id: string): Promise<boolean> {
   return gone;
 }
 
-export default function ParkingScreen({ header }: { header: React.ReactNode }) {
-  const t = useWebTokens();
+export default function ParkingScreen() {
+  const padH = usePagePad();
   const route = useRoute();
   const link = route.params as { id?: string } | undefined;
   const [tab, setTab, pressTab] = useSavedTab<TabId>('parking', TABS);
@@ -107,69 +100,60 @@ export default function ParkingScreen({ header }: { header: React.ReactNode }) {
     retry();
   };
 
-  const top = useMemo(
-    () => (
-      <>
-        {header}
-        <PageTabs<TabId>
-          tabs={[
-            { id: 'sessions', label: tr('parking.tab_sessions') },
-            { id: 'settings', label: tr('parking.tab_settings') },
-          ]}
-          active={tab}
-          onChange={id => {
-            show(null);
-            pressTab(id);
-          }}
-        />
-      </>
-    ),
-    [header, tab, show, pressTab],
-  );
   const goToSettings = useCallback(() => setTab('settings'), [setTab]);
 
   return (
     <View style={styles.flex}>
-      {tab === 'sessions' ? (
-        <SessionsTab
-          header={top}
-          list={list}
-          days={days}
-          onDays={setDays}
-          onOpen={show}
-          onEnabled={goToSettings}
-        />
-      ) : (
-        <ScrollView
-          style={[styles.flex, { backgroundColor: t.body }]}
-          contentContainerStyle={styles.page}
-          keyboardShouldPersistTaps="handled"
-        >
-          {top}
-          <TabPane
-            id={tab}
-            style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}
-          >
-            <ParkingSettingsCard />
-          </TabPane>
-        </ScrollView>
-      )}
-      {open !== null && (
-        <View style={StyleSheet.absoluteFill}>
-          <SessionDetail
-            key={open}
-            id={open}
-            row={sessions[at]}
-            top={top}
-            reading={signs.readingId === open}
-            onBack={() => show(null)}
-            onPrevious={previous}
-            onNext={next}
-            onReadAgain={signs.readAgain}
-            onDelete={remove}
+      <PageTabs<TabId>
+        tabs={[
+          { id: 'sessions', label: tr('parking.tab_sessions') },
+          { id: 'settings', label: tr('parking.tab_settings') },
+        ]}
+        active={tab}
+        onChange={id => {
+          show(null);
+          pressTab(id);
+        }}
+      />
+      <View style={styles.flex}>
+        {tab === 'sessions' ? (
+          <SessionsTab
+            list={list}
+            days={days}
+            onDays={setDays}
+            onOpen={show}
+            onEnabled={goToSettings}
           />
-        </View>
-      )}
+        ) : (
+          <ScrollView
+            style={styles.flex}
+            contentContainerStyle={styles.page}
+            keyboardShouldPersistTaps="handled"
+          >
+            <TabPane
+              id={tab}
+              style={[styles.body, { paddingHorizontal: padH }]}
+            >
+              <ParkingSettingsCard />
+            </TabPane>
+          </ScrollView>
+        )}
+        {open !== null && (
+          <View style={StyleSheet.absoluteFill}>
+            <SessionDetail
+              key={open}
+              id={open}
+              row={sessions[at]}
+              reading={signs.readingId === open}
+              onBack={() => show(null)}
+              onPrevious={previous}
+              onNext={next}
+              onReadAgain={signs.readAgain}
+              onDelete={remove}
+            />
+          </View>
+        )}
+      </View>
     </View>
   );
 }

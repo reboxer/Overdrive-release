@@ -26,6 +26,7 @@ import {
   ThermometerIcon,
   Volume2Icon,
   ZapIcon,
+  MusicIcon,
 } from '@components/icons/lucide';
 
 export const ICON = {
@@ -47,8 +48,9 @@ export const ICON = {
   minus: MinusIcon,
   plus: PlusIcon,
   dingDong: BellIcon,
-  chime:
+  beeps:
     '<line x1="6" y1="9" x2="6" y2="15"/><line x1="12" y1="9" x2="12" y2="15"/><line x1="18" y1="9" x2="18" y2="15"/>',
+  chime: MusicIcon,
   alarm: BellIcon,
   stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
   engine:

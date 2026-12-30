@@ -125,6 +125,7 @@
     "toast_token_regenerated_restart": "Token byl znovu vygenerován. Pro použití změny může být nutné restartovat službu.",
     "token_masked": "••••••••",
     "tunnel_connecting": "Připojování…",
+    "tunnel_failed": "Chyba tunelu",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

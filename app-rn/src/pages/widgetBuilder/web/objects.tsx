@@ -4,19 +4,15 @@ import { StyleSheet, Text, View } from 'react-native';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import Note from '@components/feedback/Note';
 import { changeLayer } from './actions';
 import { useBuilder, useWidget } from './builderStore';
-import {
-  num,
-  PARTS,
-  truthy,
-  tyreText,
-  type BuiltLayer,
-  type Layer,
-} from './engine';
+import type { Layer } from './engine/types';
+import { num, truthy, tyreText } from './engine/values';
+import { CAR_PARTS, partsOf } from './engine/layerTypes';
+import type { BuiltLayer } from './engine/layer';
 import { Chip, Chips, Prop, Section } from './fields';
 import { feedChoice, feedPatch, FEEDS, kindOf, type Feed } from './formula';
 import { formulaProblem } from './problems';
@@ -33,7 +29,7 @@ import { decimalMark, NoteLink, rich, say, sayOr } from './text';
 /** A battery on its own is drawn larger. */
 const PACK_SCALE = 2.2;
 const PRESETS = [
-  { id: 'parts_whole', parts: PARTS.names, scale: 1 },
+  { id: 'parts_whole', parts: CAR_PARTS, scale: 1 },
   {
     id: 'parts_nopack',
     parts: ['body', 'motors', 'tyres', 'pressures', 'flow'],
@@ -44,9 +40,9 @@ const PRESETS = [
 const isPackOnly = (parts: string[]) => parts.join() === 'pack';
 
 export function PartsEditor({ layer }: { layer: Layer }) {
-  const current = PARTS.names.filter(p => PARTS.of(layer).has(p));
+  const current = CAR_PARTS.filter(p => partsOf(layer).has(p));
   const toggle = (part: string) => {
-    const next = PARTS.names.filter(p => current.includes(p) !== (p === part));
+    const next = CAR_PARTS.filter(p => current.includes(p) !== (p === part));
     if (!next.length) return showToast(say('parts_keep_one'), 'warn');
     changeLayer({
       parts: next.join(','),
@@ -58,7 +54,7 @@ export function PartsEditor({ layer }: { layer: Layer }) {
   return (
     <Prop label={say('parts')} hint={say('parts_hint')}>
       <Chips>
-        {PARTS.names.map(p => (
+        {CAR_PARTS.map(p => (
           <Chip
             key={p}
             label={say(`part.${p}`)}
@@ -115,7 +111,7 @@ function feedNow(f: Feed, { vals }: BuiltLayer): string {
 }
 
 function FeedNow({ feed }: { feed: Feed }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const widget = useWidget();
   const built = widget.layers[useBuilder(s => s.selected)];
   if (!built) return null;

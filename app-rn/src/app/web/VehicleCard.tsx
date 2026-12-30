@@ -15,11 +15,11 @@ import {
 } from '@pages/dashboard/web/format';
 import { carRange } from '@pages/dashboard/web/range';
 import { useModel } from '@pages/vehicle/stores/modelStore';
-import { useTheme, type Theme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
 import { clamp } from '@lib/values';
 import { WEB_ICONS } from './icons';
 import { sweep, transition } from './motion';
+import { PageColors, usePageColors } from '@theme/colors';
 
 /** Without a range from the car: about this far on one percent. */
 const KM_PER_PERCENT = 4;
@@ -45,14 +45,14 @@ const SPEEDS = [
 const sweepSeconds = (kw: number) =>
   kw > 0 ? SPEEDS.find(([most]) => kw <= most)?.[1] ?? 0.8 : 2.4;
 
-const healthColor = (t: Theme['web'], percent: number) =>
+const healthColor = (t: PageColors, percent: number) =>
   percent >= 90
     ? t.online
     : percent >= 80
     ? t.primary
     : percent >= 70
     ? t.warning
-    : t.danger;
+    : t.bad;
 
 function Stage({
   soc,
@@ -63,7 +63,7 @@ function Stage({
   charging: boolean;
   kw: number;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const { picture, set, look } = sideCar.use();
   const saves = useModel(s => s.saves);
   useEffect(() => {
@@ -121,7 +121,7 @@ function Line({
   icons?: ('bolt' | 'pump')[];
   color?: string;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <View style={styles.line}>
       <View style={styles.lineLabel}>
@@ -133,9 +133,13 @@ function Line({
             color={name === 'bolt' ? t.primary : t.warning}
           />
         ))}
-        <Text style={[styles.text, { color: t.sub }]}>{label}</Text>
+        <Text style={[styles.text, { color: t.onSurfaceVariant }]}>
+          {label}
+        </Text>
       </View>
-      <Text style={[styles.strong, { color: color ?? t.text }]}>{value}</Text>
+      <Text style={[styles.strong, { color: color ?? t.onSurface }]}>
+        {value}
+      </Text>
     </View>
   );
 }
@@ -149,14 +153,14 @@ function FuelCard({
   km: number;
   units: Units;
 }) {
-  const t = useTheme().web;
-  const color = percent <= 15 ? t.danger : t.warning;
+  const t = usePageColors();
+  const color = percent <= 15 ? t.bad : t.warning;
   return (
     <View style={[styles.card, { backgroundColor: t.warningSoft }]}>
       <View style={styles.line}>
         <View style={styles.lineLabel}>
           <LineIcon icon={WEB_ICONS.pump} size={18} color={t.warning} />
-          <Text style={[styles.title, { color: t.sub }]}>
+          <Text style={[styles.title, { color: t.onSurfaceVariant }]}>
             {tr('vehicle.fuel')}
           </Text>
         </View>
@@ -185,7 +189,7 @@ function FuelCard({
 }
 
 export default function VehicleCard() {
-  const t = useTheme().web;
+  const t = usePageColors();
   const { status, soc, reply } = useDash(
     useShallow(s => ({ status: s.status, soc: s.soc, reply: s.learned })),
   );
@@ -216,15 +220,15 @@ export default function VehicleCard() {
 
   return (
     <>
-      <View style={[styles.card, { backgroundColor: t.well2 }]}>
+      <View style={[styles.card, { backgroundColor: t.well }]}>
         <View style={styles.line}>
-          <Text style={[styles.title, { color: t.sub }]}>
+          <Text style={[styles.title, { color: t.onSurfaceVariant }]}>
             {tr('status.vehicle_status')}
           </Text>
           <Text
             style={[
               waiting ? styles.waiting : styles.percent,
-              { color: t.text },
+              { color: t.onSurface },
             ]}
           >
             {waiting
@@ -241,16 +245,16 @@ export default function VehicleCard() {
         />
         <View style={styles.line}>
           <View style={styles.lineLabel}>
-            <LineIcon icon={WEB_ICONS.range} size={14} color={t.muted} />
+            <LineIcon icon={WEB_ICONS.range} size={14} color={t.outline} />
             <Text
               style={[
                 styles.text,
                 {
                   color: range?.isCritical
-                    ? t.danger
+                    ? t.bad
                     : range?.isLow
                     ? t.warning
-                    : t.sub,
+                    : t.onSurfaceVariant,
                 },
               ]}
             >
@@ -258,7 +262,10 @@ export default function VehicleCard() {
             </Text>
           </View>
           <Text
-            style={[styles.strong, { color: charging ? t.primary : t.text }]}
+            style={[
+              styles.strong,
+              { color: charging ? t.primary : t.onSurface },
+            ]}
           >
             {charging ? chargePower(charge) ?? tr('status.charging') : '-- kW'}
           </Text>

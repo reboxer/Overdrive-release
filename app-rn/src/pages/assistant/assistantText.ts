@@ -1,5 +1,4 @@
 // Shared: the Assistant page's words.
-import i18next from 'i18next';
 import type { Provider } from '@api/endpoints/genAi';
 import { tr } from '@i18n/useT';
 
@@ -40,16 +39,3 @@ const SOURCES = [
 /** What an answer was based on. */
 export const sourceName = (mode?: string) =>
   gt(mode && SOURCES.includes(mode) ? `source_${mode}` : 'assistant');
-
-/** The time today, with the date on another day. */
-export function shortWhen(ms: number, hour12?: boolean): string {
-  const date = new Date(ms);
-  const time = { hour: '2-digit', minute: '2-digit', hour12 } as const;
-  return date.toDateString() === new Date().toDateString()
-    ? date.toLocaleTimeString(i18next.language, time)
-    : date.toLocaleString(i18next.language, {
-        ...time,
-        month: 'short',
-        day: 'numeric',
-      });
-}

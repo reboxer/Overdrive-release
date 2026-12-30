@@ -2,6 +2,8 @@
 // selected tunnel's QR code and URL, and the access code with show, copy and regenerate.
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRoute } from '@react-navigation/native';
+import { useStateFor } from '@hooks/useStateFor';
 import Svg, { Path } from 'react-native-svg';
 import { useTimer } from '@hooks/useTimer';
 import { useOnMount } from '@hooks/useOnMount';
@@ -23,6 +25,7 @@ import { toneColor } from './HeroCard';
 import Animated from 'react-native-reanimated';
 import { Chevron, Grow } from '@components/motion/Expand';
 import { EXPAND_IN, EXPAND_OUT } from '@components/motion/motion';
+import PrivateCover from '@components/privacy/PrivateCover';
 
 const QR_SIZE = 104;
 /** TunnelDisplayPolicy's order when several tunnels are online. */
@@ -36,7 +39,9 @@ interface Props {
 
 export default function RemoteCard({ kind, available, placeholder }: Props) {
   const t = useTheme();
-  const [open, setOpen] = useState(false);
+  // The rail's remote access card leads here.
+  const { remote } = (useRoute().params ?? {}) as { remote?: number };
+  const [open, setOpen] = useStateFor(remote, () => !!remote);
   const sub = { color: t.onSurfaceVariant };
   const summary =
     kind === 'online'
@@ -64,7 +69,7 @@ export default function RemoteCard({ kind, available, placeholder }: Props) {
             ? 'dashboard.modern_collapse_remote'
             : 'dashboard.modern_expand_remote',
         )}
-        android_ripple={{ color: t.outlineVariant }}
+        android_ripple={t.ripple}
         style={styles.head}
       >
         <View style={[styles.dot, { backgroundColor: dot }]} />
@@ -142,12 +147,15 @@ function Details({
       <Text style={[styles.overline, sub]}>
         {tr('dashboard.modern_remote_details')}
       </Text>
-      <Text
-        selectable
-        style={[styles.mono, styles.gap4, { color: t.onSurface }]}
-      >
-        {auth?.deviceId ?? tr('dashboard.device_id_loading')}
-      </Text>
+      <View>
+        <Text
+          selectable
+          style={[styles.mono, styles.gap4, { color: t.onSurface }]}
+        >
+          {auth?.deviceId ?? tr('dashboard.device_id_loading')}
+        </Text>
+        <PrivateCover />
+      </View>
 
       {available.length > 1 && (
         <View style={styles.chips}>
@@ -191,6 +199,7 @@ function Details({
               accessibilityLabel={tr('common.cd_qr_code')}
             >
               <QRCode value={url} size={QR_SIZE} quietZone={4} ecl="L" />
+              <PrivateCover />
             </View>
             <View style={styles.qrText}>
               <Text style={[styles.overline, sub]}>
@@ -202,7 +211,7 @@ function Details({
                   showToast(tr('common.toast_url_copied_short'), 'success');
                 }}
                 accessibilityRole="button"
-                android_ripple={{ color: t.outlineVariant }}
+                android_ripple={t.ripple}
                 style={styles.textButton}
               >
                 <Icon name="copy" size={18} color={t.primary} />
@@ -234,7 +243,7 @@ function Details({
           onPress={() => setShowCode(v => !v)}
           accessibilityRole="button"
           accessibilityLabel={tr('dashboard.cd_show_hide_token')}
-          android_ripple={{ color: t.outlineVariant, borderless: true }}
+          android_ripple={{ ...t.ripple, borderless: true }}
           style={styles.iconButton}
         >
           {showCode ? (
@@ -254,7 +263,7 @@ function Details({
           }}
           accessibilityRole="button"
           accessibilityLabel={tr('dashboard.cd_copy_token')}
-          android_ripple={{ color: t.outlineVariant, borderless: true }}
+          android_ripple={{ ...t.ripple, borderless: true }}
           style={[styles.iconButton, styles.gapLeft8]}
         >
           <Icon name="copy" size={24} color={t.onSurfaceVariant} />
@@ -263,7 +272,7 @@ function Details({
       <Pressable
         onPress={() => setConfirm(true)}
         accessibilityRole="button"
-        android_ripple={{ color: t.outlineVariant }}
+        android_ripple={t.ripple}
         style={[styles.outlined, { borderColor: t.outline }]}
       >
         <Text style={[styles.textButtonLabel, { color: t.primary }]}>

@@ -5,11 +5,8 @@ import { useRoute } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import { useOnFocus } from '@hooks/useOnFocus';
 import Hero from '@components/layout/Hero';
-import LineIcon from '@components/icons/LineIcon';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
-import AssistantBadge from './AssistantBadge';
+import { usePageColors } from '@theme/colors';
 import { gt, providerName } from './assistantText';
 import { bt } from './briefing/briefingText';
 import { forgetChat, stopAnswer } from './chat/chatStore';
@@ -23,16 +20,17 @@ import {
 } from './genAiStore';
 import PrivacyTab from './provider/PrivacyTab';
 import ProviderTab from './provider/ProviderTab';
-import TripBriefingTab, { BriefingHero } from './briefing/TripBriefingTab';
+import TripBriefingTab from './briefing/TripBriefingTab';
 import { saveTab, savedTab } from '@hooks/savedTab';
 import { stopVoice } from './chat/voiceSession';
 import { BotIcon } from '@components/icons/lucide';
+import { AiButton } from './parts';
 const TABS: AssistantTab[] = ['assistant', 'briefing', 'provider', 'privacy'];
 const isTab = (id: unknown): id is AssistantTab =>
   TABS.includes(id as AssistantTab);
 
 function StateHero({ onConfigure }: { onConfigure: () => void }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { status: s, error } = useGenAi(
     useShallow(s => ({ status: s.status, error: s.error })),
   );
@@ -57,23 +55,21 @@ function StateHero({ onConfigure }: { onConfigure: () => void }) {
         ];
   return (
     <Hero
-      icon={(size, usual) => (
-        <LineIcon icon={BotIcon} size={size} color={color ?? usual} />
-      )}
+      flush
+      on={color === t.primary}
+      icon={BotIcon}
+      iconColor={color ?? t.primary}
+      iconFace={color === t.primary ? undefined : t.wellStrong}
       title={title}
       desc={desc}
-      toggle={
-        <WButton secondary label={gt('configure')} onPress={onConfigure} />
+      control={
+        <AiButton secondary label={gt('configure')} onPress={onConfigure} />
       }
     />
   );
 }
 
-export default function AssistantScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function AssistantScreen() {
   const params = useRoute().params as { tab?: string } | undefined;
   const [tab, setTab] = useState<AssistantTab>(
     isTab(params?.tab) ? params.tab : savedTab('assistant', TABS),
@@ -122,14 +118,6 @@ export default function AssistantScreen({
 
   return (
     <TabbedPage
-      header={
-        <>
-          {header}
-          {tab === 'assistant' && <StateHero onConfigure={go('top')} />}
-          {tab === 'briefing' && <BriefingHero />}
-        </>
-      }
-      badge={<AssistantBadge />}
       tabs={TABS.map(id => ({
         id,
         label: id === 'briefing' ? bt('tab') : gt(`tab_${id}`),
@@ -146,7 +134,12 @@ export default function AssistantScreen({
           : undefined
       }
     >
-      {tab === 'assistant' && <ChatTab />}
+      {tab === 'assistant' && (
+        <>
+          <StateHero onConfigure={go('top')} />
+          <ChatTab />
+        </>
+      )}
       {tab === 'briefing' && <TripBriefingTab onVoiceSettings={go('voice')} />}
       {tab === 'provider' && (
         <ProviderTab onSetUp={go('top')} onVoiceAt={setVoiceAt} />

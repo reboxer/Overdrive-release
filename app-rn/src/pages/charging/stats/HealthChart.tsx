@@ -5,7 +5,7 @@ import { shortDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import Chart, { type Plot } from '@components/charts/Chart';
 import { linePath } from '@components/charts/linePath';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { num } from '@lib/tripFormat';
 
 export default function HealthChart({
@@ -14,7 +14,7 @@ export default function HealthChart({
   /** Two days or more. */
   trend: { day: number; soh: number }[];
 }) {
-  const color = useWebTokens().online;
+  const color = usePageColors().online;
   const from = trend[0].day;
   const to = trend[trend.length - 1].day;
   const values = trend.map(p => p.soh);

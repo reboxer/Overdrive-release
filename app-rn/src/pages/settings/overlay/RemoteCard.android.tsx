@@ -17,7 +17,7 @@ import type { IconName } from '@generated/icons';
 import Card from '@components/cards/Card';
 import M3Slider from '@components/forms/M3Slider';
 import SegmentedButtons from '@components/buttons/SegmentedButtons';
-import { M3Switch } from '@components/forms/M3SwitchRow';
+import CardSwitchRow from '@components/rows/CardSwitchRow';
 
 type Values = Required<Omit<RemoteState, 'overlayAllowed'>>;
 
@@ -31,47 +31,9 @@ const DEFAULTS: Values = {
   channel: 'media',
 };
 
-function SwitchLine({
-  title,
-  sub,
-  value,
-  disabled,
-  dim,
-  onPress,
-}: {
-  title: string;
-  sub?: string;
-  value: boolean;
-  disabled?: boolean;
-  dim?: boolean;
-  onPress: () => void;
-}) {
-  const t = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="switch"
-      accessibilityState={{ checked: value, disabled: !!disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
-      style={[styles.line, dim && styles.dim]}
-    >
-      <View style={styles.flex}>
-        <Text style={[m3.bodyLarge, { color: t.onSurface }]}>{title}</Text>
-        {!!sub && (
-          <Text
-            style={[m3.bodySmall, styles.mt2, { color: t.onSurfaceVariant }]}
-          >
-            {sub}
-          </Text>
-        )}
-      </View>
-      <View style={[styles.end, disabled && styles.dimSwitch]}>
-        <M3Switch value={value} />
-      </View>
-    </Pressable>
-  );
-}
+const SwitchLine = (row: React.ComponentProps<typeof CardSwitchRow>) => (
+  <CardSwitchRow {...row} style={styles.line} titleStyle={m3.bodyLarge} />
+);
 
 /** Widget.Material3.Button.OutlinedButton with a start icon. */
 function OutlinedButton({
@@ -93,7 +55,7 @@ function OutlinedButton({
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+      android_ripple={t.ripple}
       style={[
         styles.outlined,
         { borderColor: t.outline },
@@ -180,8 +142,7 @@ export default function RemoteCard() {
             title={tr('settings.remote_voice_title')}
             value={v.voice}
             disabled={off}
-            dim={v.emergency}
-            onPress={() => flip('voice')}
+            onChange={() => flip('voice')}
           />
         </View>
 
@@ -219,22 +180,20 @@ export default function RemoteCard() {
         <View style={styles.mt8}>
           <SwitchLine
             title={tr('settings.remote_listener_title')}
-            sub={tr('settings.remote_listener_subtitle')}
+            desc={tr('settings.remote_listener_subtitle')}
             value={v.listener}
             disabled={off}
-            dim={v.emergency}
-            onPress={() => flip('listener')}
+            onChange={() => flip('listener')}
           />
         </View>
 
         <View style={styles.mt8}>
           <SwitchLine
             title={tr('settings.remote_output_override_title')}
-            sub={tr('settings.remote_output_override_subtitle')}
+            desc={tr('settings.remote_output_override_subtitle')}
             value={v.outputOverride}
             disabled={off}
-            onPress={() => {
-              const next = !v.outputOverride;
+            onChange={next => {
               setV(p => ({ ...p, outputOverride: next }));
               save('outputOverride', next);
             }}
@@ -276,15 +235,14 @@ export default function RemoteCard() {
             title={tr('settings.remote_messages_title')}
             value={v.messages}
             disabled={off}
-            dim={v.emergency}
-            onPress={() => flip('messages')}
+            onChange={() => flip('messages')}
           />
         </View>
 
         <Pressable
           accessibilityRole="button"
           onPress={() => overlayNative.openOverlayPermission()}
-          android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+          android_ripple={t.ripple}
           style={styles.permission}
         >
           <Text
@@ -333,10 +291,10 @@ export default function RemoteCard() {
         <View style={styles.mt10}>
           <SwitchLine
             title={tr('settings.remote_emergency_title')}
-            sub={tr('settings.remote_emergency_subtitle')}
+            desc={tr('settings.remote_emergency_subtitle')}
             value={v.emergency}
             disabled={!loaded}
-            onPress={() => flip('emergency')}
+            onChange={() => flip('emergency')}
           />
         </View>
       </View>
@@ -350,7 +308,7 @@ const styles = StyleSheet.create({
   pad: { padding: 16 },
   head: { flexDirection: 'row', alignItems: 'center' },
   headText: { flex: 1, marginStart: 16 },
-  line: { flexDirection: 'row', alignItems: 'center', paddingVertical: 4 },
+  line: { paddingVertical: 4, paddingHorizontal: 0 },
   end: { marginStart: 16 },
   dim: { opacity: 0.5 },
   dimSwitch: { opacity: 0.6 },

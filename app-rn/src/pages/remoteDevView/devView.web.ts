@@ -1,5 +1,6 @@
 // Browser: one Remote dev view session: its pictures (a live stream, or one at a time where that fails) and
 // what is sent back to the car.
+import { num } from '@i18n/number';
 import { create } from 'zustand';
 import { carSocketUrl, dropSocket } from '@api/carSocket';
 import {
@@ -8,7 +9,6 @@ import {
   type FrameInfo,
   type RemoteInput,
 } from '@api/endpoints/remoteDevView';
-import i18next from '@i18n';
 import { tr } from '@i18n/useT';
 import { getSession } from '@platform/auth';
 import { saveBlob } from '@platform/downloads';
@@ -17,7 +17,6 @@ const RETRIES = 3;
 const POLL_MS = 100;
 const STREAM = { maxWidth: 960, quality: 55 };
 const EXPIRED = 1008;
-const ONE_DIGIT = { minimumFractionDigits: 1, maximumFractionDigits: 1 };
 
 interface DevView {
   phase: 'stopped' | 'starting' | 'running';
@@ -98,7 +97,7 @@ function countShown() {
     picture: true,
     ...(fps && {
       connection: `${say('live')} · ${tr('recording.unit_fps', {
-        n: fps.toLocaleString(i18next.language, ONE_DIGIT),
+        n: num(fps, 1),
       })}`,
     }),
   });

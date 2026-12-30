@@ -1,124 +1,146 @@
+// Shared: a page's status card (.r-hero): icon, title, line, badge or switch. Lit in green while what it is about is on.
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@theme/colors';
+import StatusBadge, { type BadgeState } from '@components/feedback/StatusBadge';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
+import { SettingDesc } from '@components/rows/SettingRow';
 import { sizes } from '@theme/sizes';
-import { useNarrow } from './layout';
+import { useTile } from '@theme/surface';
+import { usePageColors } from '@theme/colors';
+import { useCompact, useNarrow, usePagePad } from './layout';
 
 interface Props {
-  /** Draws the icon at the given size and colour. */
-  icon: (size: number, color: string) => React.ReactNode;
+  icon: LineArt;
   title: string;
-  desc: string;
-  badge?: string;
-  /** The badge in the primary colour. */
-  badgeOn?: boolean;
-  toggle?: React.ReactNode;
+  desc?: string;
+  on: boolean;
+  /** Green on a soft green tile, or its own colour, instead of the solid one. */
+  iconColor?: string;
+  /** That tile's colour. */
+  iconFace?: string;
+  badge?: { state: BadgeState; text: string };
+  /** The badge follows the title instead of standing at the end. */
+  badgeByTitle?: boolean;
+  /** Its text goes as a settings row's: a smaller title on phones, a long line folds. 'wide': not at 72 characters. */
+  asRow?: boolean | 'wide';
+  /** Without margins, between the cards of a tab. */
+  flush?: boolean;
+  /** A switch or a button at the end. */
+  control?: React.ReactNode;
+  /** Under them (the page's numbers). */
+  children?: React.ReactNode;
 }
 
-/** Revamp hero card (.r-hero): icon tile, title, optional badge, description, optional toggle. */
 export default function Hero({
   icon,
   title,
-  badge,
-  badgeOn = false,
   desc,
-  toggle,
+  on,
+  iconColor,
+  iconFace,
+  badge,
+  badgeByTitle = false,
+  asRow = false,
+  flush = false,
+  control,
+  children,
 }: Props) {
-  const t = useTheme().web;
+  const padH = usePagePad();
+  const t = usePageColors();
+  const tile = useTile(on);
   const h = sizes.hero;
   const narrow = useNarrow();
-  const inline = h.descInline && !narrow;
-  const tile = narrow ? 48 : h.icon;
-  const description = (
-    <Text
-      style={[
-        inline ? styles.descInline : styles.descBelow,
-        { color: t.sub, fontSize: h.desc, lineHeight: h.descLine },
-      ]}
-    >
-      {desc}
-    </Text>
-  );
+  const compact = useCompact();
+  const size = narrow ? 48 : h.icon;
+  const [face, ink] = iconColor
+    ? [iconFace ?? t.primarySoft, iconColor]
+    : on
+    ? [t.primary, t.onPrimary]
+    : [t.wellStrong, t.onSurfaceVariant];
+  const titleSize =
+    narrow && asRow === true ? sizes.fs.title : sizes.fs.headline;
   return (
     <View
       style={[
         styles.card,
-        narrow && styles.cardNarrow,
+        tile,
         {
-          backgroundColor: t.hero,
-          marginTop: h.marginTop,
-          marginHorizontal: sizes.pagePadH,
+          padding: narrow ? 16 : 20,
+          marginTop: flush ? 0 : compact ? 12 : h.marginTop,
+          marginHorizontal: flush ? 0 : padH,
         },
       ]}
     >
-      <View
-        style={[
-          styles.icon,
-          {
-            width: tile,
-            height: tile,
-            borderRadius: narrow ? 16 : h.iconRadius,
-            backgroundColor: t.well,
-          },
-        ]}
-      >
-        {icon(narrow ? 24 : h.glyph, t.sub)}
-      </View>
-      <View style={[styles.copy, narrow && styles.copyNarrow]}>
-        <View style={styles.titleRow}>
-          <Text
-            style={[
-              styles.title,
-              { color: t.text, fontSize: h.title, lineHeight: h.titleLine },
-            ]}
-          >
-            {title}
-          </Text>
-          {badge && (
+      <View style={[styles.top, { gap: narrow ? 14 : 18 }]}>
+        <View
+          style={[
+            styles.icon,
+            {
+              width: size,
+              height: size,
+              borderRadius: narrow ? 16 : h.iconRadius,
+              backgroundColor: face,
+            },
+          ]}
+        >
+          <LineIcon icon={icon} size={narrow ? 24 : h.glyph} color={ink} />
+        </View>
+        <View style={styles.text}>
+          <View style={styles.titleRow}>
             <Text
               style={[
-                styles.badge,
-                badgeOn
-                  ? { color: t.primary, backgroundColor: t.primarySoft }
-                  : { color: t.sub, backgroundColor: t.well },
+                styles.title,
+                {
+                  color: t.onSurface,
+                  fontSize: titleSize,
+                  lineHeight: titleSize * 1.2,
+                },
               ]}
             >
-              {badge}
+              {title}
+            </Text>
+            {badge && badgeByTitle && <StatusBadge {...badge} />}
+          </View>
+          {!!desc && asRow && (
+            <View style={styles.lines}>
+              <SettingDesc narrow={asRow !== 'wide'} text={desc} />
+            </View>
+          )}
+          {!!desc && !asRow && (
+            <Text
+              style={[
+                styles.desc,
+                {
+                  color: t.onSurfaceVariant,
+                  fontSize: sizes.fs.label,
+                  lineHeight: sizes.fs.label * 1.45,
+                },
+              ]}
+            >
+              {desc}
             </Text>
           )}
-          {inline && description}
         </View>
-        {!inline && description}
+        {badge && !badgeByTitle && <StatusBadge {...badge} />}
+        {control}
       </View>
-      {toggle}
+      {children}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 20,
-    borderRadius: 20,
-  },
-  cardNarrow: { padding: 16 },
+  card: { borderRadius: 20 },
+  top: { flexDirection: 'row', alignItems: 'center' },
   icon: { alignItems: 'center', justifyContent: 'center' },
-  copy: { flex: 1, marginHorizontal: 18 },
-  copyNarrow: { marginHorizontal: 14 },
-  titleRow: { flexDirection: 'row', alignItems: 'center' },
-  title: { fontWeight: '700', flexShrink: 1 },
-  badge: {
-    flexShrink: 0,
-    marginStart: 12,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.48,
-    paddingVertical: 4,
-    paddingHorizontal: 12,
-    borderRadius: 14,
-    overflow: 'hidden',
+  text: { flex: 1, minWidth: 0 },
+  titleRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 10,
   },
-  descBelow: { marginTop: 11, maxWidth: 543 },
-  descInline: { flex: 1, marginStart: 12 },
+  title: { flexShrink: 1, fontWeight: '700' },
+  lines: { marginTop: 4 },
+  desc: { marginTop: 4, maxWidth: 720 },
 });

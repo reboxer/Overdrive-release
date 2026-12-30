@@ -49,7 +49,7 @@ const ICONS: Record<string, IconName> = {
   TELEGRAM_DAEMON: 'telegram',
 };
 
-const nameOf = (id: string) => tr(`daemons.name_${id}`);
+const nameOf = (id: string) => tr(`daemons.car_name_${id}`);
 
 /** The classic tunnel-conflict question (warning icon; run both, switch, or cancel). */
 async function toggleDaemon(id: string, enabled: boolean) {
@@ -143,7 +143,7 @@ function DaemonRow({
       <Pressable
         onPress={onRow}
         disabled={!onRow}
-        android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+        android_ripple={t.ripple}
         style={styles.row}
       >
         <View style={[styles.dot, { backgroundColor: tone }]} />
@@ -178,10 +178,7 @@ function DaemonRow({
             accessibilityRole="button"
             accessibilityLabel={tr('daemons.cd_configure')}
             onPress={onConfigure}
-            android_ripple={{
-              color: 'rgba(255,255,255,0.12)',
-              borderless: true,
-            }}
+            android_ripple={{ ...t.ripple, borderless: true }}
             style={styles.gear}
           >
             <Icon name="settings" size={24} color={t.onSurfaceVariant} />
@@ -192,10 +189,7 @@ function DaemonRow({
             accessibilityRole="button"
             accessibilityLabel={tr('daemons.cd_download_log')}
             onPress={() => sendLog(d.id)}
-            android_ripple={{
-              color: 'rgba(255,255,255,0.12)',
-              borderless: true,
-            }}
+            android_ripple={{ ...t.ripple, borderless: true }}
             style={styles.gear}
           >
             <Icon name="download_log" size={24} color={t.onSurfaceVariant} />
@@ -239,7 +233,7 @@ function DaemonRow({
   );
 }
 
-export default function DaemonsScreen(_props: { header?: React.ReactNode }) {
+export default function DaemonsScreen() {
   const t = useTheme();
   const { data: list } = useRead(['daemonList'], daemonsNative.list, {
     every: 1000,
@@ -252,12 +246,9 @@ export default function DaemonsScreen(_props: { header?: React.ReactNode }) {
 
   return (
     <ScrollView contentContainerStyle={paneStyles.page}>
-      <Text style={[paneStyles.title, { color: t.onSurface }]}>
-        {tr('daemons.hero_title')}
-      </Text>
       <Text
         numberOfLines={1}
-        style={[paneStyles.lede, { color: t.onSurfaceVariant }]}
+        style={[m3.bodyMedium, styles.count, { color: t.onSurfaceVariant }]}
       >
         {list?.daemons.length
           ? tr('daemons.count', {
@@ -291,6 +282,7 @@ export default function DaemonsScreen(_props: { header?: React.ReactNode }) {
 }
 
 const styles = StyleSheet.create({
+  count: { marginTop: 4 },
   logHint: { marginTop: 8, lineHeight: 20 },
   list: { marginTop: 12 },
   card: { marginBottom: 12 },

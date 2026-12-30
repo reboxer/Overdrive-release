@@ -6,14 +6,14 @@ import InfoNote from '@components/feedback/InfoNote';
 import SettingRow from '@components/rows/SettingRow';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { storage } from '../store/storage';
 import { useStorage } from '../store/state';
 import { ICON, CheckRow, fs } from './parts';
 
 export function SdFormatCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { sd, known } = useStorage(
     useShallow(s => ({
       sd: s.sd,

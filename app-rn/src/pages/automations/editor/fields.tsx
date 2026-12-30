@@ -8,7 +8,7 @@ import InfoNote from '@components/feedback/InfoNote';
 import SelectField from '@components/forms/SelectField';
 import TextInputField from '@components/forms/TextInputField';
 import TimePicker from '@components/forms/TimePicker';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   loadList,
   useAutomations,
@@ -94,7 +94,7 @@ const typed = (text: string): Value =>
   /^-?\d+$/.test(text.trim()) ? parseInt(text, 10) : text;
 
 function Colours({ spec, value, onChange }: FieldProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const size = sizes.button.height > 48 ? 40 : 28;
   return (
     <View accessibilityRole="radiogroup" style={styles.colours}>

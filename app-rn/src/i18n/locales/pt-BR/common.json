@@ -149,6 +149,11 @@
     "car_unreachable": "Não é possível acessar o carro. O comando pode não ter sido entregue.",
     "back_online": "Conectado de novo. Toque para atualizar.",
     "connecting": "Conectando ao carro · últimos dados: {time}",
-    "not_sent": "O carro está offline, então isso não foi enviado. Tente de novo quando ele voltar."
+    "not_sent": "O carro está offline, então isso não foi enviado. Tente de novo quando ele voltar.",
+    "retry_in": "Nova tentativa automática · próxima em {n} s",
+    "retry_now": "Tentar novamente agora",
+    "retrying": "Nova tentativa automática · tentando agora…",
+    "service_down": "Daemon da câmara não está em execução",
+    "service_start": "Inicie o Daemon da Câmara da tela dos Daemons para acessar esta página."
   }
 }

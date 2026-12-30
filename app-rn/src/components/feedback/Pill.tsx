@@ -8,14 +8,17 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
+import type { CSSStyle } from 'react-native-reanimated';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
+import Dot from '@components/feedback/Dot';
 
 export default function Pill({
   text,
   ink,
   back,
   dot,
+  beat,
   style,
   textStyle,
 }: {
@@ -25,13 +28,17 @@ export default function Pill({
   back?: string;
   /** A dot of this colour before the words. */
   dot?: string;
+  /** How the dot beats. */
+  beat?: CSSStyle<ViewStyle>;
   style?: StyleProp<ViewStyle>;
   textStyle?: StyleProp<TextStyle>;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <View style={[styles.pill, { backgroundColor: back ?? t.cssWell2 }, style]}>
-      {dot && <View style={[styles.dot, { backgroundColor: dot }]} />}
+    <View
+      style={[styles.pill, { backgroundColor: back ?? t.wellStrong }, style]}
+    >
+      {dot && <Dot color={dot} motion={beat} />}
       <Text
         style={[
           styles.text,
@@ -54,6 +61,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 999,
   },
-  dot: { width: 8, height: 8, borderRadius: 4 },
   text: { fontWeight: '600' },
 });

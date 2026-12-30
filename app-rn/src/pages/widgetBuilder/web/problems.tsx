@@ -2,17 +2,10 @@
 import React from 'react';
 import i18n from '@i18n';
 import type { BuilderState } from './builderStore';
-import {
-  cleanDoc,
-  collect,
-  docProblems,
-  ExprError,
-  MAX_NAME,
-  MAX_TEXT,
-  parse,
-  type BuiltLayer,
-  type WidgetDoc,
-} from './engine';
+import type { WidgetDoc } from './engine/types';
+import { ExprError, collect, parse } from './engine/parse';
+import type { BuiltLayer } from './engine/layer';
+import { MAX_NAME, MAX_TEXT, cleanDoc, docProblems } from './engine/checks';
 import { isFormula } from './formula';
 import { propLabel } from './propNames';
 import { isUnknown, signalLabel } from './signals';
@@ -141,11 +134,9 @@ export function blockers({
   };
   return [
     ...widget.layers.flatMap((l, i) =>
-      l.error
-        ? []
-        : Object.entries(l.errors).map(([key, e]) =>
-            labelled(at(i, key), errorWords(e)),
-          ),
+      Object.entries(l.errors).map(([key, e]) =>
+        labelled(at(i, key), errorWords(e)),
+      ),
     ),
     ...docProblems(cleanDoc(doc)).map(p =>
       p.code === 'prop'

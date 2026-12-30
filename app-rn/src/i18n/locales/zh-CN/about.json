@@ -148,6 +148,7 @@
     "check_update_value": "检查最新的GitHub版本，如果更新，请安装。",
     "license_title": "许可证",
     "license_value": "MIT——开源。点击查看全文。",
+    "open_link_copied": "没有浏览器. URL复制: {url}",
     "open_link_failed": "无法打开链接。",
     "package_label": "建设",
     "row_subtitle": "版本、许可证、支持开发。",

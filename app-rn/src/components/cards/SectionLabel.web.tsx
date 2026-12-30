@@ -1,27 +1,27 @@
 // Browser: an uppercase section heading with an optional line under it (about.html h2 / .about-subhead).
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@theme/colors';
 import type { SectionLabelProps } from './sectionLabelTypes';
+import { usePageColors } from '@theme/colors';
 
 export default function SectionLabel({
   title,
   sub,
   minor = false,
 }: SectionLabelProps) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <View>
       <Text
         style={[
           styles.title,
           minor ? styles.minor : styles.major,
-          { color: minor ? t.muted : t.sub },
+          { color: minor ? t.outline : t.onSurfaceVariant },
         ]}
       >
         {title.toUpperCase()}
       </Text>
-      {sub && <Text style={[styles.sub, { color: t.muted }]}>{sub}</Text>}
+      {sub && <Text style={[styles.sub, { color: t.outline }]}>{sub}</Text>}
     </View>
   );
 }

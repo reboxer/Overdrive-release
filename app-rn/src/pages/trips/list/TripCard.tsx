@@ -1,9 +1,9 @@
 // Shared: one trip in the list (trips.js createTripCard).
-import React, { memo, useState } from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import CardDelete from '@components/buttons/CardDelete';
 import type { ParkingSession } from '@api/endpoints/parking';
 import type { Trip } from '@api/endpoints/trip';
-import { useTheme } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import { KM_TO_MI } from '@lib/units';
 import ParkingStrip from './ParkingStrip';
@@ -25,7 +25,8 @@ import {
 import type { TripLayout } from '../tripLayoutTypes';
 import { timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
-import { useWebTokens } from '@theme/webTokens';
+import { useTile } from '@theme/surface';
+import { usePageColors } from '@theme/colors';
 
 interface Metric {
   key: string;
@@ -138,47 +139,6 @@ interface Props {
   onStay: (stay: ParkingSession) => void;
 }
 
-/** With a mouse it shows on hover; the pointer reaching it ends the card's own hover, so it keeps count itself. */
-function DeleteButton({
-  layout: L,
-  cardHovered,
-  onPress,
-}: {
-  layout: TripLayout;
-  cardHovered: boolean;
-  onPress: () => void;
-}) {
-  const t = useWebTokens();
-  const [over, setOver] = useState(false);
-  const [focused, setFocused] = useState(false);
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={tr('trip.delete_trip_title')}
-      onPress={onPress}
-      onHoverIn={() => setOver(true)}
-      onHoverOut={() => setOver(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      style={[
-        styles.delete,
-        {
-          width: L.deleteSize,
-          height: L.deleteSize,
-          opacity: over || focused || cardHovered ? 1 : L.deleteTouch ? 0.7 : 0,
-        },
-        over && { backgroundColor: t.badSoft },
-      ]}
-    >
-      <TripIcon
-        name="trash"
-        size={18}
-        color={over ? t.danger : t.onSurfaceVariant}
-      />
-    </Pressable>
-  );
-}
-
 function TripCard({
   trip,
   units,
@@ -188,7 +148,8 @@ function TripCard({
   onDelete,
   onStay,
 }: Props) {
-  const t = useTheme().web;
+  const t = usePageColors();
+  const tile = useTile();
   const fs = sizes.fs;
   const recovered = isRecovered(trip);
   const noScore = recovered || !hasScoreData(trip);
@@ -210,16 +171,24 @@ function TripCard({
     <View style={styles.split}>
       {legs.electric && (
         <>
-          <TripIcon name="bolt" size={12} color={t.sub} />
+          <TripIcon name="bolt" size={12} color={t.onSurfaceVariant} />
           <Text
-            style={[styles.splitText, { color: t.sub, fontSize: fs.caption }]}
+            style={[
+              styles.splitText,
+              { color: t.onSurfaceVariant, fontSize: fs.caption },
+            ]}
           >
             {` ${legs.electric}  +  `}
           </Text>
         </>
       )}
-      <TripIcon name="fuel" size={12} color={t.sub} />
-      <Text style={[styles.splitText, { color: t.sub, fontSize: fs.caption }]}>
+      <TripIcon name="fuel" size={12} color={t.onSurfaceVariant} />
+      <Text
+        style={[
+          styles.splitText,
+          { color: t.onSurfaceVariant, fontSize: fs.caption },
+        ]}
+      >
         {` ${legs.petrol}${legs.litres ? ` · ${legs.litres}` : ''}`}
       </Text>
     </View>
@@ -241,12 +210,12 @@ function TripCard({
             width: L.badge.size,
             height: L.badge.size,
             borderRadius: L.badge.radius,
-            backgroundColor: noScore ? t.well : tone.bg,
+            backgroundColor: noScore ? t.wellStrong : tone.bg,
           },
         ]}
       >
         {noScore ? (
-          <TripIcon name="noScore" size={18} color={t.sub} />
+          <TripIcon name="noScore" size={18} color={t.onSurfaceVariant} />
         ) : (
           <Text
             style={[
@@ -263,7 +232,11 @@ function TripCard({
           <Text
             style={[
               styles.time,
-              { color: t.text, fontSize: fs.body, lineHeight: fs.body * 1.3 },
+              {
+                color: t.onSurface,
+                fontSize: fs.body,
+                lineHeight: fs.body * 1.3,
+              },
             ]}
           >
             {timeOfDay(trip.startTime)}
@@ -272,7 +245,11 @@ function TripCard({
             <Text
               style={[
                 styles.tag,
-                { color: t.sub, backgroundColor: t.well, fontSize: fs.caption },
+                {
+                  color: t.onSurfaceVariant,
+                  backgroundColor: t.wellStrong,
+                  fontSize: fs.caption,
+                },
               ]}
             >
               {tag}
@@ -284,7 +261,7 @@ function TripCard({
           style={[
             styles.dist,
             {
-              color: t.text,
+              color: t.onSurface,
               fontSize: fs.headline,
               lineHeight: Math.ceil(fs.headline * 1.2),
             },
@@ -311,14 +288,18 @@ function TripCard({
             m ? (
               <View key={m.key} style={styles.capsule}>
                 <View style={{ marginEnd: L.iconGap }}>
-                  <TripIcon name={m.icon} size={16} color={t.sub} />
+                  <TripIcon
+                    name={m.icon}
+                    size={16}
+                    color={t.onSurfaceVariant}
+                  />
                 </View>
                 <View style={styles.copy}>
                   <Text
                     style={[
                       styles.value,
                       {
-                        color: t.text,
+                        color: t.onSurface,
                         fontSize: L.metricValueFs,
                         lineHeight: L.metricValueFs * 1.3,
                       },
@@ -331,7 +312,7 @@ function TripCard({
                     style={[
                       styles.label,
                       {
-                        color: t.sub,
+                        color: t.onSurfaceVariant,
                         fontSize: fs.caption,
                         lineHeight: fs.caption * 1.3,
                       },
@@ -357,7 +338,7 @@ function TripCard({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: t.tile,
+          ...tile,
           minHeight: L.cardMinHeight || undefined,
           paddingTop: L.cardPad.top,
           paddingEnd: L.cardPad.end,
@@ -385,9 +366,10 @@ function TripCard({
             {stay && <ParkingStrip stay={stay} onPress={() => onStay(stay)} />}
           </View>
           <View style={[styles.actions, { width: L.actionWidth }]}>
-            <TripIcon name="chevron" size={20} color={t.sub} />
-            <DeleteButton
-              layout={L}
+            <TripIcon name="chevron" size={20} color={t.onSurfaceVariant} />
+            <CardDelete
+              label={tr('trip.delete_trip_title')}
+              size={L.deleteSize}
               cardHovered={!!hovered}
               onPress={() => onDelete(trip.id)}
             />
@@ -446,11 +428,5 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  delete: {
-    marginTop: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 999,
   },
 });

@@ -1,14 +1,16 @@
 // Shared: the head unit's live numbers, read every second while the System or Live tab is on screen. The car
 // measures only while someone is connected.
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { create } from 'zustand';
+import { queries } from '@api/queries';
 import { useInFront } from '@hooks/useInFront';
+import { useLatest } from '@hooks/useLatest';
+import { useRead } from '@hooks/useRead';
 import { performanceApi, type PerfSnapshot } from '@api/endpoints/performance';
 import { clamp } from '@lib/values';
 import { remember } from './gpuHealth';
 
 const SECONDS = 60;
-const RETRY_MS = 5000;
 const flat = () => Array<number>(SECONDS).fill(0);
 
 /** The last minute, a value each second, all in percent of the whole device. */
@@ -72,57 +74,57 @@ function take(now: PerfSnapshot) {
   });
 }
 
-let visits = 0;
-
-/** Connects, reads and says goodbye; returns what stops it. */
-function watch(): () => void {
-  const id = `rn-${Date.now()}-${++visits}`;
-  let live = true;
-  let busy = false;
-  let connected: Promise<unknown> = Promise.resolve();
-  const timers: ReturnType<typeof setInterval>[] = [];
-  const read = async () => {
-    if (busy) return;
-    busy = true;
-    try {
-      const now = await performanceApi.now();
-      if (live) take(now);
-    } catch {
-      if (live) useMonitor.setState({ online: false });
-    } finally {
-      busy = false;
-    }
-  };
-  const join = () => {
-    connected = performanceApi.connect(id).then(
-      () => {
-        if (!live) return;
-        read();
-        timers.push(
-          setInterval(read, 1000),
-          setInterval(
-            () => performanceApi.heartbeat(id).catch(() => undefined),
-            5000,
-          ),
-        );
-      },
-      () => {
-        if (live) timers.push(setTimeout(join, RETRY_MS));
-      },
-    );
-  };
-  join();
-  return () => {
-    live = false;
-    timers.forEach(clearInterval);
-    useMonitor.setState({ online: false });
-    // Also after a connect that was still on its way.
-    connected.then(() => performanceApi.disconnect(id).catch(() => undefined));
-  };
+/**
+ * Connects under a name of this visit, then tells the car every few seconds that somebody still looks.
+ * Returns that name once connected.
+ */
+function useConnection(wanted: boolean): string {
+  const [id, setId] = useState('');
+  const key = ['performance', 'visit', id];
+  const { data: connected } = useRead(
+    key,
+    async () => {
+      const again = queries.getQueryData(key);
+      await (again ? performanceApi.heartbeat(id) : performanceApi.connect(id));
+      return true;
+    },
+    { every: 5000, off: !id },
+  );
+  useEffect(() => {
+    if (!wanted) return;
+    const visit = `rn-${Date.now()}`;
+    setId(visit);
+    return () => {
+      setId('');
+      useMonitor.setState({ online: false });
+      // Also after a connect that is still on its way.
+      const last = queries
+        .getQueryCache()
+        .find({ queryKey: ['performance', 'visit', visit] })?.promise;
+      Promise.resolve(last)
+        .catch(() => undefined)
+        .then(() => performanceApi.disconnect(visit))
+        .catch(() => undefined);
+    };
+  }, [wanted]);
+  return connected ? id : '';
 }
 
 export function useLiveReadings(wanted: boolean) {
   const front = useInFront();
-  const running = wanted && front;
-  useEffect(() => (running ? watch() : undefined), [running]);
+  const id = useConnection(wanted && front);
+  const last = useLatest(id);
+  useRead(
+    ['performance', 'now', id],
+    async () => {
+      const show = (run: () => void) => last.current === id && run();
+      try {
+        const now = await performanceApi.now();
+        show(() => take(now));
+      } catch {
+        show(() => useMonitor.setState({ online: false }));
+      }
+    },
+    { every: 1000, off: !id },
+  );
 }

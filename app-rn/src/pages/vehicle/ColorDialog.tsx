@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import { formDialog } from '@components/dialog/formDialog';
 import SliderTrack from '@components/forms/SliderTrack';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { PLACED } from '@theme/sides';
 import { clamp } from '@lib/values';
 
@@ -146,7 +146,7 @@ function Picker({
   change: (c: Partial<Values>) => void;
   presets: { hex: string; name: string }[];
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const shown = toHex(hex);
   const pick = (next: Hsv) => change({ hsv: next, hex: fromHsv(next) });
   return (

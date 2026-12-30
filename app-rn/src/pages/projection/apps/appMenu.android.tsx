@@ -13,7 +13,8 @@ import SegmentedButtons from '@components/buttons/SegmentedButtons';
 import { openAppTools } from './appTools';
 import { canEditWindow, cluster, useCluster } from '../clusterSession';
 import { PRESETS } from '@lib/windowGeometry';
-import { AppIcon, Btn, OFF, Overline, RIPPLE } from '../parts';
+import { AppIcon, Btn, OFF } from '../parts';
+import Overline from '@components/feedback/Overline';
 
 function Row({
   icon,
@@ -34,7 +35,7 @@ function Row({
       accessibilityRole="button"
       accessibilityState={{ disabled }}
       disabled={disabled}
-      android_ripple={RIPPLE}
+      android_ripple={t.ripple}
       onPress={onPress}
       style={[styles.row, disabled && { opacity: OFF }]}
     >

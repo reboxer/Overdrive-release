@@ -40,7 +40,7 @@ const SHOW: [string, Show][] = [
   ],
   ['odometer trip_km', (n, u) => distText(n, u, 1)],
   ['ev_range_km fuel_range_km bodywork_range_km ev_mileage_km', num(' km', 0)],
-  ['speed', speedText],
+  ['speed', (v, u) => speedText(v, u, 1)],
   ['tyre_p_fl tyre_p_fr tyre_p_rl tyre_p_rr', pressureText],
   ['lat lon', num('', 6)],
   ['capacity_ah', num(' Ah')],

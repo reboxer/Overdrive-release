@@ -100,6 +100,7 @@
     "check_update_value": "ตรวจสอบเวอร์ชันล่าสุดบน GitHub และติดตั้งหากมีอัปเดตใหม่",
     "license_title": "สัญญาอนุญาต (License)",
     "license_value": "MIT — Open Source แตะเพื่อดูรายละเอียดเพิ่มเติม",
+    "open_link_copied": "ไม่พบเว็บเบราว์เซอร์ คัดลอก URL เรียบร้อยแล้ว: {url}",
     "open_link_failed": "ไม่สามารถเปิดลิงก์ได้",
     "package_label": "หมายเลขรุ่น (Build)",
     "row_subtitle": "เวอร์ชัน, สัญญาอนุญาต, สนับสนุนนักพัฒนา",

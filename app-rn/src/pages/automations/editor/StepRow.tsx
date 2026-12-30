@@ -12,7 +12,7 @@ import { sizes } from '@theme/sizes';
 import { alert } from '@components/dialog/dialog';
 import LineIcon from '@components/icons/LineIcon';
 import InfoNote from '@components/feedback/InfoNote';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useAutomations } from '@features/automations/automationsStore';
 import {
   icon,
@@ -77,7 +77,7 @@ export default function StepRow({
   end,
   depth = 0,
 }: StepRowProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const signals = useAutomations(s => optionsOf(s.schema, 'conditions'));
   const option = options.find(o => o.id === step.type);
   const [tint, soft] = useTints()(option ? hueOf(option) : hue);

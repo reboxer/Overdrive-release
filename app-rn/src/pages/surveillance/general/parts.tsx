@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import type { DeterrentAction } from '../survStore';
 import {
@@ -50,7 +50,7 @@ export const actionBadge = (): Record<DeterrentAction, string> => ({
 });
 
 export function Caption({ text, color }: { text: string; color?: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       style={[
@@ -72,7 +72,7 @@ export function LinkText({
   onPress: () => void;
   color?: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       accessibilityRole="link"
@@ -97,7 +97,7 @@ export function CloudWarning({
   link: string;
   onOpen: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={[styles.warn, { backgroundColor: t.warningSoft }]}>
       <LineIcon

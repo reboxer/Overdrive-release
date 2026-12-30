@@ -11,10 +11,11 @@ import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import AutoGrid from '@components/cards/AutoGrid';
 import { useNarrow } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import TabbedPage from '@components/layout/TabbedPage';
 import ModuleCard from './ModuleCard';
+import { useTile } from '@theme/surface';
 
 const COUNTS = [
   ['warningModules', 'warning_modules'],
@@ -26,12 +27,9 @@ const COUNTS = [
 
 const say = (key: string) => tr(`moduleFaults.${key}`);
 
-export default function ModuleFaultsScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function ModuleFaultsScreen() {
+  const t = usePageColors();
+  const tile = useTile();
   const fs = sizes.fs;
   const narrow = useNarrow();
   const {
@@ -54,7 +52,7 @@ export default function ModuleFaultsScreen({
   const sub = { color: t.onSurfaceVariant };
   const counts = report ? COUNTS : COUNTS.slice(0, 1);
   return (
-    <TabbedPage header={header}>
+    <TabbedPage>
       <View>
         <Text style={[styles.intro, sub, { fontSize: fs.label }]}>
           {say('page_subtitle')}
@@ -93,7 +91,7 @@ export default function ModuleFaultsScreen({
         <View style={styles.toolbar}>
           <WButton label={say('refresh')} onPress={refresh} disabled={busy} />
           <WButton
-            secondary
+            quiet
             label={say('copy_report')}
             onPress={copy}
             disabled={!report}
@@ -112,10 +110,7 @@ export default function ModuleFaultsScreen({
         </View>
         <AutoGrid min={125} gap={10}>
           {counts.map(([field, key]) => (
-            <View
-              key={field}
-              style={[styles.count, { backgroundColor: t.tile }]}
-            >
+            <View key={field} style={[styles.count, tile]}>
               <Text style={[styles.number, { color: t.onSurface }]}>
                 {report ? report.summary?.[field] ?? 0 : '—'}
               </Text>

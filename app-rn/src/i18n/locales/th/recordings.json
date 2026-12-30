@@ -91,12 +91,14 @@
     "next": "วิดีโอถัดไป",
     "no_events": "ไม่มีเหตุการณ์",
     "play": "เล่น",
+    "play_with_chooser": "เล่นด้วย",
     "prev": "วิดีโอก่อนหน้า",
     "quadrant_all": "แสดงกล้องทั้งหมด",
     "quadrant_front": "แสดงกล้องหน้า",
     "quadrant_left": "แสดงกล้องด้านซ้าย",
     "quadrant_rear": "แสดงกล้องหลัง",
-    "quadrant_right": "แสดงกล้องด้านขวา"
+    "quadrant_right": "แสดงกล้องด้านขวา",
+    "toast_cannot_play_video": "ไม่สามารถเล่นวิดีโอได้: {error}"
   },
   "recordings": {
     "action_retry": "ลองใหม่",
@@ -119,8 +121,6 @@
     "chip_type_normal": "ปกติ",
     "chip_type_proximity": "เตือนเข้าใกล้",
     "chip_vehicle": "ยานพาหนะ",
-    "clip_count": "{n} ไฟล์",
-    "clip_count_one": "{n} ไฟล์",
     "date_all_days": "ทุกวัน",
     "date_today": "วันนี้",
     "date_yesterday": "เมื่อวาน",

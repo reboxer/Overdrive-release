@@ -202,6 +202,7 @@
     "toast_token_regenerated_restart": "Token opnieuw gegenereerd. Mogelijk moet de daemon opnieuw worden gestart om de wijziging toe te passen.",
     "token_masked": "••••••••",
     "tunnel_connecting": "Verbinding maken…",
+    "tunnel_failed": "Tunnelfout",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

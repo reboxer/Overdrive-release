@@ -5,7 +5,6 @@ import { apiPost, apiTry } from '@api/client';
 import { showToast } from '@platform/toast';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import { tr } from '@i18n/useT';
-import i18n from '@i18n';
 import { clamp, two } from '@lib/values';
 import {
   bump,
@@ -23,20 +22,9 @@ import {
   type ScheduleRule,
   type SurvState,
 } from './survCore';
+import { weekdays } from '@i18n/dateText';
 
 // ---- schedule ----
-
-/** Short weekday names, Sunday first, in the app's language. */
-export function dayNames(): string[] {
-  try {
-    const f = new Intl.DateTimeFormat(i18n.language, { weekday: 'short' });
-    return [0, 1, 2, 3, 4, 5, 6].map(w => f.format(new Date(2024, 0, 7 + w)));
-  } catch {
-    return ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'].map(d =>
-      tr(`vehicle_control.day_${d}`),
-    );
-  }
-}
 
 const snapshot = (s: SurvState['schedule']) =>
   JSON.stringify({ en: s.enabled, rules: s.rules });
@@ -65,7 +53,7 @@ export function scheduleSummary(s: SurvState['schedule']): {
   const parts = s.rules.map(r => {
     let ts = `${hhmm(r.startHour, r.startMin)}–${hhmm(r.endHour, r.endMin)}`;
     if (overnight(r)) ts += ` ${tr('roi.next_day_paren')}`;
-    return `${r.days.map(d => dayNames()[d]).join(',')} ${ts}`;
+    return `${r.days.map(d => weekdays()[d]).join(',')} ${ts}`;
   });
   return { text: parts.join(' | '), tone: 'ok' };
 }

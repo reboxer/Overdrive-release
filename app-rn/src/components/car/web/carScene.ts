@@ -3,6 +3,9 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import decoder from '@draco/draco_decoder.js?url';
+import wasm from '@draco/draco_decoder.wasm?url';
+import wrapper from '@draco/draco_wasm_wrapper.js?url';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { SceneEffect } from '../effects';
@@ -108,8 +111,17 @@ function orbit(camera: THREE.Camera, canvas: HTMLCanvasElement) {
   return controls;
 }
 
+/** The unpacker asks for these by name; the build gives them others. */
+const DRACO: Record<string, string> = {
+  'draco_decoder.js': decoder,
+  'draco_decoder.wasm': wasm,
+  'draco_wasm_wrapper.js': wrapper,
+};
+const dracoFiles = new THREE.LoadingManager();
+dracoFiles.setURLModifier(url => DRACO[url] ?? url);
+
 async function open(file: string, onPercent: (percent: number) => void) {
-  const draco = new DRACOLoader().setDecoderPath('/shared/vendor/draco/');
+  const draco = new DRACOLoader(dracoFiles);
   if (typeof WebAssembly !== 'object') draco.setDecoderConfig({ type: 'js' });
   try {
     const loader = new GLTFLoader().setDRACOLoader(draco);
@@ -408,7 +420,7 @@ export function createCarScene(
   return {
     hear(m: SceneMessage) {
       if ('effect' in m) return play(m.effect);
-      if ('surround' in m) return void surround?.set(m.surround);
+      if ('surround' in m) return surround?.set(m.surround);
       const { set } = m;
       now = { ...now, ...set };
       if (set.background)

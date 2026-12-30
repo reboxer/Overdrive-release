@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { tr } from '@i18n/useT';
 import { useTheme } from '@theme/colors';
+import PrivateCover from '@components/privacy/PrivateCover';
 
 const SIZE = 164;
 
@@ -17,6 +18,7 @@ export default function QrFrame({ text }: { text: string | null }) {
         ) : (
           <View style={styles.empty} />
         )}
+        <PrivateCover />
       </View>
     </View>
   );

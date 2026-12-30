@@ -1,15 +1,15 @@
 // Shared: SafeKeep on or off, and what it is doing.
+import AutoGrid from '@components/cards/AutoGrid';
+import { num } from '@i18n/number';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import type { LaneId } from '@api/endpoints/safeKeep';
-import i18next from '@i18n';
 import { sizeText } from '@i18n/bytes';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import SelectField from '@components/forms/SelectField';
-import { SettingDesc } from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
@@ -18,7 +18,6 @@ import { laneName } from './lanes';
 import { Bar, Sub } from './parts';
 import {
   ago,
-  clock,
   dayText,
   networkText,
   reasonText,
@@ -34,7 +33,12 @@ import {
   useSafeKeep,
 } from './safeKeepStore';
 import { addStorage } from './storageForms';
-import { ActivityIcon, ShieldCheckIcon } from '@components/icons/lucide';
+import { ActivityIcon, ShieldIcon } from '@components/icons/lucide';
+import { timeOfDay } from '@i18n/dateText';
+const CLOUD_CHECK =
+  '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><path d="m9 14 2.5 2.5L16 12"/>';
+const CLOUD_PLUS =
+  '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><path d="M12 11v6M9 14h6"/>';
 const COUNTED: LaneId[] = ['evidence', 'archive', 'trips', 'settings'];
 const PAUSES = [
   { value: 60, label: 'pause_1h' },
@@ -45,15 +49,11 @@ const PAUSES = [
 
 function speed(kbps: number): string {
   if (kbps < 1000) return sk('speed_kbps', { n: kbps });
-  const n = (kbps / 1000).toLocaleString(i18next.language, {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  });
-  return sk('speed_mbps', { n });
+  return sk('speed_mbps', { n: num(kbps / 1000, 1) });
 }
 
 function StatusCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { status: s, busy } = useSafeKeep(
     useShallow(s => ({ status: s.status, busy: s.busy })),
   );
@@ -64,7 +64,7 @@ function StatusCard() {
       : s.state === 'paused'
       ? [
           s.pausedUntil
-            ? sk('st_paused_until', { time: clock(s.pausedUntil) })
+            ? sk('st_paused_until', { time: timeOfDay(s.pausedUntil) })
             : sk('st_paused'),
           t.outline,
         ]
@@ -77,68 +77,81 @@ function StatusCard() {
   const cap = (s.mobile?.capMb ?? 0) * 1024 * 1024;
   const used = s.mobile?.usedBytes ?? 0;
   const nameOf = (id: string) => storages().find(d => d.id === id)?.name ?? id;
-  const small = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
+  const small = { color: t.onSurfaceVariant, fontSize: 12 };
+  const quiet = { color: t.outline, fontSize: 12 };
+  const ends = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   return (
-    <WCard icon={ActivityIcon} title={sk('status_title')}>
+    <WCard icon={ActivityIcon} fold="never" title={sk('status_title')}>
       <View style={styles.state}>
         <View style={[styles.dot, { backgroundColor: color }]} />
         <Text
           accessibilityLiveRegion="polite"
-          style={[
-            styles.bold,
-            { color: t.onSurface, fontSize: sizes.fs.title },
-          ]}
+          style={[styles.stateText, { color: t.onSurface }]}
         >
           {label}
         </Text>
       </View>
-      {!!why && <Note text={why} />}
+      {!!why && (
+        <Text style={[styles.why, { color: t.onSurfaceVariant }]}>{why}</Text>
+      )}
       {s.current?.map(c => (
         <View key={c.name + c.dest} style={styles.gap}>
-          <Text style={[small, { color: t.onSurface }]}>
-            {c.name} → {nameOf(c.dest)}
-          </Text>
+          <View style={styles.transfer}>
+            <Text
+              numberOfLines={1}
+              style={[styles.file, { color: t.onSurface }]}
+            >
+              {c.name} → {nameOf(c.dest)}
+            </Text>
+            <Text style={[styles.mono, quiet]}>
+              {sizeText(c.sent)} / {sizeText(c.size)}
+              {!!c.kbps && ` · ${speed(c.kbps)}`}
+            </Text>
+          </View>
           <Bar part={c.size > 0 ? c.sent / c.size : 0} />
-          <Text style={small}>
-            {sizeText(c.sent)} / {sizeText(c.size)}
-            {!!c.kbps && ` · ${speed(c.kbps)}`}
-          </Text>
         </View>
       ))}
-      <View style={styles.grid}>
-        {COUNTED.map(id => {
-          const x = s.backlog?.[id] ?? {};
-          return (
-            <View
-              key={id}
-              style={[styles.stat, { backgroundColor: t.cssWell }]}
-            >
-              <Text style={small}>{laneName(id)}</Text>
-              <Text style={[styles.count, { color: t.onSurface }]}>
-                {x.count ?? 0}
-              </Text>
-              <Text style={small}>
-                {x.count
-                  ? sk('to_upload', { size: sizeText(x.bytes ?? 0) })
-                  : sk('all_saved')}
-                {!!x.failed && (
-                  <Text style={{ color: t.warning }}>
-                    {' · '}
-                    {sk('n_failed', { n: x.failed })}
-                  </Text>
-                )}
-              </Text>
-            </View>
-          );
-        })}
+      <View style={styles.tiles}>
+        <AutoGrid fill min={140} gap={10}>
+          {COUNTED.map(id => {
+            const x = s.backlog?.[id] ?? {};
+            return (
+              <View
+                key={id}
+                style={[
+                  styles.stat,
+                  { backgroundColor: t.well, borderColor: t.hairline },
+                ]}
+              >
+                <Text style={[styles.lane, { color: t.outline }]}>
+                  {laneName(id).toUpperCase()}
+                </Text>
+                <Text style={[styles.count, { color: t.onSurface }]}>
+                  {x.count ?? 0}
+                </Text>
+                <Text style={small}>
+                  {x.count
+                    ? sk('to_upload', { size: sizeText(x.bytes ?? 0) })
+                    : sk('all_saved')}
+                  {!!x.failed && (
+                    <Text style={{ color: t.warning }}>
+                      {' · '}
+                      {sk('n_failed', { n: x.failed })}
+                    </Text>
+                  )}
+                </Text>
+              </View>
+            );
+          })}
+        </AutoGrid>
       </View>
       {(cap > 0 || used > 0) && (
         <>
           <Sub text={sk('mobile_month')} />
           <Bar part={cap > 0 ? used / cap : 0} />
           <View style={styles.between}>
-            <Text style={small}>{sizeText(used)}</Text>
-            <Text style={small}>
+            <Text style={ends}>{sizeText(used)}</Text>
+            <Text style={ends}>
               {cap > 0
                 ? sk('of_cap_resets', {
                     cap: sizeText(cap),
@@ -149,13 +162,11 @@ function StatusCard() {
           </View>
         </>
       )}
-      <View style={styles.gap}>
-        <Note
-          text={[networkText(s.network), routeText(s.network?.route)]
-            .filter(Boolean)
-            .join(' · ')}
-        />
-      </View>
+      <Text style={[styles.gap, quiet]}>
+        {[networkText(s.network), routeText(s.network?.route)]
+          .filter(Boolean)
+          .join(' · ')}
+      </Text>
       <View style={styles.actions}>
         <WButton label={sk('sync_now')} disabled={busy} onPress={syncNow} />
         {s.paused ? (
@@ -187,20 +198,29 @@ function StatusCard() {
 }
 
 export default function OverviewTab() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { status, config, busy } = useSafeKeep(
     useShallow(s => ({ status: s.status, config: s.config, busy: s.busy })),
   );
   const on = !!status.enabled;
   return (
     <>
-      <WCard icon={ShieldCheckIcon} title={sk('master_title')}>
-        <Text
-          style={[styles.bold, { color: t.onSurface, fontSize: sizes.fs.body }]}
-        >
-          {sk('hero_title')}
-        </Text>
-        <SettingDesc text={sk('hero_text')} />
+      <WCard icon={ShieldIcon} fold="never" title={sk('master_title')}>
+        <View style={styles.hero}>
+          <View
+            style={[styles.heroIcon, { backgroundColor: t.primaryContainer }]}
+          >
+            <LineIcon icon={CLOUD_CHECK} size={26} color={t.primary} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={[styles.heroTitle, { color: t.onSurface }]}>
+              {sk('hero_title')}
+            </Text>
+            <Text style={[styles.heroText, { color: t.onSurfaceVariant }]}>
+              {sk('hero_text')}
+            </Text>
+          </View>
+        </View>
         <SwitchRow
           last
           name={sk('master_toggle')}
@@ -217,7 +237,7 @@ export default function OverviewTab() {
           <WCard>
             <View style={styles.empty}>
               <LineIcon
-                icon={ShieldCheckIcon}
+                icon={CLOUD_PLUS}
                 size={40}
                 color={t.onSurfaceVariant}
               />
@@ -231,19 +251,40 @@ export default function OverviewTab() {
 }
 
 const styles = StyleSheet.create({
-  bold: { fontWeight: '600' },
-  state: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  gap: { marginTop: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 14 },
-  stat: {
-    flexGrow: 1,
-    flexBasis: 150,
-    minWidth: 0,
-    padding: 14,
-    borderRadius: 12,
+  flex: { flex: 1 },
+  hero: { flexDirection: 'row', alignItems: 'flex-start', gap: 16 },
+  heroIcon: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 14,
   },
-  count: { marginVertical: 2, fontSize: 24, fontWeight: '700' },
+  heroTitle: { marginBottom: 4, fontSize: 17, fontWeight: '700' },
+  heroText: { fontSize: 13, lineHeight: 19.5 },
+  stateText: { fontSize: 16, fontWeight: '700' },
+  why: { marginTop: 6, fontSize: 13 },
+  transfer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  file: { flexShrink: 1, fontSize: 13 },
+  mono: { fontFamily: 'monospace' },
+  lane: { fontSize: 11, letterSpacing: 0.55 },
+  state: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dot: { width: 8, height: 8, borderRadius: 4 },
+  gap: { marginTop: 12 },
+  tiles: { marginVertical: 12 },
+  stat: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderRadius: 14,
+  },
+  count: { marginTop: 2, fontSize: 18, fontWeight: '700' },
   between: { flexDirection: 'row', justifyContent: 'space-between' },
   actions: {
     flexDirection: 'row',

@@ -14,7 +14,7 @@ import LoadFailed from '@components/feedback/LoadFailed';
 import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
@@ -31,7 +31,7 @@ export default function SettingsTab({
   /** Charges were deleted or priced again. */
   onHistoryChanged: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { config } = data;
   /** Only what differs from the car's settings. */
   const [edits, setEdits] = useState<ChargingConfig>({});

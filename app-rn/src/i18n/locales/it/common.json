@@ -151,6 +151,11 @@
     "car_unreachable": "Impossibile raggiungere l'auto. Il comando potrebbe non essere arrivato.",
     "back_online": "Di nuovo connesso. Tocca per aggiornare.",
     "connecting": "Connessione all'auto in corso · ultimi dati: {time}",
-    "not_sent": "L'auto è offline, quindi non è stato inviato nulla. Riprova quando sarà di nuovo raggiungibile."
+    "not_sent": "L'auto è offline, quindi non è stato inviato nulla. Riprova quando sarà di nuovo raggiungibile.",
+    "retry_in": "Nuovo tentativo automatico · prossimo tra {n} s",
+    "retry_now": "Riprova ora",
+    "retrying": "Nuovo tentativo automatico · tentativo in corso…",
+    "service_down": "Daemon telecamera non in esecuzione",
+    "service_start": "Avvia il daemon telecamera dalla schermata Daemon per accedere a questa pagina."
   }
 }

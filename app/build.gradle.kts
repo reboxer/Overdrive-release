@@ -6,6 +6,7 @@ import java.nio.file.LinkOption
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.Properties
+import java.util.zip.GZIPOutputStream
 import javax.net.ssl.HttpsURLConnection
 
 plugins {
@@ -390,6 +391,37 @@ tasks.register("verifyFastCam") {
 }
 
 
+// The React Native interface for browsers (app-rn/web), which the car serves itself (WebApp.java). Text is packed
+// gzipped: a quarter of the size on the car, and sent as it is.
+val webInterfaceDir = layout.buildDirectory.dir("generated/web-interface")
+val packWebInterface = tasks.register("packWebInterface") {
+    val source = file("../app-rn")
+    inputs.files(fileTree(source) {
+        include("src/**", "web/**", "assets/**", "App.tsx", "aliases.js", "vite.config.mjs", "package-lock.json")
+    })
+    outputs.dir(webInterfaceDir)
+    doLast {
+        val built = temporaryDir
+        exec {
+            workingDir = source
+            commandLine("node", "node_modules/vite/bin/vite.js", "build", "--logLevel", "error", "--outDir", built.path)
+        }
+        val packed = webInterfaceDir.get().asFile
+        packed.deleteRecursively()
+        val text = setOf("html", "js", "css", "json", "svg", "wasm")
+        built.walkTopDown().filter { it.isFile }.forEach { file ->
+            val name = file.relativeTo(built).invariantSeparatorsPath
+            val target = File(packed, if (file.extension in text) "$name.gzip" else name)
+            target.parentFile.mkdirs()
+            if (target.extension == "gzip") {
+                GZIPOutputStream(target.outputStream()).use { out -> file.inputStream().use { it.copyTo(out) } }
+            } else {
+                file.copyTo(target)
+            }
+        }
+    }
+}
+
 // Keep the source compatibility symlink required by CONTRIBUTING, while packaging
 // the canonical web/shared tree once. Depending on the producer (rather than
 // another preBuild sibling) ensures fast_cam_capture is staged after extraction.
@@ -401,6 +433,7 @@ val preparePackagedMainAssets = tasks.register<Sync>("preparePackagedMainAssets"
     }
     if (hasPrivateOverlay) from(File(privateApp, "src/main/assets"))
     else from("src/oss/assets")
+    from(packWebInterface) { into("web/app") }
     into(packagedMainAssetsDir)
 }
 

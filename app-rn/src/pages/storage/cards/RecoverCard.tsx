@@ -4,15 +4,14 @@ import { StyleSheet, Text } from 'react-native';
 import SettingRow from '@components/rows/SettingRow';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
-import { trOr } from '@lib/storageFormat';
 import { storage } from '../store/storage';
 import { useStorage } from '../store/state';
 import { ICON, fs } from './parts';
 
 export function RecoverCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const r = useStorage(s => s.recover);
   return (
     <WCard icon={ICON.recover} title={tr('trip.recover.title')}>
@@ -25,8 +24,8 @@ export function RecoverCard() {
             secondary
             label={
               r.running
-                ? trOr('trip.recover.scanning', null, 'Scanning…')
-                : trOr('trip.recover.button', null, 'Scan & Recover Trips')
+                ? tr('trip.recover.scanning')
+                : tr('trip.recover.button')
             }
             disabled={r.running}
             onPress={() => storage.recoverTrips()}

@@ -11,7 +11,7 @@ import { timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import AuthImage from '@components/media/AuthImage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { ICON } from '@features/parking/icons';
 import { useParkingLayout } from '../parkingLayout';
@@ -27,7 +27,7 @@ function StillGroup({
   stills: StillSet;
   onView: (path: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phone } = useParkingLayout();
   const main =
     stills.mosaic || SIDES.map(side => stills[side]).find(Boolean) || '';
@@ -38,7 +38,7 @@ function StillGroup({
         accessibilityRole="imagebutton"
         accessibilityLabel={label}
         onPress={() => onView(main)}
-        style={[styles.main, { backgroundColor: t.cssWell }]}
+        style={[styles.main, { backgroundColor: t.well }]}
       >
         <AuthImage path={main} style={styles.fill} />
         <Text style={[styles.label, { fontSize: sizes.fs.caption }]}>
@@ -53,7 +53,7 @@ function StillGroup({
               accessibilityRole="imagebutton"
               accessibilityLabel={`${label}: ${tr(`parking.side_${side}`)}`}
               onPress={() => onView(stills[side]!)}
-              style={[styles.side, { backgroundColor: t.cssWell }]}
+              style={[styles.side, { backgroundColor: t.well }]}
             >
               <AuthImage
                 path={stills[side]!}
@@ -77,11 +77,11 @@ export default function Stills({
   assets: ParkingDetail['assets'];
   onView: (path: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { phone } = useParkingLayout();
   const { arrived, returned } = assets ?? {};
   return (
-    <WCard icon={ICON.camera} title={tr('parking.stills')}>
+    <WCard icon={ICON.camera} fold="never" title={tr('parking.stills')}>
       {!arrived && !returned ? (
         <Text style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.label }}>
           {tr('parking.no_stills')}

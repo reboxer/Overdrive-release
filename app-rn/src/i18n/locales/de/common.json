@@ -126,6 +126,11 @@
     "car_unreachable": "Das Auto ist nicht erreichbar. Der Befehl wurde möglicherweise nicht übermittelt.",
     "back_online": "Wieder verbunden. Zum Aktualisieren tippen.",
     "connecting": "Verbindung zum Auto wird hergestellt · Datenstand: {time}",
-    "not_sent": "Das Auto ist offline, daher wurde das nicht gesendet. Versuchen Sie es erneut, wenn es wieder erreichbar ist."
+    "not_sent": "Das Auto ist offline, daher wurde das nicht gesendet. Versuchen Sie es erneut, wenn es wieder erreichbar ist.",
+    "retry_in": "Automatische Wiederholung · nächster Versuch in {n} s",
+    "retry_now": "Jetzt wiederholen",
+    "retrying": "Automatische Wiederholung · wird jetzt versucht…",
+    "service_down": "Kamera Daemon nicht laufen",
+    "service_start": "Starten Sie den Kamera-Daemon vom Daemons-Bildschirm, um auf diese Seite zuzugreifen."
   }
 }

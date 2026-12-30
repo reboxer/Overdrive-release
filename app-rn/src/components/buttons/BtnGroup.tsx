@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import Animated from 'react-native-reanimated';
 import {
   MovingPressable,
@@ -18,6 +18,8 @@ export interface BtnGroupProps<V extends string | number> {
   value: V | null;
   onChange: (value: V) => void;
   disabled?: boolean;
+  /** No check on the chosen one. */
+  plain?: boolean;
 }
 
 export default function BtnGroup<V extends string | number>({
@@ -25,14 +27,17 @@ export default function BtnGroup<V extends string | number>({
   value,
   onChange,
   disabled,
+  plain = false,
 }: BtnGroupProps<V>) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const full = useCompact();
+  const car = sizes.button.height > 48;
   return (
     <View
       style={[
         styles.group,
-        { backgroundColor: t.cssWell },
+        { backgroundColor: t.well },
+        plain && styles.plainGroup,
         full && styles.full,
         disabled && styles.disabled,
       ]}
@@ -50,13 +55,14 @@ export default function BtnGroup<V extends string | number>({
             style={[
               styles.button,
               { minHeight: sizes.button.height },
+              plain && [styles.plain, { minHeight: car ? 50 : 38 }],
               full && styles.grow,
               { backgroundColor: on ? t.secondaryContainer : 'transparent' },
               PICK_FACE,
               o.disabled && !disabled && styles.disabled,
             ]}
           >
-            {on && (
+            {on && !plain && (
               <View style={styles.check}>
                 <Svg width={12} height={12} viewBox="0 0 24 24">
                   <Path
@@ -73,6 +79,7 @@ export default function BtnGroup<V extends string | number>({
             <Animated.Text
               style={[
                 styles.label,
+                plain && car && { fontSize: sizes.fs.body, lineHeight: 20 },
                 { color: on ? t.onSecondaryContainer : t.onSurfaceVariant },
                 PICK_TEXT,
               ]}
@@ -95,6 +102,8 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     alignSelf: 'flex-start',
   },
+  plainGroup: { gap: 2, padding: 3, borderRadius: 999 },
+  plain: { paddingVertical: 6, paddingHorizontal: 14, borderRadius: 999 },
   full: { alignSelf: 'stretch' },
   disabled: { opacity: 0.55 },
   button: {

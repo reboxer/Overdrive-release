@@ -263,12 +263,14 @@
     "next": "التسجيل التالي",
     "no_events": "لا توجد أحداث",
     "play": "تشغيل",
+    "play_with_chooser": "اللعب مع",
     "prev": "التسجيل السابق",
     "quadrant_all": "إظهار جميع الكاميرات",
     "quadrant_front": "إظهار الكاميرا الأمامية",
     "quadrant_left": "إظهار الكاميرا اليسرى",
     "quadrant_rear": "إظهار الكاميرا الخلفية",
-    "quadrant_right": "إظهار الكاميرا الصحيحة"
+    "quadrant_right": "إظهار الكاميرا الصحيحة",
+    "toast_cannot_play_video": "لا يمكن تشغيل الفيديو: {error}"
   },
   "recordings": {
     "action_retry": "إعادة المحاولة",
@@ -291,8 +293,6 @@
     "chip_type_normal": "عادي",
     "chip_type_proximity": "القرب",
     "chip_vehicle": "السيارة",
-    "clip_count": "{n} مقطع",
-    "clip_count_one": "{n} clip",
     "date_all_days": "كل الأيام",
     "date_today": "اليوم",
     "date_yesterday": "أمس",

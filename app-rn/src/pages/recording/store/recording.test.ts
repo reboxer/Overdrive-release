@@ -32,7 +32,10 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-const nextReload = () => jest.advanceTimersByTimeAsync(10_000);
+const nextReload = () => {
+  recording.refresh();
+  return jest.advanceTimersByTimeAsync(1000);
+};
 
 test('a change made elsewhere shows up', async () => {
   quality({ recordingQuality: 'HIGH', lastModified: 2 });

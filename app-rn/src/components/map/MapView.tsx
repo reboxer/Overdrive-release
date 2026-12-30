@@ -22,13 +22,14 @@ import Svg, { Path } from 'react-native-svg';
 import { tr } from '@i18n/useT';
 import { useLatest } from '@hooks/useLatest';
 import { openUrl } from '@platform/openUrl';
-import { useTheme } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { useColorScheme } from '@theme/scheme';
 import { PLACED } from '@theme/sides';
 import { clamp } from '@lib/values';
 import { MinusIcon, PlusIcon } from '@components/icons/lucide';
+import PrivateCover from '@components/privacy/PrivateCover';
+import { usePageColors } from '@theme/colors';
 
 export type LatLon = [number, number];
 
@@ -48,6 +49,9 @@ export interface MapMarker {
   at: LatLon;
   size: number;
   node: React.ReactNode;
+  /** Shown over it when tapped: a name, and a line below. */
+  label?: string;
+  about?: string;
 }
 
 /** Where the map is taken: a place (at the zoom it has, unless given), or all of these places. */
@@ -288,8 +292,9 @@ export default function MapView({
   bare = false,
   corner,
 }: Props) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const dark = useColorScheme() !== 'light';
+  const [named, setNamed] = useState<string | null>(null);
   const [width, setWidth] = useState(0);
   // null until the user moves the map: it stays fitted to its lines.
   const [moved, setMoved] = useState<Camera | null>(null);
@@ -414,7 +419,7 @@ export default function MapView({
   return (
     <View
       onLayout={e => setWidth(Math.round(e.nativeEvent.layout.width))}
-      style={[styles.box, { height, backgroundColor: t.well2 }]}
+      style={[styles.box, { height, backgroundColor: t.well }]}
     >
       {camera && (
         <View {...pan.panHandlers} style={[StyleSheet.absoluteFill, PLACED]}>
@@ -453,13 +458,44 @@ export default function MapView({
                     },
                   ]}
                 >
-                  {m.node}
+                  {named === m.id && (
+                    <View
+                      style={[
+                        styles.bubble,
+                        { bottom: m.size + 6, backgroundColor: t.tile },
+                      ]}
+                    >
+                      <Text style={[styles.bubbleName, { color: t.onSurface }]}>
+                        {m.label}
+                      </Text>
+                      {!!m.about && (
+                        <Text
+                          style={[styles.bubbleText, { color: t.onSurface }]}
+                        >
+                          {m.about}
+                        </Text>
+                      )}
+                    </View>
+                  )}
+                  {m.label ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={m.label}
+                      onPress={() => setNamed(n => (n === m.id ? null : m.id))}
+                      style={styles.markerPress}
+                    >
+                      {m.node}
+                    </Pressable>
+                  ) : (
+                    m.node
+                  )}
                 </View>
               );
             })}
           </Animated.View>
         </View>
       )}
+      <PrivateCover />
       {offline && (
         <View pointerEvents="none" style={styles.offline}>
           <Text style={[styles.offlineText, { fontSize: sizes.fs.caption }]}>
@@ -478,13 +514,13 @@ export default function MapView({
               onPress={() => zoomBy(step)}
               style={[
                 styles.zoomBtn,
-                { width: btn, height: btn, backgroundColor: t.hero },
+                { width: btn, height: btn, backgroundColor: t.tile },
               ]}
             >
               <LineIcon
                 icon={step > 0 ? PlusIcon : MinusIcon}
                 size={18}
-                color={t.text}
+                color={t.onSurface}
               />
             </Pressable>
           ))}
@@ -493,9 +529,9 @@ export default function MapView({
       <Pressable
         accessibilityRole="link"
         onPress={() => openUrl('https://www.openstreetmap.org/copyright')}
-        style={[styles.credit, { backgroundColor: t.hero }]}
+        style={[styles.credit, { backgroundColor: t.tile }]}
       >
-        <Text style={[styles.creditText, { color: t.sub }]}>
+        <Text style={[styles.creditText, { color: t.onSurfaceVariant }]}>
           © {tr('map.osm_contributors')}
         </Text>
       </Pressable>
@@ -507,7 +543,19 @@ const styles = StyleSheet.create({
   box: { overflow: 'hidden', width: '100%' },
   tile: { position: 'absolute' },
   lines: { position: 'absolute', left: -MARGIN, top: -MARGIN },
-  marker: { position: 'absolute' },
+  marker: { position: 'absolute', alignItems: 'center' },
+  markerPress: { width: '100%', height: '100%' },
+  bubble: {
+    position: 'absolute',
+    width: 'max-content' as never,
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 12,
+    boxShadow: '0 3px 14px rgba(0, 0, 0, 0.4)',
+  },
+  bubbleName: { fontSize: 13, fontWeight: '700' },
+  bubbleText: { fontSize: 12 },
   zoom: { position: 'absolute', gap: 6 },
   high: { top: 10, start: 10 },
   low: { bottom: 32, end: 16 },

@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { distText, useCarUnits } from '@hooks/useCarUnits';
 import AutoGrid from '@components/cards/AutoGrid';
-import { useWebTokens, type WebTokens } from '@theme/webTokens';
+import { usePageColors, type PageColors } from '@theme/colors';
 import HealthCard from './HealthCard';
 import { ICON } from '../icons';
 import LineChart, {
@@ -89,7 +89,7 @@ const tempLines = (p: TempPoint) => ({
 });
 
 function SocCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { soc, stale } = useSoc();
   const socHours = useRanges(s => s.socHours);
   const history = soc?.history ?? [];
@@ -107,7 +107,7 @@ function SocCard() {
       icon={ICON.cell}
       iconColor={t.online}
       title={say('soc_history')}
-      tint={t.primaryRing}
+      tint="0, 212, 170"
       end={
         <Ranges
           options={ranges()}
@@ -171,7 +171,7 @@ function SocCard() {
 }
 
 function VoltageCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const battery = useBattery();
   const hours = useRanges(s => s.voltHours);
   const points = useMemo(
@@ -191,7 +191,7 @@ function VoltageCard() {
       icon={ICON.cell}
       iconColor={LINE.volt}
       title={say('batt12v_history')}
-      tint={t.primaryRing}
+      tint="0, 212, 170"
       end={
         <Ranges
           options={ranges()}
@@ -239,14 +239,14 @@ function VoltageCard() {
   );
 }
 
-const THERMAL: Record<string, [string, (t: WebTokens) => string]> = {
+const THERMAL: Record<string, [string, (t: PageColors) => string]> = {
   NORMAL: ['thermal_normal', t => t.online],
   WARNING: ['thermal_warning', t => t.warning],
   CRITICAL: ['thermal_critical', t => t.bad],
 };
 
 function ThermalCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const purple = useSohColor();
   const battery = useBattery();
   const hours = useRanges(s => s.tempHours);
@@ -274,7 +274,7 @@ function ThermalCard() {
       icon={ICON.pulse}
       iconColor={purple}
       title={say('battery_health')}
-      tint={t.primaryRing}
+      tint="0, 212, 170"
       end={
         <Ranges
           options={ranges()}
@@ -333,7 +333,7 @@ function ThermalCard() {
 }
 
 function PackCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const units = useCarUnits();
   const { soc, stale } = useSoc();
   const reported = useBattery()?.current?.soh;

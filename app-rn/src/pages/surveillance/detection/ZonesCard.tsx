@@ -15,7 +15,7 @@ import AuthImage from '@components/media/AuthImage';
 import BtnGroup from '@components/buttons/BtnGroup';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import {
   camNames,
@@ -145,7 +145,7 @@ function ZoneGrid() {
 }
 
 export function ZonesCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const s = useRoi();
   const on = s.enabled[s.q];
   const dirty = roiDirty(s);

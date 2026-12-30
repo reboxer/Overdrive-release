@@ -14,8 +14,8 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import HeaderButton from '@components/buttons/HeaderButton';
-import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { useCompact, usePagePad } from '@components/layout/layout';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import DnaBreakdown from './DnaBreakdown';
 import MicroMoments from './MicroMoments';
@@ -47,7 +47,7 @@ function MissingDataNote({
   trip: Trip;
   onScored: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [busy, setBusy] = useState(false);
   const recovered = isRecovered(trip);
   if (!recovered && !isPartial(trip)) return null;
@@ -98,8 +98,6 @@ interface Props {
   row?: Trip;
   units: Units;
   tankL: number;
-  /** The page header and tabs, above the detail's own pinned header. */
-  top: React.ReactNode;
   onBack: () => void;
   /** Undefined when there is no trip that way. */
   onPrevious?: () => void;
@@ -114,14 +112,14 @@ export default function TripDetail({
   row,
   units,
   tankL,
-  top,
   onBack,
   onPrevious,
   onNext,
   onOpen,
   onDelete,
 }: Props) {
-  const t = useWebTokens();
+  const padH = usePagePad();
+  const t = usePageColors();
   const fs = sizes.fs;
   const compact = useCompact();
   const key = ['trips', 'trip', id];
@@ -155,9 +153,8 @@ export default function TripDetail({
     <ScrollView
       style={[styles.flex, { backgroundColor: t.body }]}
       contentContainerStyle={styles.page}
-      stickyHeaderIndices={[1]}
+      stickyHeaderIndices={[0]}
     >
-      <View>{top}</View>
       {/* Android keeps a pinned child's background but not its row layout, so the row sits inside it. */}
       <View style={{ backgroundColor: t.body }}>
         <DetailHeader
@@ -177,7 +174,7 @@ export default function TripDetail({
       <View
         style={[
           styles.body,
-          { paddingHorizontal: sizes.pagePadH, gap: compact ? 12 : 16 },
+          { paddingHorizontal: padH, gap: compact ? 12 : 16 },
         ]}
       >
         {!trip && (

@@ -12,7 +12,7 @@ import ModeCards, { type ModeOption } from '@components/forms/ModeCards';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ICONS } from '@features/dashcam/recordingIcons';
 import { useShallow } from 'zustand/react/shallow';
 import { LayoutCard } from '@features/dashcam/cards';
@@ -38,7 +38,7 @@ const MODE_ICONS: Record<RecMode, LineArt> = {
 };
 
 function ZoneIcon({ yellow }: { yellow: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const size = sizes.button.height > 48 ? 24 : 20;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
@@ -69,7 +69,7 @@ function ZoneIcon({ yellow }: { yellow: boolean }) {
 }
 
 function Timeline({ pre, post }: { pre: number; post: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const narrow = useNarrow();
   const label = (color: string) => [
     styles.tlLabel,

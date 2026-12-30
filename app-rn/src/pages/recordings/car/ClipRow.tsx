@@ -3,7 +3,7 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Clip, SafeKeepState } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
-import { carFileSize } from '@i18n/carFormat';
+import { clipSize } from '@i18n/bytes';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import Checkbox from '@components/forms/Checkbox';
@@ -23,7 +23,7 @@ import {
   storageOf,
   typeText,
 } from './clipText';
-import { Badge } from './parts';
+import { Badge, MoreMenu, type MenuEntry } from './parts';
 
 const timeOf = (ms: number) => {
   const d = new Date(ms);
@@ -41,7 +41,7 @@ interface Props {
   onPress: (clip: Clip) => void;
   onHold: (clip: Clip) => void;
   onShare: (clip: Clip) => void;
-  onDelete: (clip: Clip) => void;
+  menuOf: (clip: Clip) => MenuEntry[];
 }
 
 function ClipRow({
@@ -54,21 +54,17 @@ function ClipRow({
   onPress,
   onHold,
   onShare,
-  onDelete,
+  menuOf,
 }: Props) {
   const t = useTheme();
   const severity = severityOf(clip);
-  const alarm =
-    severity === 'CRITICAL'
-      ? { ink: t.onErrorContainer, face: t.errorContainer, line: t.error }
-      : {
-          ink: t.statusWarning,
-          face: `${t.statusWarning}29`,
-          line: t.statusWarning,
-        };
+  const alarm = severity === 'CRITICAL' ? t.status.danger : t.status.warning;
   const place = placeOf(clip);
   const storage = storageOf(clip);
   const kept = safeKeepBadge(safeKeep);
+  const keptLook = kept?.tone
+    ? t.status[kept.tone]
+    : { ink: t.onSurfaceVariant, face: t.surfaceContainerHighest };
   const seen = [actorText(clip), distanceText(clip)]
     .filter(Boolean)
     .join(' · ');
@@ -89,7 +85,7 @@ function ClipRow({
         .join(', ')}
       onPress={() => onPress(clip)}
       onLongPress={() => onHold(clip)}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[
         styles.row,
         (selecting ? selected : active) && {
@@ -100,12 +96,12 @@ function ClipRow({
       {active && !selecting && (
         <View style={[styles.marker, { backgroundColor: t.primary }]} />
       )}
-      <View style={styles.thumb}>
+      <View style={[styles.thumb, { backgroundColor: t.surfaceContainerHigh }]}>
         <ClipPicture clip={clip} style={StyleSheet.absoluteFill} />
         {severity && (
-          <View style={[styles.stripe, { backgroundColor: alarm.line }]} />
+          <View style={[styles.stripe, { backgroundColor: alarm.ink }]} />
         )}
-        {clip.cameraId !== undefined && !kept?.text && (
+        {clip.cameraId !== undefined && (
           <Text style={[styles.glass, styles.camera]}>
             {`C${clip.cameraId}`}
           </Text>
@@ -116,14 +112,22 @@ function ClipRow({
             accessibilityLabel={tr('recordings.cd_recording_safekeep_state', {
               state: kept.text || tr('recordings.recording_safekeep_saved'),
             })}
-            style={[styles.glass, styles.kept]}
+            style={[
+              styles.glass,
+              styles.kept,
+              { backgroundColor: keptLook.face },
+            ]}
           >
             <Icon
               name={kept.locked ? 'security_lock' : 'cloud'}
               size={12}
-              color={kept.failed ? t.error : '#FFFFFF'}
+              color={keptLook.ink}
             />
-            {!!kept.text && <Text style={styles.keptText}>{kept.text}</Text>}
+            {!!kept.text && (
+              <Text style={[styles.keptText, { color: keptLook.ink }]}>
+                {kept.text}
+              </Text>
+            )}
           </View>
         )}
         {selecting && (
@@ -164,7 +168,7 @@ function ClipRow({
             numberOfLines={1}
             style={[styles.small, { color: t.onSurfaceVariant }]}
           >
-            {`${seen || headline(clip)} · ${carFileSize(clip.size)}`}
+            {`${seen || headline(clip)} · ${clipSize(clip.size)}`}
           </Text>
           {storage && (
             <Badge
@@ -184,12 +188,7 @@ function ClipRow({
             label={tr('recordings.cd_share')}
             onPress={() => onShare(clip)}
           />
-          <IconButton
-            icon="delete"
-            size={20}
-            label={tr('recordings.cd_delete')}
-            onPress={() => onDelete(clip)}
-          />
+          <MoreMenu entries={menuOf(clip)} />
         </View>
       )}
     </Pressable>
@@ -221,7 +220,6 @@ const styles = StyleSheet.create({
     height: 54,
     borderRadius: 8,
     overflow: 'hidden',
-    backgroundColor: '#000000',
   },
   stripe: { position: 'absolute', start: 0, top: 0, bottom: 0, width: 4 },
   glass: {
@@ -243,7 +241,7 @@ const styles = StyleSheet.create({
     end: 3,
     height: 16,
   },
-  keptText: { color: '#FFFFFF', fontSize: 10, lineHeight: 13 },
+  keptText: { fontSize: 10, lineHeight: 13 },
   check: { position: 'absolute', start: 6, bottom: 4 },
   text: { flex: 1, marginStart: 10, gap: 4 },
   line: { flexDirection: 'row', alignItems: 'center', gap: 6 },

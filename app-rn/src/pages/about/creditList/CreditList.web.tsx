@@ -2,28 +2,28 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
-import { useTheme } from '@theme/colors';
 import type { Credit } from '../credits';
 import CreditRow, { type CreditLook } from './CreditRow';
+import { usePageColors } from '@theme/colors';
 
 const PAD_V = 6;
 const MOST = 440;
 const ROW = 61;
 
 export default function CreditList({ people }: { people: Credit[] }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const look: CreditLook = {
     padV: 12,
     padH: 14,
     gap: 20,
     nameSize: 15,
     nameWeight: '500',
-    text: t.text,
-    sub: t.sub,
-    surface: t.well2,
+    text: t.onSurface,
+    sub: t.onSurfaceVariant,
+    surface: t.well,
     divider: t.hairline,
     countMono: 'ui-monospace, "SF Mono", "Roboto Mono", monospace',
-    hover: t.well,
+    hover: t.wellStrong,
     profileLinks: true,
   };
   return (
@@ -32,7 +32,7 @@ export default function CreditList({ people }: { people: Credit[] }) {
         styles.card,
         {
           height: Math.min(MOST, people.length * ROW + 2 * PAD_V),
-          backgroundColor: t.well2,
+          backgroundColor: t.well,
           borderColor: t.hairline,
         },
       ]}

@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { safeKeepApi, type Link, type Reply } from '@api/endpoints/safeKeep';
 import { tr } from '@i18n/useT';
+import { useRead } from '@hooks/useRead';
 import { openUrl } from '@platform/openUrl';
 import { showToast } from '@platform/toast';
 import { DialogView } from '@components/dialog/DialogHost';
@@ -115,23 +116,21 @@ export default function LinkDialog({
   // A pasted code finishes it from here, so then the status only matters once an attempt went wrong.
   const [watching, setWatching] = useState(false);
   const watch = !!link && (link.mode !== 'paste' || watching) && !tested;
-  useEffect(() => {
-    if (!watch) return;
-    let busy = false;
-    const timer = setInterval(async () => {
+  useRead(
+    ['safeKeep', 'link', link?.linkId],
+    async () => {
       const id = pending.current;
-      if (busy || !id) return;
-      busy = true;
+      if (!id) return;
       const s = await safeKeepApi.linkStatus(id);
-      busy = false;
       if (!alive.current || pending.current !== id) return;
-      if (s.state === 'done') return linked(s.destId);
-      if (s.httpStatus === 0 || s.state === 'pending') return;
-      pending.current = null;
-      setError(s.state === 'expired' ? sk('code_expired') : linkError(s));
-    }, POLL_MS);
-    return () => clearInterval(timer);
-  }, [watch]);
+      if (s.state === 'done') linked(s.destId);
+      else if (s.httpStatus !== 0 && s.state !== 'pending') {
+        pending.current = null;
+        setError(s.state === 'expired' ? sk('code_expired') : linkError(s));
+      }
+    },
+    { every: POLL_MS, off: !watch },
+  );
 
   const finish = async () => {
     const id = pending.current;
@@ -201,6 +200,7 @@ export default function LinkDialog({
             <Steps link={link} />
             {link.mode === 'paste' ? (
               <FormField
+                inside
                 label={sk('code')}
                 autoComplete="off"
                 value={code}

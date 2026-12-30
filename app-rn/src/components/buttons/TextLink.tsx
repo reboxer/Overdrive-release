@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function TextLink({
   text,
@@ -13,7 +13,7 @@ export default function TextLink({
   link: string;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [before, after = ''] = text.split('{link}');
   return (
     <Text

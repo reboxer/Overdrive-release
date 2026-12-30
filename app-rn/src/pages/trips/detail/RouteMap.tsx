@@ -11,7 +11,7 @@ import MapView, {
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { inUnit, type Units } from '@lib/tripFormat';
 import type { Scrub } from './scrub';
@@ -65,7 +65,7 @@ function DriveMap({
   pins: MapMarker[];
   height: number;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const index = scrub(s => s.index);
   const at = positionAt(drive, index);
   const heading = headingAt(drive, index);
@@ -113,7 +113,7 @@ export default function RouteMap({
   scrub: Scrub;
   units: Units;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const compact = useCompact();
   const height = compact ? 240 : 320;
@@ -147,10 +147,10 @@ export default function RouteMap({
         [HIGH, tr('trip.route.speed_high')],
       ];
   return (
-    <WCard icon={MapIcon} title={tr('trip.route.title')}>
+    <WCard icon={MapIcon} fold="never" title={tr('trip.route.title')}>
       <View style={[styles.bleed, { marginHorizontal: compact ? -16 : -20 }]}>
         {!drive || lines[0].points.length < 2 ? (
-          <View style={[styles.empty, { height, backgroundColor: t.cssWell }]}>
+          <View style={[styles.empty, { height, backgroundColor: t.well }]}>
             <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
               {tr(loading ? 'common.loading' : 'trip.no_gps_data')}
             </Text>

@@ -5,23 +5,17 @@ import { sizes } from '@theme/sizes';
 import SelectField from '@components/forms/SelectField';
 import TextInputField from '@components/forms/TextInputField';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import Note from '@components/feedback/Note';
 import { changeLayer } from './actions';
 import { useBuilder, useWidget } from './builderStore';
-import {
-  collect,
-  color,
-  MAX_EXPR,
-  parse,
-  template,
-  truthy,
-  UNIT_WORDS,
-  type BuiltLayer,
-  type Layer,
-  type Widget,
-} from './engine';
+import type { Layer } from './engine/types';
+import { css, hexOf } from './engine/colour';
+import { isColour, UNIT_WORDS, truthy } from './engine/values';
+import { MAX_EXPR, collect, parse, template } from './engine/parse';
+import type { BuiltLayer } from './engine/layer';
+import { Widget } from './engine/widget';
 import { NumberSlider, PALETTE, Prop, Seg, Swatches } from './fields';
 import { freeze, insert, isFormula, suggest } from './formula';
 import { errorWords, unknownWords } from './problems';
@@ -80,8 +74,7 @@ function valueText(
       v == null ? 'res_bool_none' : truthy(v) ? 'res_shown' : 'res_hidden',
     );
   if (kind === 'col') {
-    if (v && typeof v === 'object')
-      return color.hex((v as { col: number }).col);
+    if (v && typeof v === 'object') return hexOf((v as { col: number }).col);
     return typeof v === 'string' ? v : say('res_col_none');
   }
   if (v == null) return say('res_num_none');
@@ -89,14 +82,14 @@ function valueText(
 }
 
 function Result({ name, kind }: { name: string; kind: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const w = useWidget();
   const l = w.layers[useBuilder(s => s.selected)];
   if (!l) return null;
   const fontSize = sizes.fs.caption;
   if (l.errors[name])
     return (
-      <Text style={[styles.result, { color: t.danger, fontSize }]}>
+      <Text style={[styles.result, { color: t.bad, fontSize }]}>
         ✕ {errorWords(l.errors[name])}
       </Text>
     );
@@ -109,18 +102,8 @@ function Result({ name, kind }: { name: string; kind: string }) {
       {rich('right_now', {
         value: (
           <>
-            {kind === 'col' && !!v && typeof v === 'object' && (
-              <span
-                style={{
-                  display: 'inline-block',
-                  width: 13,
-                  height: 13,
-                  marginInlineEnd: 4,
-                  borderRadius: 4,
-                  verticalAlign: -2,
-                  background: color.css((v as { col: number }).col),
-                }}
-              />
+            {isColour(v) && (
+              <View style={[styles.sample, { backgroundColor: css(v.col) }]} />
             )}
             <Strong>{valueText(w, l, name, kind)}</Strong>
           </>
@@ -172,7 +155,7 @@ function FormulaField({
   invalid: boolean;
   onChange: (text: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [focused, setFocused] = useState(false);
   const input = useRef<TextInput>(null);
   const put = (what: string) => {
@@ -205,9 +188,9 @@ function FormulaField({
           styles.formula,
           {
             color: t.onSurface,
-            backgroundColor: t.cssWell,
+            backgroundColor: t.well,
             borderColor: invalid
-              ? t.danger
+              ? t.bad
               : focused
               ? t.primary
               : t.outlineVariant,
@@ -237,7 +220,7 @@ function FixedValue({
   kind: string;
   label: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const v = layer[name];
   if (kind === 'num')
     return (
@@ -359,6 +342,13 @@ export default function PropEditor({
 }
 
 const styles = StyleSheet.create({
+  sample: {
+    width: 13,
+    height: 13,
+    marginEnd: 4,
+    borderRadius: 4,
+    transform: [{ translateY: 2 }],
+  },
   result: { lineHeight: 18 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   formula: {

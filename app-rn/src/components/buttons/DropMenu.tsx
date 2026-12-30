@@ -1,5 +1,5 @@
 // Shared: a menu at the button that opens it. Paper places it.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState } from 'react';
 import {
   BackHandler,
   Platform,
@@ -10,17 +10,26 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import { Menu } from 'react-native-paper';
 import { useEscape } from '@components/dialog/useEscape';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
+import { menuKeys } from './menuKeys';
 
 const EDGE = 8;
 /** Its padding and border, top and bottom. */
 const FRAME = 14;
 
-/** Back and Escape close only the menu, not the dialog or page under it. */
-function WhileOpen({ close }: { close: () => void }) {
+/** Back and Escape close only the menu, not the dialog or page under it; it goes with its page. */
+function WhileOpen({
+  page,
+  close,
+}: {
+  page?: React.ContextType<typeof NavigationContext>;
+  close: () => void;
+}) {
   useEscape(close);
+  useEffect(() => page?.addListener('blur', close));
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const back = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -37,6 +46,7 @@ export default function DropMenu({
   width,
   maxHeight = Infinity,
   ownScroll = false,
+  startAt = 0,
   style,
   children,
 }: {
@@ -47,12 +57,16 @@ export default function DropMenu({
   maxHeight?: number;
   /** The children are a long list that scrolls by itself: it gets all the room there is. */
   ownScroll?: boolean;
+  /** How far down the list opens: the chosen row's top. */
+  startAt?: number;
   style?: StyleProp<ViewStyle>;
   children: (close: () => void) => React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const page = useContext(NavigationContext);
   const screen = useWindowDimensions();
   const button = useRef<View>(null);
+  const list = useRef<ScrollView>(null);
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState({ width: 0, bar: 0, room: 0 });
   const close = () => setOpen(false);
@@ -92,12 +106,22 @@ export default function DropMenu({
         style,
       ]}
     >
-      {open && <WhileOpen close={close} />}
+      {open && <WhileOpen page={page} close={close} />}
       {ownScroll ? (
         <View style={{ height }}>{children(close)}</View>
       ) : (
-        <ScrollView style={[styles.list, { maxHeight: height }]}>
-          {children(close)}
+        <ScrollView
+          ref={list}
+          onContentSizeChange={() =>
+            // In the middle, so it shows that there is more above.
+            list.current?.scrollTo({
+              y: Math.max(0, startAt - height / 2),
+              animated: false,
+            })
+          }
+          style={[styles.list, { maxHeight: height }]}
+        >
+          <View {...menuKeys}>{children(close)}</View>
         </ScrollView>
       )}
     </Menu>

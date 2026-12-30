@@ -52,6 +52,7 @@ function Button({
   const fill = outlined
     ? { borderWidth: 1, borderColor: disabled ? t.outlineVariant : t.outline }
     : {
+        borderRadius: 8,
         backgroundColor: disabled ? t.surfaceContainerHighest : t.primary,
       };
   const color = outlined
@@ -67,7 +68,7 @@ function Button({
       accessibilityState={{ disabled: !!disabled, selected: !!selected }}
       disabled={disabled}
       onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.12)' }}
+      android_ripple={t.ripple}
       style={[styles.button, fill]}
     >
       <Text
@@ -106,7 +107,7 @@ export default function AdbPane() {
     <ScrollView contentContainerStyle={paneStyles.page}>
       <Text
         accessibilityRole="header"
-        style={[m3.headlineSmall, styles.bold, { color: t.onSurface }]}
+        style={[paneStyles.headline, { color: t.onSurface }]}
       >
         {tr('settings.section_adb')}
       </Text>
@@ -279,11 +280,10 @@ export default function AdbPane() {
 }
 
 const styles = StyleSheet.create({
-  bold: { fontWeight: 'bold' },
-  subtitle: { marginTop: 4, marginBottom: 18 },
-  card: { marginBottom: 18 },
-  gap: { marginBottom: 18 },
-  pad: { padding: 16 },
+  subtitle: { marginTop: 4, marginBottom: 20 },
+  card: { marginBottom: 20 },
+  gap: { marginBottom: 20 },
+  pad: { padding: 20 },
   button: {
     minHeight: 48,
     borderRadius: 24,

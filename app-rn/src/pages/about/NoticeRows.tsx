@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export interface Notice {
   id: string;
@@ -14,9 +14,9 @@ export interface Notice {
 }
 
 export default function NoticeRows({ notices }: { notices: Notice[] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <View style={[styles.box, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.box, { backgroundColor: t.well }]}>
       {notices.map(({ id, icon, text, warn, tinted }, i) => (
         <View
           key={id}

@@ -15,7 +15,7 @@ import LoadFailed from '@components/feedback/LoadFailed';
 import SliderField from '@components/forms/SliderField';
 import StatusLine from '@components/rows/StatusLine';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import ValueTable from '@components/rows/ValueTable';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
@@ -26,10 +26,12 @@ import { useAbrp, type Abrp } from './useAbrp';
 import {
   ActivityIcon,
   CarIcon,
-  DropletIcon,
-  KeyIcon,
-  TabletIcon,
+  LockIcon,
+  MonitorIcon,
+  SettingsIcon,
+  ZapIcon,
 } from '@components/icons/lucide';
+import LineIcon from '@components/icons/LineIcon';
 
 const say = (key: string, vars: Record<string, string | number> = {}) =>
   tr(`abrp.${key}`, vars);
@@ -41,7 +43,7 @@ const val = (n: number | undefined | null, unit: string, d = 1) =>
   `${n == null ? '--' : n.toFixed(d)}${unit}`;
 
 function VehicleCard({ data = {} }: { data?: AbrpTelemetry }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const units = useCarUnits();
   const known = data.soc != null || data.utc != null;
   const state = data.is_charging
@@ -50,10 +52,10 @@ function VehicleCard({ data = {} }: { data?: AbrpTelemetry }) {
     ? { text: say('parked'), color: t.onSurfaceVariant }
     : { text: say('driving'), color: t.online };
   const small = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
-  const strong = { color: t.onSurface, fontWeight: '600' as const };
+  const foot = { color: t.outline, fontSize: 12 };
   const side: [string, string?][] = [
     [val(data.power, ' kW')],
-    [data.speed == null ? '--' : speedText(data.speed, units)],
+    [data.speed == null ? '--' : speedText(data.speed, units, 1)],
     [val(data.ext_temp, ' °C'), say('temp_ext')],
     [val(data.batt_temp, ' °C'), say('temp_battery')],
   ];
@@ -62,7 +64,12 @@ function VehicleCard({ data = {} }: { data?: AbrpTelemetry }) {
       icon={CarIcon}
       title={say('vehicle')}
       headerEnd={
-        <Text style={[styles.bold, small, known && { color: state.color }]}>
+        <Text
+          style={[
+            styles.state,
+            { color: known ? state.color : t.onSurfaceVariant },
+          ]}
+        >
           {known ? state.text : '--'}
         </Text>
       }
@@ -72,28 +79,44 @@ function VehicleCard({ data = {} }: { data?: AbrpTelemetry }) {
           <Text style={[styles.soc, { color: t.onSurface }]}>
             {val(data.soc, '%')}
           </Text>
-          <Text style={small}>{say('state_of_charge')}</Text>
+          <Text style={[styles.charge, { color: t.onSurfaceVariant }]}>
+            {say('state_of_charge')}
+          </Text>
         </View>
         <View style={styles.side}>
           {side.map(([value, name], i) => (
             <Text key={i} style={small}>
-              <Text style={strong}>{value}</Text>
+              <Text
+                style={[
+                  styles.mono,
+                  { color: i === 3 ? t.chartWarning : t.onSurface },
+                ]}
+              >
+                {value}
+              </Text>
               {name && ` ${name}`}
             </Text>
           ))}
         </View>
       </View>
-      <ProgressBar percent={data.soc ?? 0} style={styles.bar} />
+      <ProgressBar
+        ramp={t.battery}
+        percent={data.soc ?? 0}
+        style={styles.bar}
+      />
       <View style={styles.foot}>
-        <Text style={small}>
+        <Text style={foot}>
           {data.odometer == null ? '--' : distText(data.odometer, units)}
         </Text>
         {!!data.is_charging && (
-          <Text style={[small, { color: t.primary }]}>
-            {say(data.is_dcfc ? 'dc_fast_charging' : 'charging')}
-          </Text>
+          <View style={styles.charging}>
+            <LineIcon icon={ZapIcon} size={12} color={t.primary} />
+            <Text style={foot}>
+              {say(data.is_dcfc ? 'dc_fast_charging' : 'charging')}
+            </Text>
+          </View>
         )}
-        <Text style={small}>
+        <Text style={foot}>
           {data.soh == null
             ? say('soh_unknown')
             : say('soh_value', { value: data.soh.toFixed(1) })}
@@ -105,7 +128,7 @@ function VehicleCard({ data = {} }: { data?: AbrpTelemetry }) {
 
 function ServiceCard({ config, status, saving, save }: Abrp) {
   return (
-    <WCard icon={ActivityIcon} title={say('service_control')}>
+    <WCard icon={SettingsIcon} title={say('service_control')}>
       <SwitchRow
         last
         name={say('enable_label')}
@@ -170,7 +193,7 @@ function SendingCards({ config, status, saving, save }: Abrp) {
   }[status?.abrp_app_state ?? ''];
   return (
     <>
-      <WCard icon={DropletIcon} title={say('data_saving')}>
+      <WCard icon={ZapIcon} title={say('data_saving')}>
         <SwitchRow
           last
           name={say('change_only')}
@@ -197,7 +220,7 @@ function SendingCards({ config, status, saving, save }: Abrp) {
           {...slide('max_interval_seconds')}
         />
       </WCard>
-      <WCard icon={TabletIcon} title={say('app_gate')}>
+      <WCard icon={MonitorIcon} title={say('app_gate')}>
         <SwitchRow
           last
           name={say('gate_on_app')}
@@ -248,7 +271,7 @@ function SendingCards({ config, status, saving, save }: Abrp) {
 }
 
 function TokenCard({ config, saving, message, saveToken, removeToken }: Abrp) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [token, setToken] = useState('');
   const [changing, setChanging] = useState(false);
   const stored = config?.user_token;
@@ -258,33 +281,22 @@ function TokenCard({ config, saving, message, saveToken, removeToken }: Abrp) {
     setChanging(false);
   };
   return (
-    <WCard icon={KeyIcon} title={say('card_token')}>
+    <WCard icon={LockIcon} title={say('card_token')}>
       {stored && !changing ? (
         <>
-          <Text
-            style={[
-              styles.token,
-              {
-                color: t.onSurface,
-                backgroundColor: t.cssWell,
-                fontSize: sizes.fs.body,
-              },
-            ]}
-          >
-            {stored}
-          </Text>
+          <Text style={[styles.token, { color: t.onSurface }]}>{stored}</Text>
           <View style={styles.buttons}>
-            <WButton
-              secondary
-              label={tr('common.edit')}
-              disabled={saving}
-              onPress={() => setChanging(true)}
-            />
             <WButton
               danger
               label={tr('common.delete')}
               disabled={saving}
               onPress={removeToken}
+            />
+            <WButton
+              quiet
+              label={tr('common.edit')}
+              disabled={saving}
+              onPress={() => setChanging(true)}
             />
           </View>
         </>
@@ -332,7 +344,10 @@ function TelemetryCard({ data = {} }: { data?: AbrpTelemetry }) {
           ['utc', data.utc == null ? '--' : clockTime(data.utc * 1000)],
           ['soc', val(data.soc, '%')],
           ['power', val(data.power, ' kW')],
-          ['speed', data.speed == null ? '--' : speedText(data.speed, units)],
+          [
+            'speed',
+            data.speed == null ? '--' : speedText(data.speed, units, 1),
+          ],
           ['lat', val(data.lat, '', 6)],
           ['lon', val(data.lon, '', 6)],
           ['is_charging', yesNo(data.is_charging)],
@@ -354,13 +369,12 @@ function TelemetryCard({ data = {} }: { data?: AbrpTelemetry }) {
   );
 }
 
-export default function AbrpScreen({ header }: { header: React.ReactNode }) {
+export default function AbrpScreen() {
   const [tab, , pressTab] = useSavedTab<TabId>('abrp', TABS);
   const abrp = useAbrp();
   const data = abrp.status?.lastTelemetry;
   return (
     <TabbedPage<TabId>
-      header={header}
       tabs={TABS.map(id => ({ id, label: say(`tab_${id}`) }))}
       active={tab}
       onChange={pressTab}
@@ -381,22 +395,19 @@ export default function AbrpScreen({ header }: { header: React.ReactNode }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  bold: { fontWeight: '600' },
+  state: { fontSize: 14 },
+  mono: { fontFamily: 'monospace' },
+  charge: { marginTop: 4, fontSize: 12 },
+  charging: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   vehicle: { flexDirection: 'row', alignItems: 'center', gap: 16 },
-  soc: { fontSize: 36, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  soc: { fontSize: 36, fontWeight: '700', fontFamily: 'monospace' },
   side: { alignItems: 'flex-end', gap: 6 },
   bar: { marginTop: 16 },
   foot: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 12,
-  },
-  token: {
     marginTop: 8,
-    padding: 14,
-    borderRadius: 8,
-    overflow: 'hidden',
-    fontFamily: 'monospace',
   },
-  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+  token: { fontFamily: 'monospace', fontSize: 14, letterSpacing: 1 },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
 });

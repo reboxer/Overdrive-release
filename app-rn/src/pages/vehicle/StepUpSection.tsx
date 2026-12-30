@@ -8,14 +8,13 @@ import {
   type StepUpAction,
   type StepUpPhone,
 } from '@api/endpoints/stepUp';
-import i18next from 'i18next';
 import { tr } from '@i18n/useT';
 import { phoneName } from '@platform/passkey';
 import { sizes } from '@theme/sizes';
 import { FormGroup } from '@components/forms/FormField';
 import InfoNote from '@components/feedback/InfoNote';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { Block, Note, SwitchLine } from './parts';
 import {
@@ -32,6 +31,7 @@ import {
   useStepUp,
   watchPairing,
 } from './stores/stepUpStore';
+import { fullDay } from '@i18n/dateText';
 
 const say = (key: string, args: Record<string, unknown> = {}) =>
   tr(`stepup.${key}`, args);
@@ -41,15 +41,12 @@ const NAMES: Record<StepUpAction, string> = {
   powerOff: 'action_power_off',
   powerOn: 'action_power_on',
 };
-const day = (at: number) =>
-  new Date(at).toLocaleDateString(i18next.language, { dateStyle: 'medium' });
-
 function Phone({ phone, busy }: { phone: StepUpPhone; busy: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { createdAt, lastUsedAt } = phone;
   const when = [
-    createdAt && say('phone_added', { date: day(createdAt) }),
-    lastUsedAt && say('phone_last_used', { date: day(lastUsedAt) }),
+    createdAt && say('phone_added', { date: fullDay(createdAt) }),
+    lastUsedAt && say('phone_last_used', { date: fullDay(lastUsedAt) }),
   ].filter(Boolean);
   return (
     <View style={[styles.phone, { borderColor: t.hairline }]}>
@@ -77,7 +74,7 @@ function Phone({ phone, busy }: { phone: StepUpPhone; busy: boolean }) {
 
 /** On the car's screen: the code to type on the new phone. */
 function Pairing() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { pair, busy } = useStepUp(
     useShallow(s => ({ pair: s.pair, busy: s.busy })),
   );
@@ -252,7 +249,7 @@ export default function StepUpSection() {
 }
 
 function Heading({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       style={[

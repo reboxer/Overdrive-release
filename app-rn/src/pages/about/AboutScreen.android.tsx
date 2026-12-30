@@ -145,8 +145,7 @@ const renderRow: ListRenderItem<Row> = ({ item }) => (
   </Thanks>
 );
 
-/** The car frame passes no header: the rail is the only chrome. */
-export default function AboutScreen(_props: { header?: React.ReactNode }) {
+export default function AboutScreen() {
   const t = useTheme();
   // The browser and Telegram can change these too.
   useOnFocus(whileOpen);

@@ -5,7 +5,7 @@ import type { ParkingSession } from '@api/endpoints/parking';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { levelOf } from '@lib/parkingFormat';
 import { stayDuration } from './parkingStays';
 import { SquareLetterPIcon } from '@components/icons/lucide';
@@ -17,7 +17,7 @@ export default function ParkingStrip({
   stay: ParkingSession;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const car = sizes.button.height > 48;
   const place = stay.safeZone || stay.place?.short || stay.place?.displayName;
   const signage = levelOf(stay);
@@ -28,7 +28,7 @@ export default function ParkingStrip({
       onPress={onPress}
       style={[
         styles.strip,
-        { minHeight: car ? 56 : 44, backgroundColor: t.cssWell },
+        { minHeight: car ? 56 : 44, backgroundColor: t.well },
       ]}
     >
       <LineIcon icon={SquareLetterPIcon} size={16} color={t.primary} />

@@ -15,8 +15,8 @@ import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
 import { PRESETS } from './consolePresets';
-import { Overline } from './cameraMapping/parts';
 import { RADIUS } from './layout';
+import Overline from '@components/feedback/Overline';
 
 function Console() {
   const t = useTheme();
@@ -74,7 +74,7 @@ function Console() {
             disabled={busy}
             onPress={() => run(command)}
             hitSlop={6}
-            android_ripple={{ color: 'rgba(255,255,255,0.12)' }}
+            android_ripple={t.ripple}
             style={[
               styles.run,
               { backgroundColor: busy ? t.surfaceContainerHighest : t.primary },
@@ -96,7 +96,7 @@ function Console() {
           </Pressable>
         </View>
         <View style={styles.presetsHead}>
-          <Overline text="diagnostics.adb_preset_commands_header" />
+          <Overline text={tr('diagnostics.adb_preset_commands_header')} />
         </View>
         <ScrollView
           horizontal
@@ -108,7 +108,7 @@ function Console() {
               key={label}
               accessibilityRole="button"
               onPress={() => setCommand(preset)}
-              android_ripple={{ color: t.outlineVariant }}
+              android_ripple={t.ripple}
               style={[
                 styles.preset,
                 { backgroundColor: t.surfaceContainerHigh },
@@ -122,11 +122,11 @@ function Console() {
         </ScrollView>
       </View>
       <View style={styles.outputHead}>
-        <Overline text="diagnostics.adb_output_header" />
+        <Overline text={tr('diagnostics.adb_output_header')} />
         <Pressable
           accessibilityRole="button"
           onPress={() => setOutput(tr('diagnostics.adb_output_ready'))}
-          android_ripple={{ color: t.outlineVariant }}
+          android_ripple={t.ripple}
           style={[styles.clear, { borderColor: t.outline }]}
         >
           <Text style={[m3.labelLarge, { color: t.primary }]}>
@@ -157,7 +157,7 @@ function Console() {
   );
 }
 
-export default function AdbConsoleScreen(_props: { header?: React.ReactNode }) {
+export default function AdbConsoleScreen() {
   return useIsFocused() ? <Console /> : null;
 }
 

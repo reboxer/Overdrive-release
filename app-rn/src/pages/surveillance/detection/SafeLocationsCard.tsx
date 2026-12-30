@@ -1,16 +1,18 @@
 // Shared: places where surveillance stays off.
-import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
+import Note from '@components/feedback/Note';
+import { showDialog } from '@components/dialog/dialog';
 import Slider from '@components/forms/Slider';
 import StatusBadge from '@components/feedback/StatusBadge';
 import TextInputField from '@components/forms/TextInputField';
 import Toggle from '@components/forms/Toggle';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { clamp } from '@lib/values';
 import SafeMap from '../SafeMap';
@@ -18,105 +20,90 @@ import { safe, useSafe, type SafeZone } from '../survDetection';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
 import { ICON } from './parts';
 
-function ZoneDialog({
-  zone,
-  radius,
-  onClose,
-}: {
-  zone: SafeZone | null;
+interface ZoneDraft {
+  name: string;
   radius: number;
-  onClose: () => void;
-}) {
-  const t = useWebTokens();
-  const [name, setName] = useState(
-    zone ? zone.name : tr('safe_loc.default_name'),
-  );
-  const [r, setR] = useState(zone ? zone.radiusM : radius);
+  /** Shows what is wrong with it. */
+  tell?: (error: string) => void;
+}
+
+/** Fills in the draft the dialog's button saves. */
+function ZoneForm({ draft }: { draft: ZoneDraft }) {
+  const t = usePageColors();
+  const [name, setName] = useState(draft.name);
+  const [radius, setRadius] = useState(draft.radius);
   const [error, setError] = useState('');
-  const fs = sizes.fs;
-  const submit = () => {
-    const clean = name.trim();
-    if (!clean) {
-      setError(tr('safe_loc.name_required'));
-      return;
-    }
-    const radiusM = clamp(Math.round(r) || 150, 15, 500);
-    onClose();
-    if (zone) safe.editZone(zone.id, clean, radiusM);
-    else safe.addZone(clean, radiusM);
-  };
+  useEffect(() => {
+    draft.tell = setError;
+  }, [draft]);
+  const label = [styles.label, { color: t.onSurfaceVariant }];
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
-      <Pressable style={styles.scrim} onPress={onClose}>
-        <Pressable
-          style={[
-            styles.dialog,
-            { backgroundColor: t.hero, borderColor: t.cardBorder },
-          ]}
-          onPress={() => {}}
-        >
-          <Text
-            style={[
-              styles.dialogTitle,
-              { color: t.onSurface, fontSize: fs.body * 1.15 },
-            ]}
-          >
-            {zone ? tr('safe_loc.edit_title') : tr('safe_loc.add_title')}
-          </Text>
-          <Text style={[styles.label, { color: t.onSurfaceVariant }]}>
-            {tr('safe_loc.name_label')}
-          </Text>
-          <TextInputField
-            value={name}
-            maxLength={80}
-            onChangeText={v => {
-              setName(v);
-              if (error) setError('');
-            }}
-          />
-          <View style={styles.radiusHead}>
-            <Text style={[styles.label, { color: t.onSurfaceVariant }]}>
-              {tr('safe_loc.radius_label')}
-            </Text>
-          </View>
-          <Slider
-            min={15}
-            max={500}
-            step={5}
-            value={r}
-            label={`${r}m`}
-            ends={['15m', '500m']}
-            onChange={setR}
-          />
-          {!!error && (
-            <Text
-              accessibilityRole="alert"
-              style={{ color: t.bad, fontSize: fs.label, marginTop: 8 }}
-            >
-              {error}
-            </Text>
-          )}
-          <View style={styles.dialogActions}>
-            <WButton secondary label={tr('common.cancel')} onPress={onClose} />
-            <WButton
-              label={zone ? tr('common.save') : tr('safe_loc.add_action')}
-              onPress={submit}
-            />
-          </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    <View>
+      <Text style={label}>{tr('safe_loc.name_label')}</Text>
+      <TextInputField
+        value={name}
+        maxLength={80}
+        onChangeText={v => {
+          setName(v);
+          setError('');
+          draft.name = v;
+        }}
+      />
+      <Text style={[label, styles.radius]}>{tr('safe_loc.radius_label')}</Text>
+      <Slider
+        min={15}
+        max={500}
+        step={5}
+        value={radius}
+        label={`${radius}m`}
+        ends={['15m', '500m']}
+        onChange={v => {
+          setRadius(v);
+          draft.radius = v;
+        }}
+      />
+      {!!error && <Note spoken tone="bad" text={error} style={styles.error} />}
+    </View>
   );
 }
 
+/** Adds a place where the car is, or changes one. */
+async function askZone(radius: number, zone?: SafeZone): Promise<void> {
+  const draft: ZoneDraft = {
+    name: zone?.name ?? tr('safe_loc.default_name'),
+    radius,
+  };
+  const pressed = await showDialog({
+    title: tr(zone ? 'safe_loc.edit_title' : 'safe_loc.add_title'),
+    content: <ZoneForm draft={draft} />,
+    actions: [
+      { id: 'cancel', label: tr('common.cancel') },
+      {
+        id: 'ok',
+        label: tr(zone ? 'common.save' : 'safe_loc.add_action'),
+        primary: true,
+        onPress: () => {
+          if (draft.name.trim()) return true;
+          draft.tell?.(tr('safe_loc.name_required'));
+          return false;
+        },
+      },
+    ],
+  });
+  if (pressed !== 'ok') return;
+  const name = draft.name.trim();
+  const metres = clamp(Math.round(draft.radius) || 150, 15, 500);
+  if (zone) safe.editZone(zone.id, name, metres);
+  else safe.addZone(name, metres);
+}
+
 function ZoneRow({ z, busy }: { z: SafeZone; busy: boolean }) {
-  const t = useWebTokens();
-  const [editing, setEditing] = useState(false);
+  const t = usePageColors();
   return (
     <View
       style={[
         styles.zoneRow,
-        { backgroundColor: t.cssWell },
+        { backgroundColor: t.well },
         !z.enabled && styles.zoneOff,
       ]}
     >
@@ -150,7 +137,7 @@ function ZoneRow({ z, busy }: { z: SafeZone; busy: boolean }) {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${tr('common.edit')}: ${z.name}`}
-        onPress={() => setEditing(true)}
+        onPress={() => askZone(z.radiusM, z)}
         style={styles.iconBtn}
       >
         <LineIcon icon={ICON.edit} size={22} color={t.onSurfaceVariant} />
@@ -163,19 +150,12 @@ function ZoneRow({ z, busy }: { z: SafeZone; busy: boolean }) {
       >
         <LineIcon icon={ICON.trash} size={22} color={t.bad} />
       </Pressable>
-      {editing && (
-        <ZoneDialog
-          zone={z}
-          radius={z.radiusM}
-          onClose={() => setEditing(false)}
-        />
-      )}
     </View>
   );
 }
 
 export function SafeLocationsCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const s = useSafe(
     useShallow(s => ({
       statusKind: s.statusKind,
@@ -190,7 +170,6 @@ export function SafeLocationsCard() {
       zonePending: s.zonePending,
     })),
   );
-  const [adding, setAdding] = useState(false);
   const statusColor =
     s.statusKind === 'safe'
       ? t.online
@@ -218,7 +197,7 @@ export function SafeLocationsCard() {
       />
       {s.enabled && (
         <>
-          <View style={[styles.statusBox, { backgroundColor: t.cssWell }]}>
+          <View style={[styles.statusBox, { backgroundColor: t.well }]}>
             <View style={styles.statusLine}>
               <Text style={[styles.statusKey, { color: t.onSurfaceVariant }]}>
                 {tr('surveillance.status_label')}
@@ -264,7 +243,7 @@ export function SafeLocationsCard() {
               full
               label={tr('surveillance.add_zone')}
               disabled={!s.gps}
-              onPress={() => setAdding(true)}
+              onPress={() => askZone(s.radius)}
             />
           </View>
           <Text
@@ -288,13 +267,6 @@ export function SafeLocationsCard() {
               ))}
             </View>
           )}
-          {adding && (
-            <ZoneDialog
-              zone={null}
-              radius={s.radius}
-              onClose={() => setAdding(false)}
-            />
-          )}
         </>
       )}
     </WCard>
@@ -302,29 +274,9 @@ export function SafeLocationsCard() {
 }
 
 const styles = StyleSheet.create({
-  scrim: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  dialog: {
-    width: '100%',
-    maxWidth: 520,
-    borderRadius: 24,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 24,
-  },
-  dialogTitle: { fontWeight: '600', marginBottom: 16 },
   label: { fontWeight: '600', marginBottom: 6 },
-  radiusHead: { marginTop: 16 },
-  dialogActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 12,
-    marginTop: 24,
-  },
+  radius: { marginTop: 16 },
+  error: { marginTop: 8 },
   statusBox: { borderRadius: 14, padding: 16, gap: 8, marginVertical: 8 },
   statusLine: { flexDirection: 'row', gap: 12, alignItems: 'baseline' },
   statusKey: { fontWeight: '600', minWidth: 70 },

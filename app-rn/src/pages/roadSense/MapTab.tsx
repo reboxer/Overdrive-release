@@ -18,7 +18,7 @@ import SettingRow from '@components/rows/SettingRow';
 import StatusBadge from '@components/feedback/StatusBadge';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
 import GoogleCard from './GoogleCard';
 import { Buttons, layoutOptions } from './parts';
@@ -38,7 +38,7 @@ const CARRIER = ['clusterCarrier'];
 const CLUSTER = ['clusterProjection'];
 
 function RoutingCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { data, failed } = useRead(ROUTING, navMapApi.routing);
   const hasKey = !failed && !!data?.success && !!data.hasKey;
   // What is being typed stays.
@@ -80,7 +80,7 @@ function RoutingCard() {
       }
     >
       <SettingHint text={say('routing_help')} />
-      <View style={[styles.guide, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.guide, { backgroundColor: t.well }]}>
         <View style={styles.guideHead}>
           <Text
             style={[

@@ -1,8 +1,7 @@
 // Browser: about.html.
+import { usePagePad } from '@components/layout/layout';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@theme/colors';
-import { sizes } from '@theme/sizes';
 import CreditLegend from './creditList/CreditLegend';
 import CreditList from './creditList/CreditList.web';
 import ActionRow from '@components/rows/ActionRow';
@@ -15,6 +14,7 @@ import SendLogs from './SendLogs.web';
 import { useVehicleInfo } from './useVehicleInfo';
 import { tr } from '@i18n/useT';
 import type { ActionRowProps } from '@components/rows/actionRowTypes';
+import { usePageColors } from '@theme/colors';
 
 const MONO = 'ui-monospace, "SF Mono", "Roboto Mono", monospace';
 
@@ -36,7 +36,7 @@ function TripsOption({
   on: boolean;
   onChange: (on: boolean) => void;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -49,16 +49,16 @@ function TripsOption({
           styles.check,
           on
             ? { backgroundColor: t.primary, borderColor: t.primary }
-            : { borderColor: t.muted },
+            : { borderColor: t.outline },
         ]}
       >
         {on && <Text style={[styles.tick, { color: t.onPrimary }]}>✓</Text>}
       </View>
       <View style={styles.optionCopy}>
-        <Text style={[styles.optionTitle, { color: t.text }]}>
+        <Text style={[styles.optionTitle, { color: t.onSurface }]}>
           {tr('backup.trips_opt_title')}
         </Text>
-        <Text style={[styles.optionDesc, { color: t.sub }]}>
+        <Text style={[styles.optionDesc, { color: t.onSurfaceVariant }]}>
           {tr('backup.trips_opt_desc')}
         </Text>
       </View>
@@ -87,8 +87,9 @@ function Backup() {
   );
 }
 
-export default function AboutScreen({ header }: { header: React.ReactNode }) {
-  const t = useTheme().web;
+export default function AboutScreen() {
+  const padH = usePagePad();
+  const t = usePageColors();
   const vehicle = useVehicleInfo({
     labels: {
       firmware: tr('about.vehicle_firmware'),
@@ -101,11 +102,10 @@ export default function AboutScreen({ header }: { header: React.ReactNode }) {
     loading: '—',
     unavailable: tr('about.vehicle_unavailable'),
   });
-  const muted = { color: t.muted };
+  const muted = { color: t.outline };
   return (
-    <ScrollView style={{ backgroundColor: t.body }}>
-      {header}
-      <View style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}>
+    <ScrollView>
+      <View style={[styles.body, { paddingHorizontal: padH }]}>
         <View style={styles.section}>
           <SectionLabel
             minor
@@ -150,7 +150,7 @@ export default function AboutScreen({ header }: { header: React.ReactNode }) {
           <CreditList people={SUPPORTERS} />
           <CreditLegend
             people={SUPPORTERS}
-            color={t.muted}
+            color={t.outline}
             chipBg={t.hairline}
             mono={MONO}
           />

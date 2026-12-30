@@ -12,16 +12,18 @@ import logoDark from '../../../assets/app-icon-glyph-dark.webp';
 import logoLight from '../../../assets/app-icon-glyph-light.webp';
 import { getDeviceId, signIn } from '@api/endpoints/auth';
 import { useColorScheme } from '@theme/scheme';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import { tr } from '@i18n/useT';
 import WButton from '@components/buttons/WButton';
+import { useTile } from '@theme/surface';
 
 /** Older cars have 8 letters and digits, newer ones more. */
 const SHORTEST = 8;
 
 export default function SignInPage() {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const fs = sizes.fs;
   const logo = useColorScheme() === 'light' ? logoLight : logoDark;
   /** undefined: still asking; null: the car doesn't know. */
@@ -71,8 +73,8 @@ export default function SignInPage() {
       contentContainerStyle={styles.middle}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={[styles.card, { backgroundColor: t.tile }]}>
-        <View style={[styles.logo, { backgroundColor: t.cssWell2 }]}>
+      <View style={[styles.card, tile]}>
+        <View style={[styles.logo, { backgroundColor: t.wellStrong }]}>
           <Image source={{ uri: logo }} style={styles.glyph} />
         </View>
         <Text
@@ -89,7 +91,7 @@ export default function SignInPage() {
         >
           {tr('login.subtitle')}
         </Text>
-        <View style={[styles.device, { backgroundColor: t.cssWell2 }]}>
+        <View style={[styles.device, { backgroundColor: t.wellStrong }]}>
           <Text style={[styles.caps, small]}>{tr('login.device_id')}</Text>
           <Text
             selectable
@@ -142,9 +144,9 @@ export default function SignInPage() {
             styles.code,
             {
               color: t.onSurface,
-              backgroundColor: t.cssWell2,
+              backgroundColor: t.wellStrong,
               borderColor: error
-                ? t.danger
+                ? t.bad
                 : focused
                 ? t.primary
                 : t.outlineVariant,
@@ -155,7 +157,7 @@ export default function SignInPage() {
         {!!error && (
           <Text
             accessibilityLiveRegion="polite"
-            style={[styles.hint, { color: t.danger, fontSize: fs.caption }]}
+            style={[styles.hint, { color: t.bad, fontSize: fs.caption }]}
           >
             {error}
           </Text>

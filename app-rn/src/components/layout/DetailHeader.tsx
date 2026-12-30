@@ -2,9 +2,8 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { tr } from '@i18n/useT';
-import { sizes } from '@theme/sizes';
 import HeaderButton, { HEADER_ICON } from '@components/buttons/HeaderButton';
-import { useNarrow } from './layout';
+import { useNarrow, usePagePad } from './layout';
 
 export default function DetailHeader({
   back,
@@ -23,10 +22,11 @@ export default function DetailHeader({
   /** Its own buttons, at the end. */
   children?: React.ReactNode;
 }) {
+  const padH = usePagePad();
   // Phones: with the words, the buttons would take two rows.
   const narrow = useNarrow();
   return (
-    <View style={[styles.row, { paddingHorizontal: sizes.pagePadH }, style]}>
+    <View style={[styles.row, { paddingHorizontal: padH }, style]}>
       <HeaderButton icon={HEADER_ICON.back} label={back} onPress={onBack} />
       <View style={styles.actions}>
         <HeaderButton

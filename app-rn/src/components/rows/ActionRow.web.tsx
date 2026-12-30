@@ -2,10 +2,10 @@
 // With href it is an <a> opening a new tab; without, a button.
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
 import type { ActionRowProps } from './actionRowTypes';
 import { ChevronRightIcon } from '@components/icons/lucide';
+import { usePageColors } from '@theme/colors';
 
 export default function ActionRow({
   icon,
@@ -16,7 +16,7 @@ export default function ActionRow({
   href,
   busy = false,
 }: ActionRowProps) {
-  const t = useTheme().web;
+  const t = usePageColors();
   // react-native-web renders a View with href as <a>; RN's types don't know these props.
   const link = href
     ? { href, hrefAttrs: { target: '_blank', rel: 'noopener noreferrer' } }
@@ -40,7 +40,7 @@ export default function ActionRow({
                 borderColor: t.primaryRing,
               }
             : {
-                backgroundColor: hovered ? t.well : t.well2,
+                backgroundColor: hovered ? t.wellStrong : t.well,
                 borderColor: t.hairline,
               },
           busy && styles.busy,
@@ -51,15 +51,17 @@ export default function ActionRow({
         <LineIcon
           icon={icon.web}
           size={24}
-          color={accent ? t.primary : t.sub}
+          color={accent ? t.primary : t.onSurfaceVariant}
         />
       </View>
       <View style={styles.copy}>
-        <Text style={[styles.title, { color: t.text }]}>{title}</Text>
+        <Text style={[styles.title, { color: t.onSurface }]}>{title}</Text>
         <Text
           style={[
             styles.value,
-            accent ? { color: t.text, opacity: 0.85 } : { color: t.sub },
+            accent
+              ? { color: t.onSurface, opacity: 0.85 }
+              : { color: t.onSurfaceVariant },
           ]}
         >
           {value}
@@ -68,7 +70,7 @@ export default function ActionRow({
       <LineIcon
         icon={ChevronRightIcon}
         size={18}
-        color={accent ? t.primary : t.muted}
+        color={accent ? t.primary : t.outline}
       />
     </Pressable>
   );

@@ -43,12 +43,10 @@ interface Props {
   onChange: (change: Partial<Filters>) => void;
   stats: LibraryStats | null | undefined;
   places: Place[];
-  /** How many clips the filters find; undefined while it isn't known. */
-  total: number | undefined;
   onOpenSheet: () => void;
 }
 
-function DateControl({ filters, onChange, total }: Props) {
+function DateControl({ filters, onChange }: Props) {
   const t = useTheme();
   const today = dayStart(Date.now());
   const day = filters.date ? dayFromIso(filters.date) : null;
@@ -62,7 +60,7 @@ function DateControl({ filters, onChange, total }: Props) {
       ? tr('recordings.date_yesterday')
       : fullDay(day);
   const pick = async () => {
-    const ms = await pickDay(day ?? today, day ?? 0, day ?? 0, marks);
+    const ms = await pickDay(day ?? today, { marks });
     if (ms !== null) go(ms);
   };
   return (
@@ -87,16 +85,6 @@ function DateControl({ filters, onChange, total }: Props) {
         >
           {label}
         </Text>
-        {total !== undefined && (
-          <Text style={[styles.clips, { color: t.onSurfaceVariant }]}>
-            {tr(
-              total === 1
-                ? 'recordings.clip_count_one'
-                : 'recordings.clip_count',
-              { n: total },
-            )}
-          </Text>
-        )}
       </Pressable>
       {day !== null && (
         <>
@@ -191,12 +179,22 @@ export default function FilterStrip(props: Props) {
         />,
       );
   }
+  if (shown.length)
+    chips.push(
+      <Chip
+        key="place-any"
+        plain
+        on={!f.place}
+        label={tr('recordings.chip_any')}
+        onPress={() => onChange({ place: null })}
+      />,
+    );
   for (const p of shown)
     chips.push(
       <Chip
         key={`place-${p.key}`}
         on={f.place === p.key}
-        icon="location_pin"
+        plain
         label={p.label}
         onPress={() => onChange({ place: f.place === p.key ? null : p.key })}
       />,
@@ -289,7 +287,6 @@ const styles = StyleSheet.create({
   day: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48 },
   dayAlone: { paddingHorizontal: 16 },
   dayText: { fontSize: 14, maxWidth: 160 },
-  clips: { fontSize: 12, fontVariant: ['tabular-nums'] },
   filterTouch: { height: 48, justifyContent: 'center' },
   filter: {
     flexDirection: 'row',

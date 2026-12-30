@@ -151,6 +151,11 @@
     "car_unreachable": "Impossible de joindre la voiture. La commande n'a peut-être pas été transmise.",
     "back_online": "De nouveau connecté. Appuyez pour actualiser.",
     "connecting": "Connexion à la voiture · dernières données : {time}",
-    "not_sent": "La voiture est hors ligne, rien n'a donc été envoyé. Réessayez quand elle sera de nouveau joignable."
+    "not_sent": "La voiture est hors ligne, rien n'a donc été envoyé. Réessayez quand elle sera de nouveau joignable.",
+    "retry_in": "Nouvel essai automatique · prochain essai dans {n} s",
+    "retry_now": "Réessayer maintenant",
+    "retrying": "Nouvel essai automatique · essai en cours…",
+    "service_down": "Le service Caméra n'est pas lancé",
+    "service_start": "Démarrez le service Caméra à partir de l'écran Services pour accéder à cette page."
   }
 }

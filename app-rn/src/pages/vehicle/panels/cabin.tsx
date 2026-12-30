@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { AREAS, type Area } from '@api/endpoints/vehicleControl';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import {
   moveAllWindows,
   moveWindow,
@@ -114,7 +114,7 @@ const WINDOW_NAMES: Record<Area, string> = {
 };
 
 function WindowRow({ area, wide }: { area: Area; wide: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { value, open, target } = useVehicle(
     useShallow(s => ({
       value: s.windows[area],
@@ -125,11 +125,7 @@ function WindowRow({ area, wide }: { area: Area; wide: boolean }) {
   const known = value >= 0;
   return (
     <View
-      style={[
-        styles.window,
-        wide && styles.whole,
-        { backgroundColor: t.cssWell },
-      ]}
+      style={[styles.window, wide && styles.whole, { backgroundColor: t.well }]}
     >
       <View style={styles.between}>
         <Text style={[styles.strong, { color: t.onSurface }]}>
@@ -157,16 +153,14 @@ function WindowRow({ area, wide }: { area: Area; wide: boolean }) {
 }
 
 export function Windows() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const one = usePageWidth() <= 768;
   return (
     <View style={styles.windows}>
       {AREAS.slice(0, 4).map(a => (
         <WindowRow key={a} area={a} wide={one} />
       ))}
-      <View
-        style={[styles.window, styles.whole, { backgroundColor: t.cssWell }]}
-      >
+      <View style={[styles.window, styles.whole, { backgroundColor: t.well }]}>
         <Text style={[styles.strong, { color: t.onSurface }]}>
           {say('all_windows')}
         </Text>

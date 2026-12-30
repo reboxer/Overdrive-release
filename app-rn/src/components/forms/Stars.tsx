@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Polygon } from 'react-native-svg';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 const GOLD = '#f5b301';
 const FIVE = [1, 2, 3, 4, 5];
@@ -33,7 +33,7 @@ export function Rating({
   /** The average in words, before the count. */
   exact?: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.row}>
       {FIVE.map(n => (

@@ -20,19 +20,15 @@ import { useDialogControl } from '@components/dialog/DialogHost';
 import { formDialog } from '@components/dialog/formDialog';
 import FormField, { FormGroup } from '@components/forms/FormField';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { SwitchRow } from '@components/rows/controlRows';
 import Note from '@components/feedback/Note';
 import { ensureSaved, openSection, removeFromCar } from './actions';
 import { useBuilder } from './builderStore';
 import { communityWords, loadFirst, refresh, unshare } from './communityStore';
-import {
-  docProblems,
-  hasLink,
-  MAX_NAME,
-  Widget,
-  type WidgetDoc,
-} from './engine';
+import type { WidgetDoc } from './engine/types';
+import { Widget } from './engine/widget';
+import { MAX_NAME, docProblems, hasLink } from './engine/checks';
 import { isShared, loadMine, nameOf, useMine } from './mine';
 import { say } from './text';
 import WidgetStill from './WidgetStill';
@@ -227,7 +223,7 @@ export async function editShared(item: SharedWidget): Promise<void> {
 }
 
 function Picker({ list }: { list: OwnWidget[] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const dialog = useDialogControl();
   return (
     <View style={styles.list}>
@@ -237,7 +233,7 @@ function Picker({ list }: { list: OwnWidget[] }) {
           key={w.id}
           accessibilityRole="button"
           onPress={() => dialog.close(w.id)}
-          style={[styles.item, { backgroundColor: t.cssWell }]}
+          style={[styles.item, { backgroundColor: t.well }]}
         >
           <WidgetStill doc={w.doc} width={120} height={72} pad={6} />
           <View style={styles.flex}>

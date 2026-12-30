@@ -1,5 +1,6 @@
 // Shared: what an answer brings with it: records found, a draft, shared automations, an action to confirm, or a
 // question about sharing data.
+import { num } from '@i18n/number';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -7,14 +8,19 @@ import i18next from 'i18next';
 import type { HistoryResult } from '@api/endpoints/genAi';
 import { dayAndTime } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
-import WButton from '@components/buttons/WButton';
 import { gt, sourceName } from '../assistantText';
 import { addShared, runAction, saveDraft, type ChatMessage } from './chatStore';
-import { Actions, Detail, Meta, ResultCard, SafetyNote } from '../parts';
+import {
+  AiButton,
+  Actions,
+  Detail,
+  Meta,
+  ResultCard,
+  SafetyNote,
+} from '../parts';
 import { answerRequest, useVoice } from './voiceSession';
 
-const oneDigit = (n: number) =>
-  n.toLocaleString(i18next.language, { maximumFractionDigits: 1 });
+const oneDigit = (n: number) => num(n, 0, 1);
 const known = (n: number | undefined): n is number =>
   n != null && Number.isFinite(Number(n));
 
@@ -104,7 +110,7 @@ function History({ message }: { message: ChatMessage }) {
           >
             {route && (
               <Actions>
-                <WButton
+                <AiButton
                   secondary
                   label={gt('history_open_details')}
                   onPress={() =>
@@ -155,13 +161,13 @@ function Draft({ message }: { message: ChatMessage }) {
       />
       <Actions>
         {!saved && (
-          <WButton
+          <AiButton
             label={gt(message.savingDraft ? 'saving' : 'save_manual_draft')}
             disabled={message.savingDraft}
             onPress={() => saveDraft(message)}
           />
         )}
-        <WButton
+        <AiButton
           secondary
           label={gt('open_automations')}
           onPress={() => navigation.navigate('automations' as never)}
@@ -190,7 +196,7 @@ function Shared({ message }: { message: ChatMessage }) {
             }
           >
             <Actions>
-              <WButton
+              <AiButton
                 secondary
                 label={gt(
                   added ? 'added_disabled' : adding ? 'adding' : 'add_disabled',
@@ -229,7 +235,7 @@ function Proposal({ message }: { message: ChatMessage }) {
       />
       {message.action !== 'done' && (
         <Actions>
-          <WButton
+          <AiButton
             label={gt(running ? 'running' : 'confirm_run')}
             disabled={running}
             onPress={() => runAction(message)}
@@ -266,12 +272,12 @@ function Sharing({ message }: { message: ChatMessage }) {
       />
       {open && (
         <Actions>
-          <WButton
+          <AiButton
             label={gt(state === 'answering' ? 'sharing' : 'share_once_btn')}
             disabled={locked}
             onPress={() => answerRequest(message.id, request, true)}
           />
-          <WButton
+          <AiButton
             secondary
             label={gt(live ? 'not_now' : 'voice_session_ended')}
             disabled={locked}

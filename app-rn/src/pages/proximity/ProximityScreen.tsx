@@ -1,11 +1,10 @@
 // Shared: Proximity: noticing approved phones and the key fob near the parked car, and what happens then.
-import React, { useEffect, useRef } from 'react';
+import { usePagePad } from '@components/layout/layout';
+import React, { useRef } from 'react';
 import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import { useInFront } from '@hooks/useInFront';
 import { tr } from '@i18n/useT';
-import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import ActivityCard from './ActivityCard';
 import BleProbeCard from './BleProbeCard';
@@ -20,19 +19,17 @@ import {
   setAdvanced,
   setMaster,
   useProximity,
-  visitProximity,
+  useProximityLive,
+  retryProximity,
 } from './proximityStore';
 import RulesCard from './RulesCard';
 import { ChartCard, SignalSettings } from './SignalCards';
 import Skeleton from '@components/feedback/Skeleton';
 import Toggle from '@components/forms/Toggle';
 
-export default function ProximityScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function ProximityScreen() {
+  const padH = usePagePad();
+  const t = usePageColors();
   const { stacked, phone } = useWidth();
   const { page, error, saving, advanced } = useProximity(
     useShallow(s => ({
@@ -46,20 +43,13 @@ export default function ProximityScreen({
   /** Where the safe locations are: the page, the rules card, the section. */
   const at = useRef([0, 0, 0]);
 
-  // Live only while the page is on screen.
-  const front = useInFront();
-  useEffect(() => (front ? visitProximity() : undefined), [front]);
+  useProximityLive();
 
   const toZones = (missing: 'zones' | void) => {
     if (!missing) return;
     const y = at.current.reduce((a, b) => a + b, 0);
     scroll.current?.scrollTo({ y: Math.max(0, y - 80) });
   };
-  const retry = () => {
-    useProximity.setState({ page: 'loading', error: '' });
-    visitProximity();
-  };
-
   const body = () => {
     if (page === 'loading')
       return (
@@ -70,7 +60,11 @@ export default function ProximityScreen({
         {!!error && <ErrorBox text={error} />}
         {page === 'error' ? (
           <View style={styles.retry}>
-            <WButton secondary label={tr('common.retry')} onPress={retry} />
+            <WButton
+              secondary
+              label={tr('common.retry')}
+              onPress={retryProximity}
+            />
           </View>
         ) : (
           <>
@@ -123,14 +117,13 @@ export default function ProximityScreen({
   return (
     <ScrollView
       ref={scroll}
-      style={[styles.flex, { backgroundColor: t.body }]}
+      style={styles.flex}
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
     >
-      {header}
       <View
         onLayout={e => (at.current[0] = e.nativeEvent.layout.y)}
-        style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}
+        style={[styles.body, { paddingHorizontal: padH }]}
       >
         {Platform.OS !== 'web' && <BluetoothBadge />}
         {body()}

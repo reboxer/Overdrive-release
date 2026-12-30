@@ -1,6 +1,9 @@
 // Shared: a dashboard button that starts the climate for a while.
+import { SelectRow } from '@components/rows/controlRows';
+import ActionRow from '@components/buttons/ActionRow';
+import FormField from '@components/forms/FormField';
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import type { KeyAction, QuickControl } from '@api/endpoints/keymap';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
@@ -10,7 +13,8 @@ import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { km } from './actionText';
 import { saveQuick, useKeymap } from './keymapStore';
-import { Hint, ICON, Labelled, WideSelectRow } from './parts';
+import { Hint, ICON } from './parts';
+import { CheckIcon } from '@components/icons/lucide';
 
 const PATH = '/api/vehicle/climate-preset';
 export const isClimatePreset = (a: KeyAction) =>
@@ -122,7 +126,7 @@ export default function ClimatePreset({
     desc?: string,
     last = false,
   ) => (
-    <WideSelectRow
+    <SelectRow
       last={last}
       name={km(title)}
       desc={desc && km(desc)}
@@ -139,14 +143,13 @@ export default function ClimatePreset({
       title={km(editing ? 'climate_preset_edit' : 'climate_preset_title')}
     >
       <Hint text={km('climate_preset_desc')} />
-      <Labelled label={km('climate_preset_name')}>
-        <TextInputField
-          stretch
-          maxLength={40}
-          value={preset.name}
-          onChangeText={name => setPreset({ ...preset, name })}
-        />
-      </Labelled>
+      <FormField
+        inside
+        label={km('climate_preset_name')}
+        maxLength={40}
+        value={preset.name}
+        onChangeText={name => setPreset({ ...preset, name })}
+      />
       <SettingRow
         name={km('climate_preset_temp')}
         desc={km('climate_preset_temp_hint')}
@@ -190,29 +193,29 @@ export default function ClimatePreset({
         undefined,
         true,
       )}
-      <View style={styles.buttons}>
-        <View style={styles.flex}>
-          <WButton
-            full
-            disabled={busy}
-            label={km(editing ? 'save_changes' : 'climate_preset_save')}
-            onPress={save}
-          />
-        </View>
+      <ActionRow style={styles.buttons}>
+        <WButton
+          full
+          disabled={busy}
+          icon={CheckIcon}
+          label={km(editing ? 'save_changes' : 'climate_preset_save')}
+          onPress={save}
+        />
         {editing && (
           <WButton
+            full
             secondary
             disabled={busy}
             label={tr('common.cancel')}
             onPress={onDone}
           />
         )}
-      </View>
+      </ActionRow>
     </WCard>
   );
 }
 
 const styles = StyleSheet.create({
-  buttons: { flexDirection: 'row', gap: 12, marginTop: 12 },
+  buttons: { marginTop: 12 },
   flex: { flex: 1 },
 });

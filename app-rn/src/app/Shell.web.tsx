@@ -10,39 +10,44 @@ import {
   type LinkingOptions,
 } from '@react-navigation/native';
 import { ROUTES } from './navigation/routes';
+import { appLink } from './navigation/webLink';
 import { tr } from '@i18n/useT';
 import { watchUpdates } from '@pages/about/update';
 import { inPage } from '@components/motion/Loop';
-import { useTheme } from '@theme/colors';
 import { useImmersive } from '@hooks/immersive';
 import { useNavTheme } from './navTheme';
 import { SCREENS } from './screens';
-import BottomNav from './web/BottomNav';
+import BottomNav, { NO_BOTTOM_BAR } from './web/BottomNav';
 import { followCar } from './web/appearance';
 import MenuSheet from './web/MenuSheet';
-import SearchPalette from './web/SearchPalette';
+import OfflineBanner from './web/OfflineBanner';
+import { openSearch } from './web/SearchPalette';
+import { useLatest } from '@hooks/useLatest';
 import { showSetting } from './web/showSetting';
 import type { Found } from './web/searchPages';
 import Sidebar from './web/Sidebar';
 import { WebChrome } from './web/WebChrome';
 import { useWebLayout, type WebLayout } from '@hooks/useWebLayout';
+import { usePageColors } from '@theme/colors';
 
 const Tab = createBottomTabNavigator();
 
 /** Browser URLs match the web pages: /remote-access, /trips, / for the dashboard. */
 const linking: LinkingOptions<ReactNavigation.RootParamList> = {
   prefixes: [],
-  // The web pages' links name a tab after the #.
+  // Bookmarks and notifications hold the classic pages' addresses: /events.html?file=x, /performance.html#soh.
   getStateFromPath: (path, options) => {
-    const tab = window.location.hash.slice(1);
-    if (!/^[\w-]+$/.test(tab) || /[?&]tab=/.test(path))
-      return getStateFromPath(path, options);
-    const sep = path.includes('?') ? '&' : '?';
-    return getStateFromPath(`${path}${sep}tab=${tab}`, options);
+    const link = appLink(path.replace(/#.*/, '') + window.location.hash);
+    return link && options?.screens && link.route in options.screens
+      ? { routes: [{ name: link.route, params: link.params }] }
+      : getStateFromPath(path, options);
   },
   config: {
     screens: Object.fromEntries(
-      ROUTES.map(r => [r.id, r.webPath === 'index' ? '' : r.webPath]),
+      ROUTES.filter(r => !r.carOnly).map(r => [
+        r.id,
+        r.webPath === 'index' ? '' : r.webPath,
+      ]),
     ),
   },
 };
@@ -60,7 +65,9 @@ function WebNav({
   const open = (id: string) => navigation.navigate(id);
   if (useImmersive()) return null;
   if (layout === 'phone')
-    return <BottomNav current={current} onOpen={open} onMore={onMore} />;
+    return NO_BOTTOM_BAR.includes(current) ? null : (
+      <BottomNav current={current} onOpen={open} onMore={onMore} />
+    );
   return (
     <Sidebar current={current} compact={layout === 'rail'} onOpen={open} />
   );
@@ -80,33 +87,32 @@ function isSearchKey(e: KeyboardEvent): boolean {
 export default function Shell(_: { page?: string }) {
   const layout = useWebLayout();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searching, setSearching] = useState(false);
+  const navRef = React.useRef<any>(null);
+  const { primary } = usePageColors();
+  const openFound = ({ route, tab, setting, label }: Found) => {
+    setMenuOpen(false);
+    navRef.current?.navigate(route, tab && { tab });
+    if (setting) showSetting(label, primary);
+  };
+  const search = useLatest(() => openSearch(openFound));
   const chrome = useMemo(
     () => ({
       openMenu: () => setMenuOpen(true),
-      openSearch: () => setSearching(true),
+      openSearch: () => search.current(),
     }),
-    [],
+    [search],
   );
-  const navRef = React.useRef<any>(null);
-  const { primary } = useTheme().web;
   useEffect(watchUpdates, []);
   useEffect(() => {
     followCar();
     const onKey = (e: KeyboardEvent) => {
       if (!isSearchKey(e)) return;
       e.preventDefault();
-      setSearching(true);
+      search.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
-  const openFound = ({ route, tab, setting, label }: Found) => {
-    setSearching(false);
-    setMenuOpen(false);
-    navRef.current?.navigate(route, tab && { tab });
-    if (setting) showSetting(label, primary);
-  };
+  }, [search]);
   return (
     <WebChrome.Provider value={chrome}>
       <View style={styles.root}>
@@ -148,12 +154,7 @@ export default function Shell(_: { page?: string }) {
             ))}
           </Tab.Navigator>
         </NavigationContainer>
-        {searching && (
-          <SearchPalette
-            onOpen={openFound}
-            onClose={() => setSearching(false)}
-          />
-        )}
+        <OfflineBanner />
         {layout === 'phone' && menuOpen && (
           <MenuSheet
             current={navRef.current?.getCurrentRoute()?.name ?? 'dashboard'}

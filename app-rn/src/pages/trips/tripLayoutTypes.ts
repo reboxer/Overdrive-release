@@ -13,8 +13,6 @@ export interface TripLayout {
   badge: { size: number; radius: number; font: number };
   actionWidth: number;
   deleteSize: number;
-  /** Delete stays faint on touch screens; with a mouse it shows on hover. */
-  deleteTouch: boolean;
   filter: { height: number; padH: number; checkGap: number; font: number };
   custom: { height: number; padStart: number; padEnd: number };
   /** Period Summary columns; 0 fits as many 100px tiles as the width allows. */

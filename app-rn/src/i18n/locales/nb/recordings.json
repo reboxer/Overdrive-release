@@ -91,12 +91,14 @@
     "next": "Neste opptak",
     "no_events": "Ingen hendelser",
     "play": "Spill",
+    "play_with_chooser": "Spill med",
     "prev": "Forrige opptak",
     "quadrant_all": "Vis alle kameraer",
     "quadrant_front": "Vis frontkamera",
     "quadrant_left": "Vis venstre kamera",
     "quadrant_rear": "Vis bakre kamera",
-    "quadrant_right": "Vis høyre kamera"
+    "quadrant_right": "Vis høyre kamera",
+    "toast_cannot_play_video": "Kan ikke spille av video: {error}"
   },
   "recordings": {
     "action_retry": "Prøv igjen",
@@ -119,8 +121,6 @@
     "chip_type_normal": "Vanlig",
     "chip_type_proximity": "Nærhet",
     "chip_vehicle": "Kjøretøy",
-    "clip_count": "{n} klipp",
-    "clip_count_one": "{n}-klipp",
     "date_all_days": "Alle dager",
     "date_today": "Idag",
     "date_yesterday": "Igår",

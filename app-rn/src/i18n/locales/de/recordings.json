@@ -91,12 +91,14 @@
     "next": "Nächste Aufnahme",
     "no_events": "Keine Veranstaltungen",
     "play": "Abspielen",
+    "play_with_chooser": "Spielen Sie mit",
     "prev": "Voraufnahme.",
     "quadrant_all": "Alle Kameras anzeigen",
     "quadrant_front": "Frontkamera anzeigen",
     "quadrant_left": "Linke Kamera anzeigen",
     "quadrant_rear": "Heckkamera anzeigen",
-    "quadrant_right": "Rechte Kamera anzeigen"
+    "quadrant_right": "Rechte Kamera anzeigen",
+    "toast_cannot_play_video": "Video nicht gespielt: {error}"
   },
   "recordings": {
     "action_retry": "Erneut versuchen",
@@ -119,8 +121,6 @@
     "chip_type_normal": "Normal",
     "chip_type_proximity": "Nähe",
     "chip_vehicle": "Fahrzeug",
-    "clip_count": "{n}-Klippen",
-    "clip_count_one": "{n}-Clip",
     "date_all_days": "Alle Tage",
     "date_today": "Heute",
     "date_yesterday": "Gestern",

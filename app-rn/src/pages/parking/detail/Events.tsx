@@ -8,7 +8,7 @@ import { sizes } from '@theme/sizes';
 import type { LongRow } from '@components/layout/LongPage';
 import LineIcon from '@components/icons/LineIcon';
 import AuthImage from '@components/media/AuthImage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { ICON } from '@features/parking/icons';
 import { useParkingLayout } from '../parkingLayout';
@@ -28,7 +28,7 @@ function EventRow({
   event: ParkingEvent;
   onClip: (file: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const L = useParkingLayout();
   const picture = e.heroThumbnailUrl || e.thumbnailUrl;
   const counts = (
@@ -50,7 +50,7 @@ function EventRow({
     <Pressable
       accessibilityRole="link"
       onPress={() => onClip(e.filename || '')}
-      style={[styles.row, { backgroundColor: t.cssWell }]}
+      style={[styles.row, { backgroundColor: t.well }]}
     >
       <View style={[styles.picture, { backgroundColor: t.tile }]}>
         {picture && (
@@ -115,7 +115,7 @@ export function eventRows(
 }
 
 export default function EventsTop({ count }: { count: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <WCard
       part={count ? 'top' : undefined}

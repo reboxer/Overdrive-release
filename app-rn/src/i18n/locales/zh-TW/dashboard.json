@@ -198,6 +198,7 @@
     "toast_token_regenerated_restart": "代蒙可能需要重新啟動才能應用.",
     "token_masked": "••••••••",
     "tunnel_connecting": "聯繫我們.",
+    "tunnel_failed": "隧道錯誤",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

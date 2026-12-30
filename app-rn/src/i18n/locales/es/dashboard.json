@@ -171,6 +171,7 @@
     "toast_token_regenerated_restart": "Token regenerado. Puede que haga falta reiniciar el daemon para aplicarlo.",
     "token_masked": "••••••••",
     "tunnel_connecting": "Conectando…",
+    "tunnel_failed": "Error del túnel",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

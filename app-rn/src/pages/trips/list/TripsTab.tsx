@@ -1,4 +1,5 @@
 // Shared: the Trips tab: period filters (pinned), Period Summary, then the trips grouped by day.
+import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
@@ -12,7 +13,6 @@ import {
 } from '@api/endpoints/trip';
 import { useNavigation } from '@react-navigation/native';
 import { showToast } from '@platform/toast';
-import { useTheme } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import CustomRange from '@components/calendar/CustomRange';
 import PeriodFilters from '@components/calendar/PeriodFilters';
@@ -28,6 +28,7 @@ import { groupByDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import Skeleton from '@components/feedback/Skeleton';
 import { useRise } from '@components/motion/useRise';
+import { usePageColors } from '@theme/colors';
 
 const PERIODS = [7, 14, 30].map(value => ({
   value,
@@ -37,7 +38,6 @@ const PERIODS = [7, 14, 30].map(value => ({
 }));
 
 type Row =
-  | { kind: 'header' }
   | { kind: 'filters' }
   | { kind: 'range' }
   | { kind: 'summary' }
@@ -67,7 +67,6 @@ const rowKey = (row: Row, i: number) =>
     : `${row.kind}-${i}`;
 
 interface Props {
-  header: React.ReactNode;
   list: TripList;
   units: Units;
   window: TripWindow;
@@ -77,7 +76,6 @@ interface Props {
 }
 
 export default function TripsTab({
-  header,
   list,
   units,
   window,
@@ -85,7 +83,8 @@ export default function TripsTab({
   onOpen,
   onDelete,
 }: Props) {
-  const t = useTheme().web;
+  const padH = usePagePad();
+  const t = usePageColors();
   const fs = sizes.fs;
   const layout = useTripLayout();
   const navigation = useNavigation();
@@ -98,7 +97,7 @@ export default function TripsTab({
   );
 
   const rows = useMemo<Row[]>(() => {
-    const out: Row[] = [{ kind: 'header' }, { kind: 'filters' }];
+    const out: Row[] = [{ kind: 'filters' }];
     if (custom) out.push({ kind: 'range' });
     out.push({ kind: 'summary' });
     if (list.status === 'loading')
@@ -126,13 +125,11 @@ export default function TripsTab({
     else showToast(tr('common.error'), 'error');
   };
 
-  const pad = { paddingHorizontal: sizes.pagePadH };
+  const pad = { paddingHorizontal: padH };
 
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
       switch (item.kind) {
-        case 'header':
-          return <View style={styles.header}>{header}</View>;
         case 'filters':
           return (
             <PeriodFilters
@@ -163,7 +160,7 @@ export default function TripsTab({
                 styles.day,
                 pad,
                 {
-                  color: t.sub,
+                  color: t.onSurfaceVariant,
                   fontSize: layout.dayFs,
                   lineHeight: Math.ceil(layout.dayFs * 1.3),
                   marginTop: item.first ? 2 : 24,
@@ -201,19 +198,22 @@ export default function TripsTab({
               <TripIcon
                 name="route"
                 size={48}
-                color={t.muted}
+                color={t.outline}
                 strokeWidth={1.5}
               />
               <Text
                 style={[
                   styles.emptyTitle,
-                  { color: t.text, fontSize: fs.title },
+                  { color: t.onSurface, fontSize: fs.title },
                 ]}
               >
                 {tr('trip.no_trips_yet')}
               </Text>
               <Text
-                style={[styles.emptyText, { color: t.sub, fontSize: fs.label }]}
+                style={[
+                  styles.emptyText,
+                  { color: t.onSurfaceVariant, fontSize: fs.label },
+                ]}
               >
                 {tr('trip.no_trips_hint')}
               </Text>
@@ -234,13 +234,16 @@ export default function TripsTab({
               <Text
                 style={[
                   styles.emptyTitle,
-                  { color: t.text, fontSize: fs.title },
+                  { color: t.onSurface, fontSize: fs.title },
                 ]}
               >
                 {tr('trip.load_failed')}
               </Text>
               <Text
-                style={[styles.emptyText, { color: t.sub, fontSize: fs.label }]}
+                style={[
+                  styles.emptyText,
+                  { color: t.onSurfaceVariant, fontSize: fs.label },
+                ]}
               >
                 {list.error}
               </Text>
@@ -249,7 +252,7 @@ export default function TripsTab({
                 style={[
                   styles.more,
                   {
-                    backgroundColor: t.tabActiveBg,
+                    backgroundColor: t.secondaryContainer,
                     minHeight: sizes.button.height,
                   },
                 ]}
@@ -257,7 +260,7 @@ export default function TripsTab({
                 <Text
                   style={[
                     styles.moreText,
-                    { color: t.tabActiveText, fontSize: layout.moreFs },
+                    { color: t.onSecondaryContainer, fontSize: layout.moreFs },
                   ]}
                 >
                   {tr('common.retry')}
@@ -275,18 +278,21 @@ export default function TripsTab({
                 style={[
                   styles.more,
                   {
-                    backgroundColor: t.tabActiveBg,
+                    backgroundColor: t.secondaryContainer,
                     minHeight: sizes.button.height,
                   },
                 ]}
               >
                 {list.loadingMore ? (
-                  <Spinner instant color={t.tabActiveText} />
+                  <Spinner instant color={t.onSecondaryContainer} />
                 ) : (
                   <Text
                     style={[
                       styles.moreText,
-                      { color: t.tabActiveText, fontSize: layout.moreFs },
+                      {
+                        color: t.onSecondaryContainer,
+                        fontSize: layout.moreFs,
+                      },
                     ]}
                   >
                     {tr('trip.load_more')}
@@ -300,7 +306,6 @@ export default function TripsTab({
     // pad is rebuilt from a constant, enable from what is listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [
-      header,
       window,
       custom,
       enabling,
@@ -329,16 +334,14 @@ export default function TripsTab({
       {...useRise(renderItem)}
       keyExtractor={rowKey}
       getItemType={row => row.kind}
-      stickyHeaderIndices={[1]}
+      stickyHeaderIndices={[0]}
       contentContainerStyle={styles.content}
-      style={{ backgroundColor: t.body }}
     />
   );
 }
 
 const styles = StyleSheet.create({
-  header: { paddingBottom: 16 },
-  content: { paddingBottom: 32 },
+  content: { paddingTop: 12, paddingBottom: 32 },
   day: { marginBottom: 8, marginHorizontal: 4, fontWeight: '700' },
   cardGap: { marginTop: 10 },
   skeleton: { height: 96, borderRadius: 20, marginBottom: 10, opacity: 0.6 },

@@ -3,20 +3,30 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 export default function AutoGrid({
-  min,
+  min = 0,
+  columns,
   gap = 8,
+  fill = false,
+  most = Infinity,
   children,
 }: {
   /** Narrowest column. */
-  min: number;
+  min?: number;
+  /** Always this many; what the last row lacks stays empty. */
+  columns?: number;
   gap?: number;
+  /** Room for more stays empty (auto-fill), instead of the few growing. */
+  fill?: boolean;
+  /** No more columns than this. */
+  most?: number;
   children: React.ReactNode;
 }) {
   const [width, setWidth] = useState(0);
   const items = React.Children.toArray(children);
   // One row until measured, so the first draw isn't a tall column.
   const fit = width ? Math.floor((width + gap) / (min + gap)) : items.length;
-  const cols = Math.max(1, Math.min(items.length, fit));
+  const cols =
+    columns ?? Math.max(1, fill ? fit : Math.min(items.length, fit, most));
   const rows: React.ReactNode[][] = [];
   for (let i = 0; i < items.length; i += cols)
     rows.push(items.slice(i, i + cols));

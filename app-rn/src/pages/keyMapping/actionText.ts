@@ -6,16 +6,24 @@ import type {
   PressType,
 } from '@api/endpoints/keymap';
 import { tr } from '@i18n/useT';
-import { CAR_ACTIONS, type CarAction } from './keyActions';
+import { compareText } from '@i18n/formats';
+import { CAR_ACTIONS, GROUPS, type CarAction } from './keyActions';
 
 export const km = (key: string, vars: Record<string, unknown> = {}) =>
   tr(`keymap.${key}`, vars);
 
 export type Lists = Partial<Record<ListKind, ListItem[]>>;
 
-export const carAction = (id: string | undefined) =>
-  CAR_ACTIONS.find(a => a.id === id);
 export const nameOf = (a: CarAction) => km(a.label ?? `act_${a.id}`);
+/** The picker's order: by group, then by name. */
+export const inOrder = (a: CarAction, b: CarAction) =>
+  GROUPS.indexOf(a.group) - GROUPS.indexOf(b.group) ||
+  compareText(nameOf(a), nameOf(b));
+/** '' is the first of the list. */
+export const carAction = (id: string) =>
+  id
+    ? CAR_ACTIONS.find(a => a.id === id)
+    : CAR_ACTIONS.filter(a => a.group === GROUPS[0]).sort(inOrder)[0];
 export const pressText = (p: PressType) => km(`press_${p || 'single'}`);
 
 const labelValue = (label: string, value: string) =>
@@ -61,7 +69,7 @@ export function pickOf(
       return find(c => c.kind === a.kind);
     case 'api': {
       const action =
-        carAction(a.id) ??
+        CAR_ACTIONS.find(c => c.id === a.id) ??
         CAR_ACTIONS.find(
           c =>
             c.path &&

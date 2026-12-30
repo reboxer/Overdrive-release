@@ -9,7 +9,7 @@ import { sizes } from '@theme/sizes';
 import BtnGroup from '@components/buttons/BtnGroup';
 import InfoNote from '@components/feedback/InfoNote';
 import { SettingDesc } from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
@@ -32,12 +32,13 @@ import {
   usePush,
 } from './pushStore.web';
 import { BellIcon, FunnelIcon, TagIcon } from '@components/icons/lucide';
+import Hero from '@components/layout/Hero';
 
 /** Replaced by the three surveillance tiers; the car keeps it for old devices. */
 const HIDDEN = 'surveillance.motion';
 
 function DeliveryCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { permission, categories, busy } = usePush(
     useShallow(s => ({
       permission: s.permission,
@@ -49,19 +50,26 @@ function DeliveryCard() {
     permission === 'granted'
       ? t.primary
       : permission === 'denied' || permission === 'zrok_required'
-      ? t.danger
+      ? t.bad
       : permission === 'default'
       ? t.warning
       : t.onSurfaceVariant;
   const stuck = busy || !PUSH_ORIGIN;
   return (
-    <WCard icon={BellIcon} title={tr('notif.push_delivery')}>
-      <SettingDesc text={tr('notif.push_delivery_sub')} />
+    <Hero
+      icon={BellIcon}
+      on={false}
+      asRow="wide"
+      iconColor={t.primary}
+      flush
+      title={tr('notif.push_delivery')}
+      desc={tr('notif.push_delivery_sub')}
+    >
       {!ZROK_ORIGIN && <InfoNote warning text={tr('notif.origin_banner')} />}
       {categories === 'not_ready' && (
         <InfoNote warning text={tr('notif.backend_banner')} />
       )}
-      <View style={[styles.state, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.state, { backgroundColor: t.well }]}>
         <View style={[styles.dot, { backgroundColor: color }]} />
         <Text
           style={[
@@ -75,19 +83,22 @@ function DeliveryCard() {
       <View style={styles.buttons}>
         {permission !== 'granted' && (
           <WButton
+            height={40}
             label={tr('notif.enable_btn')}
             disabled={stuck || permission !== 'default'}
             onPress={enable}
           />
         )}
         <WButton
-          secondary
+          height={40}
+          quiet
           label={tr('notif.test_btn')}
           disabled={stuck}
           onPress={sendTest}
         />
         {permission === 'granted' && (
           <WButton
+            height={40}
             danger
             label={tr('notif.disable_btn')}
             disabled={stuck}
@@ -95,12 +106,12 @@ function DeliveryCard() {
           />
         )}
       </View>
-    </WCard>
+    </Hero>
   );
 }
 
 function CategoryRow({ c, last }: { c: NotifCategory; last: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { me, muted } = usePush(
     useShallow(s => ({ me: s.me, muted: s.muted })),
   );
@@ -108,10 +119,11 @@ function CategoryRow({ c, last }: { c: NotifCategory; last: boolean }) {
   const look =
     c.severity === 'auto' || c.severity === 'warn' || c.severity === 'critical'
       ? severityLook(t, c.severity)
-      : { back: t.cssWell2, ink: t.onSurfaceVariant };
+      : { back: t.wellStrong, ink: t.onSurfaceVariant };
   const note = categoryNote(c);
   return (
     <SwitchRow
+      wide
       last={last}
       label={categoryLabel(c)}
       value={!!me && !isMuted(c, muted)}
@@ -148,7 +160,7 @@ function CategoryRow({ c, last }: { c: NotifCategory; last: boolean }) {
 }
 
 function CategoriesCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const categories = usePush(s => s.categories);
   const quiet = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   const groups = new Map<string, NotifCategory[]>();
@@ -164,8 +176,12 @@ function CategoriesCard() {
     failed: 'notif.categories_load_failed',
   };
   return (
-    <WCard icon={TagIcon} title={tr('notif.categories')}>
-      <SettingDesc text={tr('notif.categories_sub')} />
+    <WCard
+      icon={TagIcon}
+      fold="never"
+      title={tr('notif.categories')}
+      desc={tr('notif.categories_sub')}
+    >
       {!groups.size && (
         <Text style={[quiet, styles.empty]}>
           {tr(
@@ -190,13 +206,17 @@ function CategoriesCard() {
 }
 
 function ImportanceCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { me, minSeverity } = usePush(
     useShallow(s => ({ me: s.me, minSeverity: s.minSeverity })),
   );
   return (
-    <WCard icon={FunnelIcon} title={tr('notif.min_importance')}>
-      <SettingDesc text={tr('notif.min_importance_sub')} />
+    <WCard
+      icon={FunnelIcon}
+      fold="never"
+      title={tr('notif.min_importance')}
+      desc={tr('notif.min_importance_sub')}
+    >
       <View style={styles.choice}>
         <BtnGroup<Severity>
           options={(['info', 'warn', 'critical'] as const).map(value => ({

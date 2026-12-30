@@ -1,18 +1,12 @@
 // Browser: the car's readings: their names, units and values as the page words them.
 import type { Signal } from './customWidgets';
 import { useBuilder } from './builderStore';
-import {
-  BUILTINS,
-  evaluate,
-  num,
-  parse,
-  shown,
-  TOKENS,
-  tyreText,
-  type Readings,
-  type Shown,
-  type Widget,
-} from './engine';
+import type { Readings, Shown } from './engine/types';
+import { COLOURS } from './engine/colour';
+import { num, shown, tyreText } from './engine/values';
+import { parse } from './engine/parse';
+import { evaluate } from './engine/evaluate';
+import { BUILTINS, Widget } from './engine/widget';
 import { decimalMark, say, sayOr } from './text';
 
 const { getState: get } = useBuilder;
@@ -162,7 +156,7 @@ export const tyreUnit = () => wordOf('tyre_unit') || 'psi';
 
 /** Neither a reading the car has nor one of the language's own words. */
 export const isUnknown = (name: string) =>
-  !signalOf(name) && !(name in TOKENS.night) && !BUILTINS.has(name);
+  !signalOf(name) && !(name in COLOURS.night) && !BUILTINS.has(name);
 /** What a widget reads: the car's readings, and names nobody publishes. */
 export const usedSignals = (w: Widget) =>
   w.names().filter(k => signalOf(k) || isUnknown(k));

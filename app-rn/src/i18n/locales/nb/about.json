@@ -88,6 +88,7 @@
     "check_update_value": "Sjekk den nyeste GitHub versjonen og installer hvis nyere.",
     "license_title": "Lisens",
     "license_value": "MIT – åpen kildekode. Trykk for å se full tekst.",
+    "open_link_copied": "Ingen nettleser funnet. URL kopiert: {url}",
     "open_link_failed": "Kunne ikke åpne lenken.",
     "package_label": "Versjon",
     "row_subtitle": "Versjon, lisens, støtte utvikling.",

@@ -5,7 +5,7 @@ import type { RangeReply } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { distUnit, inUnit, num, perUnit, type Units } from '@lib/tripFormat';
 import { calibrateRange, canCalibrate, isCalibrated } from './calibrateRange';
 import { GaugeTile, GaugePill, Ring } from './Gauge';
@@ -27,7 +27,7 @@ export default function RangeCard({
   onReply: (reply: RangeReply) => void;
   onReload: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const range = reply?.range;
   const unit = distUnit(units);
@@ -155,7 +155,7 @@ export default function RangeCard({
             builtIn: whole(builtIn),
             unit,
           })} (${delta >= 0 ? '+' : ''}${delta})`}
-          ink={delta >= 0 ? t.primary : t.danger}
+          ink={delta >= 0 ? t.primary : t.bad}
           back={delta >= 0 ? t.primarySoft : t.badSoft}
         />
       ) : (

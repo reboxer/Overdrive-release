@@ -7,7 +7,7 @@ import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import { alert, showDialog } from '@components/dialog/dialog';
 import { RateStars } from '@components/forms/Stars';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { useAutomations } from '@features/automations/automationsStore';
 import { recipe, recipeText } from '@features/automations/rules/recipe';
@@ -27,7 +27,7 @@ async function give(id: string, stars: number): Promise<boolean> {
 }
 
 function Detail({ shared: a }: { shared: SharedDetail }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const schema = useAutomations(s => s.schema);
   const names = useNames();
   const text = { color: t.onSurfaceVariant, fontSize: sizes.fs.body };
@@ -43,7 +43,7 @@ function Detail({ shared: a }: { shared: SharedDetail }) {
         style={[
           styles.box,
           {
-            backgroundColor: t.cssWell,
+            backgroundColor: t.well,
             color: t.onSurface,
             fontSize: sizes.fs.label,
           },

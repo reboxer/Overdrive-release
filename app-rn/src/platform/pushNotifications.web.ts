@@ -128,12 +128,20 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
 }
 
 const register = async () => {
+  const first = !navigator.serviceWorker.controller;
   const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
   await navigator.serviceWorker.ready;
+  // What this page loaded before the worker was there, for when the car can't be reached.
+  if (first)
+    reg.active?.postMessage({
+      keep: performance
+        .getEntriesByType('resource')
+        .map(r => new URL(r.name).pathname),
+    });
   return reg;
 };
 
-/** On start: installs the service worker, and quietly subscribes again when the browser lost the subscription. */
+/** On start: installs the service worker (web/worker), and quietly subscribes again when the browser lost the subscription. */
 export async function startPush(): Promise<void> {
   if (LOOPBACK || !window.isSecureContext || !navigator.serviceWorker) return;
   try {

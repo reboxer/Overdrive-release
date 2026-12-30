@@ -1,5 +1,4 @@
 // Browser: the sidebar's and the Dashboard's data: /status, /api/vehicle/state, the learned range, and the commands under way.
-import { AppState } from 'react-native';
 import { create } from 'zustand';
 import {
   getCarState,
@@ -12,7 +11,10 @@ import { sendCommand } from '@api/endpoints/quickControls';
 import { getTripRange, type RangeReply } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
+import { readAgain } from '@api/queries';
+import { useOffline } from '@api/offlineCopy';
 import { within } from '@api/within';
+import { useRead } from '@hooks/useRead';
 import { openParts } from './carGlance';
 
 export type Health = 'live' | 'stale' | 'disconnected';
@@ -59,77 +61,45 @@ const EVERY_MS = 5000;
 const RETRY_MS = 1500;
 const STALE_AFTER = 2;
 const GONE_AFTER = 5;
-const RANGE_MS = 60000;
+const KEYS = { status: ['car', 'status'], state: ['car', 'state'] };
 let failures = 0;
-let rangeAt = -Infinity;
 
-async function readLearnedRange() {
-  if (performance.now() - rangeAt < RANGE_MS) return;
-  rangeAt = performance.now();
-  // Without an answer the last one stays.
-  const learned = await within(15000, getTripRange).catch(() => null);
-  if (learned) set({ learned });
-}
-
-/** False when it should be tried again soon. */
-async function readStatus(): Promise<boolean> {
+async function readStatus() {
   try {
     const status = await within(8000, getCarStatus);
     failures = 0;
+    const kept = useOffline.getState().at !== null;
     set(s => ({
       status,
       statusAt: performance.now(),
-      health: 'live',
+      health: kept ? 'disconnected' : 'live',
       soc: status.soc?.percent ?? s.soc,
       learnedFirst:
         !s.savingFirst && typeof status.personalizedRangeFirst === 'boolean'
           ? status.personalizedRangeFirst
           : s.learnedFirst,
     }));
-    readLearnedRange();
-    return true;
-  } catch {
+  } catch (e) {
     failures++;
     if (failures >= GONE_AFTER) set({ health: 'disconnected' });
     else if (failures >= STALE_AFTER) set({ health: 'stale' });
-    return false;
+    throw e;
   }
 }
 
-let watchers = 0;
-let stopReading = () => {};
+/** Without an answer the last one stays. */
+const readLearnedRange = async () =>
+  set({ learned: await within(15000, getTripRange) });
 
-function startReading() {
-  let over = false;
-  let busy = false;
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const run = async () => {
-    clearTimeout(timer);
-    if (busy || over || AppState.currentState === 'background') return;
-    busy = true;
-    const ok = await readStatus();
-    busy = false;
-    if (!over) timer = setTimeout(run, ok ? EVERY_MS : RETRY_MS);
-  };
-  run();
-  const app = AppState.addEventListener('change', s => {
-    if (s === 'active') run();
+/** Keeps the status fresh; however many ask, it is read once. */
+export function useCarStatus() {
+  useRead(KEYS.status, readStatus, {
+    every: (_, { failed }) => (failed ? RETRY_MS : EVERY_MS),
   });
-  window.addEventListener('online', run);
-  return () => {
-    over = true;
-    clearTimeout(timer);
-    app.remove();
-    window.removeEventListener('online', run);
-  };
-}
-
-/** Keeps the status fresh until the returned function is called; however many ask, it is read once. */
-export function watchStatus() {
-  if (watchers++ === 0) stopReading = startReading();
-  return () => {
-    if (--watchers === 0) stopReading();
-  };
+  useRead(['car', 'range'], readLearnedRange, {
+    every: 60000,
+    off: useDash(s => s.status === null),
+  });
 }
 
 /** For the map, which asks as if it read the car itself. */
@@ -142,32 +112,22 @@ export const statusForMap = async () => {
 // ---- Doors, windows, tyres
 
 let carFailures = 0;
-let reading: Promise<void> | null = null;
-let again = false;
 
-export function readCar(): Promise<void> {
-  if (reading) {
-    // After a command: what is being read may be older than it.
-    again = true;
-    return reading;
+async function readState(signal: AbortSignal) {
+  try {
+    const car = await within(8000, getCarState);
+    if (car.success !== true) throw new Error('no vehicle state');
+    carFailures = 0;
+    // Dropped: read before a command.
+    if (!signal.aborted) set({ car, carAt: Date.now() });
+  } catch {
+    if (!signal.aborted && ++carFailures >= STALE_AFTER)
+      set({ car: {}, carAt: Date.now() });
   }
-  reading = within(8000, getCarState)
-    .then(car => {
-      if (car.success !== true) throw new Error('no vehicle state');
-      carFailures = 0;
-      set({ car, carAt: Date.now() });
-    })
-    .catch(() => {
-      if (++carFailures >= STALE_AFTER) set({ car: {}, carAt: Date.now() });
-    })
-    .finally(() => {
-      reading = null;
-      if (!again) return;
-      again = false;
-      readCar();
-    });
-  return reading;
 }
+
+export const useCarState = () =>
+  useRead(KEYS.state, readState, { every: 6000 });
 
 // ---- Range
 
@@ -218,5 +178,5 @@ export async function send(
       ),
     ok ? 'success' : 'error',
   );
-  setTimeout(readCar, 700);
+  setTimeout(() => readAgain(KEYS.state), 700);
 }

@@ -8,19 +8,17 @@ import { getTyreLimits } from '@api/endpoints/tyreLimits';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { useRead } from '@hooks/useRead';
-import BtnGroup from '@components/buttons/BtnGroup';
-import HeaderButton from '@components/buttons/HeaderButton';
-import InfoNote from '@components/feedback/InfoNote';
 import LoadFailed from '@components/feedback/LoadFailed';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import Slider from '@components/forms/Slider';
 import StatusBadge from '@components/feedback/StatusBadge';
 import TabbedPage from '@components/layout/TabbedPage';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
+import { Arrow, PlainNote, RadioChips } from './parts';
 import {
   arrange,
   CATALOG,
@@ -30,7 +28,8 @@ import {
   pick,
   resetArrangement,
   setEnabled,
-  stopWatching,
+  stopFollowing,
+  followArranging,
   useWidgets,
   type WidgetsConfig,
 } from './widgetsStore';
@@ -162,20 +161,22 @@ function MainCard() {
         />
       }
     >
-      <SwitchRow
-        last
-        name={say('master_enable')}
-        desc={say('master_enable_desc')}
-        value={on}
-        disabled={switching}
-        onChange={setEnabled}
-      />
+      <View style={styles.rows}>
+        <SwitchRow
+          last
+          name={say('master_enable')}
+          desc={say('master_enable_desc')}
+          value={on}
+          disabled={switching}
+          onChange={setEnabled}
+        />
+      </View>
     </WCard>
   );
 }
 
 function ListCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const chosen = useWidgets(s => s.config.widgets);
   const rows = [...chosen, ...CATALOG.filter(id => !chosen.includes(id))];
   return (
@@ -188,6 +189,7 @@ function ListCard() {
             key={id}
             style={[
               styles.row,
+              i === 0 && styles.first,
               i < rows.length - 1 && [
                 styles.line,
                 { borderBottomColor: t.hairline },
@@ -204,18 +206,16 @@ function ListCard() {
               >
                 {name}
               </Text>
-              <SettingDesc text={say(`w_${id}_desc`)} />
+              <SettingDesc narrow text={say(`w_${id}_desc`)} />
             </View>
             <View style={styles.order}>
-              <HeaderButton
-                iconOnly
+              <Arrow
                 icon={ICON.up}
                 label={`${name}: ${say('move_up')}`}
                 disabled={at <= 0}
                 onPress={() => move(id, -1)}
               />
-              <HeaderButton
-                iconOnly
+              <Arrow
                 icon={ICON.down}
                 label={`${name}: ${say('move_down')}`}
                 disabled={at < 0 || at === chosen.length - 1}
@@ -225,7 +225,7 @@ function ListCard() {
           </View>
         );
       })}
-      <InfoNote text={say('list_note')} />
+      <PlainNote text={say('list_note')} />
     </WCard>
   );
 }
@@ -234,94 +234,102 @@ function PlacementCard() {
   const arranged = useWidgets(s => s.arranged);
   return (
     <WCard icon={ICON.place} title={say('placement_title')}>
-      <SettingRow
-        name={say('arrange')}
-        desc={[say('arrange_desc'), arranged && say('arranged_note')]}
-        control={
-          <View style={styles.order}>
-            {arranged && (
+      <View style={styles.rows}>
+        <SettingRow
+          name={say('arrange')}
+          desc={[say('arrange_desc'), arranged && say('arranged_note')]}
+          control={
+            <View style={styles.order}>
+              {arranged && (
+                <WButton
+                  secondary
+                  label={say('arrange_reset')}
+                  onPress={resetArrangement}
+                />
+              )}
               <WButton
                 secondary
-                label={say('arrange_reset')}
-                onPress={resetArrangement}
+                label={say('arrange_open')}
+                onPress={arrange}
               />
-            )}
-            <WButton secondary label={say('arrange_open')} onPress={arrange} />
-          </View>
-        }
-      />
-      <ChoiceRow
-        field="position"
-        text="position"
-        choices={options('pos_', [
-          'bottom-left',
-          'bottom-center',
-          'bottom-right',
-          'top-left',
-          'top-right',
-          'left',
-          'right',
-        ])}
-      />
-      <SliderRow field="offsetX" text="offset_x" min={0} max={600} step={4} />
-      <SliderRow field="offsetY" text="offset_y" min={0} max={600} step={4} />
-      <SliderRow field="scale" text="size" min={60} max={130} step={5} />
-      <ChoiceRow
-        field="theme"
-        text="theme"
-        choices={options('theme_', ['auto', 'night', 'day'])}
-      />
-      <SliderRow field="tint" text="tint" desc min={70} max={95} step={1} />
-      <FlagRow flag="reduceMotion" text="reduce_motion" desc last />
+            </View>
+          }
+        />
+        <ChoiceRow
+          field="position"
+          text="position"
+          choices={options('pos_', [
+            'bottom-left',
+            'bottom-center',
+            'bottom-right',
+            'top-left',
+            'top-right',
+            'left',
+            'right',
+          ])}
+        />
+        <SliderRow field="offsetX" text="offset_x" min={0} max={600} step={4} />
+        <SliderRow field="offsetY" text="offset_y" min={0} max={600} step={4} />
+        <SliderRow field="scale" text="size" min={60} max={130} step={5} />
+        <ChoiceRow
+          field="theme"
+          text="theme"
+          choices={options('theme_', ['auto', 'night', 'day'])}
+        />
+        <SliderRow field="tint" text="tint" desc min={70} max={95} step={1} />
+        <FlagRow flag="reduceMotion" text="reduce_motion" desc last />
+      </View>
     </WCard>
   );
 }
 
 function VehicleCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const navigation = useNavigation();
   const { data, failed } = useRead(['tyreLimits'], getTyreLimits);
   const unit = data && !failed ? UNITS[data.pressureUnit ?? 'kpa'] ?? '' : '';
   return (
     <WCard icon={ICON.car} title={say('vehicle_title')}>
-      <ChoiceRow
-        field="motors"
-        text="motors"
-        choices={[
-          { value: 'auto', label: say('motors_auto') },
-          { value: 'fwd', label: say('motors_front') },
-          { value: 'rwd', label: say('motors_rear') },
-          { value: 'awd', label: say('motors_dual') },
-        ]}
-      />
-      <SettingRow
-        name={say('units')}
-        desc={say('units_desc')}
-        control={
-          <View style={styles.order}>
-            <Text
-              style={[
-                styles.name,
-                { color: t.primary, fontSize: sizes.fs.label },
-              ]}
-            >
-              {unit}
-            </Text>
-            <WButton
-              secondary
-              label={say('units_change')}
-              onPress={() =>
-                navigation.navigate(
-                  ...(['notifications', { tab: 'vehicle' }] as never),
-                )
-              }
-            />
-          </View>
-        }
-      />
-      <FlagRow flag="chargingOnlyWhenActive" text="charging_auto" />
-      <FlagRow flag="showBlindSpot" text="blind_spot" desc />
-      <FlagRow flag="terrain" text="terrain" desc last />
+      <View style={styles.rows}>
+        <ChoiceRow
+          field="motors"
+          text="motors"
+          choices={[
+            { value: 'auto', label: say('motors_auto') },
+            { value: 'fwd', label: say('motors_front') },
+            { value: 'rwd', label: say('motors_rear') },
+            { value: 'awd', label: say('motors_dual') },
+          ]}
+        />
+        <SettingRow
+          name={say('units')}
+          desc={say('units_desc')}
+          control={
+            <View style={styles.order}>
+              <Text
+                style={[
+                  styles.name,
+                  { color: t.primary, fontSize: sizes.fs.label },
+                ]}
+              >
+                {unit}
+              </Text>
+              <WButton
+                secondary
+                label={say('units_change')}
+                onPress={() =>
+                  navigation.navigate(
+                    ...(['notifications', { tab: 'vehicle' }] as never),
+                  )
+                }
+              />
+            </View>
+          }
+        />
+        <FlagRow flag="chargingOnlyWhenActive" text="charging_auto" />
+        <FlagRow flag="showBlindSpot" text="blind_spot" desc />
+        <FlagRow flag="terrain" text="terrain" desc last />
+      </View>
     </WCard>
   );
 }
@@ -332,7 +340,7 @@ function Cards() {
     <>
       <MainCard />
       <WCard icon={ICON.screen} title={say('where_title')}>
-        <BtnGroup
+        <RadioChips
           options={[
             { value: 'home', label: say('mode_home') },
             { value: 'global', label: say('mode_global') },
@@ -340,11 +348,13 @@ function Cards() {
           value={mode}
           onChange={v => change('mode', v)}
         />
-        <InfoNote text={say('mode_note')} />
+        <PlainNote text={say('mode_note')} />
       </WCard>
       <ListCard />
       <WCard icon={ICON.shortcuts} title={say('floating_title')}>
-        <FlagRow flag="floatingShortcuts" text="floating" desc last />
+        <View style={styles.rows}>
+          <FlagRow flag="floatingShortcuts" text="floating" desc last />
+        </View>
       </WCard>
       <PlacementCard />
       <VehicleCard />
@@ -352,15 +362,23 @@ function Cards() {
   );
 }
 
-export default function WidgetsScreen({ header }: { header: React.ReactNode }) {
-  const { loaded, failed } = useWidgets(
-    useShallow(s => ({ loaded: s.loaded, failed: s.failed })),
+export default function WidgetsScreen() {
+  const { loaded, failed, following } = useWidgets(
+    useShallow(s => ({
+      loaded: s.loaded,
+      failed: s.failed,
+      following: s.following,
+    })),
   );
   // Read on every visit (the car's screen may have changed it), and until it is in.
   useRead(['widgets'], load, { every: loaded ? false : 5000 });
-  useOnFocus(() => stopWatching);
+  useRead(['widgets', 'arranging'], followArranging, {
+    every: 3000,
+    off: !following,
+  });
+  useOnFocus(() => stopFollowing);
   return (
-    <TabbedPage header={header}>
+    <TabbedPage>
       {failed && <LoadFailed text={say('load_failed')} />}
       {loaded && <Cards />}
     </TabbedPage>
@@ -374,6 +392,9 @@ const styles = StyleSheet.create({
     gap: 12,
     paddingVertical: 14,
   },
+  first: { paddingTop: 0 },
+  // The card's padding is the space to its first and last row.
+  rows: { marginVertical: -16 },
   line: { borderBottomWidth: StyleSheet.hairlineWidth * 2 },
   info: { flex: 1, minWidth: 0 },
   name: { fontWeight: '600' },

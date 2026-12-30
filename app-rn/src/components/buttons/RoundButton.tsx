@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export interface RoundButtonProps {
   icon?: LineArt;
@@ -39,7 +39,7 @@ export default function RoundButton({
   disabled = false,
   children,
 }: RoundButtonProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -47,10 +47,11 @@ export default function RoundButton({
       accessibilityState={{ disabled, selected: pressed, expanded }}
       disabled={disabled}
       onPress={onPress}
-      style={[
+      style={({ pressed: down }) => [
         styles.button,
-        { width: size, height: size, backgroundColor: back ?? t.cssWell2 },
+        { width: size, height: size, backgroundColor: back ?? t.wellStrong },
         ring !== undefined && { borderWidth: 2, borderColor: ring },
+        down && { backgroundColor: t.press },
         disabled && styles.off,
       ]}
     >

@@ -13,7 +13,7 @@ import MapView, {
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { metres } from '@lib/geo';
 import { useSafe, type SafeZone } from './survDetection';
 import { MapPinIcon } from '@components/icons/lucide';
@@ -34,7 +34,7 @@ const NOWHERE: MapAim = { at: [31.23, 121.47], zoom: 3 };
 const place = (z: SafeZone): LatLon => [z.lat, z.lng];
 
 export default function SafeMap() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { zones, gps, radius } = useSafe(
     useShallow(s => ({ zones: s.zones, gps: s.gps, radius: s.radius })),
   );
@@ -107,7 +107,7 @@ export default function SafeMap() {
               styles.saidText,
               {
                 color: t.onSurface,
-                backgroundColor: t.hero,
+                backgroundColor: t.tile,
                 fontSize: sizes.fs.label,
               },
             ]}

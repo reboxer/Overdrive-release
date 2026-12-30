@@ -1,33 +1,31 @@
 // Shared: how often Trip Briefing would have guessed right on the trips so far.
+import { numberFormat } from '@i18n/formats';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
-import i18next from 'i18next';
 import type { Briefing } from '@api/endpoints/tripBriefing';
 import { sizes } from '@theme/sizes';
 import InfoNote from '@components/feedback/InfoNote';
 import { SettingDesc } from '@components/rows/SettingRow';
-import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
-import { shortWhen } from '../assistantText';
 import { learn, turnOnBriefing, useBriefing } from './briefingStore';
 import { bt, number } from './briefingText';
-import { Detail, Meta } from '../parts';
+import { AiButton, Detail, Meta } from '../parts';
 import { RotateCcwClockIcon } from '@components/icons/lucide';
+import { shortWhen } from '@i18n/dateText';
 
 function Result({ test }: { test: NonNullable<Briefing['selfTest']> }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { offers = 0, correct = 0, firstOfferDay, trips } = test;
   return (
-    <View style={[styles.result, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.result, { backgroundColor: t.well }]}>
       {offers > 0 && (
         <Text style={[styles.figure, { color: t.primary }]}>
-          {(correct / offers).toLocaleString(i18next.language, {
-            style: 'percent',
-            maximumFractionDigits: 0,
-          })}
+          {numberFormat({ style: 'percent', maximumFractionDigits: 0 }).format(
+            correct / offers,
+          )}
         </Text>
       )}
       <View style={styles.words}>
@@ -57,7 +55,7 @@ function Result({ test }: { test: NonNullable<Briefing['selfTest']> }) {
 }
 
 export default function BriefingLearn() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const navigation = useNavigation();
   const { data, sent, learning, tripsOn } = useBriefing(
     useShallow(s => ({
@@ -81,7 +79,7 @@ export default function BriefingLearn() {
     <WCard icon={RotateCcwClockIcon} title={bt('learn_title')}>
       <SettingDesc text={bt('learn_desc')} />
       <View style={styles.row}>
-        <WButton
+        <AiButton
           label={bt(learning ? 'learning' : at > 0 ? 'learn_again' : 'learn')}
           disabled={learning}
           onPress={learn}
@@ -110,7 +108,7 @@ export default function BriefingLearn() {
           >
             {bt('cta_desc')}
           </Text>
-          <WButton
+          <AiButton
             label={bt('cta')}
             disabled={learning}
             onPress={turnOnBriefing}
@@ -121,7 +119,7 @@ export default function BriefingLearn() {
         <>
           <InfoNote warning text={bt('trips_off_note')} />
           <View style={styles.row}>
-            <WButton
+            <AiButton
               secondary
               label={bt('turn_on_trips')}
               onPress={() =>

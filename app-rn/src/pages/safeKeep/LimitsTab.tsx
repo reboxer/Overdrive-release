@@ -1,16 +1,17 @@
 // Shared: how much SafeKeep may use: networks, data, battery, space on the car, and who it tells.
+import SmallChips from '@components/forms/SmallChips';
+import ActionRow from '@components/buttons/ActionRow';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import { formDialog } from '@components/dialog/formDialog';
-import ChipGrid from '@components/forms/ChipGrid';
 import FormField from '@components/forms/FormField';
 import InfoNote from '@components/feedback/InfoNote';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { ChoiceRow, SelectRow, SwitchRow } from '@components/rows/controlRows';
@@ -26,14 +27,12 @@ import {
 import {
   BatteryIcon,
   BellIcon,
-  HouseIcon,
+  LockIcon,
+  SmartphoneIcon,
+  WifiIcon,
   LinkInterlockedIcon,
   XIcon,
 } from '@components/icons/lucide';
-const SIGNAL =
-  '<line x1="5" y1="20" x2="5" y2="16"/><line x1="10" y1="20" x2="10" y2="12"/><line x1="15" y1="20" x2="15" y2="8"/><line x1="20" y1="20" x2="20" y2="4"/>';
-const CAR =
-  '<rect x="2" y="4" width="20" height="16" rx="2"/><line x1="6" y1="16" x2="6.01" y2="16"/><line x1="10" y1="16" x2="10.01" y2="16"/>';
 const PARKED = [
   { value: 15, label: 'opt_15min' },
   { value: 30, label: 'opt_30min' },
@@ -92,11 +91,12 @@ function HomeCard({ d }: { d: LimitsDraft }) {
       editLimits({ homeSsids: [...names, name] });
   };
   return (
-    <WCard icon={HouseIcon} title={sk('home_wifi_title')}>
+    <WCard icon={WifiIcon} title={sk('home_wifi_title')}>
       <Note text={sk('home_wifi_desc')} />
       <View style={styles.row}>
         {names.length ? (
-          <ChipGrid
+          <SmallChips
+            removable
             options={names.map(n => ({ key: n, label: n }))}
             selected={names}
             onToggle={name =>
@@ -108,11 +108,14 @@ function HomeCard({ d }: { d: LimitsDraft }) {
         )}
       </View>
       <View style={styles.row}>
-        <TextInputField
-          placeholder={sk('ssid_placeholder')}
-          value={typed}
-          onChangeText={setTyped}
-        />
+        <View style={styles.name}>
+          <TextInputField
+            stretch
+            placeholder={sk('ssid_placeholder')}
+            value={typed}
+            onChangeText={setTyped}
+          />
+        </View>
         <WButton
           secondary
           label={sk('add')}
@@ -143,6 +146,7 @@ function addWebhook() {
     render: (v, change) => (
       <>
         <FormField
+          inside
           label={sk('hook_url')}
           keyboardType="url"
           value={v.url}
@@ -162,6 +166,7 @@ function addWebhook() {
           />
         </View>
         <FormField
+          inside
           secret
           label={sk('hook_secret')}
           autoComplete="off"
@@ -195,9 +200,13 @@ function addWebhook() {
 }
 
 function WebhooksCard({ d }: { d: LimitsDraft }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <WCard icon={LinkInterlockedIcon} title={sk('webhooks_title')}>
+    <WCard
+      icon={LinkInterlockedIcon}
+      fold="closed"
+      title={sk('webhooks_title')}
+    >
       <Note text={sk('webhooks_desc')} />
       {d.webhooks.length ? (
         d.webhooks.map((w, i) => (
@@ -229,9 +238,14 @@ function WebhooksCard({ d }: { d: LimitsDraft }) {
           <Note text={sk('no_webhooks')} />
         </View>
       )}
-      <View style={styles.row}>
-        <WButton secondary label={sk('add_webhook')} onPress={addWebhook} />
-      </View>
+      <ActionRow style={styles.rows}>
+        <WButton
+          full
+          secondary
+          label={sk('add_webhook')}
+          onPress={addWebhook}
+        />
+      </ActionRow>
     </WCard>
   );
 }
@@ -247,7 +261,7 @@ export default function LimitsTab() {
   return (
     <>
       <HomeCard d={d} />
-      <WCard icon={SIGNAL} title={sk('data_title')}>
+      <WCard icon={SmartphoneIcon} title={sk('data_title')}>
         <NumberRow k="mobileCapMb" name="mobile_cap" desc="mobile_cap_desc" />
         <SelectRow
           name={sk('reset_day')}
@@ -300,7 +314,7 @@ export default function LimitsTab() {
         />
         {status.onOnlyMode && <InfoNote text={sk('on_only_note')} />}
       </WCard>
-      <WCard icon={CAR} title={sk('car_storage_title')}>
+      <WCard icon={LockIcon} title={sk('car_storage_title')}>
         <NumberRow k="vehicleName" name="vehicle_name" />
         <NumberRow k="pinMaxGb" name="pin_cap" desc="pin_cap_desc" />
         <NumberRow last k="lockMaxGb" name="lock_cap" desc="lock_cap_desc" />
@@ -318,9 +332,16 @@ export default function LimitsTab() {
         ))}
       </WCard>
       <WebhooksCard d={d} />
-      <View style={styles.save}>
-        <WButton label={sk('save')} disabled={busy} onPress={saveLimits} />
-      </View>
+      <WCard>
+        <ActionRow>
+          <WButton
+            full
+            label={sk('save')}
+            disabled={busy}
+            onPress={saveLimits}
+          />
+        </ActionRow>
+      </WCard>
     </>
   );
 }
@@ -334,7 +355,7 @@ const styles = StyleSheet.create({
     gap: 8,
     marginTop: 12,
   },
+  name: { flexGrow: 1, flexShrink: 1, flexBasis: 200 },
   rows: { marginTop: 12 },
   hook: { flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 12 },
-  save: { alignItems: 'flex-start' },
 });

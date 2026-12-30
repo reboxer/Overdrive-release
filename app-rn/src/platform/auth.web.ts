@@ -1,24 +1,44 @@
-// Browser: the session from signing in with the access code, kept in localStorage like the web pages' session.
+// Browser: the session from signing in with the access code. Kept like the classic pages keep it, so both take the same
+// one: in localStorage, and in a cookie for what the browser reads itself (videos, pictures, downloads).
 import { create } from 'zustand';
 import { tr } from '@i18n/useT';
+import { forgetAnswers } from './keptAnswers.web';
 
-const KEY = 'overdrive_rn_session';
+const KEY = 'byd_jwt';
+const COOKIE = 'byd_session';
+const YEAR_S = 365 * 86400;
 /** Without storage (some private windows) the session lasts for this page only. */
 let kept: string | null = null;
 
 /** The car wants a sign-in: its page lies over everything else (app/PinGate). */
 export const useSignIn = create<{ needed: boolean }>(() => ({ needed: false }));
 
+const fromCookie = () =>
+  document.cookie
+    .split('; ')
+    .find(c => c.startsWith(`${COOKIE}=`))
+    ?.slice(COOKIE.length + 1) || null;
+
+/** Some tunnels drop it, so it is set again now and then. */
+export function setCookie(jwt: string | null): void {
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${COOKIE}=${jwt ?? ''}; path=/; max-age=${
+    jwt ? YEAR_S : 0
+  }; SameSite=Lax${secure}`;
+}
+
 export async function getSession(): Promise<string | null> {
   try {
-    return localStorage.getItem(KEY) ?? kept;
+    return localStorage.getItem(KEY) ?? kept ?? fromCookie();
   } catch {
-    return kept;
+    return kept ?? fromCookie();
   }
 }
 
 export function setSession(jwt: string | null): void {
   kept = null;
+  setCookie(jwt);
+  if (!jwt) forgetAnswers();
   try {
     if (jwt) localStorage.setItem(KEY, jwt);
     else localStorage.removeItem(KEY);

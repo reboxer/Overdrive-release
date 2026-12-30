@@ -2,19 +2,26 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { END } from '@theme/sides';
 
-export default function ValueTable({ rows }: { rows: [string, string][] }) {
-  const t = useWebTokens();
+export default function ValueTable({
+  rows,
+  tight = false,
+}: {
+  rows: [string, string][];
+  tight?: boolean;
+}) {
+  const t = usePageColors();
   const fontSize = sizes.fs.label;
   return (
-    <>
+    <View style={styles.table}>
       {rows.map(([name, value], i) => (
         <View
           key={name}
           style={[
             styles.row,
+            tight && styles.tight,
             i > 0 && [styles.line, { borderTopColor: t.hairline }],
           ]}
         >
@@ -29,19 +36,21 @@ export default function ValueTable({ rows }: { rows: [string, string][] }) {
           </Text>
         </View>
       ))}
-    </>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  // The lines run wider than the card's text.
+  table: { marginHorizontal: -8 },
   row: { flexDirection: 'row', paddingVertical: 10 },
+  tight: { paddingVertical: 8 },
   line: { borderTopWidth: 1 },
-  name: { flex: 1, minWidth: 0, fontFamily: 'monospace' },
+  name: { flex: 1, minWidth: 0, fontWeight: '500' },
   value: {
     flex: 1,
     minWidth: 0,
     textAlign: END,
-    fontWeight: '600',
-    fontVariant: ['tabular-nums'],
+    fontFamily: 'monospace',
   },
 });

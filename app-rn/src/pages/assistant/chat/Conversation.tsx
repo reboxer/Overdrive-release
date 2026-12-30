@@ -3,7 +3,7 @@ import React, { useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import AnswerCards from './AnswerCards';
 import { gt, sourceName } from '../assistantText';
@@ -12,6 +12,8 @@ import { Meta } from '../parts';
 import RichText from './RichText';
 import { usePageSize } from '@components/layout/pageSize';
 import { MessageSquareIcon } from '@components/icons/lucide';
+import Dot from '@components/feedback/Dot';
+import { LIVE_DOT } from '@components/motion/motion';
 
 // Providers name the same counts differently.
 const INPUT = [
@@ -60,7 +62,7 @@ const Message = React.memo(function MessageRow({
 }: {
   message: ChatMessage;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const mine = m.role === 'user';
   const fs = sizes.fs.body;
   const plain = { fontSize: fs, lineHeight: fs * 1.5 };
@@ -72,7 +74,7 @@ const Message = React.memo(function MessageRow({
           styles.bubble,
           mine
             ? [styles.mine, { backgroundColor: t.primary }]
-            : [styles.theirs, { backgroundColor: t.cssWell }],
+            : [styles.theirs, { backgroundColor: t.well }],
         ]}
       >
         {!mine && !m.pending && m.mode && m.mode !== 'general' && (
@@ -95,7 +97,7 @@ const Message = React.memo(function MessageRow({
           </Text>
         ) : m.pending ? (
           <View style={styles.pending}>
-            <View style={[styles.dot, { backgroundColor: t.primary }]} />
+            <Dot color={t.primary} size={6} motion={LIVE_DOT} />
             <Text style={[plain, styles.shrink, { color: t.onSurfaceVariant }]}>
               {m.content || gt('thinking_ellipsis')}
             </Text>
@@ -111,7 +113,7 @@ const Message = React.memo(function MessageRow({
 });
 
 function Empty() {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.empty}>
       <View style={[styles.emptyIcon, { backgroundColor: t.primarySoft }]}>
@@ -193,7 +195,6 @@ const styles = StyleSheet.create({
   },
   pending: { flexDirection: 'row', alignItems: 'baseline', gap: 8 },
   shrink: { flexShrink: 1 },
-  dot: { width: 6, height: 6, borderRadius: 3 },
   empty: { alignItems: 'center', padding: 16 },
   emptyIcon: {
     width: 56,

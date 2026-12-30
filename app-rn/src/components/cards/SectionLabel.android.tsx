@@ -5,10 +5,17 @@ import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import type { SectionLabelProps } from './sectionLabelTypes';
 
-export default function SectionLabel({ title }: SectionLabelProps) {
+export default function SectionLabel({ title, under }: SectionLabelProps) {
   const t = useTheme();
   return (
-    <Text style={[m3.labelMedium, styles.label, { color: t.onSurfaceVariant }]}>
+    <Text
+      style={[
+        m3.labelMedium,
+        styles.label,
+        under && styles.under,
+        { color: t.onSurfaceVariant },
+      ]}
+    >
       {title}
     </Text>
   );
@@ -16,4 +23,5 @@ export default function SectionLabel({ title }: SectionLabelProps) {
 
 const styles = StyleSheet.create({
   label: { marginTop: 12, marginBottom: 8, letterSpacing: 0.72 },
+  under: { marginTop: 0 },
 });

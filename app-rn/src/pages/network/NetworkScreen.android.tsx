@@ -22,20 +22,16 @@ import { confirm } from '@components/dialog/dialog';
 import Card from '@components/cards/Card';
 import OutlinedField from '@components/forms/OutlinedField';
 import CardSwitchRow from '@components/rows/CardSwitchRow';
-import { two } from '@lib/values';
+import { clockAt } from '@lib/clip';
 import Divider from '@components/rows/Divider';
+import Overline from '@components/feedback/Overline';
 
 const KEY = ['hotspot'];
 const UI_TICK_MS = 1000;
 const SNAPSHOT_TICK_MS = 5000;
 
-function formatDuration(seconds: number): string {
-  if (seconds <= 0) return '--';
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${m}:${two(s)}`;
-}
+const uptimeText = (seconds: number) =>
+  seconds > 0 ? clockAt(seconds * 1000) : '--';
 
 /** Mask everything but the last two characters, so a glance confirms the value. */
 function masked(pw: string, revealed: boolean): string {
@@ -47,24 +43,16 @@ function masked(pw: string, revealed: boolean): string {
 function stateOf(s: HotspotSnapshot): string {
   if (s.error && !s.enabled) return s.error;
   if (s.transitioning) return tr('network.network_state_starting');
-  return tr(s.enabled ? 'network.state_on' : 'network.network_state_off');
+  return tr(
+    s.enabled ? 'network.network_state_on' : 'network.network_state_off',
+  );
 }
 
 function usageOf({ usedBytes, dataCapMb }: HotspotSnapshot): string {
   const used = carSizeText(usedBytes);
   if (!dataCapMb) return tr('network.usage_no_limit', { used });
   const limit = tr('recording.size_mb', { n: num(dataCapMb) });
-  return tr('network.usage', { used, limit });
-}
-
-/** Section overline: LabelSmall, all caps, primary. */
-function Overline({ name }: { name: string }) {
-  const t = useTheme();
-  return (
-    <Text style={[m3.labelSmall, styles.overline, { color: t.primary }]}>
-      {tr(name).toUpperCase()}
-    </Text>
-  );
+  return tr('network.network_usage', { used, limit });
 }
 
 /** Widget.Material3.Button.TextButton. */
@@ -80,7 +68,7 @@ function TextButton({
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+      android_ripple={t.ripple}
       style={styles.textButton}
     >
       <Text style={[m3.labelLarge, { color: t.primary }]}>{label}</Text>
@@ -88,7 +76,7 @@ function TextButton({
   );
 }
 
-export default function NetworkScreen(_props: { header?: React.ReactNode }) {
+export default function NetworkScreen() {
   const t = useTheme();
   const { data: snap, at: snapAt } = useRead(KEY, networkNative.snapshot, {
     every: SNAPSHOT_TICK_MS,
@@ -219,7 +207,7 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
             <Pressable
               accessibilityRole="button"
               onPress={() => copy(ssid, tr('network.ssid_label'))}
-              android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+              android_ripple={t.ripple}
             >
               <Text style={[m3.bodyLarge, styles.mono, { color: t.primary }]}>
                 {ssid || '—'}
@@ -232,7 +220,7 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
               <Pressable
                 accessibilityRole="button"
                 onPress={() => copy(password, tr('network.password_label'))}
-                android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+                android_ripple={t.ripple}
                 style={styles.flex}
               >
                 <Text style={[m3.bodyLarge, styles.mono, { color: t.primary }]}>
@@ -253,11 +241,15 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
         </View>
       </Card>
 
-      <Overline name="network.session_section" />
+      <Overline
+        text={tr('network.session_section')}
+        color={t.primary}
+        style={[m3.labelSmall, styles.overline]}
+      />
       <Card style={styles.card}>
         <View style={[styles.pad, styles.inline]}>
           {stat(
-            snap ? formatDuration(uptime) : placeholder,
+            snap ? uptimeText(uptime) : placeholder,
             'network.uptime_label',
           )}
           {stat(
@@ -271,7 +263,11 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
         </View>
       </Card>
 
-      <Overline name="network.clients_section" />
+      <Overline
+        text={tr('network.clients_section')}
+        color={t.primary}
+        style={[m3.labelSmall, styles.overline]}
+      />
       <Card style={styles.card}>
         <View style={styles.pad}>
           {snap && snap.clients.length > 0 ? (
@@ -295,7 +291,11 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
         </View>
       </Card>
 
-      <Overline name="network.limit_section" />
+      <Overline
+        text={tr('network.limit_section')}
+        color={t.primary}
+        style={[m3.labelSmall, styles.overline]}
+      />
       <Card style={styles.card}>
         <View style={styles.pad}>
           <OutlinedField
@@ -319,7 +319,7 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
             <Pressable
               accessibilityRole="button"
               onPress={saveLimit}
-              android_ripple={{ color: 'rgba(255,255,255,0.16)' }}
+              android_ripple={t.ripple}
               style={[styles.filled, { backgroundColor: t.primary }]}
             >
               <Text style={[m3.labelLarge, { color: t.onPrimary }]}>
@@ -330,7 +330,11 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
         </View>
       </Card>
 
-      <Overline name="network.behaviour_section" />
+      <Overline
+        text={tr('network.behaviour_section')}
+        color={t.primary}
+        style={[m3.labelSmall, styles.overline]}
+      />
       <Card style={styles.card}>
         <View style={styles.cardV}>
           <CardSwitchRow
@@ -349,7 +353,11 @@ export default function NetworkScreen(_props: { header?: React.ReactNode }) {
         </View>
       </Card>
 
-      <Overline name="network.proxy_section" />
+      <Overline
+        text={tr('network.proxy_section')}
+        color={t.primary}
+        style={[m3.labelSmall, styles.overline]}
+      />
       <Card>
         <View style={styles.cardV}>
           <CardSwitchRow

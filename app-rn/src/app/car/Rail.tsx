@@ -37,6 +37,7 @@ import { useToastArea } from '@components/toast/toastArea';
 import { useImmersive } from '@hooks/immersive';
 import { useSpot } from '@hooks/spots';
 import { clamp } from '@lib/values';
+import RemoteRow from './RemoteRow';
 import { railDims as dims } from './railDims';
 import { useRailRows, watchRail } from './railRows';
 import { useRailSlide } from './useRailSlide';
@@ -142,7 +143,11 @@ function Row({
             <Animated.View
               style={[
                 styles.plate,
-                { backgroundColor: selected ? t.primaryContainer : t.web.well },
+                {
+                  backgroundColor: selected
+                    ? t.primaryContainer
+                    : t.page.wellStrong,
+                },
                 look.plate,
               ]}
             />
@@ -263,6 +268,7 @@ function RailContent({
   current,
   onOpen,
   onTour,
+  onRemote,
   onToggle,
 }: {
   width: SharedValue<number>;
@@ -270,6 +276,7 @@ function RailContent({
   current: string;
   onOpen: (route: string) => void;
   onTour: () => void;
+  onRemote: () => void;
   onToggle: () => void;
 }) {
   const t = useTheme();
@@ -319,6 +326,7 @@ function RailContent({
         />
       </ScrollView>
       <View style={styles.footer}>
+        <RemoteRow words={look.words} onDetails={onRemote} />
         <Row
           icon="chevron_right"
           label={tr('rail.collapse_label')}
@@ -339,7 +347,7 @@ export default function RailFrame({
   children,
 }: {
   state: TabNavigationState<ParamListBase>;
-  navigation: { navigate: (route: string) => void };
+  navigation: { navigate: (route: string, params?: object) => void };
   onTour: () => void;
   children: React.ReactNode;
 }) {
@@ -447,6 +455,10 @@ export default function RailFrame({
             onTour={() => {
               setOverPage(null);
               onTour();
+            }}
+            onRemote={() => {
+              setOverPage(null);
+              navigation.navigate('dashboard', { remote: Date.now() });
             }}
             onToggle={() => choose(!expanded)}
           />

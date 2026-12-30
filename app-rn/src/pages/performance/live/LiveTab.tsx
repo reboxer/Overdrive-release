@@ -3,7 +3,7 @@ import React, { useCallback, useMemo } from 'react';
 import { Circle, Path } from 'react-native-svg';
 import Chart, { type Plot } from '@components/charts/Chart';
 import { areaPath, linePath } from '@components/charts/linePath';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { PERCENT } from '../LineChart';
 import { useMonitor } from './liveStore';
 import { ChartCard, Legend } from '../parts';
@@ -97,7 +97,7 @@ function MinuteChart({
 }
 
 export default function LiveTab() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const h = useMonitor(s => s.history);
   const pair = (system: number[], app: number[]) => ({
     first: { label: say('legend_system'), color: t.primary, values: system },

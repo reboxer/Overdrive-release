@@ -124,6 +124,7 @@
     "check_update_value": "تحقق من أحدث إصدار لـ GitHub وتثبيته إذا كان أحدث.",
     "license_title": "الترخيص",
     "license_value": "MIT - المصدر المفتوح. انقر لعرض النص الكامل.",
+    "open_link_copied": "لم يتم العثور على المتصفح. تم نسخ الرابط: {url}",
     "open_link_failed": "تعذر فتح الرابط.",
     "package_label": "بناء",
     "row_subtitle": "الإصدار، الترخيص، دعم التطوير.",

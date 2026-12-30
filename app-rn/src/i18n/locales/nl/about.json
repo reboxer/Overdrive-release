@@ -149,6 +149,7 @@
     "check_update_value": "Controleer de nieuwste GitHub-release en installeer indien nieuwer.",
     "license_title": "Licentie",
     "license_value": "MIT — open source. Tik om de volledige tekst te bekijken.",
+    "open_link_copied": "Geen browser gevonden. URL gekopieerd: {url}",
     "open_link_failed": "De link kon niet worden geopend.",
     "package_label": "Build",
     "row_subtitle": "Versie, licentie, ontwikkeling steunen.",

@@ -23,11 +23,7 @@ const TABS = {
 };
 type TabId = keyof typeof TABS;
 
-export default function RoadSenseScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function RoadSenseScreen() {
   const [tab, , pressTab] = useSavedTab<TabId>(
     'road-sense',
     Object.keys(TABS) as TabId[],
@@ -55,7 +51,6 @@ export default function RoadSenseScreen({
   const Tab = TABS[tab];
   return (
     <TabbedPage<TabId>
-      header={header}
       tabs={(Object.keys(TABS) as TabId[]).map(id => ({
         id,
         label: say(`tab_${id}`),

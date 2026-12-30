@@ -13,8 +13,8 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import HeaderButton from '@components/buttons/HeaderButton';
-import { useNarrow } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { useNarrow, usePagePad } from '@components/layout/layout';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import type { Units } from '@lib/tripFormat';
 import { askCost } from '../chargingActions';
@@ -55,12 +55,12 @@ function ChartCard({
   /** The chart; without one the note says there is no curve. */
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const narrow = useNarrow();
   const { twoCols } = useChargingLayout();
   const fs = sizes.fs;
   return (
-    <WCard title={title} style={twoCols && styles.flex}>
+    <WCard fold="never" title={title} style={twoCols && styles.flex}>
       {children || (
         <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
           {tr('charge.detail_no_samples')}
@@ -73,7 +73,7 @@ function ChartCard({
             style={[
               styles.stat,
               narrow && styles.statNarrow,
-              { backgroundColor: t.cssWell },
+              { backgroundColor: t.well },
             ]}
           >
             <LineIcon icon={x.icon} size={20} color={t.onSurfaceVariant} />
@@ -122,8 +122,6 @@ interface Props {
   /** The list's row, shown until the rest arrives; it also has the live values. */
   row?: ChargingSession;
   units: Units;
-  /** The page header and tabs. */
-  top: React.ReactNode;
   onBack: () => void;
   /** Undefined when there is no session that way. */
   onPrevious?: () => void;
@@ -140,14 +138,14 @@ export default function SessionDetail({
   id,
   row,
   units,
-  top,
   onBack,
   onPrevious,
   onNext,
   onDelete,
   onChanged,
 }: Props) {
-  const t = useWebTokens();
+  const padH = usePagePad();
+  const t = usePageColors();
   const layout = useChargingLayout();
   const fs = sizes.fs;
   // Read again once the charge has ended.
@@ -190,14 +188,13 @@ export default function SessionDetail({
   return (
     <View style={[styles.flex, { backgroundColor: t.body }]}>
       <ScrollView contentContainerStyle={styles.page}>
-        {top}
         <DetailHeader
           back={tr('charge.detail_back')}
           onBack={onBack}
           onPrevious={onPrevious}
           onNext={onNext}
         />
-        <View style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}>
+        <View style={[styles.body, { paddingHorizontal: padH }]}>
           {!s && <LoadState failed={failed} onRetry={again} />}
           {s && temps && (
             <>

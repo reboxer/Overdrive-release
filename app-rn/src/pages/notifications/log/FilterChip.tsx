@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ChevronDownIcon } from '@components/icons/lucide';
 
 export default function FilterChip({
@@ -20,7 +20,7 @@ export default function FilterChip({
   active?: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const car = sizes.button.height > 48;
   const height = car ? 56 : 40;
   const color = active ? t.onSecondaryContainer : t.onSurfaceVariant;

@@ -2,8 +2,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import i18next from '@i18n';
-import { shortDay } from '@i18n/dateText';
+import { shortDay, fullDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { showDialog } from '@components/dialog/dialog';
@@ -11,7 +10,7 @@ import { useDialogControl } from '@components/dialog/DialogHost';
 import MonthGrid, { dayStart } from '@components/calendar/MonthGrid';
 import BtnGroup from '@components/buttons/BtnGroup';
 import FilterChip from './FilterChip';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import {
   NO_FILTERS,
@@ -45,13 +44,6 @@ const SEVERITIES: Record<string, string> = {
   info: 'sev_info',
 };
 
-const longDate = (ms: number) =>
-  new Intl.DateTimeFormat(i18next.language, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  }).format(new Date(ms));
-
 async function pickFrom(
   title: string,
   options: Record<string, string>,
@@ -73,7 +65,7 @@ async function pickFrom(
 
 /** Presets apply at once; two taps on the calendar and Apply make a range. */
 function DateSheet({ days, range }: Pick<NotifLogState, 'days' | 'range'>) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { close } = useDialogControl();
   const [from, setFrom] = useState(range ? range.from : null);
   const [to, setTo] = useState(range ? dayStart(range.to) : null);
@@ -121,7 +113,7 @@ function DateSheet({ days, range }: Pick<NotifLogState, 'days' | 'range'>) {
       >
         {from === null
           ? tr('notiflog.range_pick')
-          : `${longDate(from)}  –  ${to === null ? '…' : longDate(to)}`}
+          : `${fullDay(from)}  –  ${to === null ? '…' : fullDay(to)}`}
       </Text>
       <MonthGrid
         start={from ?? Date.now()}

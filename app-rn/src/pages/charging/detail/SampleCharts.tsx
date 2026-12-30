@@ -8,7 +8,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import Chart, { type ChartPoint, type Plot } from '@components/charts/Chart';
 import { areaPath, linePath } from '@components/charts/linePath';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { kw } from '../chargingFormat';
 
 const HEIGHT = 220;
@@ -26,7 +26,7 @@ export const hasPower = (samples: ChargingSample[]) =>
   samples.filter(s => s.power != null || s.soc != null).length > 1;
 
 export function PowerChart({ samples }: { samples: ChargingSample[] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const from = samples[0].t;
   const to = samples[samples.length - 1].t;
   const top =

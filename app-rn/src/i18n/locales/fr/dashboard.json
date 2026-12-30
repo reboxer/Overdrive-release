@@ -253,6 +253,7 @@
     "toast_token_regenerated_restart": "Jeton régénéré. Le service peut avoir besoin d'un redémarrage pour le prendre en compte.",
     "token_masked": "••••••••",
     "tunnel_connecting": "Connexion en cours...",
+    "tunnel_failed": "Erreur du tunnel",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

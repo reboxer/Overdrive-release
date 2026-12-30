@@ -4,10 +4,11 @@ import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import type { totalsText } from '../chargingFormat';
 import type { ChargingLayout } from '../chargingLayoutTypes';
 import { ICON } from '../icons';
+import { useTile } from '@theme/surface';
 
 type Texts = ReturnType<typeof totalsText>;
 
@@ -57,7 +58,8 @@ export default function SummaryTiles({
   texts: Texts | null;
   layout: ChargingLayout;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const small = { color: t.onSurfaceVariant, fontSize: sizes.fs.caption };
   // A shorter last row fills the width.
   const rows: (typeof TILES)[] = [];
@@ -73,7 +75,7 @@ export default function SummaryTiles({
               style={[
                 styles.tile,
                 {
-                  backgroundColor: t.tile,
+                  ...tile,
                   paddingVertical: L.summaryPad.v,
                   paddingHorizontal: L.summaryPad.h,
                 },

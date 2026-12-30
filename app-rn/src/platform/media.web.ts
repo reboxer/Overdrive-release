@@ -1,16 +1,11 @@
 // Browser: clips are read by the browser itself (a video element, a download), which can't send the session as a
-// header; the car also takes it from the cookie the classic web pages keep.
+// header; the car also takes it from the cookie.
 import { BASE_URL } from '@api/transport';
-import { getSession } from './auth';
-
-const DAY_S = 86400;
+import { getSession, setCookie } from './auth';
 
 export async function mediaUrl(path: string): Promise<string> {
   const jwt = await getSession();
-  if (jwt) {
-    const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-    document.cookie = `byd_session=${jwt}; path=/; max-age=${DAY_S}; SameSite=Lax${secure}`;
-  }
+  if (jwt) setCookie(jwt);
   return BASE_URL + path;
 }
 

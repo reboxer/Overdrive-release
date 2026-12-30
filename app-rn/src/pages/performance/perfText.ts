@@ -1,7 +1,7 @@
 // Shared: the performance page's texts, numbers and colours.
 import { num } from '@i18n/number';
 import { tr } from '@i18n/useT';
-import { useTheme } from '@theme/colors';
+import { usePageColors } from '@theme/colors';
 
 export const say = (key: string, args: Record<string, unknown> = {}) =>
   tr(`performance.${key}`, args);
@@ -30,7 +30,7 @@ export const LINE = {
 
 /** Battery health's purple, readable on both backgrounds. */
 export const useSohColor = () =>
-  useTheme().web.tile === '#FFFFFF' ? '#7C3AED' : '#C59CFA';
+  usePageColors().tile === '#FFFFFF' ? '#7C3AED' : '#C59CFA';
 
 export type Level = 'ok' | 'warning' | 'danger';
 export const levelOf = (percent: number): Level =>

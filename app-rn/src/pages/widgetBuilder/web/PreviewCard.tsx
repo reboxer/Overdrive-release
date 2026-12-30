@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import Pill from '@components/feedback/Pill';
@@ -14,7 +14,7 @@ import { ICON } from './icons';
 import { useMine } from './mine';
 import { isDriving, isStale } from './readings';
 import { shareOpen } from './sharing';
-import Stage from './Stage';
+import Stage from './stage/Stage';
 import { say } from './text';
 
 const StagePill = (pill: { text: string; dot?: string }) => (
@@ -22,6 +22,7 @@ const StagePill = (pill: { text: string; dot?: string }) => (
 );
 
 function SavedState() {
+  const t = usePageColors();
   const list = useMine(s => s.list);
   const state = useBuilder(s =>
     s.saving
@@ -34,16 +35,28 @@ function SavedState() {
       ? 'status_saved_shown'
       : 'status_saved',
   );
+  const [ink, back] =
+    state === 'status_saving'
+      ? [t.onSurfaceVariant, t.wellStrong]
+      : state.startsWith('status_saved')
+      ? [t.online, t.successSoft]
+      : [t.warning, t.warningSoft];
   return (
     <View role="status">
-      <StagePill text={say(state)} />
+      <Pill
+        text={say(state).toUpperCase()}
+        ink={ink}
+        back={back}
+        style={styles.pill}
+        textStyle={styles.state}
+      />
     </View>
   );
 }
 
 /** What drawing it costs. */
 function Meter() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const w = useWidget();
   const { rate, live, stale, still, driving } = useBuilder(
     useShallow(s => ({
@@ -106,13 +119,16 @@ export default function PreviewCard() {
   const buttons = (
     <View style={styles.row}>
       <IconAction
-        size={48}
+        size={40}
         icon={ICON.share}
         label={say('share_title')}
         disabled={saving}
         onPress={shareOpen}
       />
       <WButton
+        secondary
+        height={40}
+        icon={ICON.save}
         label={say(narrow ? 'save_short' : 'save')}
         disabled={saving}
         onPress={save}
@@ -124,11 +140,15 @@ export default function PreviewCard() {
       <WCard>
         <View style={styles.stack}>
           <View style={[styles.row, styles.apart]}>
-            <Look />
+            <View style={styles.row}>
+              <Look />
+              <SavedState />
+            </View>
             {buttons}
           </View>
-          <SavedState />
-          <Stage />
+          <View style={styles.wide}>
+            <Stage />
+          </View>
           <View role="group" aria-label={say('sections_aria')}>
             <Seg
               stretch
@@ -145,7 +165,12 @@ export default function PreviewCard() {
       </WCard>
     );
   return (
-    <WCard icon={ICON.preview} title={say('preview_title')} headerEnd={buttons}>
+    <WCard
+      icon={ICON.preview}
+      fold="never"
+      title={say('preview_title')}
+      headerEnd={buttons}
+    >
       <View style={styles.stack}>
         <View style={styles.row}>
           <Look />
@@ -177,4 +202,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   pillText: { fontWeight: '400' },
+  state: { fontWeight: '700', letterSpacing: 0.5 },
+  // To the card's edges.
+  wide: { marginHorizontal: -20 },
 });

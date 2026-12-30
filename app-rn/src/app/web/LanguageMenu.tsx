@@ -4,13 +4,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import i18n from '@i18n';
 import { LANGUAGES } from '@i18n/locale.web';
 import { tr } from '@i18n/useT';
-import { useTheme } from '@theme/colors';
 import { showDialog } from '@components/dialog/dialog';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import LineIcon from '@components/icons/LineIcon';
 import TextInputField from '@components/forms/TextInputField';
 import { pickLanguage } from './appearance';
 import { WEB_ICONS } from './icons';
+import { usePageColors } from '@theme/colors';
 
 const AUTO = 'auto';
 /** Where the first two letters say little. */
@@ -28,7 +28,7 @@ const SHORT: Record<string, string> = {
 };
 
 function Row({ tag, name, code }: { tag: string; name: string; code: string }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const { close } = useDialogControl();
   const auto = tag === AUTO;
   const current = tag === i18n.language;
@@ -40,16 +40,16 @@ function Row({ tag, name, code }: { tag: string; name: string; code: string }) {
       style={state => [
         styles.row,
         (state as { hovered?: boolean }).hovered && {
-          backgroundColor: t.well2,
+          backgroundColor: t.well,
         },
         current && { backgroundColor: t.primarySoft },
         auto && [styles.auto, { borderBottomColor: t.hairline }],
       ]}
     >
-      <Text style={[styles.name, { color: auto ? t.primary : t.text }]}>
+      <Text style={[styles.name, { color: auto ? t.primary : t.onSurface }]}>
         {name}
       </Text>
-      <Text style={[styles.code, { color: t.muted }]}>{code}</Text>
+      <Text style={[styles.code, { color: t.outline }]}>{code}</Text>
       {current && (
         <LineIcon
           icon={WEB_ICONS.check}
@@ -103,7 +103,7 @@ async function choose() {
 }
 
 export default function LanguageMenu() {
-  const t = useTheme().web;
+  const t = usePageColors();
   const lang = i18n.language;
   return (
     <Pressable
@@ -112,11 +112,11 @@ export default function LanguageMenu() {
       onPress={choose}
       style={[
         styles.chip,
-        { backgroundColor: t.well2, borderColor: t.hairline },
+        { backgroundColor: t.well, borderColor: t.hairline },
       ]}
     >
-      <LineIcon icon={WEB_ICONS.globe} size={16} color={t.sub} />
-      <Text style={[styles.chipText, { color: t.sub }]}>
+      <LineIcon icon={WEB_ICONS.globe} size={16} color={t.onSurfaceVariant} />
+      <Text style={[styles.chipText, { color: t.onSurfaceVariant }]}>
         {SHORT[lang] ?? lang.slice(0, 2).toUpperCase()}
       </Text>
     </Pressable>

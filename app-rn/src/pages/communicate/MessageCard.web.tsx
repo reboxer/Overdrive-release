@@ -10,7 +10,7 @@ import FormField, { FormGroup } from '@components/forms/FormField';
 import InfoNote from '@components/feedback/InfoNote';
 import SelectField from '@components/forms/SelectField';
 import StatusLine, { type StatusMessage } from '@components/rows/StatusLine';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { useCompact } from '@components/layout/layout';
@@ -31,7 +31,7 @@ const CHOICES = {
 
 export default function MessageCard() {
   const compact = useCompact();
-  const t = useWebTokens();
+  const t = usePageColors();
   const s = useCommunicate(state => state.status);
   const [m, setM] = useState<CarMessage>({
     kind: 'toast',
@@ -93,6 +93,7 @@ export default function MessageCard() {
   return (
     <WCard
       icon={MessageSquareIcon}
+      fold="never"
       title={say('message')}
       style={!compact && styles.beside}
     >

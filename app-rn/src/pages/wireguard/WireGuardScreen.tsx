@@ -13,23 +13,21 @@ import { useRead } from '@hooks/useRead';
 import FormField from '@components/forms/FormField';
 import { SettingDesc } from '@components/rows/SettingRow';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { tunnelStatus } from '@lib/tunnelStatus';
 import { SwitchRow } from '@components/rows/controlRows';
 import { LinkInterlockedIcon } from '@components/icons/lucide';
+import Dot from '@components/feedback/Dot';
+import { STATUS_DOT } from '@components/motion/motion';
 const KEY = ['wireguard'];
 const MAX_BYTES = 16 * 1024;
 const say = (key: string, vars: Record<string, string | number> = {}) =>
   tr(`wireguard.${key}`, vars);
 
-export default function WireGuardScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function WireGuardScreen() {
+  const t = usePageColors();
   const { data: reply, failed } = useRead(
     KEY,
     async () => {
@@ -117,15 +115,19 @@ export default function WireGuardScreen({
     : s?.state === 'connected'
     ? t.online
     : s?.state === 'error'
-    ? t.danger
+    ? t.bad
     : s && s.state !== 'none' && s.state !== 'stopped'
     ? t.warning
     : t.outline;
   return (
-    <TabbedPage header={header}>
+    <TabbedPage>
       <WCard>
         <View style={styles.status}>
-          <View style={[styles.dot, { backgroundColor: dot }]} />
+          <Dot
+            color={dot}
+            size={10}
+            motion={dot === t.warning ? STATUS_DOT : undefined}
+          />
           <Text
             accessibilityLiveRegion="polite"
             style={[
@@ -207,7 +209,6 @@ const styles = StyleSheet.create({
     gap: 12,
     marginTop: 10,
   },
-  dot: { width: 10, height: 10, borderRadius: 5 },
   title: { flex: 1, fontWeight: '600' },
   detail: { marginTop: 6, marginStart: 22, lineHeight: 20 },
   buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },

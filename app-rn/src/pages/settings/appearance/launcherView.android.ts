@@ -5,6 +5,7 @@ import type {
   LauncherAnswer,
   LauncherReport,
 } from '@platform/launcherNative';
+import { timeOfDay } from '@i18n/dateText';
 
 const text = (name: string, args: Record<string, string | number> = {}) =>
   tr(`settings.launcher_${name}`, args);
@@ -15,9 +16,6 @@ const version = (name: string | null, code: number) =>
 export const isWorking = (s: LauncherReport) =>
   s.phase !== 'idle' && s.phase !== 'retryWait';
 
-const time = (at: number) =>
-  new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-
 /** The note under the versions, and the name of its button's text. */
 export function noteOf(
   s: LauncherReport,
@@ -27,7 +25,7 @@ export function noteOf(
   if (s.foreign) return { note: text('foreign') };
   if (s.phase === 'retryWait' && s.nextRetryAt > 0)
     return {
-      note: text('retry_at', { time: time(s.nextRetryAt) }),
+      note: text('retry_at', { time: timeOfDay(s.nextRetryAt) }),
       action: 'try_again',
     };
   if (s.updateDue && s.checkRefused)

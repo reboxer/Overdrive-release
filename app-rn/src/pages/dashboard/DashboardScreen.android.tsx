@@ -36,8 +36,7 @@ function paintFor(m: SelectedModel | null) {
   };
 }
 
-/** The car frame passes no header: the rail is the only chrome. */
-export default function DashboardScreen(_props: { header?: React.ReactNode }) {
+export default function DashboardScreen() {
   const t = useTheme();
   const navigation = useNavigation();
   const { data, refreshVehicle } = useDashboard();

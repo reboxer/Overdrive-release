@@ -2,7 +2,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import RoundButton, {
   type RoundButtonProps,
 } from '@components/buttons/RoundButton';
@@ -21,10 +21,9 @@ export function RoundIcon({
   /** [icon, background] instead of the plain ones. */
   colors?: [string, string];
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [color, back] =
-    colors ??
-    (danger ? [t.danger, t.badSoft] : [t.onSurfaceVariant, t.cssWell]);
+    colors ?? (danger ? [t.bad, t.badSoft] : [t.onSurfaceVariant, t.well]);
   return (
     <RoundButton
       {...button}
@@ -47,7 +46,7 @@ export function AddButton({
   color: string;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole="button"

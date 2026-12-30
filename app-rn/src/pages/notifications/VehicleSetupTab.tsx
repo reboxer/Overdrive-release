@@ -11,7 +11,6 @@ import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import ChoiceCards from '@components/forms/ChoiceCards';
-import { SettingDesc } from '@components/rows/SettingRow';
 import WCard from '@components/cards/WCard';
 import TyreLimitsCard from './tyres/TyreLimitsCard';
 import { CarIcon } from '@components/icons/lucide';
@@ -42,10 +41,15 @@ function DriveSideCard() {
     else showToast(tr('notif.drive_save_failed'), 'error');
   };
   return (
-    <WCard icon={CarIcon} title={tr('notif.vehicle_layout')}>
-      <SettingDesc text={tr('notif.vehicle_layout_sub')} />
+    <WCard
+      icon={CarIcon}
+      fold="never"
+      title={tr('notif.vehicle_layout')}
+      desc={tr('notif.vehicle_layout_sub')}
+    >
       <View style={styles.choices}>
         <ChoiceCards<DriveSide>
+          small
           options={(['lhd', 'rhd'] as const).map(value => ({
             value,
             label: tr(`notif.drive_${value}`),
@@ -69,4 +73,4 @@ export default function VehicleSetupTab() {
   );
 }
 
-const styles = StyleSheet.create({ choices: { marginTop: 14 } });
+const styles = StyleSheet.create({ choices: { marginBottom: -4 } });

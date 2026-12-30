@@ -7,11 +7,12 @@ import { CATEGORIES, type SharedAutomation } from '@api/endpoints/community';
 import { timeAgo } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import ChipGrid from '@components/forms/ChipGrid';
+import SmallChips from '@components/forms/SmallChips';
+import { PlusIcon } from '@components/icons/lucide';
 import FormField, { FormGroup } from '@components/forms/FormField';
 import SelectField from '@components/forms/SelectField';
 import { Rating } from '@components/forms/Stars';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import {
   add,
@@ -26,12 +27,14 @@ import { icon } from '@features/automations/rules/looks';
 import { Head, Waiting } from '@features/automations/shared';
 import Pill from '@components/feedback/Pill';
 import EmptyState from '@components/feedback/EmptyState';
+import { useTile } from '@theme/surface';
 
 const say = (key: string) => tr(`community.${key}`);
 const ALL = ['all', ...CATEGORIES] as const;
 const SORTS = ['updated', 'rating', 'downloads', 'created'] as const;
 
 function Filters() {
+  const t = usePageColors();
   const q = useSharedRules(s => s.query);
   const [text, setText] = useState(q.text);
   const timer = useTimer();
@@ -47,19 +50,22 @@ function Filters() {
         value={text}
         onChangeText={search}
       />
-      <View style={styles.selects}>
-        <View style={styles.select}>
-          <FormGroup label={say('sort_by')}>
-            <SelectField
-              stretch
-              label={say('sort_by')}
-              options={SORTS.map(s => ({ value: s, label: say(`sort_${s}`) }))}
-              value={q.sort}
-              onChange={sort => filter({ sort })}
-            />
-          </FormGroup>
+      <View style={[styles.sort, styles.next]}>
+        <Text style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.label }}>
+          {say('sort_by')}
+        </Text>
+        <View style={styles.flex}>
+          <SelectField
+            stretch
+            label={say('sort_by')}
+            options={SORTS.map(s => ({ value: s, label: say(`sort_${s}`) }))}
+            value={q.sort}
+            onChange={sort => filter({ sort })}
+          />
         </View>
-        <View style={styles.select}>
+      </View>
+      <View style={styles.limits}>
+        <View style={styles.flex}>
           <FormGroup label={say('min_rating')}>
             <SelectField
               stretch
@@ -73,7 +79,7 @@ function Filters() {
             />
           </FormGroup>
         </View>
-        <View style={styles.select}>
+        <View style={styles.flex}>
           <FormGroup label={say('min_downloads')}>
             <SelectField
               stretch
@@ -88,8 +94,9 @@ function Filters() {
           </FormGroup>
         </View>
       </View>
-      <View style={styles.chips}>
-        <ChipGrid
+      <View style={styles.next}>
+        <SmallChips
+          solid
           options={[
             ...ALL.map(c => ({ key: c as string, label: say(`cat_${c}`) })),
             { key: 'mine', label: say('filter_mine') },
@@ -105,45 +112,39 @@ function Filters() {
   );
 }
 
-function Badge({ text, mine }: { text: string; mine?: boolean }) {
-  const t = useWebTokens();
+function Badge({ text }: { text: string }) {
+  const t = usePageColors();
   return (
     <Pill
       text={text}
-      ink={mine ? t.onPrimary : undefined}
-      back={mine ? t.primary : undefined}
-      style={styles.badge}
+      back="transparent"
+      style={[styles.badge, { borderColor: t.outlineVariant }]}
+      textStyle={styles.badgeText}
     />
   );
 }
 
 function SharedCard({ item: a }: { item: SharedAutomation }) {
-  const t = useWebTokens();
-  const small = { color: t.onSurfaceVariant, fontSize: sizes.fs.caption };
+  const t = usePageColors();
+  const tile = useTile();
+  const small = { color: t.onSurfaceVariant, fontSize: 12 };
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: t.tile },
+        tile,
         a.mine && { borderStartWidth: 3, borderStartColor: t.primary },
       ]}
     >
       <View style={styles.head}>
         <View style={styles.flex}>
-          <Text
-            style={[
-              styles.name,
-              { color: t.onSurface, fontSize: sizes.fs.title },
-            ]}
-          >
-            {a.name}
-          </Text>
+          <Text style={[styles.name, { color: t.onSurface }]}>{a.name}</Text>
           <Text style={small}>
             {tr('community.by_author', { name: a.authorName || '—' })}
           </Text>
         </View>
         <Badge text={say(`cat_${a.category || 'other'}`)} />
-        {a.mine && <Badge mine text={`★ ${say('mine')}`} />}
+        {a.mine && <Badge text={`★ ${say('mine')}`} />}
       </View>
       {!!a.description && (
         <Text
@@ -162,7 +163,12 @@ function SharedCard({ item: a }: { item: SharedAutomation }) {
       </View>
       <View style={styles.buttons}>
         <View style={styles.flex}>
-          <WButton full label={say('add')} onPress={() => add(a.id, a.name)} />
+          <WButton
+            full
+            icon={PlusIcon}
+            label={say('add')}
+            onPress={() => add(a.id, a.name)}
+          />
         </View>
         <View style={styles.flex}>
           <WButton
@@ -178,7 +184,7 @@ function SharedCard({ item: a }: { item: SharedAutomation }) {
 }
 
 function Pages({ page, total }: { page: number; total: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   if (total <= 1) return null;
   const step = (label: string, to: number) => (
     <Pressable
@@ -187,7 +193,7 @@ function Pages({ page, total }: { page: number; total: number }) {
       onPress={() => loadPage(to)}
       style={[
         styles.pageButton,
-        { backgroundColor: t.cssWell2, minHeight: sizes.button.height },
+        { backgroundColor: t.wellStrong, minHeight: sizes.button.height },
         (to < 1 || to > total) && styles.off,
       ]}
     >
@@ -247,13 +253,14 @@ export default function CommunityTab() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
-  selects: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 12 },
-  select: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0 },
-  chips: { marginTop: 16 },
+  next: { marginTop: 12 },
+  sort: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  limits: { flexDirection: 'row', gap: 10 },
   card: { gap: 12, padding: 20, borderRadius: 20 },
   head: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  name: { fontWeight: '600' },
-  badge: { paddingVertical: 3, paddingHorizontal: 10 },
+  name: { fontSize: 16, fontWeight: '600' },
+  badge: { paddingVertical: 3, paddingHorizontal: 10, borderWidth: 1 },
+  badgeText: { fontSize: 11, fontWeight: '500' },
   meta: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -1,24 +1,17 @@
 // Shared: the last arrivals, departures and commands, newest first (.ra-history-card).
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import i18next from '@i18n';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { Card, Hint } from './parts';
 import { say } from './proximityDraft';
 import { useProximity } from './proximityStore';
 import { eventView } from './view/activity';
+import { clockTime } from '@i18n/dateText';
 
-const clock = (ms?: number) =>
-  ms && !isNaN(new Date(ms).getTime())
-    ? new Date(ms).toLocaleTimeString(i18next.language, {
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      })
-    : '—';
+const clock = (ms = 0) => (ms && clockTime(ms)) || '—';
 
 export default function ActivityCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const events = useProximity(s => s.status?.events)?.slice(0, 40) ?? [];
   return (
     <Card

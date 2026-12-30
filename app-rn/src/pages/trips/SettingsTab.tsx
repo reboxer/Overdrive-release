@@ -16,7 +16,7 @@ import LinkCard from '@components/cards/LinkCard';
 import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { LITRES_PER_GAL, money } from '@lib/tripFormat';
@@ -71,7 +71,7 @@ export default function SettingsTab({
   onSaved,
   onReload,
 }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const navigation = useNavigation();
   const [edits, setEdits] = useState<Partial<Draft>>({});
   /** Values on their way to the car: shown at once, and put back when it refuses them. */
@@ -273,6 +273,7 @@ export default function SettingsTab({
         />
         <View style={styles.apply}>
           <WButton
+            large
             label={
               applying
                 ? tr('trip.applying')

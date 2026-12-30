@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import logoDark from '../../../assets/app-icon-glyph-dark.webp';
 import logoLight from '../../../assets/app-icon-glyph-light.webp';
-import { useTheme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
 import NavList from './NavList';
@@ -20,6 +19,8 @@ import { useWebChrome } from './WebChrome';
 import { useDash } from '@pages/dashboard/web/dashStore';
 import { tr } from '@i18n/useT';
 import { useColorScheme } from '@theme/scheme';
+import { ONLINE } from './motion';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   current: string;
@@ -34,7 +35,7 @@ export function Brand({
   compact: boolean;
   onOpen: (routeId: string) => void;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const version = useDash(s => s.status?.appVersion);
   const logo = useColorScheme() === 'light' ? logoLight : logoDark;
   return (
@@ -44,19 +45,22 @@ export function Brand({
       onPress={() => onOpen('dashboard')}
       style={[styles.brand, compact && styles.brandCompact]}
     >
-      <View style={[styles.logo, { backgroundColor: t.well2 }]}>
+      <View style={[styles.logo, { backgroundColor: t.well }]}>
         <Image source={{ uri: logo }} style={styles.logoImage} />
         <View
           style={[
             styles.online,
             { backgroundColor: t.online, borderColor: t.sidebar },
+            ONLINE,
           ]}
         />
       </View>
       {!compact && (
         <View style={styles.brandText}>
-          <Text style={[styles.brandName, { color: t.text }]}>OverDrive</Text>
-          <Text style={[styles.tagline, { color: t.sub }]}>
+          <Text style={[styles.brandName, { color: t.onSurface }]}>
+            OverDrive
+          </Text>
+          <Text style={[styles.tagline, { color: t.onSurfaceVariant }]}>
             {tr('app.tagline')}
           </Text>
           {!!version && (
@@ -71,7 +75,7 @@ export function Brand({
 }
 
 function Search({ compact }: { compact: boolean }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const { openSearch } = useWebChrome();
   return (
     <Pressable
@@ -81,17 +85,17 @@ function Search({ compact }: { compact: boolean }) {
       style={[
         styles.search,
         compact && styles.searchCompact,
-        { backgroundColor: t.well2, borderColor: t.hairline },
+        { backgroundColor: t.well, borderColor: t.hairline },
       ]}
     >
-      <LineIcon icon={WEB_ICONS.search} size={16} color={t.muted} />
+      <LineIcon icon={WEB_ICONS.search} size={16} color={t.outline} />
       {!compact && (
         <>
-          <Text style={[styles.searchLabel, { color: t.muted }]}>
+          <Text style={[styles.searchLabel, { color: t.outline }]}>
             {tr('common.search')}
           </Text>
           <Text
-            style={[styles.kbd, { color: t.muted, borderColor: t.hairline }]}
+            style={[styles.kbd, { color: t.outline, borderColor: t.hairline }]}
           >
             Ctrl K
           </Text>
@@ -102,7 +106,7 @@ function Search({ compact }: { compact: boolean }) {
 }
 
 export default function Sidebar({ current, compact, onOpen }: Props) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
     <View
       role="navigation"

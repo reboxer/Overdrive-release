@@ -17,11 +17,7 @@ type TabId = (typeof TABS)[number];
 /** The link in the notification about a pack capacity that doesn't fit. */
 const SOH_LINK = 'soh-fix';
 
-export default function PerformanceScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function PerformanceScreen() {
   const link = useRoute().params as { tab?: string } | undefined;
   const [tab, setTab, pressTab] = useSavedTab<TabId>('performance', TABS);
   const [asked, setAsked] = useState(false);
@@ -42,7 +38,6 @@ export default function PerformanceScreen({
 
   return (
     <TabbedPage
-      header={header}
       tabs={TABS.map(id => ({ id, label: say(`tab_${id}`) }))}
       active={tab}
       onChange={pressTab}

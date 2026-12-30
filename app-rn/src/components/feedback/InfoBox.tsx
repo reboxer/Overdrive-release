@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { END } from '@theme/sides';
 
 export interface InfoRow {
@@ -12,14 +12,34 @@ export interface InfoRow {
   minor?: boolean;
 }
 
-export default function InfoBox({ rows }: { rows: InfoRow[] }) {
-  const t = useWebTokens();
+export default function InfoBox({
+  rows,
+  roomy = false,
+}: {
+  rows: InfoRow[];
+  /** Taller rows with a line between them, and the values in bold. */
+  roomy?: boolean;
+}) {
+  const t = usePageColors();
   return (
-    <View style={[styles.box, { backgroundColor: t.cssWell }]}>
+    <View
+      style={[styles.box, roomy && styles.roomy, { backgroundColor: t.well }]}
+    >
       {rows.map((r, i) => {
         const fs = r.minor ? sizes.fs.caption : sizes.fs.label;
         return (
-          <View key={r.label} style={[styles.row, i > 0 && styles.next]}>
+          <View
+            key={r.label}
+            style={[
+              styles.row,
+              roomy
+                ? [
+                    styles.tall,
+                    i > 0 && [styles.line, { borderTopColor: t.hairline }],
+                  ]
+                : i > 0 && styles.next,
+            ]}
+          >
             <Text
               style={[
                 styles.label,
@@ -33,8 +53,9 @@ export default function InfoBox({ rows }: { rows: InfoRow[] }) {
                 styles.value,
                 {
                   color: r.minor ? t.onSurfaceVariant : t.onSurface,
-                  fontSize: fs,
+                  fontSize: roomy ? sizes.fs.body : fs,
                 },
+                roomy && styles.bold,
               ]}
             >
               {r.value}
@@ -48,6 +69,10 @@ export default function InfoBox({ rows }: { rows: InfoRow[] }) {
 
 const styles = StyleSheet.create({
   box: { marginTop: 16, padding: 16, borderRadius: 12 },
+  roomy: { marginTop: 0, paddingVertical: 4 },
+  tall: { alignItems: 'baseline', paddingVertical: 12 },
+  line: { borderTopWidth: 1 },
+  bold: { fontWeight: '600' },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

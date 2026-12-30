@@ -198,6 +198,7 @@
     "toast_token_regenerated_restart": "Đã tạo lại mã. Daemon có thể cần khởi động lại để áp dụng.",
     "token_masked": "••••••••",
     "tunnel_connecting": "Kết nối...",
+    "tunnel_failed": "Lỗi đường hầm",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

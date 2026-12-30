@@ -27,7 +27,7 @@ export default function ActionRow({
       <Pressable
         accessibilityRole="button"
         onPress={press}
-        android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+        android_ripple={t.ripple}
         style={styles.row}
       >
         <Icon

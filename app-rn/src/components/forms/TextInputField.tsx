@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { Platform, StyleSheet, TextInput } from 'react-native';
 import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   value: string;
@@ -46,7 +46,7 @@ export default function TextInputField({
   lines,
   autoFocus,
 }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   const [text, setText] = useState(value);
   const [focused, setFocused] = useState(false);
@@ -89,14 +89,10 @@ export default function TextInputField({
           minHeight: lines
             ? lines * sizes.fs.body * 1.5 + 24
             : sizes.button.height,
-          fontSize: sizes.fs.body,
+          fontSize: sizes.field.font,
           color: t.onSurface,
-          backgroundColor: t.cssWell,
-          borderColor: invalid
-            ? t.danger
-            : focused
-            ? t.primary
-            : t.outlineVariant,
+          backgroundColor: t.well,
+          borderColor: invalid ? t.bad : focused ? t.primary : t.outlineVariant,
         },
         width ? { width } : compact || stretch ? styles.full : styles.fixed,
         !!lines && styles.lines,
@@ -107,7 +103,7 @@ export default function TextInputField({
 }
 
 const styles = StyleSheet.create({
-  input: { paddingHorizontal: 14, borderWidth: 1, borderRadius: 8 },
+  input: { paddingHorizontal: 14, borderWidth: 1, borderRadius: 14 },
   fixed: { width: 280 },
   full: { alignSelf: 'stretch' },
   lines: { paddingVertical: 12, textAlignVertical: 'top' },

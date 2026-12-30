@@ -1,21 +1,22 @@
 // Browser: the bottom of the sidebar: language, whether the car answers, a few states, and its charge.
-import React, { useEffect } from 'react';
+import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import type { NetworkStatus } from '@api/endpoints/browserDashboard.web';
 import { tr } from '@i18n/useT';
 import {
   useDash,
-  watchStatus,
+  useCarStatus,
   type Health,
 } from '@pages/dashboard/web/dashStore';
 import { num } from '@pages/dashboard/web/format';
-import { useTheme } from '@theme/colors';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
 import LanguageMenu from './LanguageMenu';
 import { PULSE } from './motion';
 import VehicleCard from './VehicleCard';
+import PrivateCover from '@components/privacy/PrivateCover';
+import { usePageColors } from '@theme/colors';
 
 const NETWORKS: Record<string, [label: string, icon: LineArt]> = {
   wifi: ['status.wifi', WEB_ICONS.net],
@@ -40,22 +41,25 @@ function Tile({
   valueIcon?: LineArt;
   color?: string;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   return (
-    <View style={[styles.tile, { backgroundColor: t.well2 }]}>
+    <View style={[styles.tile, { backgroundColor: t.well }]}>
       <View style={styles.row}>
-        {icon && <LineIcon icon={icon} size={14} color={t.muted} />}
-        <Text numberOfLines={1} style={[styles.tileLabel, { color: t.sub }]}>
+        {icon && <LineIcon icon={icon} size={14} color={t.outline} />}
+        <Text
+          numberOfLines={1}
+          style={[styles.tileLabel, { color: t.onSurfaceVariant }]}
+        >
           {label}
         </Text>
       </View>
       <View style={[styles.row, styles.tileValueRow]}>
         {valueIcon && (
-          <LineIcon icon={valueIcon} size={14} color={color ?? t.text} />
+          <LineIcon icon={valueIcon} size={14} color={color ?? t.onSurface} />
         )}
         <Text
           numberOfLines={1}
-          style={[styles.tileValue, { color: color ?? t.text }]}
+          style={[styles.tileValue, { color: color ?? t.onSurface }]}
         >
           {value}
         </Text>
@@ -66,32 +70,38 @@ function Tile({
 
 /** Which car it is, or that it stopped answering. */
 function Device({ health, id }: { health: Health; id?: string }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const live = health === 'live' && id !== undefined;
   const gone = health === 'disconnected';
   return (
-    <View style={[styles.device, { backgroundColor: t.well2 }]}>
+    <View style={[styles.device, { backgroundColor: t.well }]}>
       <View
         style={[
           styles.dot,
-          { backgroundColor: live ? t.online : t.muted },
+          { backgroundColor: live ? t.online : t.outline },
           live && PULSE,
         ]}
       />
-      <Text style={[styles.deviceLabel, { color: t.muted }]}>
+      <Text style={[styles.deviceLabel, { color: t.outline }]}>
         {tr('status.device')}
       </Text>
       {health === 'live' ? (
-        <Text numberOfLines={1} style={[styles.deviceId, { color: t.text }]}>
-          {id || '--'}
-        </Text>
+        <View style={styles.shrink}>
+          <Text
+            numberOfLines={1}
+            style={[styles.deviceId, { color: t.onSurface }]}
+          >
+            {id || '--'}
+          </Text>
+          <PrivateCover />
+        </View>
       ) : (
         <Text
           numberOfLines={1}
           style={[
             styles.pill,
             {
-              color: gone ? t.danger : t.warning,
+              color: gone ? t.bad : t.warning,
               backgroundColor: gone ? t.dangerBg : t.warningSoft,
             },
           ]}
@@ -105,15 +115,15 @@ function Device({ health, id }: { health: Health; id?: string }) {
 
 /** carFirst: the phone's menu shows the car on top. */
 export default function SidebarStatus({ carFirst }: { carFirst?: boolean }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const { status, health } = useDash(
     useShallow(s => ({ status: s.status, health: s.health })),
   );
-  useEffect(watchStatus, []);
+  useCarStatus();
 
   const onOff = (on?: boolean) => ({
     value: tr(on ? 'status.on' : 'status.off'),
-    color: on ? t.online : t.muted,
+    color: on ? t.online : t.outline,
   });
   const volts = Number(status?.battery?.voltage);
   const voltsKnown =
@@ -178,7 +188,8 @@ const styles = StyleSheet.create({
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
   deviceLabel: { flex: 1, fontSize: 13 },
-  deviceId: { flexShrink: 1, fontSize: 13, fontWeight: '600' },
+  shrink: { flexShrink: 1 },
+  deviceId: { fontSize: 13, fontWeight: '600' },
   pill: {
     flexShrink: 1,
     textTransform: 'uppercase',

@@ -2,9 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { SelectRow } from '@components/rows/controlRows';
-import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import Round, { type RoundButtonProps } from '@components/buttons/RoundButton';
 import Note from '@components/feedback/Note';
 import {
@@ -29,19 +27,11 @@ export const ICON = {
     '<path d="M3 12h3l2-7 4 14 2-7h7"/><path d="M4 4h16v16H4z" opacity="0.25"/>',
 };
 
-/** A row with a drop-down; all of them are as wide, so the column lines up. */
-export function WideSelectRow<V extends string | number>(
-  row: React.ComponentProps<typeof SelectRow<V>>,
-) {
-  const compact = useCompact();
-  return <SelectRow {...row} width={compact ? undefined : 240} />;
-}
-
 export function RoundButton({
   danger,
   ...button
 }: RoundButtonProps & { danger?: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Round
       {...button}
@@ -60,13 +50,13 @@ export function Tile({
   off?: boolean;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View
       style={[
         styles.tile,
         {
-          backgroundColor: t.cssWell,
+          backgroundColor: t.well,
           borderStartColor: off ? t.outlineVariant : t.primary,
         },
       ]}
@@ -77,7 +67,7 @@ export function Tile({
 }
 
 export function TileText({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       style={[
@@ -87,25 +77,6 @@ export function TileText({ text }: { text: string }) {
     >
       {text}
     </Text>
-  );
-}
-
-/** A field with its label above, over the full width. */
-export function Labelled({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}) {
-  const t = useWebTokens();
-  return (
-    <View style={styles.field}>
-      <Text style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.label }}>
-        {label}
-      </Text>
-      {children}
-    </View>
   );
 }
 
@@ -129,6 +100,5 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
   tileText: { flex: 1, minWidth: 0 },
-  field: { gap: 6, marginTop: 16 },
   hint: { marginTop: 10 },
 });

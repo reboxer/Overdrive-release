@@ -1,4 +1,5 @@
 // Shared: the Bindings tab: whether keys arrive, the general settings, and the list of bindings.
+import { num } from '@i18n/number';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -10,14 +11,13 @@ import {
   type KeyBinding,
 } from '@api/endpoints/keymap';
 import { change } from '@api/queries';
-import i18next from '@i18n';
 import { tr } from '@i18n/useT';
 import { openAccessibilitySettings } from '@platform/hardwareKeys';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import InfoNote from '@components/feedback/InfoNote';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { describe, km, pressText } from './actionText';
@@ -30,9 +30,9 @@ import {
   toggleBinding,
   useKeymap,
 } from './keymapStore';
-import { ICON, RoundButton, WideSelectRow, Tile } from './parts';
+import { ICON, RoundButton, Tile } from './parts';
 import { usePageWidth } from '@components/layout/pageSize';
-import { SliderRow, SwitchRow } from '@components/rows/controlRows';
+import { SelectRow, SliderRow, SwitchRow } from '@components/rows/controlRows';
 import EmptyState from '@components/feedback/EmptyState';
 
 /** Bindings do nothing until the accessibility service runs. */
@@ -89,7 +89,7 @@ function ClusterSize() {
     );
   };
   return (
-    <WideSelectRow
+    <SelectRow
       last
       name={tr('road_sense.map_cluster_layout')}
       desc={tr('road_sense.map_cluster_layout_desc')}
@@ -104,7 +104,7 @@ function ClusterSize() {
 }
 
 function BindingTile({ b }: { b: KeyBinding }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const width = usePageWidth();
   const { lists, saving } = useKeymap(
     useShallow(s => ({
@@ -119,7 +119,7 @@ function BindingTile({ b }: { b: KeyBinding }) {
       <View
         style={[
           styles.key,
-          { backgroundColor: off ? t.cssWell2 : t.primarySoft },
+          { backgroundColor: off ? t.wellStrong : t.primarySoft },
         ]}
       >
         <Text
@@ -241,11 +241,9 @@ export default function BindingsTab() {
           name={km('double_tap_window')}
           desc={km('double_tap_window_desc')}
           label={km('clip_seconds', {
-            n: ((wait ?? config.doubleTapWindowMs) / 1000).toLocaleString(
-              i18next.language,
-              { minimumFractionDigits: 2 },
-            ),
+            n: num((wait ?? config.doubleTapWindowMs) / 1000, 2, 3),
           })}
+          valueAfter
           min={250}
           max={1500}
           step={50}

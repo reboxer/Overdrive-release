@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function EmptyState({
   icon,
@@ -32,7 +32,7 @@ export default function EmptyState({
   style?: StyleProp<ViewStyle>;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   return (
     <View style={[styles.box, style]}>

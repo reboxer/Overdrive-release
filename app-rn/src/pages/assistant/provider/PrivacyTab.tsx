@@ -3,8 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
 import { gt } from '../assistantText';
@@ -16,11 +15,11 @@ import {
   toggleLearnRoutines,
   useGenAi,
 } from '../genAiStore';
-import { Actions, Facts } from '../parts';
+import { AiButton, Actions, Facts } from '../parts';
 import { ShieldIcon } from '@components/icons/lucide';
 
 export default function PrivacyTab() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { status, learnRoutines, routinesBusy, saving } = useGenAi(
     useShallow(s => ({
       status: s.status,
@@ -93,14 +92,14 @@ export default function PrivacyTab() {
         ]}
       />
       <Actions>
-        <WButton
+        <AiButton
           label={gt(
             routinesBusy === 'save' ? 'saving' : 'routine_save_setting',
           )}
           disabled={!status || !!routinesBusy}
           onPress={saveRoutineLearning}
         />
-        <WButton
+        <AiButton
           secondary
           label={gt(
             routinesBusy === 'reset'
@@ -110,7 +109,7 @@ export default function PrivacyTab() {
           disabled={!status || !!routinesBusy}
           onPress={resetRoutines}
         />
-        <WButton
+        <AiButton
           danger
           label={gt('clear')}
           disabled={!status || saving}

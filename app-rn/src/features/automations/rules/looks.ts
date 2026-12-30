@@ -1,6 +1,6 @@
 // Shared: each kind of step's icon and colour.
 import type { SectionId, StepOption } from '@api/endpoints/automation';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useColorScheme } from '@theme/scheme';
 import {
   ActivityIcon,
@@ -104,11 +104,11 @@ const LIGHT: Record<Tinted, Tint> = {
 };
 
 export function useTints(): (hue: Hue) => Tint {
-  const t = useWebTokens();
+  const t = usePageColors();
   const tints = useColorScheme() === 'light' ? LIGHT : DARK;
   return hue =>
     hue === 'other' || hue === 'system'
-      ? [t.onSurfaceVariant, t.cssWell2]
+      ? [t.onSurfaceVariant, t.wellStrong]
       : tints[hue];
 }
 

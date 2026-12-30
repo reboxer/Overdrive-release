@@ -61,7 +61,11 @@ export interface Section
   options?: StepOption[];
   required?: number;
   groups?: boolean;
-  logic?: { field: 'conditionLogic'; default?: string };
+  logic?: {
+    field: 'conditionLogic';
+    default?: string;
+    options?: { value: string; label: string }[];
+  };
   maxActionDepth?: number;
 }
 

@@ -1,4 +1,6 @@
 // Browser: the microphone as 16-bit sound, ready to send.
+import voiceCapture from './worklets/voiceCapture?worker&url';
+
 const TARGET_RATE = 16000;
 /** Sound that waited longer than this is dropped: talking late is worse than a gap. */
 const MAX_AGE_MS = 250;
@@ -78,7 +80,7 @@ export async function openMicrophone(): Promise<Microphone> {
       if (context.state !== 'running')
         throw new MicrophoneError('activate_failed');
       try {
-        await context.audioWorklet.addModule('/worklets/voice-capture.js');
+        await context.audioWorklet.addModule(voiceCapture);
         const source = context.createMediaStreamSource(stream);
         const capture = new AudioWorkletNode(context, 'voice-capture', {
           numberOfInputs: 1,

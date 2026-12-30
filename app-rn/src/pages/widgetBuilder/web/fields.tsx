@@ -1,20 +1,29 @@
 // Browser: the edit panel's building blocks: sections, named properties, choices, numbers and colours.
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import { sizes } from '@theme/sizes';
 import PillTabs from '@components/buttons/PillTabs';
 import SliderTrack from '@components/forms/SliderTrack';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { hint } from '@platform/hint';
+import { gradient } from '@theme/surface';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import Note from '@components/feedback/Note';
 import { useBuilder } from './builderStore';
-import { color, TOKENS } from './engine';
+import { COLOURS, css } from './engine/colour';
 import { shownNumber } from './signals';
 import { say, sayOr } from './text';
 
 export function Heading({ children }: { children: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Text
       accessibilityRole="header"
@@ -53,7 +62,7 @@ export function Prop({
   end?: React.ReactNode;
   children: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.prop}>
       <View style={styles.name}>
@@ -96,8 +105,8 @@ export function Seg<V extends string | number>({
       height={small ? 32 : 38}
       padH={12}
       font={sizes.fs.label}
-      checkGap={6}
       stretch={stretch}
+      plain
     />
   );
   return (
@@ -195,37 +204,31 @@ export const PALETTE = [
 
 function Swatch({
   label,
-  title,
+  title = label,
   on,
-  style,
+  face,
   onPress,
 }: {
   label: string;
-  title: string;
+  title?: string;
   on: boolean;
-  style: React.CSSProperties;
+  face: ViewStyle;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <button
-      type="button"
+    <Pressable
+      ref={hint(title)}
+      accessibilityRole="button"
       aria-label={label}
       aria-pressed={on}
-      title={title}
-      onClick={onPress}
-      style={{
-        width: 30,
-        height: 30,
-        padding: 0,
-        borderRadius: 8,
-        border: `1px solid ${t.outlineVariant}`,
-        boxShadow: on
-          ? `0 0 0 2px ${t.tile}, 0 0 0 4px ${t.onSurface}`
-          : undefined,
-        cursor: 'pointer',
-        ...style,
-      }}
+      onPress={onPress}
+      style={[
+        styles.swatch,
+        { borderColor: t.outlineVariant },
+        on && { boxShadow: `0 0 0 2px ${t.tile}, 0 0 0 4px ${t.onSurface}` },
+        face,
+      ]}
     />
   );
 }
@@ -240,19 +243,18 @@ export function Swatches({
   none?: boolean;
   onPick: (name: string) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const look = useBuilder(s => s.look);
   return (
     <View style={styles.swatches}>
       {none !== undefined && (
         <Swatch
           label={say('colour_none')}
-          title={say('colour_none')}
           on={none}
           onPress={() => onPick('none')}
-          style={{
-            background: `repeating-linear-gradient(45deg, ${t.cssWell} 0 4px, ${t.cssWell2} 4px 8px)`,
-          }}
+          face={gradient(
+            `repeating-linear-gradient(45deg, ${t.well} 0 4px, ${t.wellStrong} 4px 8px)`,
+          )}
         />
       )}
       {PALETTE.map(name => {
@@ -265,7 +267,7 @@ export function Swatches({
             title={label === name ? name : `${label} (${name})`}
             on={value === name}
             onPress={() => onPick(name)}
-            style={{ background: color.css(TOKENS[look][name]) }}
+            face={{ backgroundColor: css(COLOURS[look][name]) }}
           />
         );
       })}
@@ -283,7 +285,7 @@ export function Chip({
   on: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -291,7 +293,7 @@ export function Chip({
       onPress={onPress}
       style={[
         styles.chip,
-        { backgroundColor: on ? t.secondaryContainer : t.cssWell },
+        { backgroundColor: on ? t.secondaryContainer : t.well },
       ]}
     >
       <Text
@@ -333,6 +335,7 @@ const styles = StyleSheet.create({
   slider: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   track: { flex: 1, minWidth: 0 },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 4 },
+  swatch: { width: 30, height: 30, borderWidth: 1, borderRadius: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     minHeight: 40,

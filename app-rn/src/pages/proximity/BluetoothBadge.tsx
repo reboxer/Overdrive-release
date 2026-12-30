@@ -11,7 +11,7 @@ import { radioView } from './view/radio';
 
 export default function BluetoothBadge() {
   const theme = useTheme();
-  const t = theme.web;
+  const t = theme.page;
   const { radio, receivedAt, unreachable } = useProximity(
     useShallow(s => ({
       radio: s.status?.bluetooth,
@@ -26,12 +26,12 @@ export default function BluetoothBadge() {
   );
   const look = {
     on: { color: theme.primary, back: theme.primaryContainer },
-    off: { color: t.sub, back: t.well2 },
+    off: { color: t.onSurfaceVariant, back: t.well },
     turning_on: { color: t.tertiary, back: t.tertiarySoft },
     turning_off: { color: t.tertiary, back: t.tertiarySoft },
     stale: { color: t.bad, back: t.badSoft },
     unavailable: { color: t.bad, back: t.badSoft },
-    unknown: { color: t.text, back: t.well2 },
+    unknown: { color: t.onSurface, back: t.well },
   }[state];
   return (
     <View

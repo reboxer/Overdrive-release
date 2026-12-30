@@ -14,7 +14,7 @@ import FormField, { FormGroup } from '@components/forms/FormField';
 import InfoNote from '@components/feedback/InfoNote';
 import { useCompact } from '@components/layout/layout';
 import SelectField from '@components/forms/SelectField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import {
@@ -50,7 +50,7 @@ function SectionBlock({
   section: Section;
   first: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const compact = useCompact();
   const draft = useAutomations(s => s.draft);
   const { id, options } = section;
@@ -63,7 +63,7 @@ function SectionBlock({
     <View
       style={[
         styles.section,
-        { backgroundColor: t.cssWell },
+        { backgroundColor: t.well },
         !first && styles.after,
         branch && { marginStart: indent },
       ]}
@@ -116,6 +116,7 @@ function SectionBlock({
         <>
           {section.logic && (
             <Logic
+              options={section.logic.options}
               value={draft.conditionLogic}
               onChange={conditionLogic => change({ conditionLogic })}
             />

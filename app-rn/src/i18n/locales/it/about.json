@@ -201,6 +201,7 @@
     "check_update_value": "Controlla l ultima release GitHub e installa se e piu recente.",
     "license_title": "Licenza",
     "license_value": "MIT — open source. Tocca per vedere il testo completo.",
+    "open_link_copied": "Nessun browser trovato. URL copiato: {url}",
     "open_link_failed": "Impossibile aprire il link.",
     "package_label": "Build",
     "row_subtitle": "Versione, licenza, supporto allo sviluppo.",

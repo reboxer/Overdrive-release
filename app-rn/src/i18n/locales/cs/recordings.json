@@ -77,12 +77,14 @@
     "next": "Další nahrávka",
     "no_events": "Žádné události",
     "play": "Přehrát",
+    "play_with_chooser": "Hrát s",
     "prev": "Předchozí nahrávka",
     "quadrant_all": "Zobrazit všechny kamery",
     "quadrant_front": "Zobrazit přední kameru",
     "quadrant_left": "Zobrazit levou kameru",
     "quadrant_rear": "Zobrazit zadní kameru",
-    "quadrant_right": "Zobrazit pravou kameru"
+    "quadrant_right": "Zobrazit pravou kameru",
+    "toast_cannot_play_video": "Nelze přehrát video: {error}"
   },
   "recordings": {
     "action_create_evidence_pack": "Vytvořit balíček důkazů",
@@ -110,8 +112,6 @@
     "chip_type_normal": "Normální",
     "chip_type_proximity": "Přiblížení",
     "chip_vehicle": "Vozidlo",
-    "clip_count": "{n} klipy",
-    "clip_count_one": "{n} klip",
     "date_all_days": "Všechny dny",
     "date_today": "Dnes",
     "date_yesterday": "Včera",

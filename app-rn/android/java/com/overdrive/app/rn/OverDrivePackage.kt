@@ -38,14 +38,10 @@ import com.overdrive.app.rn.video.FactoryDvrModule
 import com.overdrive.app.rn.video.LiveVideoManager
 import com.overdrive.app.rn.video.RecordingVideoManager
 import com.overdrive.app.rn.video.RecordingsModule
-import com.overdrive.app.rn.video.TimelineModule
-import com.overdrive.app.rn.video.TimelineSlotManager
-import com.overdrive.app.rn.video.TimelineStage
+import com.overdrive.app.rn.video.TimelineVideoManager
 
 /** Everything app-rn gets from the app: its native modules and views. [remote]: the copy Remote Dev View shows. */
 internal class OverDrivePackage(private val remote: Boolean) : ReactPackage {
-    private val timeline = TimelineStage()
-
     // React Native's legacy-module interop still loads modules this way under the new architecture.
     @Suppress("OVERRIDE_DEPRECATION")
     override fun createNativeModules(context: ReactApplicationContext): List<NativeModule> =
@@ -71,7 +67,6 @@ internal class OverDrivePackage(private val remote: Boolean) : ReactPackage {
             CameraMappingModule(context),
             RecordingsModule(context),
             FactoryDvrModule(context),
-            TimelineModule(context, timeline),
             ProjectionModule(context),
             VehicleInfoModule(context),
             DashboardModule(context),
@@ -87,8 +82,7 @@ internal class OverDrivePackage(private val remote: Boolean) : ReactPackage {
         listOf(
             LiveVideoManager(),
             RecordingVideoManager(),
-            TimelineSlotManager("OverDriveTimelineVideo", timeline, TimelineStage.VIDEO),
-            TimelineSlotManager("OverDriveTimelineStrip", timeline, TimelineStage.STRIP),
+            TimelineVideoManager(),
             ClusterMirrorManager(),
             CarSceneManager(),
         )

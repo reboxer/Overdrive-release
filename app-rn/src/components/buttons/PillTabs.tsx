@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { PLACED } from '@theme/sides';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import Animated from 'react-native-reanimated';
 import {
   MovingPressable,
@@ -50,20 +50,20 @@ export default function PillTabs<V extends string | number>({
   label,
   disabled = false,
 }: Props<V>) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View
       accessibilityLabel={label}
       style={[
         styles.bar,
         stretch ? styles.barStretch : styles.barFit,
-        { padding: pad, backgroundColor: back ?? t.cssWell },
+        { padding: pad, backgroundColor: back ?? t.well },
         disabled && styles.off,
       ]}
     >
       {options.map((o, i) => {
         const active = o.value === value;
-        const color = active ? t.tabActiveText : t.onSurfaceVariant;
+        const color = active ? t.onSecondaryContainer : t.onSurfaceVariant;
         return (
           <MovingPressable
             key={String(o.value)}
@@ -82,7 +82,9 @@ export default function PillTabs<V extends string | number>({
                 gap: checkGap,
                 marginStart: i > 0 ? 2 : 0,
               },
-              { backgroundColor: active ? t.tabActiveBg : 'transparent' },
+              {
+                backgroundColor: active ? t.secondaryContainer : 'transparent',
+              },
               PICK_FACE,
             ]}
           >

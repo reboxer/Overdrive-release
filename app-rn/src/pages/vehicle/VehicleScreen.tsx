@@ -44,17 +44,13 @@ function useLink(open: (tab: string) => void) {
   return tab === 'schedule';
 }
 
-export default function VehicleScreen({
-  header,
-}: {
-  header?: React.ReactNode;
-}) {
+export default function VehicleScreen() {
   const focused = useIsFocused();
   const navigation = useNavigation();
   const width = usePageWidth();
   const threeD = useModel(s => s.threeD);
   const [tab, setTab] = useState<string | null>(null);
-  const [surround, setSurround] = useState<string | null>(null);
+  const [surround, setSurround] = useState(false);
   const toEnd = useLink(setTab);
   const liftToasts = useToastLift();
   useRead(['vehicle', 'state'], readState, { every: STATE_MS });
@@ -70,9 +66,9 @@ export default function VehicleScreen({
     else readSelected();
   });
 
-  if (surround && (!focused || !threeD)) setSurround(null);
+  if (surround && (!focused || !threeD)) setSurround(false);
   useEffect(() => (surround ? closeSurround : undefined), [surround]);
-  const leave = () => setSurround(null);
+  const leave = () => setSurround(false);
   const hear = (s: SceneState) => {
     if (s.state === 'error') return leave();
     if (s.state !== 'surround') return;
@@ -90,15 +86,15 @@ export default function VehicleScreen({
   const narrow = width <= 768;
   return (
     <View style={styles.page}>
-      {header}
       <View style={styles.page}>
         <CarStage still={!focused} surround={surround} onState={hear} />
         <StatusBar
           narrow={narrow}
-          surround={!!surround}
-          onSurround={async () =>
-            setSurround(surround ? null : await openSurround())
-          }
+          surround={surround}
+          onSurround={async () => {
+            if (!surround) await openSurround();
+            setSurround(!surround);
+          }}
         />
         <View
           pointerEvents="box-none"

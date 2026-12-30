@@ -11,7 +11,8 @@ import Icon from '@components/icons/Icon';
 import { clamp } from '@lib/values';
 import { openAppMenu } from './appMenu';
 import { cluster, useCluster, type ClusterState } from '../clusterSession';
-import { AppIcon, Overline, RIPPLE } from '../parts';
+import { AppIcon } from '../parts';
+import Overline from '@components/feedback/Overline';
 
 const TILE_MIN = 132;
 const CHIP = 76;
@@ -72,7 +73,7 @@ function Tile({
           { name: 'longpress', label: tr('projection.app_actions') },
         ]}
         onAccessibilityAction={() => openAppMenu(app.package)}
-        android_ripple={RIPPLE}
+        android_ripple={t.ripple}
         onPress={() => tap(app.package)}
         onLongPress={() => openAppMenu(app.package)}
         style={styles.press}
@@ -196,8 +197,8 @@ export function AppStrip() {
 
 const styles = StyleSheet.create({
   picker: { paddingHorizontal: PAGE_PAD, paddingTop: 20, paddingBottom: 24 },
-  header: { paddingBottom: 16 },
-  heading: { paddingBottom: 8 },
+  header: { paddingBottom: 12 },
+  heading: { paddingBottom: 4 },
   off: { opacity: 0.38 },
   none: { textAlign: 'center', padding: 24 },
   grid: { flexDirection: 'row', marginHorizontal: -4 },

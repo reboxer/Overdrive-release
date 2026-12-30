@@ -14,8 +14,7 @@ import SelectField from '@components/forms/SelectField';
 import { SettingDesc } from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
 import Toggle from '@components/forms/Toggle';
-import { useWebTokens } from '@theme/webTokens';
-import WButton from '@components/buttons/WButton';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import Pill from '@components/feedback/Pill';
 import {
@@ -40,7 +39,14 @@ import {
   whenText,
   type Point,
 } from './briefingText';
-import { Actions, Detail, InlineNote, Meta, ResultCard } from '../parts';
+import {
+  AiButton,
+  Actions,
+  Detail,
+  InlineNote,
+  Meta,
+  ResultCard,
+} from '../parts';
 import {
   ArrowRightIcon,
   MapPinIcon,
@@ -99,7 +105,7 @@ function askName(at: Point, current: string | null) {
 }
 
 function Routine({ routine: r }: { routine: BriefingRoutine }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { data, sent, learning } = useBriefing(
     useShallow(s => ({ data: s.data, sent: s.sent, learning: s.learning })),
   );
@@ -125,7 +131,7 @@ function Routine({ routine: r }: { routine: BriefingRoutine }) {
     if (!at) return null;
     const unnamed = isUnnamed(r[which]);
     return (
-      <WButton
+      <AiButton
         secondary
         disabled={learning}
         label={bt(
@@ -194,7 +200,7 @@ function Routine({ routine: r }: { routine: BriefingRoutine }) {
       </View>
       <Actions>
         {paused && (
-          <WButton
+          <AiButton
             secondary
             label={bt('resume')}
             disabled={learning}
@@ -248,7 +254,7 @@ function Place({ at, trips }: { at: Point; trips?: number }) {
             onChangeText={v => typeName(at, v)}
           />
         </View>
-        <WButton
+        <AiButton
           secondary
           label={bt('save')}
           disabled={learning}

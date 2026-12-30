@@ -1,11 +1,10 @@
 // Shared: a page with one long list among its cards. Only the list's rows in view are drawn; the cards above and below
 // stay, so nothing typed into them is lost by scrolling.
+import { usePagePad } from './layout';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import WCard from '@components/cards/WCard';
-import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
 
 export interface LongRow {
   key: string;
@@ -31,6 +30,7 @@ export default function LongPage({
   inCard = false,
   gap = 16,
   paddingTop = gap,
+  paddingBottom = 32,
   children,
 }: LongList & {
   ref?: React.Ref<FlashListRef<LongRow>>;
@@ -38,11 +38,11 @@ export default function LongPage({
   header?: React.ReactNode;
   gap?: number;
   paddingTop?: number;
+  paddingBottom?: number;
   /** The cards below the rows. */
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
-  const pad = { paddingHorizontal: sizes.pagePadH };
+  const pad = { paddingHorizontal: usePagePad() };
   return (
     <FlashList
       ref={ref}
@@ -66,10 +66,7 @@ export default function LongPage({
       }
       maintainVisibleContentPosition={STAY}
       keyboardShouldPersistTaps="handled"
-      style={{ backgroundColor: t.body }}
-      contentContainerStyle={styles.page}
+      contentContainerStyle={{ paddingBottom }}
     />
   );
 }
-
-const styles = StyleSheet.create({ page: { paddingBottom: 32 } });

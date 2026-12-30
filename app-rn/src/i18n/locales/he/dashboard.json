@@ -257,6 +257,7 @@
     "toast_token_regenerated_restart": "הטוקן נוצר מחדש. ייתכן שיידרש אתחול לתהליך הרקע כדי להחיל אותו.",
     "token_masked": "••••••••",
     "tunnel_connecting": "מתחבר…",
+    "tunnel_failed": "שגיאת מנהרה",
     "tunnel_label_cloudflared": "Cloudflared",
     "tunnel_label_tailscale": "Tailscale",
     "tunnel_label_zrok": "Zrok",

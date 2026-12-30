@@ -132,7 +132,7 @@ export default function LauncherCard() {
       </View>
       <SwitchCardRow
         title={tr('settings.launcher_toggle_title')}
-        meta={[
+        desc={[
           tr(`settings.launcher_toggle_desc_${s?.enabled ? 'on' : 'off'}`),
         ]}
         value={!!s?.enabled}

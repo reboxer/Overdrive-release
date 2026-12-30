@@ -24,15 +24,18 @@ import {
 import { recordingApi } from '@api/endpoints/recordingSettings';
 import { BASE_URL } from '@api/transport';
 import { tr } from '@i18n/useT';
-import { carFileSize } from '@i18n/carFormat';
+import { clipSize } from '@i18n/bytes';
 import { clockAt } from '@lib/clip';
+import { openWith } from '@platform/recordingsNative';
 import { remember, remembered } from '@platform/storage';
+import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
 import type { IconName } from '@generated/icons';
 import NativeVideo, { type Progress } from './NativeVideo';
 import ScrubBar from './ScrubBar';
+import PrivateCover from '@components/privacy/PrivateCover';
 
 const QUADRANTS = ['ALL', 'FRONT', 'RIGHT', 'REAR', 'LEFT'] as const;
 type Quadrant = (typeof QUADRANTS)[number];
@@ -47,6 +50,18 @@ const INK_SOFT = 'rgba(255, 255, 255, 0.7)';
 const GLASS = 'rgba(10, 20, 16, 0.65)';
 const STROKE = 'rgba(255, 255, 255, 0.14)';
 const SCRIM = 'rgba(0, 0, 0, 0.55)';
+
+/** Hands a clip that won't play here to another app. */
+async function openElsewhere(path: string) {
+  try {
+    await openWith(path, tr('player.play_with_chooser'));
+  } catch (e) {
+    showToast(
+      tr('player.toast_cannot_play_video', { error: (e as Error).message }),
+      'error',
+    );
+  }
+}
 
 export default function VideoPlayer({
   clip,
@@ -91,6 +106,9 @@ export default function VideoPlayer({
   const fade = useFade(shown, FADE);
   /** Counts touches, so each one starts the hiding time again. */
   const [touched, setTouched] = useState(0);
+  const file = external
+    ? decodeURI(clip.videoUrl.replace('file://', ''))
+    : clip.path;
   const source = external ? clip.videoUrl : BASE_URL + clip.videoUrl;
 
   const send = (command: string, args: number[] = []) => {
@@ -216,6 +234,7 @@ export default function VideoPlayer({
         onPress={() => (shown ? setShown(false) : touch())}
         onPick={e => !external && pick(e.nativeEvent.quadrant as Quadrant)}
       />
+      <PrivateCover />
       {status === 'failed' && (
         <View
           pointerEvents="none"
@@ -260,7 +279,7 @@ export default function VideoPlayer({
                   {title}
                 </Text>
                 <Text numberOfLines={1} style={styles.small}>
-                  {carFileSize(clip.size)}
+                  {clipSize(clip.size)}
                 </Text>
               </>
             )}
@@ -346,6 +365,14 @@ export default function VideoPlayer({
             <View style={styles.failActions}>
               {[
                 { label: tr('player.retry'), onPress: retry },
+                ...(file
+                  ? [
+                      {
+                        label: tr('player.play_with_chooser'),
+                        onPress: () => void openElsewhere(file),
+                      },
+                    ]
+                  : []),
                 ...(onNext
                   ? [{ label: tr('player.video_player_next'), onPress: onNext }]
                   : []),

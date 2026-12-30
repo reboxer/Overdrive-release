@@ -1,5 +1,7 @@
 // Shared: JSON requests to the car API with the session token.
 import { getSession, renewSession } from '@platform/auth';
+import { changeAllowed, fromCar, orCopy } from './offlineCopy';
+import { answered, unreachable } from './serviceState';
 import { passStepUp } from './stepUpGate';
 import { BASE_URL } from './transport';
 import { limited } from './within';
@@ -68,7 +70,17 @@ async function send<T>(
         ...(jwt && { Authorization: `Bearer ${jwt}` }),
         ...more,
       },
-    });
+    }).then(
+      resp => {
+        fromCar(resp);
+        answered();
+        return resp;
+      },
+      e => {
+        if (!abort.signal.aborted) unreachable();
+        throw e;
+      },
+    );
   };
   try {
     const resp = await answer(path, init, attempt, () => {
@@ -100,8 +112,12 @@ async function answer(
       attempt(await getSession(), { 'X-OD-StepUp': confirmation }),
     );
   };
+  if (method !== 'GET') changeAllowed(path);
   const session = await getSession();
-  let resp = await attempt(session);
+  let resp =
+    method === 'GET'
+      ? await orCopy(path, () => attempt(session))
+      : await attempt(session);
   // Signing in itself: no session to renew.
   if (resp.status !== 401 || path.startsWith('/auth/')) return checked(resp);
   pause();

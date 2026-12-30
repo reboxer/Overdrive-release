@@ -8,7 +8,7 @@ import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { useRead } from '@hooks/useRead';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import { ICON } from '../icons';
 import { num, orDash, say } from '../perfText';
@@ -18,9 +18,9 @@ import ProgressBar from '@components/feedback/ProgressBar';
 const MONO = { fontFamily: 'monospace' } as const;
 
 function Row({ row: p, wide }: { row: ProcessRow; wide: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const cpu = p.cpuPercent ?? 0;
-  const size = sizeText(p.residentBytes ?? 0);
+  const size = sizeText(p.residentBytes ?? 0, 1);
   const cell = (text: string, style: object) => (
     <Text
       numberOfLines={1}
@@ -82,7 +82,7 @@ function Row({ row: p, wide }: { row: ProcessRow; wide: boolean }) {
 }
 
 export default function ProcessPanel() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const wide = !useCompact();
   const {
     data: top,
@@ -184,14 +184,14 @@ export default function ProcessPanel() {
           onPress={read}
           style={[
             styles.refresh,
-            { backgroundColor: t.cssWell },
+            { backgroundColor: t.well },
             busy && styles.off,
           ]}
         >
           <LineIcon icon={ICON.refresh} size={18} color={t.onSurfaceVariant} />
         </Pressable>
       </View>
-      <View style={[styles.summary, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.summary, { backgroundColor: t.well }]}>
         {summary(
           say('tasks'),
           tasks?.running !== undefined && tasks.total !== undefined
@@ -208,10 +208,10 @@ export default function ProcessPanel() {
         )}
         {summary(
           say('swap'),
-          swap?.usedBytes === undefined ? '--' : sizeText(swap.usedBytes),
+          swap?.usedBytes === undefined ? '--' : sizeText(swap.usedBytes, 1),
           swap?.totalBytes === undefined
             ? orDash(null)
-            : say('swap_total', { size: sizeText(swap.totalBytes) }),
+            : say('swap_total', { size: sizeText(swap.totalBytes, 1) }),
         )}
       </View>
       {wide && (

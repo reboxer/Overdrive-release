@@ -124,6 +124,7 @@
     "check_update_value": "最新のGitHubリリースを確認し、新しい場合はインストールします。",
     "license_title": "ライセンス",
     "license_value": "MIT オープンソース. 完全テキストを表示するにはタップします.",
+    "open_link_copied": "ブラウザが見つかりませんでした. URLコピー: {url}",
     "open_link_failed": "リンクを開けられなかった",
     "package_label": "建設する",
     "row_subtitle": "バージョン ライセンス サポート開発",

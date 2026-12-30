@@ -20,7 +20,7 @@ import LineIcon from '@components/icons/LineIcon';
 import { useCarUnits } from '@hooks/useCarUnits';
 import LoadFailed from '@components/feedback/LoadFailed';
 import TabbedPage from '@components/layout/TabbedPage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import ValueTable from '@components/rows/ValueTable';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
@@ -49,8 +49,8 @@ interface Change {
   failed: string;
 }
 
-export default function MqttScreen({ header }: { header: React.ReactNode }) {
-  const t = useWebTokens();
+export default function MqttScreen() {
+  const t = usePageColors();
   const units = useCarUnits();
   const [tab, setTab, pressTab] = useSavedTab<TabId>('mqtt', TABS);
   const [draft, setDraft] = useState<Draft>(() => draftOf());
@@ -149,7 +149,6 @@ export default function MqttScreen({ header }: { header: React.ReactNode }) {
   const muted = { color: t.onSurfaceVariant, fontSize: sizes.fs.body };
   return (
     <TabbedPage<TabId>
-      header={header}
       tabs={TABS.map(id => ({ id, label: say(`tab_${id}`) }))}
       active={tab}
       onChange={pressTab}
@@ -197,7 +196,7 @@ export default function MqttScreen({ header }: { header: React.ReactNode }) {
       {tab === 'telemetry' && (
         <WCard icon={ActivityIcon} title={say('live_preview_title')}>
           {rows.length ? (
-            <ValueTable rows={rows} />
+            <ValueTable tight rows={rows} />
           ) : (
             <Text style={[styles.centre, muted]}>--</Text>
           )}

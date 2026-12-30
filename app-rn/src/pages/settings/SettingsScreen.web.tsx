@@ -13,15 +13,10 @@ const start = WEB_NAV.findIndex(e => e.i18n === 'nav.settings_group');
 const end = WEB_NAV.findIndex((e, i) => i > start && e.group !== undefined);
 const LINKS = WEB_NAV.slice(start + 1, end).filter(e => e.href && e.svg);
 
-export default function SettingsScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
+export default function SettingsScreen() {
   const navigation = useNavigation();
   return (
     <ScrollView>
-      {header}
       <View style={styles.list}>
         {LINKS.map(e => {
           const route = routeForHref(e.href!);

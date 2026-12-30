@@ -1,4 +1,5 @@
 // Browser: BYD's own dashcam clips on the car's microSD card (factory-dvr.html). Read-only.
+import { usePagePad } from '@components/layout/layout';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
@@ -9,20 +10,18 @@ import {
   factoryFilePath,
   type FactoryFile,
 } from '@api/endpoints/factoryDvr';
-import { sizeText } from '@i18n/bytes';
+import { carSizeText } from '@i18n/bytes';
 import { dayAndTime } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { downloadMedia, mediaUrl } from '@platform/media';
-import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
+import { useTile } from '@theme/surface';
 
-export default function FactoryDvrScreen({
-  header,
-}: {
-  header?: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function FactoryDvrScreen() {
+  const padH = usePagePad();
+  const t = usePageColors();
+  const tile = useTile();
   const navigation = useNavigation<any>();
   const list = useRef<FlashListRef<FactoryFile>>(null);
   const {
@@ -75,12 +74,10 @@ export default function FactoryDvrScreen({
       data={files}
       extraData={t}
       keyExtractor={f => f.id}
-      style={{ backgroundColor: t.body }}
       contentContainerStyle={styles.scroll}
       ListHeaderComponent={
         <>
-          {header}
-          <View style={[styles.page, { paddingHorizontal: sizes.pagePadH }]}>
+          <View style={[styles.page, { paddingHorizontal: padH }]}>
             <View style={styles.actions}>
               <WButton
                 secondary
@@ -101,7 +98,7 @@ export default function FactoryDvrScreen({
               {status}
             </Text>
             {playing && (
-              <View style={[styles.player, { backgroundColor: t.tile }]}>
+              <View style={[styles.player, tile]}>
                 <Text style={[styles.text, { color: t.onSurface }]}>
                   {playing.file.relativePath}
                 </Text>
@@ -120,14 +117,14 @@ export default function FactoryDvrScreen({
         </>
       }
       renderItem={({ item: f }) => (
-        <View style={[styles.page, { paddingHorizontal: sizes.pagePadH }]}>
-          <View style={[styles.clip, { backgroundColor: t.tile }]}>
+        <View style={[styles.page, { paddingHorizontal: padH }]}>
+          <View style={[styles.clip, tile]}>
             <View style={styles.name}>
               <Text style={[styles.path, { color: t.onSurface }]}>
                 {f.relativePath}
               </Text>
               <Text style={[styles.text, soft]}>
-                {`${dayAndTime(f.modified)} · ${sizeText(f.bytes)}`}
+                {`${dayAndTime(f.modified)} · ${carSizeText(f.bytes)}`}
               </Text>
             </View>
             <View style={styles.actions}>

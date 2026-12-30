@@ -1,4 +1,5 @@
 // Shared: Seat Positions: what the seat is set to now, and the saved seat, mirror and light positions.
+import { usePagePad } from '@components/layout/layout';
 import React, { useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -7,7 +8,7 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import CurrentPositionCard, { type ApplyStep } from './CurrentPositionCard';
 import { ICON } from './icons';
@@ -26,13 +27,12 @@ import {
 import { canApply, canAutomate, hasAxes, usesOf } from './seatModel';
 import { useSeatPositions } from './useSeatPositions';
 import Skeleton from '@components/feedback/Skeleton';
+import { useTile } from '@theme/surface';
 
-export default function SeatPositionsScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function SeatPositionsScreen() {
+  const padH = usePagePad();
+  const t = usePageColors();
+  const tile = useTile();
   const navigation = useNavigation();
   const data = useSeatPositions();
   const { positions, automations, gate, load } = data;
@@ -140,7 +140,7 @@ export default function SeatPositionsScreen({
     />
   );
   const mine = positions.filter(p => p.source === 'user');
-  const notice = [styles.notice, { backgroundColor: t.tile }];
+  const notice = [styles.notice, tile];
 
   const list = () => {
     if (data.status === 'loading')
@@ -164,7 +164,7 @@ export default function SeatPositionsScreen({
             mine.map(row)
           ) : (
             <View style={notice}>
-              <View style={[styles.tile, { backgroundColor: t.cssWell }]}>
+              <View style={[styles.tile, { backgroundColor: t.well }]}>
                 <LineIcon
                   icon={ICON.seat}
                   size={28}
@@ -208,12 +208,11 @@ export default function SeatPositionsScreen({
 
   return (
     <ScrollView
-      style={[styles.flex, { backgroundColor: t.body }]}
+      style={styles.flex}
       contentContainerStyle={styles.page}
       keyboardShouldPersistTaps="handled"
     >
-      {header}
-      <View style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}>
+      <View style={[styles.body, { paddingHorizontal: padH }]}>
         <CurrentPositionCard
           data={data}
           step={step}

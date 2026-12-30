@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import Spinner from './Spinner';
 
@@ -16,7 +16,7 @@ export default function LoadState({
   text?: string;
   onRetry: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.center}>
       {failed ? (

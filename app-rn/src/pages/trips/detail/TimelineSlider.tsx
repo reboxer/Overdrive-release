@@ -5,7 +5,7 @@ import { PLACED } from '@theme/sides';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import SliderTrack from '@components/forms/SliderTrack';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { inUnit, speedUnit, type Units } from '@lib/tripFormat';
 import type { Scrub } from './scrub';
@@ -21,7 +21,7 @@ export default function TimelineSlider({
   scrub: Scrub;
   units: Units;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const index = scrub(s => s.index);
   const s = drive.samples[index];
@@ -44,7 +44,7 @@ export default function TimelineSlider({
     ];
   const small = { fontSize: fs.caption, color: t.onSurfaceVariant };
   return (
-    <WCard icon={ClockIcon} title={tr('trip.timeline.title')}>
+    <WCard icon={ClockIcon} fold="never" title={tr('trip.timeline.title')}>
       <View style={styles.stats}>
         {stats.map(x => (
           <Text

@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 interface Props {
   options: { key: string; label: string }[];
@@ -19,7 +19,7 @@ export default function ChipGrid({
   onToggle,
   busy = [],
 }: Props) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const car = sizes.button.height > 48;
   return (
     <View style={styles.grid}>
@@ -38,7 +38,7 @@ export default function ChipGrid({
               {
                 minHeight: car ? 56 : 44,
                 paddingHorizontal: car ? 20 : 16,
-                backgroundColor: on ? t.secondaryContainer : t.cssWell,
+                backgroundColor: on ? t.secondaryContainer : t.well,
               },
               off && styles.busy,
             ]}

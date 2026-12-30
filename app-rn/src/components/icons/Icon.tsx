@@ -1,5 +1,5 @@
 import React from 'react';
-import { I18nManager } from 'react-native';
+import { isRtl } from '@theme/sides';
 import Svg, { G, Path } from 'react-native-svg';
 import icons, { type IconName } from '@generated/icons';
 import type { IconNode } from './iconTypes';
@@ -51,9 +51,7 @@ const MIRRORED: IconName[] = [
   'chevron_left',
   'chevron_right',
 ];
-const TURNED = I18nManager.isRTL
-  ? [{ transform: [{ scaleX: -1 }] }]
-  : undefined;
+const TURNED = [{ transform: [{ scaleX: -1 }] }];
 
 /** One of the app's vector drawables, tinted with a single colour like android:tint. */
 export default function Icon({
@@ -69,7 +67,7 @@ export default function Icon({
     <Svg
       width={width ?? size}
       height={height ?? size}
-      style={!placed && MIRRORED.includes(name) ? TURNED : undefined}
+      style={!placed && isRtl() && MIRRORED.includes(name) ? TURNED : undefined}
       viewBox={`0 0 ${icon.vw} ${icon.vh}`}
     >
       {renderNodes(icon.nodes, color, '')}

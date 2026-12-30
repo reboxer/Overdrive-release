@@ -91,12 +91,14 @@
     "next": "अगली रिकॉर्डिंग",
     "no_events": "कोई घटना नहीं",
     "play": "चलाएँ",
+    "play_with_chooser": "खेलने के साथ",
     "prev": "पिछली रिकॉर्डिंग",
     "quadrant_all": "सभी कैमरे दिखाएँ",
     "quadrant_front": "फ्रंट कैमरा दिखाएँ",
     "quadrant_left": "बायाँ कैमरा दिखाएँ",
     "quadrant_rear": "रियर कैमरा दिखाएँ",
-    "quadrant_right": "दायाँ कैमरा दिखाएँ"
+    "quadrant_right": "दायाँ कैमरा दिखाएँ",
+    "toast_cannot_play_video": "वीडियो नहीं खेल सकतेः {error}"
   },
   "recordings": {
     "action_retry": "पुनः प्रयास करें",
@@ -119,8 +121,6 @@
     "chip_type_normal": "सामान्य",
     "chip_type_proximity": "निकटता",
     "chip_vehicle": "वाहन",
-    "clip_count": "{n} क्लिप",
-    "clip_count_one": "{n} क्लिप",
     "date_all_days": "सभी दिन",
     "date_today": "आज",
     "date_yesterday": "कल",

@@ -2,10 +2,11 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useStateFor } from '@hooks/useStateFor';
+import Toggle from '@components/forms/Toggle';
 import LineIcon from '@components/icons/LineIcon';
 import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { ChevronDownIcon } from '@components/icons/lucide';
 
@@ -30,17 +31,26 @@ export interface SettingRowProps {
   hint?: string | null;
   /** Greyed out and not touchable (the page's dimmed rows). */
   dim?: boolean;
+  /** Descriptions go as far as the row does, not 72 characters. */
+  wide?: boolean;
 }
 
-/** Long descriptions fold to two lines behind More / Less (app-shell.js foldDescriptions). The car
- * measures the laid-out lines; the browser, which reports no text layout, goes by length. */
-const FOLD_MIN_CHARS = 140;
-const MEASURES = Platform.OS !== 'web';
+/** Long descriptions fold to two lines behind More / Less (app-shell.js foldDescriptions), when they need more. */
+const FOLD_MIN_CHARS = 100;
+const WEB = Platform.OS === 'web';
+/** 72 characters (72ch), in font sizes. */
+const MEASURE = WEB ? 39 : 40.5;
+
+interface Box {
+  scrollHeight: number;
+  clientHeight: number;
+}
 
 export function SettingDesc({
   text,
   fold = false,
   hidden = false,
+  narrow = false,
   extra = [],
 }: {
   text: string;
@@ -50,29 +60,41 @@ export function SettingDesc({
   fold?: boolean;
   /** Fully hidden until More (the description under a hint). */
   hidden?: boolean;
+  /** 72 characters at most. */
+  narrow?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [open, setOpen] = useState(false);
-  const [lines, setLines] = useStateFor<number | null>(text, () => null);
-  const long = MEASURES
-    ? lines != null && lines > 2
-    : text.length >= FOLD_MIN_CHARS;
+  const [cut, setCut] = useStateFor<boolean | null>(text, () => null);
+  const mayFold = text.length >= FOLD_MIN_CHARS;
+  const long = mayFold && !!cut;
   const folds = hidden || fold || long || extra.length > 0;
   const fs = sizes.fs.label;
+  const car = sizes.button.height > 48;
+  const longest = narrow && { maxWidth: Math.round(fs * MEASURE) };
   return (
     <>
       {!(hidden && !open) && (
         <Text
-          numberOfLines={
-            folds && !open && (lines != null || !MEASURES) ? 2 : undefined
-          }
+          numberOfLines={!open && (folds || (WEB && mayFold)) ? 2 : undefined}
           onTextLayout={
-            MEASURES && lines == null
-              ? e => setLines(e.nativeEvent.lines.length)
+            !WEB && mayFold && cut === null
+              ? e => setCut(e.nativeEvent.lines.length > 2)
+              : undefined
+          }
+          // The browser reports no lines: what the two lines cut off is taller than them.
+          onLayout={
+            WEB && mayFold && !open
+              ? e => {
+                  const { target: box } = e.nativeEvent as unknown as {
+                    target: Box;
+                  };
+                  setCut(box.scrollHeight > box.clientHeight + 2);
+                }
               : undefined
           }
           style={[
-            styles.desc,
+            longest,
             {
               color: t.onSurfaceVariant,
               fontSize: fs,
@@ -88,7 +110,7 @@ export function SettingDesc({
           <Text
             key={`${i}:${x}`}
             style={[
-              styles.desc,
+              longest,
               {
                 color: t.onSurfaceVariant,
                 fontSize: fs,
@@ -105,13 +127,18 @@ export function SettingDesc({
           accessibilityRole="button"
           accessibilityState={{ expanded: open }}
           hitSlop={8}
-          style={styles.more}
+          style={[styles.more, { minHeight: car ? 44 : 32 }]}
         >
-          <Text style={[styles.moreText, { color: t.primary, fontSize: fs }]}>
+          <Text
+            style={[
+              styles.moreText,
+              { color: t.primary, fontSize: car ? sizes.fs.body : fs },
+            ]}
+          >
             {open ? tr('common.less') : tr('common.more')}
           </Text>
           <View style={open ? styles.chevOpen : undefined}>
-            <LineIcon icon={ChevronDownIcon} size={14} color={t.primary} />
+            <LineIcon icon={ChevronDownIcon} size={16} color={t.primary} />
           </View>
         </Pressable>
       )}
@@ -131,11 +158,14 @@ export default function SettingRow({
   children,
   hint,
   dim = false,
+  wide = false,
 }: SettingRowProps) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const lines = typeof desc === 'string' ? [desc] : desc;
   const compact = useCompact();
-  const column = stack || compact;
+  // On a phone a control goes under the text, but a switch stays beside it.
+  const isSwitch = React.isValidElement(control) && control.type === Toggle;
+  const column = stack || (compact && !isSwitch);
   return (
     <View
       pointerEvents={dim ? 'none' : 'auto'}
@@ -177,7 +207,7 @@ export default function SettingRow({
                   styles.badge,
                   {
                     color: t.onSurfaceVariant,
-                    backgroundColor: t.cssWell2,
+                    backgroundColor: t.wellStrong,
                     fontSize: sizes.fs.caption,
                   },
                 ]}
@@ -193,7 +223,10 @@ export default function SettingRow({
             extra={lines.filter((d): d is string => !!d)}
           />
         ) : (
-          lines.map((d, i) => !!d && <SettingDesc key={`${i}:${d}`} text={d} />)
+          lines.map(
+            (d, i) =>
+              !!d && <SettingDesc narrow={!wide} key={`${i}:${d}`} text={d} />,
+          )
         )}
         {children}
       </View>
@@ -204,7 +237,7 @@ export default function SettingRow({
               ? stack
                 ? styles.controlStack
                 : styles.controlCompact
-              : styles.control
+              : [styles.control, compact && styles.controlNear]
           }
         >
           {control}
@@ -236,18 +269,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     fontWeight: '600',
   },
-  desc: { maxWidth: 720 },
   dim: { opacity: 0.45 },
   more: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
     gap: 4,
-    marginTop: 4,
+    marginTop: 2,
   },
   moreText: { fontWeight: '600' },
   chevOpen: { transform: [{ rotate: '180deg' }] },
   control: { flexShrink: 0, marginStart: 24 },
+  controlNear: { marginStart: 16 },
   controlCompact: { marginTop: 12, alignSelf: 'stretch' },
   controlStack: { marginTop: 12 },
   connector: {

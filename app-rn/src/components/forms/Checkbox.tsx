@@ -2,11 +2,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { CheckIcon } from '@components/icons/lucide';
 
 export default function Checkbox({ checked }: { checked: boolean }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View
       style={[

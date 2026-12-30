@@ -2,13 +2,14 @@
 import React from 'react';
 import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function Note({
   text,
   tone = 'plain',
   small = false,
   boxed = false,
+  spoken = false,
   selectable,
   style,
   children,
@@ -19,12 +20,14 @@ export default function Note({
   small?: boolean;
   /** On a patch of its own. */
   boxed?: boolean;
+  /** Read aloud when it changes. */
+  spoken?: boolean;
   selectable?: boolean;
   style?: StyleProp<TextStyle>;
   /** In place of the text, when it has links or marked words. */
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = small ? sizes.fs.caption : sizes.fs.label;
   const color = {
     plain: t.onSurfaceVariant,
@@ -34,10 +37,11 @@ export default function Note({
   }[tone];
   return (
     <Text
+      accessibilityLiveRegion={spoken ? 'polite' : 'none'}
       selectable={selectable}
       style={[
         { color, fontSize: fs, lineHeight: fs * 1.5 },
-        boxed && [styles.box, { backgroundColor: t.cssWell }],
+        boxed && [styles.box, { backgroundColor: t.well }],
         style,
       ]}
     >

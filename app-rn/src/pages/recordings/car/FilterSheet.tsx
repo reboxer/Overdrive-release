@@ -42,6 +42,14 @@ function Sheet({
       <View style={styles.chips}>{chips}</View>
     </View>
   );
+  const any = (on: boolean, clear: Partial<Filters>) => (
+    <Chip
+      key="any"
+      on={on}
+      label={tr('recordings.chip_any')}
+      onPress={() => change(clear)}
+    />
+  );
   const watching = f.segment === 'surveillance';
   return (
     <View style={styles.sheet}>
@@ -74,9 +82,9 @@ function Sheet({
             )),
           )}
         {watching &&
-          section(
-            'recordings.filter_section_what',
-            ACTORS.map(kind => (
+          section('recordings.filter_section_what', [
+            any(!f.actors.length, { actors: [] }),
+            ...ACTORS.map(kind => (
               <Chip
                 key={kind}
                 on={f.actors.includes(kind)}
@@ -85,11 +93,11 @@ function Sheet({
                 onPress={() => change({ actors: toggled(f.actors, kind) })}
               />
             )),
-          )}
+          ])}
         {watching &&
-          section(
-            'recordings.filter_section_severity',
-            (['ALERT', 'CRITICAL'] as const).map(level => (
+          section('recordings.filter_section_severity', [
+            any(!f.severities.length, { severities: [] }),
+            ...(['ALERT', 'CRITICAL'] as const).map(level => (
               <Chip
                 key={level}
                 on={f.severities.includes(level)}
@@ -100,11 +108,11 @@ function Sheet({
                 }
               />
             )),
-          )}
+          ])}
         {places.length > 0 &&
-          section(
-            'recordings.filter_section_place',
-            places.map(p => (
+          section('recordings.filter_section_place', [
+            any(!f.place, { place: null }),
+            ...places.map(p => (
               <Chip
                 key={p.key}
                 on={f.place === p.key}
@@ -114,7 +122,7 @@ function Sheet({
                 }
               />
             )),
-          )}
+          ])}
         {f.parking &&
           section(
             'recordings.chip_parking_session',

@@ -143,6 +143,8 @@ public class HttpServer {
                 // Extract web/local and web/shared directories
                 extractAssetDir(assetManager, "web/local", new File(WEB_ROOT, "local"), manifest);
                 extractAssetDir(assetManager, "web/shared", new File(WEB_ROOT, "shared"), manifest);
+                // The React Native interface for browsers (WebApp)
+                extractAssetDir(assetManager, "web/app", new File(WEB_ROOT, "app"), manifest);
                 // Extract i18n catalogs (one JSON per supported locale).
                 // The web/i18n directory is created by the NLLB translation pipeline
                 // — at minimum web/i18n/en.json must exist for the runtime to load.
@@ -870,6 +872,7 @@ public class HttpServer {
             // sends If-None-Match matching our ETag, we return 304 instead of
             // re-streaming the whole file. Used for cached event recordings.
             String ifNoneMatchHeader = null;
+            String acceptEncodingHeader = null;
             String cookieHeader = null;
             String authHeader = null;
             String userAgentHeader = null;
@@ -902,6 +905,8 @@ public class HttpServer {
                     rangeHeader = line.substring(6).trim();
                 } else if (lower.startsWith("if-none-match:")) {
                     ifNoneMatchHeader = line.substring(14).trim();
+                } else if (lower.startsWith("accept-encoding:")) {
+                    acceptEncodingHeader = lower.substring(16);
                 } else if (lower.startsWith("cookie:")) {
                     cookieHeader = line.substring(7).trim();
                 } else if (lower.startsWith("authorization:")) {
@@ -1114,6 +1119,13 @@ public class HttpServer {
                 return;
             }
             
+            // The React Native interface's own files and its page, the sign-in included (public).
+            if (method.equals("GET") && WebApp.serve(out, new File(WEB_ROOT), path, cookieHeader,
+                    acceptEncodingHeader, socketLoopback && !hasTunnelHeaders)) {
+                client.close();
+                return;
+            }
+
             // Serve login page (public) - strip query string for matching
             String pathOnly = path.contains("?") ? path.substring(0, path.indexOf("?")) : path;
             if (pathOnly.equals("/login") || pathOnly.equals("/login.html")) {

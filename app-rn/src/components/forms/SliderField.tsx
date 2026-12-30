@@ -1,10 +1,9 @@
 // Shared: a slider under its name and value, as wide as the card (a form's range input).
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import { sizes } from '@theme/sizes';
 import { FormGroup } from './FormField';
 import SliderTrack from './SliderTrack';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export default function SliderField({
   label,
@@ -24,15 +23,10 @@ export default function SliderField({
   onRelease?: (value: number) => void;
   disabled?: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <FormGroup hint={hint}>
-      <Text
-        style={[
-          styles.label,
-          { color: t.onSurfaceVariant, fontSize: sizes.fs.label },
-        ]}
-      >
+      <Text style={[styles.label, { color: t.onSurfaceVariant }]}>
         {label}
         {': '}
         <Text style={[styles.value, { color: t.onSurface }]}>{text}</Text>
@@ -43,7 +37,7 @@ export default function SliderField({
 }
 
 const styles = StyleSheet.create({
-  label: { fontWeight: '500' },
-  value: { fontWeight: '700', fontVariant: ['tabular-nums'] },
+  label: { fontSize: 12, fontWeight: '500' },
+  value: { fontFamily: 'monospace', fontWeight: '400' },
   track: { alignSelf: 'stretch' },
 });

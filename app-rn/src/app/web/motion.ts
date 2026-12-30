@@ -23,6 +23,17 @@ export const PULSE = animation(
   2,
 );
 
+/** The ring around the menu's logo: OverDrive is on. */
+export const ONLINE = animation(
+  {
+    '0%': { boxShadow: '0 0 0 0 rgba(91, 211, 130, 0.5)' },
+    '70%': { boxShadow: '0 0 0 8px rgba(91, 211, 130, 0)' },
+    '100%': { boxShadow: '0 0 0 0 rgba(91, 211, 130, 0)' },
+  },
+  2.4,
+  'ease-out',
+);
+
 /** The light that runs along the battery while charging. */
 export const sweep = (seconds: number) =>
   animation(

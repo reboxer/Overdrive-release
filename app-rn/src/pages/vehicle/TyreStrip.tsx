@@ -11,9 +11,10 @@ import {
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { pressureText, useCarUnits } from '@hooks/useCarUnits';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useVehicle } from './stores/vehicleStore';
 import { usePageSize } from '@components/layout/pageSize';
+import { useTile } from '@theme/surface';
 
 const NAMES: Record<Corner, string> = {
   fl: 'front_left',
@@ -56,7 +57,8 @@ function judge(
 }
 
 export default function TyreStrip() {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const units = useCarUnits();
   const { width, height } = usePageSize();
   const { tyres, limits } = useVehicle(
@@ -67,7 +69,7 @@ export default function TyreStrip() {
   );
   const low = height <= 500;
   return (
-    <View style={[styles.strip, { backgroundColor: t.tile }]}>
+    <View style={[styles.strip, tile]}>
       {CORNERS.map(corner => {
         const c = tyres?.[corner];
         const [look, word] = judge(c, corner[0] === 'f', limits);
@@ -76,10 +78,10 @@ export default function TyreStrip() {
           ? pressureText(c.kPa ?? 0, units).split(' ')
           : ['—', ''];
         const [bg, fg] = {
-          muted: [t.cssWell, t.onSurfaceVariant],
-          ok: [t.cssWell, t.onSurface],
+          muted: [t.well, t.onSurfaceVariant],
+          ok: [t.well, t.onSurface],
           warn: [t.warningSoft, t.warning],
-          alert: [t.dangerBg, t.danger],
+          alert: [t.dangerBg, t.bad],
         }[look];
         const other = has
           ? pressureText(c.kPa ?? 0, {
@@ -89,7 +91,7 @@ export default function TyreStrip() {
           : '—';
         const warmth =
           look !== 'muted' && typeof c?.temperatureC === 'number'
-            ? `${Math.round(c.temperatureC)}°C`
+            ? String(Math.round(c.temperatureC))
             : '—';
         const name = tr(`vehicle.pos_${NAMES[corner]}`);
         const state = tr(`vehicle.tyre_${word}`);
@@ -111,7 +113,7 @@ export default function TyreStrip() {
                   styles.dot,
                   look === 'muted'
                     ? { borderWidth: 1.5, borderColor: t.outline }
-                    : { backgroundColor: look === 'ok' ? t.online : fg },
+                    : { backgroundColor: look === 'ok' ? t.primary : fg },
                 ]}
               />
               <Text
@@ -120,7 +122,13 @@ export default function TyreStrip() {
               >
                 {name}
               </Text>
-              <Text numberOfLines={1} style={[styles.state, { color: fg }]}>
+              <Text
+                numberOfLines={1}
+                style={[
+                  styles.state,
+                  { color: look === 'ok' ? t.primary : fg },
+                ]}
+              >
                 {state}
               </Text>
             </View>
@@ -132,18 +140,31 @@ export default function TyreStrip() {
               ]}
             >
               {value}
-              {!!unit && <Text style={styles.unit}>{` ${unit}`}</Text>}
+              {!!unit && (
+                <Text style={[styles.unit, { color: t.onSurfaceVariant }]}>
+                  {` ${unit}`}
+                </Text>
+              )}
             </Text>
             {!low && (
               <View style={styles.sub}>
-                {[other, warmth].map((text, i) => (
+                <Text style={[styles.name, { color: t.onSurfaceVariant }]}>
+                  {other}
+                </Text>
+                <Text
+                  style={[
+                    styles.name,
+                    styles.warmth,
+                    { color: t.onSurfaceVariant },
+                  ]}
+                >
                   <Text
-                    key={i}
-                    style={[styles.name, { color: t.onSurfaceVariant }]}
+                    style={{ color: t.onSurface, fontSize: sizes.fs.label }}
                   >
-                    {text}
+                    {warmth}
                   </Text>
-                ))}
+                  {warmth !== '—' && ' °C'}
+                </Text>
               </View>
             )}
           </View>
@@ -186,6 +207,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontVariant: ['tabular-nums'],
   },
+  warmth: { fontWeight: '600' },
   unit: { fontSize: sizes.fs.caption, fontWeight: '600' },
   sub: { flexDirection: 'row', justifyContent: 'space-between', gap: 8 },
 });

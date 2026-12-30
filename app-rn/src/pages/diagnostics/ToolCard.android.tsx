@@ -30,7 +30,7 @@ export default function ToolCard({
       ref={ref}
       accessibilityRole="button"
       onPress={onPress}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[styles.card, { backgroundColor: t.surfaceContainerHigh }]}
     >
       <Icon name={icon} color={t.onSurfaceVariant} />

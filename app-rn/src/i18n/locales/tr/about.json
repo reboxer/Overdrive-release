@@ -121,6 +121,7 @@
     "check_update_value": "En son GitHub sürümünü kontrol edin ve daha yeniyse yükleyin.",
     "license_title": "Lisans",
     "license_value": "MIT — açık kaynak. Tam metni görüntülemek için dokunun.",
+    "open_link_copied": "Tarayıcı bulunamadı. URL kopyalandı: {url}",
     "open_link_failed": "Bağlantı açılamadı.",
     "package_label": "Sürüm",
     "row_subtitle": "Sürüm, lisans, geliştirmeye destek.",

@@ -2,11 +2,11 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { carStateOf, say, useCommunicate } from './communicateStore';
 
 export default function CommunicateBadge() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const s = useCommunicate(state => state.status);
   const look = (): [string, string] => {
     if (!s) return [t.outline, say('checking_car')];

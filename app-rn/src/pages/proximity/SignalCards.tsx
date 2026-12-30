@@ -7,7 +7,7 @@ import Chart, { type ChartPoint, type Plot } from '@components/charts/Chart';
 import { areaPath, linePath } from '@components/charts/linePath';
 import LineIcon from '@components/icons/LineIcon';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { ICON } from './icons';
 import { Card, Hint, NumberField, Pair, useWidth } from './parts';
@@ -54,7 +54,7 @@ function SignalChart({
   near: number;
   away: number;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { min, max } = useMemo(() => {
     const raws = samples.map(s => s.raw);
     return {
@@ -140,7 +140,7 @@ function SignalChart({
 }
 
 export function ChartCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const live = useProximityLive();
   const samples = useProximity(s => s.samples);
   if (!live) return null;
@@ -195,7 +195,7 @@ export function ChartCard() {
 }
 
 function CalibrationCard({ live }: { live: Live }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { saving, capturing, captured, captures } = useProximity(
     useShallow(s => ({
       saving: s.saving,
@@ -216,7 +216,7 @@ function CalibrationCard({ live }: { live: Live }) {
         style={({ pressed }) => [
           styles.capture,
           {
-            backgroundColor: pressed ? t.cssWell : t.card,
+            backgroundColor: pressed ? t.well : t.card,
             borderColor: pressed ? t.primary : t.outlineVariant,
           },
           !ready && styles.disabled,
@@ -265,7 +265,7 @@ function CalibrationCard({ live }: { live: Live }) {
 }
 
 function LimitsCard({ live }: { live: Live }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const saving = useProximity(s => s.saving);
   const { draft, status } = live;
   const { phone } = thresholdsOf(live);

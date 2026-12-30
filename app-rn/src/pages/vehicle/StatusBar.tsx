@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { showDialog } from '@components/dialog/dialog';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import Popover from '@components/buttons/Popover';
 import { askColor } from './ColorDialog';
 import { ICON } from './icons';
@@ -40,7 +40,7 @@ function Pill({
   text: string;
   onPress?: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <Pressable
       accessibilityRole={onPress ? 'button' : 'text'}
@@ -67,7 +67,7 @@ function Pill({
 }
 
 function LockPill() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { locked, lockScope } = useVehicle(
     useShallow(s => ({ locked: s.locked, lockScope: s.lockScope })),
   );
@@ -89,7 +89,7 @@ function LockPill() {
 }
 
 function CloudPill() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const cloud = useVehicle(s => s.cloud);
   return (
     <Pill
@@ -108,7 +108,7 @@ function CloudPill() {
 }
 
 function Swatches() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { color, interior } = useModel(
     useShallow(s => ({
       color: s.color,
@@ -201,7 +201,7 @@ function Swatches() {
 }
 
 function ModelMenu() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { models, id, stale } = useModel(
     useShallow(s => ({
       models: s.models,
@@ -275,7 +275,7 @@ function Chip({
   on?: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const color = on ? t.onPrimary : t.onSurface;
   return (
     <Pressable

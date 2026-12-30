@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import DropMenu from '@components/buttons/DropMenu';
@@ -19,7 +19,9 @@ import {
   toggleHidden,
 } from './actions';
 import { useBuilder } from './builderStore';
-import { MAX_OBJECTS, TYPES, type BuiltLayer } from './engine';
+import { TYPES } from './engine/layerTypes';
+import type { BuiltLayer } from './engine/layer';
+import { MAX_OBJECTS } from './engine/checks';
 import { Heading } from './fields';
 import IconAction from './IconAction';
 import { ICON, layerIcon } from './icons';
@@ -43,7 +45,7 @@ function Row({
   onPress: () => void;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const tint = on ? t.onSecondaryContainer : t.onSurface;
   return (
     <Pressable
@@ -60,7 +62,7 @@ function Row({
               ? t.tertiarySoft
               : on
               ? t.primarySoft
-              : t.cssWell,
+              : t.well,
           },
           faded && styles.faded,
         ]}
@@ -93,7 +95,7 @@ function Row({
 }
 
 function Tags({ layer }: { layer?: BuiltLayer }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   if (!layer) return null;
   const tag = (mark: string, key: string, background: string, tint: string) => (
     <Text
@@ -104,7 +106,7 @@ function Tags({ layer }: { layer?: BuiltLayer }) {
       {mark}
     </Text>
   );
-  const broken = !!layer.error || Object.keys(layer.errors).length > 0;
+  const broken = !layer.def || Object.keys(layer.errors).length > 0;
   return (
     <View style={styles.tags}>
       {broken && tag('!', 'tag_error', t.badSoft, t.bad)}
@@ -116,7 +118,7 @@ function Tags({ layer }: { layer?: BuiltLayer }) {
 }
 
 function LayerRow({ index }: { index: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { layer, built, key, on } = useBuilder(
     useShallow(s => ({
       layer: s.doc.layers[index],
@@ -171,14 +173,20 @@ function LayerRow({ index }: { index: number }) {
 const MENU_WIDTH = 300;
 
 function AddMenu() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const full = useBuilder(s => objectsFull(s.doc));
   return (
     <DropMenu
       width={MENU_WIDTH}
       style={{ borderColor: t.hairline }}
       trigger={open => (
-        <WButton secondary label={`+ ${say('add')}`} onPress={open} />
+        <WButton
+          secondary
+          height={36}
+          icon={ICON.plus}
+          label={say('add')}
+          onPress={open}
+        />
       )}
     >
       {close => (
@@ -204,7 +212,7 @@ function AddMenu() {
                     }}
                     style={[styles.menuItem, objects && full && styles.faded]}
                   >
-                    <View style={[styles.icon, { backgroundColor: t.cssWell }]}>
+                    <View style={[styles.icon, { backgroundColor: t.well }]}>
                       <LineIcon
                         icon={layerIcon(item.icon)}
                         size={16}
@@ -248,9 +256,17 @@ export default function LayersCard() {
       on: s.selected < 0,
     })),
   );
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <WCard icon={ICON.layers} title={say('layers')} headerEnd={<AddMenu />}>
+    <WCard
+      icon={ICON.layers}
+      title={say('layers')}
+      headerEnd={
+        <View style={styles.end}>
+          <AddMenu />
+        </View>
+      }
+    >
       <View style={styles.list}>
         <View
           style={[styles.item, on && { backgroundColor: t.secondaryContainer }]}
@@ -258,7 +274,12 @@ export default function LayersCard() {
           <Row
             widget
             icon={ICON.widget}
-            name={`${name || say('untitled')} · ${say('widget_word')}`}
+            name={
+              <>
+                {name || say('untitled')}
+                <Text style={styles.kind}>{` · ${say('widget_word')}`}</Text>
+              </>
+            }
             on={on}
             onPress={() => select(-1)}
           />
@@ -270,6 +291,8 @@ export default function LayersCard() {
 }
 
 const styles = StyleSheet.create({
+  end: { flex: 1, alignItems: 'flex-end', marginEnd: 8 },
+  kind: { fontSize: 12, fontWeight: '400', opacity: 0.85 },
   flex: { flex: 1, minWidth: 0 },
   list: { gap: 2 },
   item: { borderRadius: 12 },

@@ -7,6 +7,7 @@ import type {
 import i18next from '@i18n';
 import { sizeText } from '@i18n/bytes';
 import { tr } from '@i18n/useT';
+import { monthDay } from '@i18n/dateText';
 
 export const sk = (key: string, vars: Record<string, string | number> = {}) =>
   tr(`safekeep.${key}`, vars);
@@ -20,21 +21,11 @@ export function ago(at?: number): string {
   return sk('d_ago', { n: Math.round(s / 86400) });
 }
 
-export const clock = (at: number) =>
-  new Date(at).toLocaleTimeString(i18next.language, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-  });
-
 /** "3 March", from 2026-03-03. */
 export function dayText(iso = ''): string {
   const [y, m, d] = iso.split('-').map(Number);
   if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString(i18next.language, {
-    day: 'numeric',
-    month: 'long',
-  });
+  return monthDay(new Date(y, m - 1, d).getTime());
 }
 
 /** Why something waits; codes that share a text. */

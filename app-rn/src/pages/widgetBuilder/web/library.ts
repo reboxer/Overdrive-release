@@ -1,14 +1,10 @@
 // Browser: what a widget can start from (the ready-made files) and the layers that can be added to it.
 import { say, sayOr } from './text';
-import {
-  docProblems,
-  parse,
-  SIZES,
-  TYPES,
-  Widget,
-  type Layer,
-  type WidgetDoc,
-} from './engine';
+import type { Layer, WidgetDoc } from './engine/types';
+import { parse } from './engine/parse';
+import { SIZES, TYPES } from './engine/layerTypes';
+import { Widget } from './engine/widget';
+import { docProblems } from './engine/checks';
 import batteryPack from './templates/battery-pack.json';
 import batteryRebuilt from './templates/battery-rebuilt.json';
 import chargeRing from './templates/charge-ring.json';
@@ -217,9 +213,7 @@ const OWN_NAME = [
 /** The car and the road start where they fit on this glass. */
 function placed(layer: Layer, size?: string): Layer {
   const w = new Widget({ size, layers: [layer] });
-  const context = document.createElement('canvas').getContext('2d');
-  if (!context) return layer;
-  const [x, y, width, height] = w.bounds(w.layers[0], context);
+  const [x, y, width, height] = w.bounds(w.layers[0]);
   const place = { ...layer };
   if (x + width > w.w) place.x = Math.max(0, Math.round(w.w - width - 12));
   if (y + height > w.h) place.y = Math.max(0, Math.round((w.h - height) / 2));

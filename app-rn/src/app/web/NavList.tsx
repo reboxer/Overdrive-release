@@ -1,13 +1,7 @@
 // The browser menu's groups and links (app-shell.js buildNav): plain groups always open,
 // fold groups collapsed unless they hold the current page, About under a hairline.
 import React, { useState } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { routeForHref } from '@app/navigation/routes';
 import type { WebNavEntry } from '@app/navigation/types';
@@ -17,11 +11,12 @@ import { tr } from '@i18n/useT';
 import { checkForUpdates } from '@pages/about/update';
 import { useUpdateMark } from '@pages/about/update/updateMark';
 import { remember, remembered } from '@platform/storage';
-import { useTheme } from '@theme/colors';
+import AutoGrid from '@components/cards/AutoGrid';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
 import { hiddenIn, isSimple, useUiMode } from './uiMode';
 import { UiModeRows } from './UiModeRows';
+import { usePageColors } from '@theme/colors';
 
 interface Group {
   kind: 'plain' | 'fold' | 'divider';
@@ -39,7 +34,7 @@ function buildGroups(): Group[] {
       const kind =
         e.i18n === 'nav.about_group' ? 'divider' : e.svg ? 'fold' : 'plain';
       groups.push({ kind, label: e.group, head: e, svg: e.svg, links: [] });
-    } else if (groups.length) {
+    } else if (groups.length && (!e.href || routeForHref(e.href)?.body)) {
       groups[groups.length - 1].links.push(e);
     }
   }
@@ -50,14 +45,6 @@ const GROUPS = buildGroups();
 
 /** rail: icons only, without the plain headers. tiles: the phone's three columns. */
 export type NavLook = 'list' | 'rail' | 'tiles';
-
-/** React Native has no grid; the browser does. */
-const GRID = {
-  display: 'grid',
-  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-  gap: 8,
-} as unknown as ViewStyle;
-const WHOLE_ROW = { gridColumn: '1 / -1' } as ViewStyle;
 
 const foldKey = (g: Group) => `overdrive.navGroup.${g.head.i18n}`;
 
@@ -77,7 +64,7 @@ function UpdateLink({
   look: NavLook;
   onCheck?: () => void;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const { mark, checking } = useUpdateMark(
     useShallow(s => ({ mark: s.mark, checking: s.checking })),
   );
@@ -95,20 +82,23 @@ function UpdateLink({
       style={({ pressed }) => [
         styles.link,
         compact && styles.linkCompact,
-        tile && [styles.tile, { backgroundColor: t.well2 }],
-        pressed && { backgroundColor: t.well2 },
+        tile && [styles.tile, { backgroundColor: t.well }],
+        pressed && { backgroundColor: t.well },
         checking && styles.checking,
       ]}
     >
       <LineIcon
         icon={WEB_ICONS.update}
         size={tile ? 22 : 20}
-        color={mark ? t.primary : t.sub}
+        color={mark ? t.primary : t.onSurfaceVariant}
       />
       {!compact && (
         <Text
           numberOfLines={tile ? 2 : 1}
-          style={[tile ? styles.tileLabel : styles.label, { color: t.text }]}
+          style={[
+            tile ? styles.tileLabel : styles.label,
+            { color: t.onSurface },
+          ]}
         >
           {label}
         </Text>
@@ -143,9 +133,9 @@ function NavLink({
   look: NavLook;
   onOpen: (routeId: string) => void;
 }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const route = entry.href ? routeForHref(entry.href) : undefined;
-  const color = active ? t.tabActiveText : t.text;
+  const color = active ? t.onSecondaryContainer : t.onSurface;
   const compact = look === 'rail';
   const tile = look === 'tiles';
   return (
@@ -155,9 +145,9 @@ function NavLink({
       style={({ pressed }) => [
         styles.link,
         compact ? styles.linkCompact : sub ? styles.linkSub : null,
-        tile && [styles.tile, { backgroundColor: t.well2 }],
+        tile && [styles.tile, { backgroundColor: t.well }],
         (active || pressed) && {
-          backgroundColor: active ? t.tabActiveBg : t.well2,
+          backgroundColor: active ? t.secondaryContainer : t.well,
         },
       ]}
     >
@@ -165,7 +155,7 @@ function NavLink({
         <LineIcon
           icon={entry.svg}
           size={tile ? 22 : 20}
-          color={active ? t.tabActiveText : t.sub}
+          color={active ? t.onSecondaryContainer : t.onSurfaceVariant}
         />
       )}
       {!compact && (
@@ -184,9 +174,9 @@ function NavLink({
 }
 
 export default function NavList({ current, look, onOpen, onCheck }: Props) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const compact = look === 'rail';
-  const whole = look === 'tiles' && WHOLE_ROW;
+  const tiles = look === 'tiles';
   const isCurrent = (e: WebNavEntry) =>
     !!e.href && routeForHref(e.href)?.id === current;
   const [open, setOpen] = useState<Record<string, boolean>>({});
@@ -208,23 +198,28 @@ export default function NavList({ current, look, onOpen, onCheck }: Props) {
           setOpen({ ...open, [g.label]: !expanded });
           remember(foldKey(g), expanded ? '1' : '0');
         };
+        const links = (g.kind !== 'fold' || expanded ? g.links : []).map(e => (
+          <NavLink
+            key={e.href}
+            entry={e}
+            active={isCurrent(e)}
+            sub={g.kind === 'fold'}
+            look={look}
+            onOpen={onOpen}
+          />
+        ));
+        if (g.kind === 'divider')
+          links.push(<UpdateLink key="update" look={look} onCheck={onCheck} />);
         return (
-          <View
-            key={g.label}
-            style={[styles.group, look === 'tiles' && [GRID, styles.tiles]]}
-          >
+          <View key={g.label} style={[styles.group, tiles && styles.tiles]}>
             {g.kind === 'plain' && !compact && (
-              <Text style={[styles.plainHeader, { color: t.sub }, whole]}>
+              <Text style={[styles.plainHeader, { color: t.onSurfaceVariant }]}>
                 {navText(g.head)}
               </Text>
             )}
             {g.kind === 'divider' && (
               <View
-                style={[
-                  styles.divider,
-                  { backgroundColor: t.sidebarBorder },
-                  whole,
-                ]}
+                style={[styles.divider, { backgroundColor: t.sidebarBorder }]}
               />
             )}
             {g.kind === 'fold' && (
@@ -233,25 +228,30 @@ export default function NavList({ current, look, onOpen, onCheck }: Props) {
                   style={[
                     styles.foldRule,
                     { backgroundColor: t.sidebarBorder },
-                    whole,
                   ]}
                 />
                 <Pressable
                   accessibilityLabel={navText(g.head)}
                   onPress={toggle}
-                  style={[styles.fold, compact && styles.linkCompact, whole]}
+                  style={[styles.fold, compact && styles.linkCompact]}
                 >
-                  {g.svg && <LineIcon icon={g.svg} size={20} color={t.sub} />}
+                  {g.svg && (
+                    <LineIcon
+                      icon={g.svg}
+                      size={20}
+                      color={t.onSurfaceVariant}
+                    />
+                  )}
                   {!compact && (
                     <>
-                      <Text style={[styles.foldLabel, { color: t.text }]}>
+                      <Text style={[styles.foldLabel, { color: t.onSurface }]}>
                         {navText(g.head)}
                       </Text>
                       <View style={expanded && styles.chevronOpen}>
                         <LineIcon
                           icon={WEB_ICONS.chevronDown}
                           size={14}
-                          color={t.muted}
+                          color={t.outline}
                         />
                       </View>
                     </>
@@ -259,19 +259,10 @@ export default function NavList({ current, look, onOpen, onCheck }: Props) {
                 </Pressable>
               </>
             )}
-            {(g.kind !== 'fold' || expanded) &&
-              g.links.map(e => (
-                <NavLink
-                  key={e.href}
-                  entry={e}
-                  active={isCurrent(e)}
-                  sub={g.kind === 'fold'}
-                  look={look}
-                  onOpen={onOpen}
-                />
-              ))}
-            {g.kind === 'divider' && (
-              <UpdateLink look={look} onCheck={onCheck} />
+            {tiles && links.length > 0 ? (
+              <AutoGrid columns={3}>{links}</AutoGrid>
+            ) : (
+              links
             )}
           </View>
         );
@@ -284,11 +275,12 @@ export default function NavList({ current, look, onOpen, onCheck }: Props) {
 const styles = StyleSheet.create({
   nav: { paddingVertical: 8, paddingHorizontal: 12 },
   navCompact: { paddingBottom: 32 },
-  tiles: { marginBottom: 8, marginHorizontal: 4 },
+  tiles: { gap: 8, marginBottom: 8, marginHorizontal: 4 },
   tile: {
     flexDirection: 'column',
     justifyContent: 'center',
     gap: 8,
+    flexGrow: 1,
     height: 'auto',
     minHeight: 88,
     paddingVertical: 12,

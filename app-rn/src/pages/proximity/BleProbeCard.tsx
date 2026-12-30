@@ -9,7 +9,7 @@ import {
 } from '@api/endpoints/remoteAccess';
 import Checkbox from '@components/forms/Checkbox';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { Card, Field, Note } from './parts';
 import { say } from './proximityDraft';
@@ -40,7 +40,7 @@ const allowed = ({ status, saving }: ProximityState) => {
 };
 
 export default function BleProbeCard() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const free = useProximity(allowed);
   const [uuid, setUuid] = useState('');
   const [repeat, setRepeat] = useState(false);

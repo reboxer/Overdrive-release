@@ -12,7 +12,7 @@ import { buttonOf, pressTypesOf } from './keyButtons';
 /** The part that makes one action. */
 export interface ActionForm {
   kind: 'curated' | 'openApp' | 'shell';
-  /** Of CAR_ACTIONS. */
+  /** Of CAR_ACTIONS; '' takes the first of the list. */
   car: string;
   /** '' takes the first there is. */
   value: string;
@@ -55,7 +55,7 @@ export const CLIP_MAX = 60;
 
 export const EMPTY_ACTION: ActionForm = {
   kind: 'curated',
-  car: 'lock',
+  car: '',
   value: '',
   valueName: '',
   clip: '30:0',

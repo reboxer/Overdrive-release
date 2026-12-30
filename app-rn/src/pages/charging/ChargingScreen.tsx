@@ -1,5 +1,6 @@
 // Shared: Charging: the Sessions / Stats / Settings tabs, and an opened session laid over the list so the
 // list keeps its place.
+import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useRoute } from '@react-navigation/native';
@@ -7,10 +8,8 @@ import type { ChargingSession, Tariff } from '@api/endpoints/charging';
 import { tr } from '@i18n/useT';
 import { copyText } from '@platform/clipboard';
 import { showToast } from '@platform/toast';
-import { sizes } from '@theme/sizes';
 import type { Period } from '@components/calendar/period';
 import PageTabs from '@components/layout/PageTabs';
-import { useWebTokens } from '@theme/webTokens';
 import { askDeleteSession } from './chargingActions';
 import { periodTotals, totalsOf, totalsText } from './chargingFormat';
 import SessionDetail from './detail/SessionDetail';
@@ -19,6 +18,7 @@ import SettingsTab from './settings/SettingsTab';
 import StatsTab from './stats/StatsTab';
 import { tariffName } from './settings/tariffMatch';
 import { useCharging } from './useCharging';
+import { useOwnTitle } from '@hooks/pageTitle';
 import { useSavedTab } from '@hooks/savedTab';
 import { useLocationSessions } from './sessions/useLocationSessions';
 import { isoDay } from '@lib/day';
@@ -27,6 +27,11 @@ import { useOpened } from '@hooks/useOpened';
 
 const TABS = ['sessions', 'stats', 'settings'] as const;
 type TabId = (typeof TABS)[number];
+const TITLES = {
+  sessions: 'charge.title',
+  stats: 'charge.tab_stats',
+  settings: 'charge.tab_settings',
+};
 type SessionId = ChargingSession['id'];
 
 /** The period in the copied summary: its dates, or "All time". */
@@ -38,14 +43,11 @@ function periodText(p: Period): string {
   return `${isoDay(from)} – ${isoDay(to)}`;
 }
 
-export default function ChargingScreen({
-  header,
-}: {
-  header: React.ReactNode;
-}) {
-  const t = useWebTokens();
+export default function ChargingScreen() {
+  const padH = usePagePad();
   const link = useRoute().params as { id?: string } | undefined;
   const [tab, setTab, pressTab] = useSavedTab<TabId>('charging', TABS);
+  useOwnTitle(tr(TITLES[tab]));
   const [period, setPeriod] = useState<Period>({ days: 7 });
   const [order, setOrder] = useState<Order>('recent');
   const [picked, setPicked] = useState<Tariff['id'] | null>(null);
@@ -133,90 +135,80 @@ export default function ChargingScreen({
     );
   }, [place, totals, units, period]);
 
-  const top = useMemo(
-    () => (
-      <>
-        {header}
-        <PageTabs<TabId>
-          tabs={[
-            { id: 'sessions', label: tr('charge.tab_sessions') },
-            { id: 'stats', label: tr('charge.tab_stats') },
-            { id: 'settings', label: tr('charge.tab_settings') },
-          ]}
-          active={tab}
-          onChange={id => {
-            show(null);
-            pressTab(id);
-          }}
-        />
-      </>
-    ),
-    [header, tab, show, pressTab],
-  );
-
   return (
     <View style={styles.flex}>
-      {tab === 'sessions' ? (
-        <SessionsTab
-          header={top}
-          data={data}
-          period={period}
-          onPeriod={setPeriod}
-          place={place?.id ?? null}
-          onPlace={setPicked}
-          order={order}
-          onOrder={setOrder}
-          sessions={ordered}
-          placeFailed={at.failed}
-          totals={totals}
-          onCopy={copy}
-          onOpen={show}
-          onDelete={remove}
-        />
-      ) : (
-        <ScrollView
-          key={tab}
-          style={[styles.flex, { backgroundColor: t.body }]}
-          contentContainerStyle={styles.page}
-          keyboardShouldPersistTaps="handled"
-        >
-          {top}
-          <TabPane
-            id={tab}
-            style={[styles.body, { paddingHorizontal: sizes.pagePadH }]}
-          >
-            {tab === 'stats' ? (
-              <StatsTab
-                data={data}
-                period={period}
-                onPeriod={setPeriod}
-                totals={all}
-              />
-            ) : (
-              <SettingsTab data={data} onHistoryChanged={changed} />
-            )}
-          </TabPane>
-        </ScrollView>
-      )}
-      {open !== null && (
-        <View style={StyleSheet.absoluteFill}>
-          <SessionDetail
-            key={open}
-            id={open}
-            row={rows[row.at]}
-            units={units}
-            top={top}
-            onBack={() => show(null)}
-            onPrevious={row.previous}
-            onNext={row.next}
+      <PageTabs<TabId>
+        tabs={[
+          { id: 'sessions', label: tr('charge.tab_sessions') },
+          { id: 'stats', label: tr('charge.tab_stats') },
+          { id: 'settings', label: tr('charge.tab_settings') },
+        ]}
+        active={tab}
+        onChange={id => {
+          show(null);
+          pressTab(id);
+        }}
+      />
+      <View style={styles.flex}>
+        {tab === 'sessions' ? (
+          <SessionsTab
+            data={data}
+            period={period}
+            onPeriod={setPeriod}
+            place={place?.id ?? null}
+            onPlace={setPicked}
+            order={order}
+            onOrder={setOrder}
+            sessions={ordered}
+            placeFailed={at.failed}
+            totals={totals}
+            onCopy={copy}
+            onOpen={show}
             onDelete={remove}
-            onChanged={(id, change) => {
-              patchSession(id, change);
-              changed();
-            }}
           />
-        </View>
-      )}
+        ) : (
+          <ScrollView
+            key={tab}
+            style={styles.flex}
+            contentContainerStyle={styles.page}
+            keyboardShouldPersistTaps="handled"
+          >
+            <TabPane
+              id={tab}
+              style={[styles.body, { paddingHorizontal: padH }]}
+            >
+              {tab === 'stats' ? (
+                <StatsTab
+                  data={data}
+                  period={period}
+                  onPeriod={setPeriod}
+                  totals={all}
+                />
+              ) : (
+                <SettingsTab data={data} onHistoryChanged={changed} />
+              )}
+            </TabPane>
+          </ScrollView>
+        )}
+        {open !== null && (
+          <View style={StyleSheet.absoluteFill}>
+            <SessionDetail
+              key={open}
+              id={open}
+              row={rows[row.at]}
+              units={units}
+              onBack={() => show(null)}
+              onPrevious={row.previous}
+              onNext={row.next}
+              onDelete={remove}
+              onChanged={(id, change) => {
+                patchSession(id, change);
+                changed();
+              }}
+            />
+          </View>
+        )}
+      </View>
     </View>
   );
 }

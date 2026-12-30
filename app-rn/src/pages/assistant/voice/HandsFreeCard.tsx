@@ -1,4 +1,5 @@
 // Shared: the hands-free voice assistant's card.
+import FormSelect from '@components/forms/FormSelect';
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -6,16 +7,11 @@ import { useShallow } from 'zustand/react/shallow';
 import type { VoiceConfig, VoiceMode } from '@api/endpoints/voiceAssistant';
 import { interval } from '@i18n/interval';
 import AutoGrid from '@components/cards/AutoGrid';
-import { FormGroup } from '@components/forms/FormField';
-import { useCompact } from '@components/layout/layout';
 import ModeCards from '@components/forms/ModeCards';
-import SelectField from '@components/forms/SelectField';
 import SettingRow from '@components/rows/SettingRow';
-import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { useRead } from '@hooks/useRead';
 import { SwitchRow } from '@components/rows/controlRows';
-import { shortWhen } from '../assistantText';
 import { useGenAi } from '../genAiStore';
 import {
   aiReady,
@@ -26,7 +22,7 @@ import {
   useHandsFree,
   vt,
 } from './handsFreeStore';
-import { Actions, Facts, InlineNote } from '../parts';
+import { AiButton, Actions, Facts, InlineNote } from '../parts';
 import VoiceTraining from './VoiceTraining';
 import {
   CpuIcon,
@@ -35,6 +31,7 @@ import {
   SplitIcon,
 } from '@components/icons/lucide';
 import type { LineArt } from '@components/icons/LineIcon';
+import { shortWhen } from '@i18n/dateText';
 const MODES: { value: VoiceMode; icon: LineArt }[] = [
   {
     value: 'local',
@@ -91,11 +88,7 @@ function facts(): [string, string][] {
     [vt('status_label'), stateText()],
     [
       vt('last_wake'),
-      lastWakeAt > 0
-        ? shortWhen(lastWakeAt, false)
-        : status
-        ? vt('never')
-        : DASH,
+      lastWakeAt > 0 ? shortWhen(lastWakeAt) : status ? vt('never') : DASH,
     ],
     [vt('wake_model'), presence(r.wakeModelPresent)],
     [vt('local_engine'), presence(r.localEnginePresent)],
@@ -150,7 +143,7 @@ function ProviderGate({ onSetUp }: { onSetUp: () => void }) {
     <>
       <InlineNote text={text.filter(Boolean).join(' ')} />
       <Actions>
-        <WButton secondary label={vt('setup_genai')} onPress={onSetUp} />
+        <AiButton secondary label={vt('setup_genai')} onPress={onSetUp} />
       </Actions>
     </>
   );
@@ -169,16 +162,15 @@ function Choices() {
     fallback: string | number,
     list: { value: string | number; label: string }[],
   ) => (
-    <FormGroup key={field} label={vt(name)} hint={vt(`${name}_hint`)}>
-      <SelectField
-        stretch
-        label={vt(name)}
-        options={list}
-        value={(config?.[field] as string | number | undefined) ?? fallback}
-        disabled={!config || saving}
-        onChange={value => saveHandsFree({ [field]: value })}
-      />
-    </FormGroup>
+    <FormSelect
+      key={field}
+      hint={vt(`${name}_hint`)}
+      label={vt(name)}
+      options={list}
+      value={(config?.[field] as string | number | undefined) ?? fallback}
+      disabled={!config || saving}
+      onChange={value => saveHandsFree({ [field]: value })}
+    />
   );
   return (
     <>
@@ -263,7 +255,6 @@ function Switch({
 
 export default function HandsFreeCard({ onSetUp }: { onSetUp: () => void }) {
   const navigation = useNavigation();
-  const compact = useCompact();
   const { config, status, failed, saving, training } = useHandsFree(
     useShallow(s => ({
       config: s.config,
@@ -308,7 +299,7 @@ export default function HandsFreeCard({ onSetUp }: { onSetUp: () => void }) {
       <View style={styles.modes}>
         <SettingRow last name={vt('mode_title')} desc={vt('mode_desc')} />
         <ModeCards
-          columns={compact ? 1 : 3}
+          columns={1}
           options={MODES.map(m => ({
             ...m,
             name: vt(`mode_${m.value}_name`),
@@ -350,7 +341,7 @@ export default function HandsFreeCard({ onSetUp }: { onSetUp: () => void }) {
       </View>
       <InlineNote text={vt('ptt_hint')} />
       <Actions>
-        <WButton
+        <AiButton
           secondary
           label={vt('open_key_mapping')}
           onPress={() =>

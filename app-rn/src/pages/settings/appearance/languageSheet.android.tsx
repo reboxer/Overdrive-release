@@ -43,7 +43,7 @@ function Sheet({ languages: all, chosen, inUse }: Languages) {
           accessibilityRole="button"
           accessibilityLabel={tr('settings.cd_close')}
           onPress={() => close(null)}
-          android_ripple={{ color: 'rgba(255,255,255,0.12)', radius: 20 }}
+          android_ripple={{ ...t.ripple, radius: 20 }}
           style={styles.close}
         >
           <Icon name="clear" size={24} color={t.onSurfaceVariant} />
@@ -56,7 +56,7 @@ function Sheet({ languages: all, chosen, inUse }: Languages) {
             accessibilityRole="button"
             accessibilityState={{ selected: row.tag === chosen }}
             onPress={() => close(row.tag)}
-            android_ripple={{ color: 'rgba(255,255,255,0.08)' }}
+            android_ripple={t.ripple}
             style={styles.row}
           >
             <View style={styles.grow}>

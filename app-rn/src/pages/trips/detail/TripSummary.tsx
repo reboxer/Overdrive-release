@@ -3,11 +3,11 @@ import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { Trip } from '@api/endpoints/trip';
-import { timeOfDay } from '@i18n/dateText';
+import { timeOfDay, longDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import HeaderButton from '@components/buttons/HeaderButton';
 import WCard from '@components/cards/WCard';
 import {
@@ -230,7 +230,7 @@ function CostBreakdown({
   units: Units;
   tankL: number;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const fuel = trip.fuelCost || 0;
   const electric = trip.electricCost || 0;
@@ -312,15 +312,7 @@ function CostBreakdown({
   );
 }
 
-function title(ms: number): string {
-  const d = new Date(ms);
-  if (isNaN(d.getTime())) return DASH;
-  return new Intl.DateTimeFormat('en', {
-    weekday: 'long',
-    month: 'long',
-    day: 'numeric',
-  }).format(d);
-}
+const title = (ms: number) => longDay(ms) || DASH;
 
 export default function TripSummary({
   trip,
@@ -331,7 +323,7 @@ export default function TripSummary({
   units: Units;
   tankL: number;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs;
   const compact = useCompact();
   const navigation = useNavigation<any>();
@@ -392,7 +384,7 @@ export default function TripSummary({
               key={x.key}
               style={[
                 styles.tile,
-                { width: tileWidth, backgroundColor: t.cssWell },
+                { width: tileWidth, backgroundColor: t.well },
               ]}
             >
               <Text style={{ color: t.onSurfaceVariant, fontSize: fs.caption }}>

@@ -1,4 +1,5 @@
 // Browser: widgets other people shared, to look through and add.
+import { usePagePad } from '@components/layout/layout';
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -9,7 +10,7 @@ import type { LongList } from '@components/layout/LongPage';
 import { usePageWidth } from '@components/layout/pageSize';
 import SelectField from '@components/forms/SelectField';
 import TextInputField from '@components/forms/TextInputField';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { Head, Waiting } from '@features/automations/shared';
 import EmptyState from '@components/feedback/EmptyState';
@@ -31,6 +32,7 @@ import { chooseToShare } from './sharing';
 import { openShared } from './sharedDialog';
 import { say } from './text';
 import WidgetStill from './WidgetStill';
+import { useTile } from '@theme/surface';
 
 const SEARCH_DELAY = 350;
 const CARD_MIN = 280;
@@ -80,7 +82,8 @@ function Filters() {
 }
 
 function SharedCard({ item }: { item: SharedWidget }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const [adding, setAdding] = useState(false);
   const soft = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   const add = async () => {
@@ -89,7 +92,7 @@ function SharedCard({ item }: { item: SharedWidget }) {
     setAdding(false);
   };
   return (
-    <View style={[styles.card, { backgroundColor: t.tile }]}>
+    <View style={[styles.card, tile]}>
       <WidgetStill
         doc={item.widget}
         label={say('cm_preview_of', { name: item.name })}
@@ -143,8 +146,9 @@ const Share = () => (
 
 /** What people shared: how to find it, then as many side by side as fit. */
 export function useCommunityList(): LongList {
+  const padH = usePagePad();
   const items = useSharedWidgets(s => s.items);
-  const room = usePageWidth() - 2 * sizes.pagePadH;
+  const room = usePageWidth() - 2 * padH;
   const columns = Math.max(1, Math.floor((room + GAP) / (CARD_MIN + GAP)));
   const rows = [];
   for (let i = 0; i < items.length; i += columns) {

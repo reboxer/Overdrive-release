@@ -6,8 +6,8 @@ import type {
   StorageType,
   TripStorage,
 } from '@api/endpoints/externalStorage';
-import { trOr } from '@lib/storageFormat';
 import { makeQueue } from '@lib/queue';
+import { tr } from '@i18n/useT';
 
 export type Section = 'surveillance' | 'recordings' | 'trips';
 
@@ -197,11 +197,7 @@ export function maxFor(s: StorageState, section: Section, type: StorageType) {
 /** Surveillance can't write to SD/USB while parked when the USB power rail sleeps. */
 export function usbOffTitle(s: StorageState): string | null {
   if (s.keepUsbPowerOnAccOff !== false) return null;
-  return trOr(
-    'surveillance.storage_blocked_usb_off',
-    null,
-    'Turn "Keep USB powered" on to use SD/USB while parked',
-  );
+  return tr('surveillance.storage_blocked_usb_off');
 }
 
 /** The factory dashcam card shows while a category is (or is being set) on the SD card. */
@@ -219,7 +215,6 @@ export function cdrWanted(s: StorageState): boolean {
 /** Bookkeeping that is not shown. */
 export const rt = {
   alive: false,
-  pollTimer: null as ReturnType<typeof setInterval> | null,
   /** Counts Applies: a read that started before one is outdated. */
   applyVersion: 0,
   /** The clip index is being built: read again, later each time. */

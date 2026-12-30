@@ -3,18 +3,17 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Axes } from '@api/endpoints/positions';
 import { tr } from '@i18n/useT';
-import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { ICON } from './icons';
 import { axisName, equipped } from './seatModel';
 
 export default function AxesDetails({ axes }: { axes?: Axes }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [open, setOpen] = useState(false);
   const shown = equipped(axes);
   if (!axes || !shown.length) return null;
-  const small = { fontSize: sizes.fs.caption };
+  const small = { fontSize: 12 };
   const line = (group: 'seat' | 'mirror') => {
     const items = shown.filter(a => a.group === group);
     if (!items.length) return null;
@@ -45,13 +44,13 @@ export default function AxesDetails({ axes }: { axes?: Axes }) {
         onPress={() => setOpen(!open)}
         style={[
           styles.toggle,
-          { backgroundColor: t.cssWell, borderColor: t.outlineVariant },
+          { backgroundColor: t.well, borderColor: t.outlineVariant },
         ]}
       >
         <View style={open ? styles.turned : undefined}>
           <LineIcon icon={ICON.chevron} size={14} color={t.onSurfaceVariant} />
         </View>
-        <Text style={[styles.label, small, { color: t.onSurfaceVariant }]}>
+        <Text style={[styles.label, { color: t.onSurfaceVariant }]}>
           {tr(open ? 'seatpos.hide_details' : 'seatpos.show_details')}
         </Text>
       </Pressable>
@@ -72,14 +71,14 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     gap: 5,
     marginTop: 8,
-    paddingVertical: 6,
-    paddingStart: 8,
-    paddingEnd: 12,
+    paddingVertical: 4,
+    paddingStart: 7,
+    paddingEnd: 10,
     borderWidth: 1,
     borderRadius: 8,
   },
   turned: { transform: [{ rotate: '180deg' }] },
-  label: { fontWeight: '600' },
+  label: { fontSize: 11, fontWeight: '600' },
   lines: { marginTop: 8, gap: 6 },
   line: {
     flexDirection: 'row',

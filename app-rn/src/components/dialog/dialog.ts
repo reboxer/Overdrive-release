@@ -55,6 +55,10 @@ export interface DialogOptions {
   side?: number;
   /** Only content, in a centred frame this share of the window wide: for a dialog with its own scrolling part. */
   share?: number;
+  /** Only content, in a frame this wide near the top, so it stays in place as its list grows and shrinks. */
+  top?: number;
+  /** Only content, over the whole window without a frame, on a scrim of this colour. Only Back closes it. */
+  full?: string;
   /** Back closes it, a tap outside doesn't. */
   backOnly?: boolean;
 }

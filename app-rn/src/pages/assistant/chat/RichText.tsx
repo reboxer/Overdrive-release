@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { openUrl } from '@platform/openUrl';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 interface Block {
   kind: 'heading' | 'quote' | 'paragraph' | 'ol' | 'ul';
@@ -45,7 +45,7 @@ function blocksOf(text: string): Block[] {
 const MARKS = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\))/g;
 
 function Inline({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <>
       {text.split(MARKS).map((part, i) => {
@@ -61,7 +61,7 @@ function Inline({ text }: { text: string }) {
           return (
             <Text
               key={i}
-              style={[styles.code, { backgroundColor: t.cssWell2 }]}
+              style={[styles.code, { backgroundColor: t.wellStrong }]}
             >
               {part.slice(1, -1)}
             </Text>
@@ -83,7 +83,7 @@ function Inline({ text }: { text: string }) {
 }
 
 export default function RichText({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs.body;
   const base = { color: t.onSurface, fontSize: fs, lineHeight: fs * 1.5 };
   return (

@@ -14,7 +14,7 @@ import Icon from '@components/icons/Icon';
 import type { IconName } from '@generated/icons';
 import Spinner from '@components/feedback/Spinner';
 
-const nameOf = (id: string) => tr(`daemons.name_${id}`);
+const nameOf = (id: string) => tr(`daemons.car_name_${id}`);
 
 function Header({
   icon,
@@ -53,7 +53,7 @@ function Way({ id, icon }: { id: 'upload' | 'share'; icon: IconName }) {
     <Pressable
       accessibilityRole="button"
       onPress={() => dialog.close(id)}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[
         styles.way,
         {

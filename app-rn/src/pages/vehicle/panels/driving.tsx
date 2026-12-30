@@ -5,7 +5,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useShallow } from 'zustand/react/shallow';
 import { sizes } from '@theme/sizes';
 import SliderTrack from '@components/forms/SliderTrack';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { askColor } from '../ColorDialog';
 import { pickAmbient, pickAmbientRgb, switchAid } from '../stores/commands';
 import { ICON } from '../icons';
@@ -16,7 +16,7 @@ import { say } from './words';
 const RAINBOW = ['#F00', '#FF0', '#0F0', '#0FF', '#00F', '#F0F', '#F00'];
 
 export function Lights() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const v = useVehicle(
     useShallow(s => ({
       ambientOptions: s.ambientOptions,
@@ -45,7 +45,7 @@ export function Lights() {
           onPress={() => switchAid('cabin')}
         />
       </Tiles>
-      <View style={[styles.ambient, { backgroundColor: t.cssWell }]}>
+      <View style={[styles.ambient, { backgroundColor: t.well }]}>
         <View style={styles.between}>
           <Text style={[styles.strong, { color: t.onSurface }]}>
             {say('ambient_lights')}

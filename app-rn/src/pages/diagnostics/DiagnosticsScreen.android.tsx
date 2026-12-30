@@ -17,19 +17,9 @@ import { GAP } from './layout';
 import ToolCard from './ToolCard';
 import { openTrafficMonitor } from './trafficMonitor';
 import VehicleSetupCard from './VehicleSetupCard';
+import Overline from '@components/feedback/Overline';
 
 const EVERY_MS = 5000;
-
-function Section({ title }: { title: string }) {
-  const t = useTheme();
-  return (
-    <Text
-      style={[m3.labelMedium, styles.section, { color: t.onSurfaceVariant }]}
-    >
-      {tr(title)}
-    </Text>
-  );
-}
 
 export default function DiagnosticsScreen() {
   const t = useTheme();
@@ -49,61 +39,69 @@ export default function DiagnosticsScreen() {
   const go = (route: string) => () => navigation.navigate(route as never);
   const openBattery = () => showBatteryHealth().then(readBattery);
   return (
-    <ScrollView
-      style={[styles.flex, { backgroundColor: t.background }]}
-      contentContainerStyle={styles.page}
-    >
-      <Text style={[m3.bodyMedium, { color: t.onSurfaceVariant }]}>
+    <View style={[styles.page, { backgroundColor: t.background }]}>
+      <Text
+        style={[m3.bodyMedium, styles.subtitle, { color: t.onSurfaceVariant }]}
+      >
         {tr('diagnostics.hero_subtitle')}
       </Text>
-      <Section title="diagnostics.health_section" />
-      <View style={styles.cards}>
-        <HealthTiles
-          health={health}
-          storage={storage}
-          battery={battery}
-          onCamera={() => openCameraMapping()}
-          onBattery={openBattery}
-          onBatteryHold={replayFirstRun}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.end}
+      >
+        <Overline
+          text={tr('diagnostics.health_section')}
+          style={styles.first}
         />
-      </View>
-      <Section title="diagnostics.tools_section" />
-      <View style={styles.cards}>
-        <View style={styles.row}>
-          <ToolCard
-            icon="traffic_monitor"
-            title="diagnostics.section_traffic"
-            onPress={openTrafficMonitor}
-            spot="diagnostics.traffic"
-          />
-          <ToolCard
-            icon="camera_probe"
-            title="diagnostics.section_camera_probe"
-            onPress={() => openCameraMapping()}
-            spot="diagnostics.camera"
+        <View style={styles.cards}>
+          <HealthTiles
+            health={health}
+            storage={storage}
+            battery={battery}
+            onCamera={() => openCameraMapping()}
+            onBattery={openBattery}
+            onBatteryHold={replayFirstRun}
           />
         </View>
-        <View style={styles.row}>
-          <ToolCard
-            icon="console"
-            title="diagnostics.section_adb_console"
-            onPress={go('adbConsole')}
-          />
-          <ToolCard
-            icon="battery_health"
-            title="diagnostics.section_battery"
-            onPress={openBattery}
-          />
-        </View>
-        <View style={styles.row}>
-          <ToolCard
-            icon="diagnostics"
-            title="diagnostics.section_module_faults"
-            summary="diagnostics.module_faults_summary"
-            onPress={go('moduleFaults')}
-          />
-        </View>
-        <View style={styles.row}>
+        <Overline
+          text={tr('diagnostics.tools_section')}
+          style={styles.section}
+        />
+        <View style={styles.cards}>
+          <View style={styles.row}>
+            <ToolCard
+              icon="traffic_monitor"
+              title="diagnostics.section_traffic"
+              onPress={openTrafficMonitor}
+              spot="diagnostics.traffic"
+            />
+            <ToolCard
+              icon="camera_probe"
+              title="diagnostics.section_camera_probe"
+              onPress={() => openCameraMapping()}
+              spot="diagnostics.camera"
+            />
+          </View>
+          <View style={styles.row}>
+            <ToolCard
+              icon="console"
+              title="diagnostics.section_adb_console"
+              onPress={go('adbConsole')}
+            />
+            <ToolCard
+              icon="battery_health"
+              title="diagnostics.section_battery"
+              onPress={openBattery}
+            />
+          </View>
+          <View style={styles.row}>
+            <ToolCard
+              icon="diagnostics"
+              title="diagnostics.section_module_faults"
+              summary="diagnostics.module_faults_summary"
+              onPress={go('moduleFaults')}
+            />
+          </View>
           <ToolCard
             icon="settings"
             title="rail.settings"
@@ -114,24 +112,21 @@ export default function DiagnosticsScreen() {
             title="diagnostics.section_daemon_storage"
             onPress={showDaemonStorage}
           />
+          <VehicleSetupCard
+            cameraService={health ? health.cameraService : undefined}
+          />
         </View>
-        <VehicleSetupCard
-          cameraService={health ? health.cameraService : undefined}
-        />
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
-  page: { paddingTop: 20, paddingHorizontal: 24, paddingBottom: 24 },
-  section: {
-    marginTop: 20,
-    marginBottom: 8,
-    letterSpacing: 0.7,
-    textTransform: 'uppercase',
-  },
+  page: { flex: 1, paddingTop: 20, paddingHorizontal: 24 },
+  subtitle: { marginBottom: 20 },
+  end: { paddingBottom: 24 },
+  first: { marginBottom: 8 },
+  section: { marginTop: 20, marginBottom: 8 },
   cards: { gap: GAP },
   row: { flexDirection: 'row', gap: GAP },
 });

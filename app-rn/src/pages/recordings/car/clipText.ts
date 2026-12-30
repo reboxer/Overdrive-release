@@ -1,5 +1,6 @@
 // Car: how the classic library words a clip (RecordingUiText).
 import type { ActorKind, Clip, SafeKeepState } from '@api/endpoints/recordings';
+import { numberFormat } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import { actorsOf } from '@lib/clip';
 
@@ -64,29 +65,39 @@ export const storageOf = (c: Clip): Where =>
     ? 'internal'
     : null;
 
-export const placeOf = (c: Clip) => c.place?.short || c.place?.medium || '';
+export const placeOf = (c: Clip) => c.place?.medium || c.place?.short || '';
+
+const TONES = {
+  saved: 'success',
+  uploading: 'info',
+  queued: 'warning',
+  waiting: 'warning',
+  failed: 'danger',
+} as const as Record<string, 'success' | 'info' | 'warning' | 'danger'>;
 
 /** The badge on a clip's picture: its words, and whether it is locked. Null: nothing to say. */
-export function safeKeepBadge(
-  s?: SafeKeepState,
-): { text: string; locked: boolean; failed: boolean } | null {
+export function safeKeepBadge(s?: SafeKeepState): {
+  text: string;
+  locked: boolean;
+  tone: 'success' | 'info' | 'warning' | 'danger' | null;
+} | null {
   if (!s) return null;
   const locked = s.locked === true;
   const word = {
     uploading: () =>
-      tr('recordings.recording_safekeep_uploading', { n: s.progress ?? 0 }),
+      numberFormat({ style: 'percent' }).format((s.progress ?? 0) / 100),
     queued: () => tr('recordings.recording_safekeep_queued'),
     waiting: () => tr('recordings.recording_safekeep_waiting'),
     failed: () => tr('recordings.recording_safekeep_failed'),
-    // Saved is the cloud alone.
-    saved: () => '',
+    // Saved is the cloud alone, unless it is locked.
+    saved: () => (locked ? tr('recordings.recording_safekeep_saved') : ''),
   }[s.state ?? ''];
   if (!word && !locked) return null;
   return {
     text:
       word?.() || (locked ? tr('recordings.recording_safekeep_locked') : ''),
     locked,
-    failed: s.state === 'failed',
+    tone: TONES[s.state ?? ''] ?? null,
   };
 }
 

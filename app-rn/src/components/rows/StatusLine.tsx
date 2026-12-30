@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 
 export interface StatusMessage {
   kind: 'info' | 'success' | 'error';
@@ -14,10 +14,10 @@ export default function StatusLine({
 }: {
   message: StatusMessage | null;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   if (!message) return null;
   const look = {
-    info: { backgroundColor: t.cssWell, color: t.onSurfaceVariant },
+    info: { backgroundColor: t.well, color: t.onSurfaceVariant },
     success: { backgroundColor: t.primarySoft, color: t.primary },
     error: { backgroundColor: t.badSoft, color: t.bad },
   }[message.kind];

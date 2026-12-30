@@ -1,5 +1,11 @@
 import { getSession, renewSession, setSession, useSignIn } from './auth.web';
 
+beforeAll(() =>
+  Object.assign(globalThis, {
+    location: { protocol: 'http:' },
+    document: { cookie: '' },
+  }),
+);
 beforeEach(() => {
   setSession('old');
   useSignIn.setState({ needed: false });

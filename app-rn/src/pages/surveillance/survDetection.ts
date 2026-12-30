@@ -291,7 +291,7 @@ async function loadSafe(): Promise<boolean> {
 }
 
 /** Every 5 s: the status and GPS lines (the zone list changes only through this page). */
-async function refreshSafe() {
+export async function refreshSafe() {
   if (!sGet().ready) {
     await loadSafe();
     return;
@@ -640,11 +640,10 @@ export function tickDetection() {
   loadRoi(true);
 }
 
-/** Resets and loads both; returns the Safe Locations refresh timer. */
-export function startDetection(): ReturnType<typeof setInterval> {
+/** Resets and loads both. */
+export function startDetection(): void {
   useSafe.setState(safeInitial());
   useRoi.setState(roiInitial());
   loadSafe();
   loadRoi();
-  return setInterval(refreshSafe, 5000);
 }

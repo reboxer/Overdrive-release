@@ -1,4 +1,6 @@
 // Shared: the Add tab: a new or edited binding, the dashboard's buttons, and climate presets.
+import ActionRow from '@components/buttons/ActionRow';
+import FormField from '@components/forms/FormField';
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -6,7 +8,6 @@ import { showToast } from '@platform/toast';
 import type { QuickControl } from '@api/endpoints/keymap';
 import { tr } from '@i18n/useT';
 import SettingRow from '@components/rows/SettingRow';
-import TextInputField from '@components/forms/TextInputField';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import ActionPicker from './ActionPicker';
@@ -21,7 +22,8 @@ import {
   saveFormAsQuick,
   useKeymap,
 } from './keymapStore';
-import { Hint, ICON, Labelled, RoundButton, Tile, TileText } from './parts';
+import { Hint, ICON, RoundButton, Tile, TileText } from './parts';
+import { CheckIcon, PlusIcon } from '@components/icons/lucide';
 
 /** What runs, in order, before the action chosen above. */
 function Steps() {
@@ -90,14 +92,13 @@ function QuickControls({
   return (
     <>
       <SettingRow last name={km('qc_title')} desc={km('qc_desc')} />
-      <Labelled label={km('qc_label')}>
-        <TextInputField
-          stretch
-          maxLength={40}
-          value={label}
-          onChangeText={setLabel}
-        />
-      </Labelled>
+      <FormField
+        inside
+        label={km('qc_label')}
+        maxLength={40}
+        value={label}
+        onChangeText={setLabel}
+      />
       <View style={styles.list}>
         <WButton
           full
@@ -159,25 +160,23 @@ export default function AddTab({
         <KeyPicker />
         <ActionPicker />
         <Steps />
-        <View style={styles.buttons}>
-          <View style={styles.flex}>
-            <WButton
-              full
-              secondary
-              label={km('add_step')}
-              disabled={saving}
-              onPress={addStep}
-            />
-          </View>
-          <View style={styles.flex}>
-            <WButton
-              full
-              label={km(editing ? 'save_changes' : 'add_binding')}
-              disabled={saving}
-              onPress={saveBinding}
-            />
-          </View>
-        </View>
+        <ActionRow style={styles.buttons}>
+          <WButton
+            full
+            secondary
+            icon={PlusIcon}
+            label={km('add_step')}
+            disabled={saving}
+            onPress={addStep}
+          />
+          <WButton
+            full
+            icon={CheckIcon}
+            label={km(editing ? 'save_changes' : 'add_binding')}
+            disabled={saving}
+            onPress={saveBinding}
+          />
+        </ActionRow>
         <Hint text={km('sequence_hint')} />
         <QuickControls
           onEditPreset={q => {
@@ -201,6 +200,6 @@ export default function AddTab({
 
 const styles = StyleSheet.create({
   list: { gap: 8, marginTop: 14 },
-  buttons: { flexDirection: 'row', gap: 12, marginTop: 16 },
+  buttons: { marginTop: 16 },
   flex: { flex: 1 },
 });

@@ -1,6 +1,10 @@
 // Shared: Proximity's live status and the rules being edited. While the page is shown and Proximity is on, each
 // request waits in the car until something changes; when off, a slow refresh keeps the Bluetooth badge right.
+import { useEffect } from 'react';
 import { create } from 'zustand';
+import { dropReads, readAgain } from '@api/queries';
+import { useInFront } from '@hooks/useInFront';
+import { useRead } from '@hooks/useRead';
 import {
   captureSignal,
   getPairedDevices,
@@ -174,76 +178,64 @@ function accept(status: ProximityStatus, force: boolean) {
 // ---- Live connection ----
 
 const ANSWER_LIMIT = 16000;
-const OFF_REFRESH = 10000;
+const LIVE = ['proximity', 'live'];
 
-/** One per visit; a request of an ended visit is dropped. */
-let visit: {
-  timer?: ReturnType<typeof setTimeout>;
-  request?: AbortController;
-} | null = null;
-
-function schedule(delay: number) {
-  const mine = visit;
-  if (!mine) return;
-  clearTimeout(mine.timer);
-  mine.timer = setTimeout(poll, delay);
-}
-
-async function poll() {
-  const mine = visit;
-  if (!mine || mine.request) return;
+/** One status; while Proximity is on, the car answers once something changes. */
+async function readLive(signal: AbortSignal) {
   const seen = mutation;
   const { status } = get();
   const live = !!status?.config?.enabled;
   const request = new AbortController();
-  mine.request = request;
-  const limit = setTimeout(() => request.abort(), ANSWER_LIMIT);
+  const stop = () => request.abort();
+  signal.addEventListener('abort', stop);
+  const limit = setTimeout(stop, ANSWER_LIMIT);
   try {
     const next = await getProximity(
       live ? status?.sequence : undefined,
       request.signal,
     );
-    if (visit !== mine) return;
+    if (signal.aborted) return;
     if (seen === mutation) accept(next, false);
     const on = !!get().status?.config?.enabled;
     set({ failures: 0, stream: on ? 'live' : 'off' });
-    mine.request = undefined;
-    schedule(on ? 250 : OFF_REFRESH);
   } catch (e) {
-    if (visit !== mine) return;
-    mine.request = undefined;
-    // Stopped by a save: it starts the next one itself.
-    if (seen !== mutation) return schedule(250);
-    const failures = get().failures + 1;
+    // Left, or stopped by a save.
+    if (signal.aborted || seen !== mutation) return;
     set(s => ({
-      failures,
+      failures: s.failures + 1,
       page: s.status ? s.page : 'error',
       stream: s.status?.config?.enabled ? 'reconnecting' : 'unavailable',
       error: s.status ? s.error : text(e),
     }));
-    schedule(Math.min(10000, 1500 * failures));
   } finally {
     clearTimeout(limit);
+    signal.removeEventListener('abort', stop);
   }
 }
 
-/** The page is shown; returns what to run when it is left or the app goes to the background. */
-export function visitProximity(): () => void {
-  leave();
-  visit = {};
-  poll();
-  loadZones();
-  loadDevices();
-  return () => {
-    leave();
-    if (get().stream !== 'off') set({ stream: 'paused' });
-  };
+function nextRead() {
+  const { failures, status } = get();
+  if (failures) return Math.min(10000, 1500 * failures);
+  return status?.config?.enabled ? 250 : 10000;
 }
 
-function leave() {
-  clearTimeout(visit?.timer);
-  visit?.request?.abort();
-  visit = null;
+/** Live while the page is on screen. */
+export function useProximityLive() {
+  const front = useInFront();
+  useRead(LIVE, readLive, { every: nextRead, off: !front });
+  useRead(['proximity', 'zones'], loadZones);
+  useRead(['proximity', 'devices'], loadDevices);
+  useEffect(() => {
+    if (!front) return;
+    return () => {
+      if (get().stream !== 'off') set({ stream: 'paused' });
+    };
+  }, [front]);
+}
+
+export function retryProximity() {
+  set({ page: 'loading', error: '' });
+  readAgain(['proximity']);
 }
 
 function loadDevices(): Promise<void> {
@@ -280,7 +272,6 @@ export async function refreshProximity(): Promise<void> {
     loadZones(),
   ]);
   set({ refreshing: false });
-  if (!visit?.request) schedule(250);
 }
 
 // ---- Editing ----
@@ -385,7 +376,7 @@ async function send(
 ): Promise<ProximityStatus> {
   set({ saving: true });
   mutation++;
-  visit?.request?.abort();
+  await dropReads(LIVE);
   try {
     const status = await saveProximity(config);
     mutation++;
@@ -393,7 +384,7 @@ async function send(
     return status;
   } finally {
     set({ saving: false });
-    if (visit && !visit.request) schedule(250);
+    readAgain(LIVE);
   }
 }
 

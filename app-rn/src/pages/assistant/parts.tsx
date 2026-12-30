@@ -2,9 +2,15 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
+import WButton from '@components/buttons/WButton';
 import AutoGrid from '@components/cards/AutoGrid';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import Note from '@components/feedback/Note';
+
+/** This page's buttons: their words are larger in the car. */
+export const AiButton = (button: React.ComponentProps<typeof WButton>) => (
+  <WButton large {...button} />
+);
 
 /** A small card inside a card: one answer, routine, pack or place. */
 export function ResultCard({
@@ -21,11 +27,9 @@ export function ResultCard({
   raised?: boolean;
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
-    <View
-      style={[styles.card, { backgroundColor: raised ? t.tile : t.cssWell }]}
-    >
+    <View style={[styles.card, { backgroundColor: raised ? t.tile : t.well }]}>
       {!!title && (
         <Text
           style={[
@@ -44,7 +48,7 @@ export function ResultCard({
 }
 
 export function Detail({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs.label;
   return (
     <Text
@@ -59,7 +63,7 @@ export function Detail({ text }: { text: string }) {
 }
 
 export function Meta({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const car = sizes.button.height > 48;
   return (
     <Text
@@ -78,7 +82,7 @@ export function Meta({ text }: { text: string }) {
 
 /** What an offer will and won't do. */
 export function SafetyNote({ text }: { text: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs.label;
   return (
     <View
@@ -104,15 +108,12 @@ export const InlineNote = ({ text }: { text: string }) => (
 
 /** Named values side by side. */
 export function Facts({ items }: { items: [string, string][] }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   return (
     <View style={styles.facts}>
       <AutoGrid min={sizes.button.height > 48 ? 220 : 140}>
         {items.map(([name, value]) => (
-          <View
-            key={name}
-            style={[styles.fact, { backgroundColor: t.cssWell }]}
-          >
+          <View key={name} style={[styles.fact, { backgroundColor: t.well }]}>
             <Text
               style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.caption }}
             >

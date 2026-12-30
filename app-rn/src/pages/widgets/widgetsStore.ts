@@ -71,6 +71,8 @@ interface State {
   arranged: boolean;
   /** The main switch's save is on its way. */
   switching: boolean;
+  /** Since when arranging on the car's screen is followed; 0: it isn't. */
+  following: number;
 }
 
 export const useWidgets = create<State>()(() => ({
@@ -79,6 +81,7 @@ export const useWidgets = create<State>()(() => ({
   failed: false,
   arranged: false,
   switching: false,
+  following: 0,
 }));
 const { getState: get, setState: set } = useWidgets;
 
@@ -87,8 +90,7 @@ type ListEdit =
   | { op: 'move'; id: WidgetId; by: -1 | 1 };
 
 const SAVE_DELAY = 350;
-const WATCH_EVERY = 3000;
-const WATCH_TIMES = 60;
+const FOLLOW_FOR = 180000;
 
 const say = (key: string) => tr(`widgets.${key}`);
 const saveFailed = () => showToast(say('save_failed'), 'error');
@@ -263,32 +265,23 @@ export async function setEnabled(on: boolean): Promise<void> {
   showToast(say(on ? 'enabled_toast' : 'disabled_toast'), 'success');
 }
 
-let watch: ReturnType<typeof setInterval> | undefined;
-let watches = 0;
+export const stopFollowing = () => set({ following: 0 });
 
-export function stopWatching() {
-  clearInterval(watch);
-  watches++;
-}
+let firstSeen: boolean | null = null;
 
-/** Done is tapped on the car's screen: follow what it saves for a few minutes. */
-function watchArranging() {
-  stopWatching();
-  const mine = watches;
-  let first: boolean | null = null;
-  let left = WATCH_TIMES;
-  watch = setInterval(async () => {
-    if (--left < 0) return stopWatching();
-    const before = edits;
-    const saved = await getWidgetSettings().catch(() => null);
-    if (!saved || mine !== watches) return;
-    if (Array.isArray(saved.widgets) && before === edits && !busy())
-      set(s => ({ config: { ...s.config, widgets: known(saved.widgets) } }));
-    const arranged = isArranged(saved);
-    set({ arranged });
-    if (first === null) first = arranged;
-    else if (arranged !== first) stopWatching();
-  }, WATCH_EVERY);
+/** Done is tapped on the car's screen: what it saves is followed for a few minutes. */
+export async function followArranging(): Promise<void> {
+  const mine = get().following;
+  if (Date.now() - mine > FOLLOW_FOR) return stopFollowing();
+  const before = edits;
+  const saved = await getWidgetSettings();
+  if (mine !== get().following) return;
+  if (Array.isArray(saved.widgets) && before === edits && !busy())
+    set(s => ({ config: { ...s.config, widgets: known(saved.widgets) } }));
+  const arranged = isArranged(saved);
+  set({ arranged });
+  if (firstSeen === null) firstSeen = arranged;
+  else if (arranged !== firstSeen) stopFollowing();
 }
 
 export async function arrange(): Promise<void> {
@@ -307,8 +300,10 @@ export async function arrange(): Promise<void> {
     await syncWidgets();
   }
   const r = await arrangeWidgets().catch(() => null);
-  if (r?.success) watchArranging();
-  else if (r?.enabled === false) off();
+  if (r?.success) {
+    firstSeen = null;
+    set({ following: Date.now() });
+  } else if (r?.enabled === false) off();
   else showToast(say('arrange_failed'), 'error');
 }
 
@@ -316,10 +311,10 @@ export async function arrange(): Promise<void> {
 export async function resetArrangement(): Promise<void> {
   if (!get().loaded) return;
   edits++;
-  const mine = watches;
+  const mine = get().following;
   if (!(await inTurn(() => saveWidgetSettings({ layout: {} }))))
     return saveFailed();
-  if (mine === watches) stopWatching();
+  if (mine === get().following) stopFollowing();
   set({ arranged: false });
   showToast(say('arrange_reset_done'), 'success');
 }

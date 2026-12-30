@@ -4,3 +4,9 @@ declare module 'react-native-web/dist/modules/useLocale' {
     React.PropsWithChildren<{ locale: string }>
   >;
 }
+
+declare module '*?url' {
+  /** Where the build put the file. */
+  const url: string;
+  export default url;
+}

@@ -1,7 +1,8 @@
 // Shared: RoadSense → Map → Google Maps with the driver's own key.
+import { bigNumber } from '@i18n/number';
+import { numberFormat } from '@i18n/formats';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import i18next from 'i18next';
 import type {
   GoogleApi,
   GoogleFeature,
@@ -23,7 +24,7 @@ import StatusBadge from '@components/feedback/StatusBadge';
 import TextInputField from '@components/forms/TextInputField';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
 import { Buttons } from './parts';
 import { say } from './roadSenseStore';
@@ -38,6 +39,7 @@ import {
   useGoogle,
 } from './useGoogle';
 import { MapPinIcon } from '@components/icons/lucide';
+import { timeOfDay } from '@i18n/dateText';
 
 const CONSOLE = 'https://console.cloud.google.com/';
 const PAGES = {
@@ -82,24 +84,18 @@ const FEATURES: GoogleFeature[] = [
 const snake = (s: string) => s.replace(/[A-Z]/g, c => `_${c.toLowerCase()}`);
 const skuName = (sku: GoogleSku) => say(`google_sku_${snake(sku)}`);
 
-const num = (n: unknown) => (Number(n) || 0).toLocaleString(i18next.language);
+const count = (n: unknown) => bigNumber(Number(n) || 0);
 const usd = (cents: number, digits: 0 | 2) =>
-  (cents / 100).toLocaleString(i18next.language, {
+  numberFormat({
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
-  });
-const clock = (ms?: number) =>
-  Number(ms) > 0
-    ? new Date(Number(ms)).toLocaleTimeString(i18next.language, {
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : '';
+  }).format(cents / 100);
+const clock = (ms?: number) => (Number(ms) > 0 ? timeOfDay(Number(ms)) : '');
 
 function Small({ text, color }: { text: string; color?: string }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const fs = sizes.fs.label;
   return (
     <Text
@@ -126,7 +122,7 @@ function Guide({
   onToggle: () => void;
   paid: boolean;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const link = (page: Page, label = say('google_open')) => (
     <WButton key={page} secondary label={label} onPress={() => open(page)} />
   );
@@ -140,7 +136,7 @@ function Guide({
     ['google_step7'],
   ];
   return (
-    <View style={[styles.guide, { backgroundColor: t.cssWell }]}>
+    <View style={[styles.guide, { backgroundColor: t.well }]}>
       <View style={styles.guideHead}>
         <Text
           style={[
@@ -265,7 +261,7 @@ function SpendRows({
 }
 
 function ApiRows({ probe }: { probe: GoogleProbe }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const line = (api: GoogleApi) => {
     const state = probe.apiState?.[api] ?? 'unknown';
     const reason = probe.apiReason?.[api];
@@ -281,7 +277,7 @@ function ApiRows({ probe }: { probe: GoogleProbe }) {
   return (
     <View
       accessibilityLiveRegion="polite"
-      style={[styles.apis, { backgroundColor: t.cssWell }]}
+      style={[styles.apis, { backgroundColor: t.well }]}
     >
       {APIS.map(api => {
         const [text, color] = line(api);
@@ -336,11 +332,11 @@ function Usage({ status: s }: { status: GoogleStatus }) {
             const text = say(
               paid ? 'google_usage_row_paid' : 'google_usage_row',
               {
-                day: num(over ? 0 : u.day?.[sku]),
-                dayMax: num(u.allowance?.[sku] ?? recommended[sku]),
-                month: num(u.month?.[sku]),
-                monthMax: num(Math.floor(cap * 0.95)),
-                free: num(cap),
+                day: count(over ? 0 : u.day?.[sku]),
+                dayMax: count(u.allowance?.[sku] ?? recommended[sku]),
+                month: count(u.month?.[sku]),
+                monthMax: count(Math.floor(cap * 0.95)),
+                free: count(cap),
               },
             );
             return {
@@ -443,7 +439,7 @@ export default function GoogleCard() {
             );
             return {
               label: skuName(sku),
-              value: n > 0 ? say('google_per_day', { n: num(n) }) : '--',
+              value: n > 0 ? say('google_per_day', { n: count(n) }) : '--',
             };
           })}
         />

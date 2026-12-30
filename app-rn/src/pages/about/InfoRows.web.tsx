@@ -1,20 +1,20 @@
 // Browser: a card of label / value rows (about.html .vehicle-info-card); one column at 520px and under.
 import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { useTheme } from '@theme/colors';
 import type { InfoRow } from './infoRowTypes';
 import { END } from '@theme/sides';
+import { usePageColors } from '@theme/colors';
 
 const MONO = 'ui-monospace, "SF Mono", "Roboto Mono", monospace';
 
 export default function InfoRows({ rows }: { rows: InfoRow[] }) {
-  const t = useTheme().web;
+  const t = usePageColors();
   const narrow = useWindowDimensions().width <= 520;
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: t.well2, borderColor: t.hairline },
+        { backgroundColor: t.well, borderColor: t.hairline },
       ]}
     >
       {rows.map((r, i) => (
@@ -32,7 +32,7 @@ export default function InfoRows({ rows }: { rows: InfoRow[] }) {
             style={[
               styles.label,
               !narrow && styles.labelWide,
-              { color: t.sub },
+              { color: t.onSurfaceVariant },
             ]}
           >
             {r.label}
@@ -41,7 +41,7 @@ export default function InfoRows({ rows }: { rows: InfoRow[] }) {
             style={[
               styles.value,
               !narrow && styles.valueWide,
-              { color: t.text },
+              { color: t.onSurface },
             ]}
           >
             {r.value}

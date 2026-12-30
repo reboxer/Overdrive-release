@@ -4,7 +4,7 @@ import React, { memo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import SvgLabel from './SvgLabel';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { useChartTouch } from './useChartTouch';
 import { PLACED, READING } from '@theme/sides';
 
@@ -38,8 +38,8 @@ interface FrameProps {
   ticks: Tick[];
   /** A second scale at the end. */
   endTicks?: Tick[];
-  /** Under the plot: start, middle (when there is room) and end. */
-  axis: [string, string, string];
+  /** Under the plot, evenly apart from its start to its end; fewer of them when there is no room. */
+  axis: string[];
   /** Turned text beside the scale. */
   title?: string;
   left?: number;
@@ -71,10 +71,15 @@ const Frame = memo(function ChartFrame({
   width,
   ...p
 }: FrameProps & { width: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const plot = plotOf({ ...p, width });
   const text = { fontSize: FONT, fill: t.onSurfaceVariant };
   const middle = (plot.y(0) + plot.y(1)) / 2;
+  const last = p.axis.length - 1;
+  const room = Math.max(...p.axis.map(label => label.length)) * 7 + 12;
+  let step = 1;
+  while (step < last && (last % step || (plot.width / last) * step < room))
+    step++;
   return (
     <Svg width={width} height={p.height}>
       {p.ticks.map(k => (
@@ -111,13 +116,13 @@ const Frame = memo(function ChartFrame({
       {p.draw(plot)}
       {p.axis.map(
         (label, i) =>
-          (i !== 1 || plot.width > 160) && (
+          i % step === 0 && (
             <SvgLabel
               {...text}
               key={i}
-              x={plot.x(i / 2)}
+              x={plot.x(i / last)}
               y={p.height - 6}
-              textAnchor={i === 0 ? 'start' : i === 1 ? 'middle' : 'end'}
+              textAnchor={i === 0 ? 'start' : i === last ? 'end' : 'middle'}
             >
               {label}
             </SvgLabel>
@@ -151,7 +156,7 @@ export default function Chart({
   /** For screen readers. */
   label: string;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const plot = plotOf({ ...frame, width });
@@ -216,7 +221,7 @@ export default function Chart({
                 style={[
                   styles.tip,
                   READING,
-                  { backgroundColor: t.hero, borderColor: t.cardBorder },
+                  { backgroundColor: t.tile, borderColor: t.outlineVariant },
                   x > width / 2 ? { right: width - x + 10 } : { left: x + 10 },
                 ]}
               >

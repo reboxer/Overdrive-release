@@ -11,7 +11,7 @@ import { usePageWidth } from '@components/layout/pageSize';
 import SettingRow from '@components/rows/SettingRow';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
 import LayoutTiles from './LayoutTiles';
 import type { OemState } from './oemDashcam';
@@ -160,6 +160,7 @@ export function OemCard({
   onChange: (mode: OemMode) => void;
   children?: React.ReactNode;
 }) {
+  // Three across only in the car's full width.
   const wide = usePageWidth() >= 1024 && Platform.OS !== 'web';
   const unset = oem.idUnset === true;
   return (
@@ -182,7 +183,7 @@ export function OemCard({
             desc={desc}
           />
           <ModeCards
-            columns={wide ? 3 : 1}
+            columns={use === 'surveillance' ? 2 : wide ? 3 : 1}
             busy={oem.hydrating && !oem.ever}
             value={mode}
             onChange={onChange}
@@ -210,7 +211,7 @@ export function NativeDvrCard({
   busy: boolean;
   onPress: () => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const off = state === 'disabled';
   return (
     <WCard icon={ICONS.dvr} title={tr('oem_dashcam.native_dvr_title')}>

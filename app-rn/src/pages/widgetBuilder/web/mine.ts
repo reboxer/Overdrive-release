@@ -2,7 +2,7 @@
 import { create } from 'zustand';
 import { getOwn, showOwn, type OwnWidget, type Reply } from './customWidgets';
 import { showToast } from '@platform/toast';
-import { MAX_BYTES } from './engine';
+import { MAX_BYTES } from './engine/checks';
 import { say } from './text';
 
 interface Mine {

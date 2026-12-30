@@ -30,9 +30,8 @@ import {
 } from './clusterSession';
 import { openLayouts } from './layouts/layouts';
 import { openMapArea } from './mapArea';
-import { Btn, OpenRow, RIPPLE, SwitchLine, Words } from './parts';
+import { Btn, OpenRow, SwitchLine, Words, SquareButton } from './parts';
 import { ms } from '@components/motion/motion';
-import IconButton from '@components/buttons/IconButton';
 
 const WIDTH = 440;
 const SLIDE_MS = 200;
@@ -220,7 +219,7 @@ function Advanced() {
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
-        android_ripple={RIPPLE}
+        android_ripple={t.ripple}
         onPress={() => setOpen(!open)}
         style={styles.header}
       >
@@ -348,7 +347,7 @@ export default function SettingsPanel({
           >
             {say('settings_title')}
           </Text>
-          <IconButton
+          <SquareButton
             icon="clear"
             label={tr('common.dialog_close')}
             onPress={onClose}

@@ -39,7 +39,7 @@ function Tile({
       accessibilityRole="radio"
       accessibilityState={{ checked }}
       onPress={onPress}
-      android_ripple={{ color: t.outlineVariant }}
+      android_ripple={t.ripple}
       style={[
         styles.tile,
         {

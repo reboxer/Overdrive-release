@@ -7,7 +7,7 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { useCompact } from '@components/layout/layout';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { RoundIcon } from './editor/parts';
 import { icon, useTints } from '@features/automations/rules/looks';
 import type { Line, Piece } from '@features/automations/rules/recipe';
@@ -35,6 +35,7 @@ import {
   UploadIcon,
   XIcon,
 } from '@components/icons/lucide';
+import { useTile } from '@theme/surface';
 
 type RunState = 'idle' | 'running' | 'done' | 'failed';
 
@@ -75,7 +76,7 @@ function RunButton({
   setState: (state: RunState) => void;
   run: () => Promise<boolean>;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const timer = useTimer();
   const press = async () => {
     timer.stop();
@@ -87,7 +88,7 @@ function RunButton({
   const colors: Partial<Record<RunState, [string, string]>> = {
     running: [t.primary, t.primarySoft],
     done: [t.onPrimary, t.primary],
-    failed: [t.danger, t.badSoft],
+    failed: [t.bad, t.badSoft],
   };
   return (
     <Animated.View
@@ -119,7 +120,7 @@ function RunButton({
 
 /** at: its place among the card's steps while they light up after a run. */
 function PieceView({ piece, at }: { piece: Piece; at?: number }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const [tint, soft] = useTints()(piece.hue);
   const small = { color: t.onSurface, fontSize: sizes.fs.caption };
   if (piece.kind === 'join')
@@ -181,7 +182,8 @@ export default function RuleCard({
   /** Under the rest. */
   children?: React.ReactNode;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
+  const tile = useTile();
   const compact = useCompact();
   const [ran, setRan] = useState<RunState>('idle');
   const steps = lines.flatMap(l => l.pieces).filter(p => p.kind !== 'join');
@@ -189,7 +191,7 @@ export default function RuleCard({
     <Animated.View
       style={[
         styles.card,
-        { backgroundColor: t.tile },
+        tile,
         dim && styles.dim,
         ran === 'done' && glow(t.primarySoft),
         ran === 'failed' && glow(t.badSoft),

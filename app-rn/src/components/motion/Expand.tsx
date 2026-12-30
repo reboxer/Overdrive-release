@@ -22,7 +22,14 @@ export function Grow({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function Chevron({ open, color }: { open: boolean; color: string }) {
+/** Its arrow points down, and up while `open`. */
+export function Turn({
+  open,
+  children,
+}: {
+  open: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <Animated.View
       style={[
@@ -30,10 +37,24 @@ export function Chevron({ open, color }: { open: boolean; color: string }) {
         EXPAND_TURN,
       ]}
     >
-      <Icon name="expand" size={24} color={color} />
+      {children}
     </Animated.View>
   );
 }
+
+export const Chevron = ({
+  open,
+  color,
+  size = 24,
+}: {
+  open: boolean;
+  color: string;
+  size?: number;
+}) => (
+  <Turn open={open}>
+    <Icon name="expand" size={size} color={color} />
+  </Turn>
+);
 
 const styles = StyleSheet.create({
   clip: { overflow: 'hidden' },

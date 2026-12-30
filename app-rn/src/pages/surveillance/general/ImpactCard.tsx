@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import WCard from '@components/cards/WCard';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
 import { deterrent } from '../survGeneral';
@@ -12,7 +12,7 @@ import { useSurv } from '../survStore';
 import { type GeneralLink, ICON, LinkText, CloudWarning } from './parts';
 
 export function ImpactCard({ onOpen }: { onOpen: (l: GeneralLink) => void }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { c, status } = useSurv(
     useShallow(s => ({ c: s.config, status: s.impactStatus })),
   );

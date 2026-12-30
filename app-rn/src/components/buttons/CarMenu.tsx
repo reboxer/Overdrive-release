@@ -41,7 +41,7 @@ export default function CarMenu({
               close();
               onPick(i.id);
             }}
-            android_ripple={{ color: t.outlineVariant }}
+            android_ripple={t.ripple}
             style={[
               styles.item,
               i.id === selected && { backgroundColor: t.secondaryContainer },

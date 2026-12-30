@@ -1,4 +1,6 @@
 // Browser: scrolls to a setting on the page a search opened and lights its row up for a moment.
+import { openFolds } from '@components/cards/fold';
+
 const TRIES = 20;
 const EVERY_MS = 200;
 
@@ -6,7 +8,7 @@ function visibleText(name: string): HTMLElement | undefined {
   return [...document.querySelectorAll<HTMLElement>('[dir="auto"]')].find(
     el =>
       el.textContent?.trim() === name &&
-      !el.closest('nav, [cmdk-root]') &&
+      !el.closest('nav, [role=listbox]') &&
       el.getClientRects().length > 0 &&
       getComputedStyle(el).visibility !== 'hidden',
   );
@@ -22,6 +24,7 @@ function rowOf(el: HTMLElement): HTMLElement {
 
 /** The page may still be loading: looks for a few seconds. */
 export function showSetting(name: string, color: string, tries = TRIES) {
+  openFolds();
   const text = visibleText(name);
   if (!text) {
     if (tries > 0)

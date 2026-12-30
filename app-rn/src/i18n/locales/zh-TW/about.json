@@ -124,6 +124,7 @@
     "check_update_value": "檢查最新的GitHub版本，如果較新，請安裝。",
     "license_title": "授權使用",
     "license_value": "開源. 按下來查看全文.",
+    "open_link_copied": "沒有搜尋器. URL複製: {url}",
     "open_link_failed": "沒有辦法打開連結.",
     "package_label": "建構",
     "row_subtitle": "版本,授權,支持開發.",

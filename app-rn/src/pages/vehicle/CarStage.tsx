@@ -8,7 +8,7 @@ import type { SceneSet, SceneState } from '@components/car/carSceneTypes';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import AuthImage from '@components/media/AuthImage';
-import { useWebTokens } from '@theme/webTokens';
+import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { AREAS } from '@api/endpoints/vehicleControl';
 import { onLeft } from './stores/commands';
@@ -65,7 +65,7 @@ function Picture() {
 }
 
 function Loading() {
-  const t = useWebTokens();
+  const t = usePageColors();
   const said = useModel(s => s.note);
   if (!said) return null;
   return (
@@ -94,10 +94,10 @@ function Scene({
   onState,
 }: {
   still: boolean;
-  surround: string | null;
+  surround: boolean;
   onState: (s: SceneState) => void;
 }) {
-  const t = useWebTokens();
+  const t = usePageColors();
   const { shown, color } = useModel(
     useShallow(s => ({ shown: s.shown, color: s.color })),
   );
@@ -173,7 +173,8 @@ export default function CarStage(props: React.ComponentProps<typeof Scene>) {
 }
 
 const styles = StyleSheet.create({
-  picture: { flex: 1, width: '100%' },
+  // Never larger than it was drawn.
+  picture: { flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center' },
   loading: {
     position: 'absolute',
     top: '30%',
