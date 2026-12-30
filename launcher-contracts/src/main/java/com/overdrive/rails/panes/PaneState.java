@@ -31,6 +31,17 @@ public final class PaneState implements Parcelable {
     public int imeHeight;
     /** The output generation that holds the app's frames (0: none yet); see {@link PaneSurface#generation}. */
     public int frameGeneration;
+    /** panefit: the owner's fit core applies to the app here ({@link PaneFit}{@code .MODE_*}; UNSET for a pre-panefit launcher). */
+    public int fitMode = PaneFit.MODE_UNSET;
+    /** panefit: what the display is now ({@link PaneFit}{@code .KIND_*}); {@link PaneFit#KIND_UNKNOWN} from a core before panefit. */
+    public int fitKind = PaneFit.KIND_UNKNOWN;
+    /** panefit: the app's shape as core sees it ({@link PaneFit}{@code .SHAPE_*}). */
+    public int fitShape;
+    /**
+     * panesize: the owner's Size core applies to the app here, a percentage ({@link PaneFit#SIZE_AUTO} when none
+     * applies); {@link PaneFit#SIZE_UNSET} from a core before panesize, or for a launcher before it.
+     */
+    public int sizePercent = PaneFit.SIZE_UNSET;
 
     public PaneState() {}
 
@@ -53,6 +64,10 @@ public final class PaneState implements Parcelable {
         densityDpi = o.densityDpi;
         imeHeight = o.imeHeight;
         frameGeneration = o.frameGeneration;
+        fitMode = o.fitMode;
+        fitKind = o.fitKind;
+        fitShape = o.fitShape;
+        sizePercent = o.sizePercent;
     }
 
     @NonNull
@@ -67,7 +82,8 @@ public final class PaneState implements Parcelable {
         return phase != o.phase || reason != o.reason || flags != o.flags || displayId != o.displayId
                 || taskId != o.taskId || !same(packageName, o.packageName) || !same(className, o.className)
                 || width != o.width || height != o.height || densityDpi != o.densityDpi || imeHeight != o.imeHeight
-                || frameGeneration != o.frameGeneration;
+                || frameGeneration != o.frameGeneration || fitMode != o.fitMode || fitKind != o.fitKind
+                || fitShape != o.fitShape || sizePercent != o.sizePercent;
     }
 
     private static boolean same(String a, String b) {
@@ -91,6 +107,10 @@ public final class PaneState implements Parcelable {
         p.writeInt(densityDpi);
         p.writeInt(imeHeight);
         p.writeInt(frameGeneration);
+        p.writeInt(fitMode);
+        p.writeInt(fitKind);
+        p.writeInt(fitShape);
+        p.writeInt(sizePercent);
         PaneParcels.end(p, start);
     }
 
@@ -110,6 +130,10 @@ public final class PaneState implements Parcelable {
         densityDpi = PaneParcels.readInt(p, end, 0);
         imeHeight = PaneParcels.readInt(p, end, 0);
         frameGeneration = PaneParcels.readInt(p, end, 0);
+        fitMode = PaneParcels.readInt(p, end, PaneFit.MODE_UNSET);
+        fitKind = PaneParcels.readInt(p, end, PaneFit.KIND_UNKNOWN);
+        fitShape = PaneParcels.readInt(p, end, 0);
+        sizePercent = PaneParcels.readInt(p, end, PaneFit.SIZE_UNSET);
         PaneParcels.close(p, end);
     }
 
@@ -139,6 +163,9 @@ public final class PaneState implements Parcelable {
                 + (reason == PanesContract.REASON_NONE ? "" : "(" + PanesContract.reasonName(reason) + ")")
                 + " d" + displayId + " t" + taskId + " " + packageName + " " + width + "x" + height + "@" + densityDpi
                 + " flags=" + flags + (imeHeight > 0 ? " ime=" + imeHeight : "") + " frames@" + frameGeneration
+                + " fit " + PaneFit.modeName(fitMode) + "/" + PaneFit.kindName(fitKind)
+                + (sizePercent != PaneFit.SIZE_UNSET && sizePercent != PaneFit.SIZE_AUTO
+                        ? " size " + PaneFit.sizeName(sizePercent) : "")
                 + " seq=" + seq + "}";
     }
 }

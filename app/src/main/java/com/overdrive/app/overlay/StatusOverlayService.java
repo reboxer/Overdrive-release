@@ -290,6 +290,13 @@ public class StatusOverlayService extends Service {
     private volatile boolean replayConfigured = false;
     // Repaint tick for the 5s revert boundary; state itself decays via age.
     private final Runnable replayRevertRunnable = () -> updateUI();
+    // OverDrive's microphone changed (a capture opened or closed, or the voice assistant began or ended hearing a
+    // command): the MIC segment and the home's chip follow now, not at the next poll. Posted from any thread.
+    private final Runnable micRepaint = () -> updateUI();
+    private final Runnable micChanged = () -> {
+        handler.removeCallbacks(micRepaint);
+        handler.post(micRepaint);
+    };
     private boolean replayReceiverRegistered = false;
     private final android.content.BroadcastReceiver replayStateReceiver =
             new android.content.BroadcastReceiver() {
@@ -524,8 +531,10 @@ public class StatusOverlayService extends Service {
         // chokepoint) rather than only in onDestroy's window teardown. The receivers and
         // the in-tick poll path run on main, where running is already false post-destroy.
         if (!running.get()) return;
-        boolean bsVisible = bsCardWantsClose;
-        boolean camVisible = camViewWantsClose && !bsCardWantsClose;
+        // Neither shows during a hidden Service Mode visit, whatever an edge or a poll says.
+        boolean hiddenVisit = com.overdrive.app.config.ServiceVisit.isHiddenInConfig();
+        boolean bsVisible = bsCardWantsClose && !hiddenVisit;
+        boolean camVisible = camViewWantsClose && !bsCardWantsClose && !hiddenVisit;
         setBsCloseVisible(bsVisible);
         setCamCloseVisible(camVisible);
     }
@@ -536,6 +545,16 @@ public class StatusOverlayService extends Service {
         super.onCreate();
         com.overdrive.app.briefing.app.TripBriefingPrompt.setPollNow(this::rescheduleImmediatePoll);
     }
+
+    /**
+     * OverDrive steps back, or goes on (the daemon's word, {@link com.overdrive.app.priority.PriorityClient}): the
+     * voice assistant's listening follows at once. Over, from the broadcast (main thread), it polls now too, so an
+     * assistant held back at ACC-on starts within the second; from a poll, that same tick reconciles it.
+     */
+    private final com.overdrive.app.priority.PriorityClient.Listener priorityChanged = (held, reverse) -> {
+        com.overdrive.app.voice.VoiceAssistantRuntime.onPriority(held);
+        if (!held && running.get() && Looper.myLooper() == Looper.getMainLooper()) rescheduleImmediatePoll();
+    };
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -581,6 +600,16 @@ public class StatusOverlayService extends Service {
         registerReplayStateReceiver();
         // lv2-fixcore: step aside while OverDrive's home is in front (idempotent across restarts).
         registerHomeFrontReceiver();
+        // A hidden Service Mode visit's start and end reach the pill at once (idempotent across restarts).
+        com.overdrive.app.config.ServiceVisit.addListener(serviceVisitListener);
+        // The MIC segment follows the microphone as it opens, closes and hears (idempotent across restarts).
+        com.overdrive.app.audio.AppAudioCaptureController.setMicListener(micChanged);
+        com.overdrive.app.voice.VoiceAssistantRuntime.setMicListener(micChanged);
+        // A turn's phase reaches the launcher's talk buttons at once, as the MIC segment does (idempotent).
+        com.overdrive.app.voice.VoiceTalkState.setListener(micChanged);
+        // OverDrive steps back for BYD's camera view and the ACC-on start-up: the daemon's word (idempotent).
+        com.overdrive.app.priority.PriorityClient.register(this, handler);
+        com.overdrive.app.priority.PriorityClient.addListener(priorityChanged);
 
         // Theme refresh — caller flipped the app's day/night setting.
         // Rebuild the overlay against the new uiMode. rebuildOverlay() also
@@ -742,11 +771,14 @@ public class StatusOverlayService extends Service {
      * OverDrive's home in front ({@link HomeFront}): it shows the pill's segments as chips in its own header
      * ({@link com.overdrive.rails.bar.BarContract#ACTION_HOME_STATUS}), so the floating pill steps aside instead of
      * covering its clock and cards; the recording and microphone states stay on screen there. An older home that can't
-     * show them gets the floating pill, as any app does. Main thread.
+     * show them gets the floating pill, as any app does. So does the launcher's top band over apps while it shows the
+     * chips ({@link HomeFront#topShowsStatus}): the pill comes back the moment the band steps aside. Main thread.
      */
     private boolean homeListening = false;
     /** The chips the home was last sent; null: send whatever comes next (the home just came to the front). */
     private com.overdrive.rails.bar.HomeStatus sentHomeStatus = null;
+    /** The chips last logged: a resend to a home that came to the front isn't logged again. */
+    private com.overdrive.rails.bar.HomeStatus loggedHomeStatus = null;
     /** Its binder dies with this process, so the home drops chips this process can no longer update. */
     private final android.os.Messenger homeStatusAlive = new android.os.Messenger(handler);
 
@@ -754,7 +786,13 @@ public class StatusOverlayService extends Service {
         if (!running.get()) return;
         // the home came to the front or changed what it shows: tell it the chips again, from a fresh poll
         sentHomeStatus = null;
-        if (state.front && state.showsStatus) removeOverlay();
+        if (HomeFront.pillAside()) {
+            removeOverlay();
+        } else if (overlayView == null) {
+            // the pill comes back at once from what the last poll read (the home left, or the band stopped showing
+            // the chips or didn't say in time), not a poll later
+            updateUI();
+        }
         rescheduleImmediatePoll();
     };
 
@@ -765,10 +803,9 @@ public class StatusOverlayService extends Service {
         HomeFront.ensure(this);
     }
 
-    /** The floating pill steps aside: OverDrive's home is in front and shows the chips itself. */
+    /** The floating pill steps aside: OverDrive's home in front, or its top band over the app, shows the chips. */
     private static boolean homeShowsChips() {
-        HomeFront.State s = HomeFront.state();
-        return s.front && s.showsStatus;
+        return HomeFront.pillAside();
     }
 
     /**
@@ -779,7 +816,42 @@ public class StatusOverlayService extends Service {
     private void publishHomeStatus(com.overdrive.rails.bar.HomeStatus chips) {
         if (!HomeFront.heard()) return;
         if (chips.equals(sentHomeStatus)) return;
+        if (!chips.equals(loggedHomeStatus)) {
+            loggedHomeStatus = chips;
+            Log.i(TAG, "home status " + chips);
+        }
         sentHomeStatus = chips;
+        sendHomeStatus(chips);
+    }
+
+    /** After core's ask, when the chips go once more: the launcher's receiver may come up a moment after its band. */
+    private static final long HOME_STATUS_AGAIN_MS = 1_500L;
+
+    /**
+     * Core says the launcher (re)attached and draws its top band: a launcher that restarted has none of the chips, which
+     * otherwise go only as they change, so they go again now and once more a moment later. Any thread.
+     */
+    public static void sendHomeStatusAgain() {
+        StatusOverlayService s = activeInstance;
+        if (s == null) return;
+        s.handler.post(s.homeStatusAgain);
+        s.handler.removeCallbacks(s.homeStatusAgainLater);
+        s.handler.postDelayed(s.homeStatusAgainLater, HOME_STATUS_AGAIN_MS);
+    }
+
+    private final Runnable homeStatusAgain = () -> resendHomeStatus("the launcher's band (re)attached");
+    private final Runnable homeStatusAgainLater = () -> resendHomeStatus(null);
+
+    /** The chips last sent go again, at once (a fresh poll sends what changed since). Main thread. */
+    private void resendHomeStatus(@androidx.annotation.Nullable String why) {
+        if (!running.get() || !HomeFront.heard()) return;
+        com.overdrive.rails.bar.HomeStatus chips = sentHomeStatus;
+        if (chips == null) {
+            // Nothing sent yet (or a resend is due anyway): the next poll sends them.
+            rescheduleImmediatePoll();
+            return;
+        }
+        if (why != null) Log.i(TAG, "home status sent again (" + why + "): " + chips);
         sendHomeStatus(chips);
     }
 
@@ -789,7 +861,13 @@ public class StatusOverlayService extends Service {
                     .setPackage(com.overdrive.rails.bar.BarContract.LAUNCHER_PACKAGE)
                     .putExtra(com.overdrive.rails.bar.HomeStatus.EXTRA_ALIVE, homeStatusAlive);
             chips.writeTo(i);
-            sendBroadcast(i, com.overdrive.rails.RailsContract.PERMISSION);
+            // the launcher's talk buttons press and watch through this link (made the first time a state goes out)
+            if (chips.voice() != com.overdrive.rails.bar.VoiceTalk.NONE) {
+                i.putExtra(com.overdrive.rails.bar.VoiceTalk.EXTRA_VOICE_LINK,
+                        com.overdrive.app.voice.VoiceTalkLink.messenger(this));
+            }
+            // lv2-contribaudit: with the rails' permission, or from a build that carries no launcher to the official one
+            HomeFront.sendToLauncher(this, i);
         } catch (Throwable t) {
             Log.w(TAG, "home status not sent: " + t.getMessage());
         }
@@ -1100,6 +1178,12 @@ public class StatusOverlayService extends Service {
         //     stop() is documented (in AppAudioCaptureController) as fast —
         //     thread joins use a bounded wait inside cleanup().
         running.set(false);
+        com.overdrive.app.config.ServiceVisit.removeListener(serviceVisitListener);
+        com.overdrive.app.audio.AppAudioCaptureController.setMicListener(null);
+        com.overdrive.app.voice.VoiceAssistantRuntime.setMicListener(null);
+        com.overdrive.app.voice.VoiceTalkState.setListener(null);
+        // (the word's receiver stays for the process: OverDrive Map in a pane follows it too)
+        com.overdrive.app.priority.PriorityClient.removeListener(priorityChanged);
         handler.removeCallbacksAndMessages(null);
         // No more polls: a Trip Briefing card can't learn the gear, so it goes now.
         com.overdrive.app.briefing.app.TripBriefingPrompt.setPollNow(null);
@@ -1302,6 +1386,7 @@ public class StatusOverlayService extends Service {
         if (overlayView != null && windowManager != null) {
             try {
                 windowManager.removeView(overlayView);
+                Log.i(TAG, "Overlay window removed");
             } catch (Exception ignored) {}
             overlayView = null;
             appliedIconOpacity = -1;
@@ -1687,16 +1772,22 @@ public class StatusOverlayService extends Service {
     // ── Debug builds: a scripted /status for the emulator (the debug source set's StatusOverlayDemoReceiver) ──
     private static volatile JSONObject debugStatus;
     private static volatile Boolean debugAudio;
+    private static volatile int debugMicUse = -1;
+    private static volatile boolean debugHearing;
 
     /**
      * Debug builds only (a no-op otherwise): polls read [status] instead of core's /status until it is set back to
      * null, and [audio] stands in for the recording.audioEnabled switch (null: the config's). While it is set, no
-     * cabin audio capture and no voice assistant is started or stopped from here.
+     * cabin audio capture and no voice assistant is started or stopped from here, and the microphone reads as
+     * [micUse] ({@link com.overdrive.app.audio.AppAudioCaptureController#micUse}'s bits; -1: the real captures') with
+     * the voice assistant [hearing] a command or not.
      */
-    public static void debugFakeStatus(JSONObject status, Boolean audio) {
+    public static void debugFakeStatus(JSONObject status, Boolean audio, int micUse, boolean hearing) {
         if (!com.overdrive.app.BuildConfig.DEBUG) return;
-        debugStatus = status;
+        debugMicUse = micUse;
+        debugHearing = hearing;
         debugAudio = audio;
+        debugStatus = status;
         StatusOverlayService s = activeInstance;
         if (s != null) s.handler.post(s::rescheduleImmediatePoll);
     }
@@ -1784,6 +1875,8 @@ public class StatusOverlayService extends Service {
                     consecutivePollFailures++;
                     if (consecutivePollFailures >= UNREACHABLE_THRESHOLD) {
                         daemonReachable = false;
+                        // No daemon to say OverDrive steps back: its last word doesn't outlive it.
+                        com.overdrive.app.priority.PriorityClient.free();
                     }
                     // else: keep daemonReachable as-is (grace period)
                 }
@@ -1809,6 +1902,7 @@ public class StatusOverlayService extends Service {
                 consecutivePollFailures++;
                 if (consecutivePollFailures >= UNREACHABLE_THRESHOLD) {
                     daemonReachable = false;
+                    com.overdrive.app.priority.PriorityClient.free();
                 }
                 // Even on poll failure, run reconcile so a stale capture
                 // gets torn down when the daemon goes away.
@@ -1956,12 +2050,18 @@ public class StatusOverlayService extends Service {
         // (~8 KB/s of AAC the daemon discards). This is what makes the
         // pre-record buffer feature work — the controller MUST be live so
         // there's audio history available when the daemon decides to record.
+        //
+        // A hidden Service Mode visit records the clips without cabin audio
+        // unless the owner kept it for the visit (read last: it only matters
+        // when audio would be captured).
         boolean shouldCapture = audioEnabledConfig
             && daemonReachable
             && accOn
             && (configuredMode.equals("CONTINUOUS")
                 || configuredMode.equals("DRIVE_MODE")
-                || configuredMode.equals("PROXIMITY_GUARD"));
+                || configuredMode.equals("PROXIMITY_GUARD"))
+            && !com.overdrive.app.config.ServiceVisit.suppressesInConfig(
+                com.overdrive.app.config.ServiceVisit.KEEP_CABIN_AUDIO);
 
         boolean wasCapturing =
                 com.overdrive.app.audio.AppAudioCaptureController
@@ -2004,6 +2104,8 @@ public class StatusOverlayService extends Service {
     }
 
     private void parseStatus(JSONObject status, long fetchStartElapsedMs) {
+        // Before the voice reconcile this tick runs: whether OverDrive steps back now (a missed broadcast's catch-up).
+        com.overdrive.app.priority.PriorityClient.fromStatus(status);
         try {
             // Suppress configuredMode overwrites while the user's
             // optimistic pick is still settling. Without this, an
@@ -2179,6 +2281,68 @@ public class StatusOverlayService extends Service {
         }
     }
 
+    // ==================== HIDDEN SERVICE MODE VISIT ====================
+
+    /** A hidden Service Mode visit starts or ends (on ServiceVisit's thread): {@link #onServiceVisitChanged}. */
+    private final com.overdrive.app.config.ServiceVisit.Listener serviceVisitListener = this::onServiceVisitChanged;
+
+    /**
+     * A hidden Service Mode visit started ({@code hidden}) or ended. The pill and the home's chips follow at once
+     * rather than a poll later; a Trip Briefing card and a "navigate in the car?" prompt on screen go (the prompt
+     * would otherwise stay up to 20 s); and so do the services of the features the visit pauses
+     * ({@link #syncPausedServices}). Any thread.
+     */
+    private void onServiceVisitChanged(boolean hidden) {
+        if (!running.get()) return;
+        Log.i(TAG, hidden ? "hidden Service Mode visit: pill, chips and paused overlays off"
+                : "hidden Service Mode visit over: pill and overlays back");
+        try {
+            executor.execute(() -> syncPausedServices(hidden));
+        } catch (java.util.concurrent.RejectedExecutionException stopping) {
+            return; // onDestroy shut the poll down
+        }
+        if (hidden) {
+            handler.post(com.overdrive.app.briefing.app.TripBriefingPrompt::dismiss);
+            handler.post(com.overdrive.app.telenav.NavPromptOverlay::dismiss);
+        }
+        handler.post(this::rescheduleImmediatePoll);
+    }
+
+    /**
+     * The app-side services of the features a hidden visit pauses: stopped when it starts, and started again after it
+     * through their own start paths, which read the visit (RoadSense's overlay through overlayShouldShow, the widgets
+     * through the "widgets" pause a hidden visit includes). A message on screen goes too; it is one-shot, so it doesn't
+     * come back. Poll executor: both syncs read the config.
+     */
+    private void syncPausedServices(boolean hidden) {
+        Context app = getApplicationContext();
+        try {
+            com.overdrive.app.roadsense.overlay.RoadSenseOverlayService.Companion.syncWithConfig(app);
+        } catch (Throwable t) {
+            Log.w(TAG, "RoadSense overlay not synced with the visit: " + t.getMessage());
+        }
+        try {
+            GlassWidgetsOverlayService.Companion.syncWithConfig(app);
+        } catch (Throwable t) {
+            Log.w(TAG, "Glass widgets not synced with the visit: " + t.getMessage());
+        }
+        if (hidden) {
+            try {
+                app.stopService(new Intent(app, MessageOverlayService.class));
+            } catch (Throwable t) {
+                Log.w(TAG, "message overlay not stopped: " + t.getMessage());
+            }
+        }
+    }
+
+    /** The pill, the home's chips and both close buttons, off for a hidden Service Mode visit. Main thread. */
+    private void hideForServiceVisit() {
+        removeOverlay();
+        publishHomeStatus(com.overdrive.rails.bar.HomeStatus.NONE);
+        setCamCloseVisible(false);
+        setBsCloseVisible(false);
+    }
+
     // ==================== UI ====================
 
     private void updateUI() {
@@ -2191,6 +2355,14 @@ public class StatusOverlayService extends Service {
         // sees a ghost pill they can't dismiss without killing the
         // app process.
         if (!running.get()) return;
+        // A hidden Service Mode visit: no pill, no home chips, no close
+        // buttons. Only the drawing stops; the poll runs on (cabin audio,
+        // the voice assistant, Trip Briefing and ACC edges keep their own
+        // gates), and the first poll after the visit puts the pill back.
+        if (com.overdrive.app.config.ServiceVisit.isHiddenInConfig()) {
+            hideForServiceVisit();
+            return;
+        }
         // User-facing visibility toggles. Stored in the unified config file
         // (/data/local/tmp/overdrive_config.json) rather than SharedPreferences
         // because both the app UID and the shell/daemon UID need to see the
@@ -2290,13 +2462,16 @@ public class StatusOverlayService extends Service {
             // still consumes a surface on BYD head units.
             Log.d(TAG, "updateUI: nothing to show — removing overlay");
             removeOverlay();
-            publishHomeStatus(com.overdrive.rails.bar.HomeStatus.NONE);
-            hadContentBefore = false;
+            // OverDrive's home still shows its chips: the camera switch is the floating pill's (homeChips)
+            com.overdrive.rails.bar.HomeStatus chips = homeChips(tripOverlayEnabled, replayOverlayEnabled);
+            publishHomeStatus(chips);
+            hadContentBefore = !chips.isEmpty();
             // If audio capture also isn't configured, nothing here needs the
             // fast poll — drop to the idle cadence (the poll can't stop
             // entirely because it still drives audio reconcile + ACC-edge
             // detection, but with audio off there's nothing to reconcile).
-            overlayFullyIdle = !audioEnabledConfig
+            // OverDrive's home keeps the normal cadence for its chips.
+            overlayFullyIdle = !HomeFront.heard() && !audioEnabledConfig
                     && !com.overdrive.app.voice.VoiceAssistantRuntime.isEnabled();
             return;
         }
@@ -2326,13 +2501,11 @@ public class StatusOverlayService extends Service {
         // communicates the actual state (off / armed / recording).
         boolean shouldShowRec = cameraOverlayEnabled || keepAliveForActionBar;
         boolean shouldShowTrip = tripEnabled && tripOverlayEnabled;
-        // Mic visibility piggybacks on REC visibility. Show whenever audio
-        // is armed (configured + recording mode set) so the "armed/idle"
-        // amber state remains visible during P-gear standby — the user
-        // wants to know audio capture is poised to fire even when REC
-        // isn't currently recording. When mic is armed but REC is in
-        // standby, we keep the overlay visible specifically for the mic.
-        boolean shouldShowMic = audioEnabledConfig && recConfigured && cameraOverlayEnabled;
+        // Mic visibility piggybacks on the camera segment: it shows whenever OverDrive's microphone is open, and while
+        // cabin audio is armed (configured + recording mode set) so the amber state stays visible during P-gear
+        // standby (StatusPillModel).
+        StatusPillModel model = pillModel(cameraOverlayEnabled, tripOverlayEnabled, replayOverlayEnabled);
+        boolean shouldShowMic = model.micShown;
 
         if (!shouldShowRec && !shouldShowTrip && !shouldShowMic) {
             // Configured but conditions don't require display (e.g., drive mode in P).
@@ -2345,7 +2518,7 @@ public class StatusOverlayService extends Service {
             // the "fully remove rather than leave an empty shell" pattern used by
             // the both-segments-off branch just below.
             removeOverlay();
-            publishHomeStatus(com.overdrive.rails.bar.HomeStatus.NONE);
+            publishHomeStatus(homeChips(tripOverlayEnabled, replayOverlayEnabled));
             return;
         }
 
@@ -2355,7 +2528,7 @@ public class StatusOverlayService extends Service {
         // here with both flags off means a partial config state — be safe.)
         if (!cameraOverlayEnabled && !tripOverlayEnabled) {
             removeOverlay();
-            publishHomeStatus(com.overdrive.rails.bar.HomeStatus.NONE);
+            publishHomeStatus(homeChips(tripOverlayEnabled, replayOverlayEnabled));
             return;
         }
 
@@ -2371,10 +2544,10 @@ public class StatusOverlayService extends Service {
             hadContentBefore = true;
         }
         
-        StatusPillModel model = pillModel(cameraOverlayEnabled, tripOverlayEnabled, replayOverlayEnabled);
         // lv2-fixcore: OverDrive's home in front shows the segments as chips in its own header; the pill would sit on
         // its clock and cards. It comes back at its own position as soon as the home leaves the front (or dies there).
-        if (HomeFront.heard()) publishHomeStatus(model.homeStatus(homeLabels()));
+        // The same while the launcher's top band over apps shows them, until the band steps aside.
+        publishHomeStatus(homeChips(tripOverlayEnabled, replayOverlayEnabled));
         if (homeShowsChips()) {
             removeOverlay();
             return;
@@ -2403,13 +2576,23 @@ public class StatusOverlayService extends Service {
             recContainer.setVisibility(View.GONE);
         }
 
-        // Mic: with audio recording and a recording mode set. Green while the cabin audio is captured and muxed,
-        // amber while it is captured but no clip is being written (privacy-significant) or armed, red when the
-        // capture we want failed (held a while, so the user sees why a clip is silent).
+        // Mic: whenever OverDrive's microphone is open (a recording's cabin audio, the web console's cabin listener, the
+        // voice assistant), and with audio recording and a recording mode set. Green while the audio is heard or kept
+        // (muxed into a clip, streamed to the listener, a command the assistant hears), amber while the cabin audio
+        // is captured but no clip is being written (privacy-significant) or armed, red when the capture we want failed
+        // (held a while, so the user sees why a clip is silent), grey while only the assistant's wake word listens.
         if (model.micShown) {
             micContainer.setVisibility(View.VISIBLE);
-            ivMicIcon.setImageResource(model.micIconActive
-                    ? R.drawable.ic_overlay_mic_active : R.drawable.ic_overlay_mic_inactive);
+            // The struck-through glyph only while no capture runs: an open microphone never reads as off.
+            if (model.micIconActive || !model.micOpen) {
+                ivMicIcon.setImageResource(model.micIconActive
+                        ? R.drawable.ic_overlay_mic_active : R.drawable.ic_overlay_mic_inactive);
+                ivMicIcon.setImageTintList(null);
+            } else {
+                ivMicIcon.setImageResource(R.drawable.ic_overlay_mic_open);
+                ivMicIcon.setImageTintList(android.content.res.ColorStateList.valueOf(
+                        getColor(toneColor(model.micTone))));
+            }
             tvMicLabel.setText(R.string.overlay_mic_inactive_label);
             tvMicLabel.setTextColor(getColor(toneColor(model.micTone)));
         } else {
@@ -2502,6 +2685,21 @@ public class StatusOverlayService extends Service {
 
     /** The pill's segments from the poll's state (the same rules for the floating pill and the home's chips). */
     private StatusPillModel pillModel(boolean camera, boolean trip, boolean replay) {
+        return StatusPillModel.of(pillInput(camera, trip, replay));
+    }
+
+    /**
+     * OverDrive's home's chips with the car on and core answering: the pill's segments by its rules, except that the
+     * home always has the camera group ({@link StatusPillModel#home}: Settings → Status overlay's camera switch is the
+     * floating pill's, over other apps, and the REC chip is the way into the home's recording panel). None until the
+     * home has been heard (a car without it gets nothing) or with the car off. Main thread.
+     */
+    private com.overdrive.rails.bar.HomeStatus homeChips(boolean trip, boolean replay) {
+        if (!HomeFront.heard() || !accOn || !daemonReachable) return com.overdrive.rails.bar.HomeStatus.NONE;
+        return StatusPillModel.home(pillInput(true, trip, replay)).homeStatus(homeLabels());
+    }
+
+    private StatusPillModel.Input pillInput(boolean camera, boolean trip, boolean replay) {
         StatusPillModel.Input in = new StatusPillModel.Input();
         in.cameraVisible = camera;
         in.tripVisible = trip;
@@ -2518,7 +2716,14 @@ public class StatusOverlayService extends Service {
         in.gear = gear != null ? gear : "P";
         in.daemonReachable = daemonReachable;
         in.audioEnabled = audioEnabledConfig;
-        in.capturing = com.overdrive.app.audio.AppAudioCaptureController.isRecordingCaptureRunning();
+        // what the microphone is open for, as its captures run (debug builds' scripted status: its stand-in)
+        boolean scripted = debugStatus != null && debugMicUse >= 0;
+        int mic = scripted ? debugMicUse : com.overdrive.app.audio.AppAudioCaptureController.micUse();
+        in.capturing = (mic & com.overdrive.app.audio.AppAudioCaptureController.MIC_RECORDING) != 0;
+        in.listenerCapturing = (mic & com.overdrive.app.audio.AppAudioCaptureController.MIC_LISTENER) != 0;
+        in.voiceCapturing = (mic & com.overdrive.app.audio.AppAudioCaptureController.MIC_VOICE) != 0;
+        in.voiceHearing = scripted ? debugHearing : com.overdrive.app.voice.VoiceAssistantRuntime.hearing();
+        in.voiceTalk = com.overdrive.app.voice.VoiceAssistantRuntime.talkState();
         long now = android.os.SystemClock.elapsedRealtime();
         in.audioFailedRecently = lastAudioStartFailureMs > 0
                 && (now - lastAudioStartFailureMs) < AUDIO_FAILURE_HINT_WINDOW_MS;
@@ -2526,7 +2731,7 @@ public class StatusOverlayService extends Service {
         in.replay = computeReplayDisplay();
         in.tripEnabled = tripEnabled;
         in.tripActive = tripActive;
-        return StatusPillModel.of(in);
+        return in;
     }
 
     /** The status colour token of [tone]. */
@@ -2630,6 +2835,15 @@ public class StatusOverlayService extends Service {
 
     private Notification buildNotification() {
         Intent intent = getPackageManager().getLaunchIntentForPackage(getPackageName());
+        // Null while a hidden Service Mode visit has the launcher entry (MainActivity) off. PendingIntent.getActivity
+        // throws on null, outside any catch here, and would take the app process down on every start: hold the
+        // explicit entry the launch intent names instead. A tap opens nothing until the entry is back.
+        if (intent == null) {
+            intent = new Intent(this, com.overdrive.app.ui.MainActivity.class)
+                    .setAction(Intent.ACTION_MAIN)
+                    .addCategory(Intent.CATEGORY_LAUNCHER)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        }
         PendingIntent pi = PendingIntent.getActivity(this, 0, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Context textContext = themedContext();

@@ -27,9 +27,9 @@ import java.lang.reflect.Method;
  * SettingsProvider's external access (the daemon's own ContentResolver is not attached to the activity manager), the
  * display's overscan and stable insets through the window manager, key injection through the input manager, and
  * external provider references through the activity manager. Every method is bounded and throws only checked failures
- * the caller logs; nothing here spawns a process.
+ * the caller logs; nothing here spawns a process. {@link #globalGet} is also how Service Mode reads a global setting.
  */
-final class BarSystem {
+public final class BarSystem {
     static final String POLICY_CONTROL = "policy_control";
     private static final String SETTINGS_AUTHORITY = "settings";
     private static final String SHELL_PACKAGE = "com.android.shell";
@@ -71,11 +71,44 @@ final class BarSystem {
 
     /** A global setting, or null when unset. Throws when SettingsProvider can't be reached. */
     @Nullable
-    static String globalGet(String name) throws Exception {
+    public static String globalGet(String name) throws Exception {
         Bundle reply = settingsCall("GET_global", name, null);
         if (reply == null) return null;
         Object v = reply.get("value");
         return v != null ? String.valueOf(v) : null;
+    }
+
+    /**
+     * One global setting read again and again: it keeps the provider, so each read is a single call. (SettingsProvider lives
+     * in the system server; the reference goes with this process.)
+     */
+    public static final class GlobalReader {
+        private final String name;
+        private final IBinder token = new Binder();
+        private Object holder;
+
+        public GlobalReader(String name) {
+            this.name = name;
+        }
+
+        /** The setting, or null when unset. Throws when SettingsProvider can't be reached. */
+        @Nullable
+        public synchronized String read() throws Exception {
+            int user = Math.max(0, currentUser());
+            if (holder == null) holder = providerAcquire(SETTINGS_AUTHORITY, user, token, TAG);
+            if (holder == null) throw new IllegalStateException("SettingsProvider unavailable");
+            try {
+                Bundle args = new Bundle();
+                args.putInt("_user", user);
+                Bundle reply = providerCall(holder, SETTINGS_AUTHORITY, "GET_global", name, args);
+                Object v = reply != null ? reply.get("value") : null;
+                return v != null ? String.valueOf(v) : null;
+            } catch (Exception e) {
+                holder = null;
+                providerRelease(SETTINGS_AUTHORITY, token, user);
+                throw e;
+            }
+        }
     }
 
     /** Writes a global setting; null deletes it. */
@@ -277,10 +310,17 @@ final class BarSystem {
         final boolean fullscreen;
         /** Its app, or null when the window is not an activity's (or there is none). */
         @Nullable final String pkg;
+        /** The app whose starting window (its splash, "Splash Screen pkg") it is: that app's own is still to come. */
+        @Nullable final String starting;
 
         TopWindow(boolean fullscreen, @Nullable String pkg) {
+            this(fullscreen, pkg, null);
+        }
+
+        TopWindow(boolean fullscreen, @Nullable String pkg, @Nullable String starting) {
             this.fullscreen = fullscreen;
             this.pkg = pkg;
+            this.starting = starting;
         }
     }
 
@@ -368,6 +408,7 @@ final class BarSystem {
         private boolean inSection;
         @Nullable private Boolean full;
         @Nullable private String owner;
+        @Nullable private String starting;
         private boolean ownerSeen;
         private boolean done;
 
@@ -389,7 +430,9 @@ final class BarSystem {
             if (!inSection) return false;
             int k = s.indexOf(OWNER);
             if (k >= 0) {
-                owner = windowPackage(s.substring(k + OWNER.length()));
+                String token = s.substring(k + OWNER.length());
+                owner = windowPackage(token);
+                starting = startingPackage(token);
                 ownerSeen = true;
             }
             k = s.indexOf(FULL);
@@ -400,8 +443,23 @@ final class BarSystem {
         /** What was seen; null when the display's policy fields never came. */
         @Nullable
         TopWindow result() {
-            return full != null ? new TopWindow(full, owner) : null;
+            return full != null ? new TopWindow(full, owner, starting) : null;
         }
+    }
+
+    /**
+     * "Window{5144c81 u0 Splash Screen com.example}" (Android 10 to 13 title an app's starting window so, "EXITING" may
+     * follow) → "com.example"; null for any other window.
+     */
+    @Nullable
+    static String startingPackage(String token) {
+        if (!token.startsWith("Window{")) return null;
+        int end = token.indexOf('}');
+        String[] parts = (end > 0 ? token.substring(7, end) : token.substring(7)).split(" ");
+        if (parts.length < 5 || !parts[1].matches("u\\d+") || !"Splash".equals(parts[2]) || !"Screen".equals(parts[3])) {
+            return null;
+        }
+        return parts[4].isEmpty() || parts[4].indexOf('/') >= 0 ? null : parts[4];
     }
 
     private static char at(String s, int i) {
@@ -471,6 +529,120 @@ final class BarSystem {
         injectMethod = inject;
     }
 
+    private static volatile Method motionSetDisplay;
+    private static volatile boolean motionSetDisplayLooked;
+
+    /** Puts a touch on display 0 ({@code MotionEvent.setDisplayId} is hidden); left as it is where it can't be. */
+    static void onDisplayZero(android.view.MotionEvent e) {
+        try {
+            if (!motionSetDisplayLooked) {
+                bypassHiddenApi();
+                try {
+                    motionSetDisplay = android.view.MotionEvent.class.getMethod("setDisplayId", int.class);
+                } catch (NoSuchMethodException none) {
+                    motionSetDisplay = null;
+                }
+                motionSetDisplayLooked = true;
+            }
+            Method m = motionSetDisplay;
+            if (m != null) m.invoke(e, android.view.Display.DEFAULT_DISPLAY);
+        } catch (Throwable ignored) {
+            // Display 0 is a new event's display anyway.
+        }
+    }
+
+    /**
+     * The top band: injects one touch, asynchronously and in process, the way {@link #injectKey} injects keys (to the
+     * window under it, since the band is untouchable meanwhile).
+     */
+    static boolean injectMotion(android.view.MotionEvent e) {
+        try {
+            resolveInput();
+            Object ok = injectMethod.invoke(inputManager, e, 0 /* INJECT_INPUT_EVENT_MODE_ASYNC */);
+            return !(ok instanceof Boolean) || (Boolean) ok;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    // ── The status bar service ───────────────────────────────────────────────────────────────────────────────────
+
+    /** The top band: {@code IStatusBarService.expandNotificationsPanel} (EXPAND_STATUS_BAR, the shell has it). */
+    static boolean expandStatusBar() {
+        try {
+            bypassHiddenApi();
+            IBinder b = serviceBinder("statusbar");
+            if (b == null) return false;
+            Object sb = Class.forName("com.android.internal.statusbar.IStatusBarService$Stub")
+                    .getMethod("asInterface", IBinder.class).invoke(null, b);
+            sb.getClass().getMethod("expandNotificationsPanel").invoke(sb);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    /** A system property ({@code android.os.SystemProperties.get}, hidden), or "" when unreadable. */
+    static String prop(String key) {
+        try {
+            bypassHiddenApi();
+            Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class).invoke(null, key);
+            return v != null ? String.valueOf(v) : "";
+        } catch (Throwable t) {
+            return "";
+        }
+    }
+
+    // ── A service's dump, in process ─────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * Service {@code service}'s own dump with {@code args} ({@code dumpsys window displays}, {@code dumpsys window
+     * StatusBar}, {@code dumpsys input}), read in this process (no dumpsys process): at most {@code maxBytes}, within
+     * {@code timeoutMs}. Null when unreadable or late. A named window dump is about 4 KB and 1-5 ms.
+     */
+    @Nullable
+    static String dump(String service, String[] args, int maxBytes, long timeoutMs) {
+        IBinder b = serviceBinder(service);
+        if (b == null) return null;
+        ParcelFileDescriptor[] pipe;
+        try {
+            pipe = ParcelFileDescriptor.createPipe();
+        } catch (Throwable t) {
+            return null;
+        }
+        try (ParcelFileDescriptor in = pipe[0]) {
+            try (ParcelFileDescriptor out = pipe[1]) {
+                // One way: the service writes on its own thread into its copy of the write end and closes it when
+                // done; ours closes here, so the end of its dump is the end of the pipe.
+                b.dumpAsync(out.getFileDescriptor(), args);
+            }
+            return readAll(in.getFileDescriptor(), maxBytes, timeoutMs);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    @Nullable
+    private static String readAll(FileDescriptor fd, int maxBytes, long timeoutMs) throws Exception {
+        long deadline = SystemClock.uptimeMillis() + timeoutMs;
+        StructPollfd poll = new StructPollfd();
+        poll.fd = fd;
+        poll.events = (short) OsConstants.POLLIN;
+        StructPollfd[] polls = {poll};
+        byte[] buf = new byte[8192];
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream(8192);
+        while (out.size() < maxBytes) {
+            long left = deadline - SystemClock.uptimeMillis();
+            if (left <= 0) return null;
+            poll.revents = 0;
+            if (Os.poll(polls, (int) left) == 0) return null;
+            int n = Os.read(fd, buf, 0, Math.min(buf.length, maxBytes - out.size()));
+            if (n <= 0) break;
+            out.write(buf, 0, n);
+        }
+        return out.toString("UTF-8");
+    }
+
     // ── Starting activities ──────────────────────────────────────────────────────────────────────────────────────
 
     private static volatile Object taskManager;
@@ -481,7 +653,7 @@ final class BarSystem {
      * .startActivityAsUser} with no caller (the daemon's own Context has no Instrumentation to start through). Returns
      * the activity manager's result code (>= 0 started or brought forward; negative refused).
      */
-    static int startActivity(android.content.Intent intent, @Nullable Bundle options, int userId) throws Exception {
+    public static int startActivity(android.content.Intent intent, @Nullable Bundle options, int userId) throws Exception {
         bypassHiddenApi();
         Method m = startAsUser;
         Object atm = taskManager;

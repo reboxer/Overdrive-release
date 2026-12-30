@@ -8,7 +8,14 @@ import com.overdrive.app.logging.DaemonLogger;
 import org.json.JSONObject;
 
 import java.net.URI;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * Typed access to the {@code genAi} section of UnifiedConfigManager.
@@ -34,12 +41,41 @@ public final class GenAiConfig {
     public static final int DEFAULT_INSIGHT_MINUTE = 0;
     public static final int DEFAULT_INSIGHT_DAY = 7;
 
-    public static final int DEFAULT_MAX_OUTPUT_TOKENS = 1200;
+    /** #2373: reasoning models (GLM, others) spend output tokens on thinking; 1200 cut their replies short. */
+    public static final int DEFAULT_MAX_OUTPUT_TOKENS = 4096;
+    /**
+     * The old default. The settings field steps by 64 from 64, so 1200 can only have come from that default,
+     * never from an owner's choice: a saved 1200 reads as the current default.
+     */
+    static final int LEGACY_DEFAULT_MAX_OUTPUT_TOKENS = 1200;
+    public static final String DEFAULT_OPENAI_VOICE = "marin";
+    public static final String DEFAULT_GEMINI_VOICE = "Kore";
+    static final List<String> OPENAI_VOICES = Collections.unmodifiableList(Arrays.asList(
+            "marin", "cedar", "alloy", "ash", "ballad", "coral",
+            "echo", "sage", "shimmer", "verse"));
+    static final List<String> GEMINI_VOICES = Collections.unmodifiableList(Arrays.asList(
+            "Kore", "Zephyr", "Puck", "Charon", "Fenrir", "Leda", "Orus",
+            "Aoede", "Callirrhoe", "Autonoe", "Enceladus", "Iapetus",
+            "Umbriel", "Algieba", "Despina", "Erinome", "Algenib",
+            "Rasalgethi", "Laomedeia", "Achernar", "Alnilam", "Schedar",
+            "Gacrux", "Pulcherrima", "Achird", "Zubenelgenubi",
+            "Vindemiatrix", "Sadachbia", "Sadaltager", "Sulafat"));
     private static final int MIN_OUTPUT_TOKENS = 64;
     private static final int MAX_OUTPUT_TOKENS = 8192;
-    private static final int MAX_API_KEY_CHARS = 8192;
+    static final int MAX_API_KEY_CHARS = 8192;
     private static final int MAX_MODEL_CHARS = 200;
     private static final int MAX_BASE_URL_CHARS = 2048;
+    static final int MAX_CUSTOM_HEADERS = 16;
+    private static final int MAX_HEADER_NAME_CHARS = 64;
+    private static final int MAX_HEADER_VALUE_CHARS = 2048;
+    private static final int MAX_HEADER_TOTAL_CHARS = 8192;
+    private static final Pattern HEADER_NAME =
+            Pattern.compile("[A-Za-z0-9-]+");
+    /** Transport headers the runtime owns; a custom value here would corrupt the request. */
+    private static final Set<String> RESERVED_HEADERS = new HashSet<>(Arrays.asList(
+            "accept", "accept-encoding", "authorization", "connection",
+            "content-length", "content-type", "host", "proxy-authorization",
+            "te", "trailer", "transfer-encoding", "upgrade"));
 
     private static final DaemonLogger logger =
             DaemonLogger.getInstance("GenAiConfig");
@@ -51,7 +87,11 @@ public final class GenAiConfig {
     public final String realtimeModel;
     /** Optional realtime model for one setup retry when the main one is busy or out of quota; "" = none. */
     public final String realtimeFallbackModel;
+    /** Optional realtime voice; "" = the provider's default voice. */
+    public final String realtimeVoice;
     public final String apiKey;
+    /** Extra request headers for OpenAI-compatible endpoints (name to value); never blank. */
+    public final JSONObject customHeaders;
     public final int maxOutputTokens;
     public final String insightSchedule;
     public final int insightHour;
@@ -61,6 +101,10 @@ public final class GenAiConfig {
     public final boolean insightDashboard;
     public final boolean insightNotifications;
     public final boolean routineLearningEnabled;
+    /** Opt-in: Google Search grounding on Gemini text chat; may use paid search allowance. */
+    public final boolean geminiTextGroundingEnabled;
+    /** Cloud speech settings; used only with the openai_compatible provider. */
+    public final CloudVoiceSettings cloudVoice;
 
     GenAiConfig(boolean enabled, String provider, String baseUrl, String model,
                 String realtimeModel, String apiKey, int maxOutputTokens) {
@@ -100,13 +144,76 @@ public final class GenAiConfig {
                 int insightDay, String insightMode,
                 boolean insightDashboard, boolean insightNotifications,
                 boolean routineLearningEnabled, String realtimeFallbackModel) {
+        this(enabled, provider, baseUrl, model, realtimeModel, apiKey,
+                maxOutputTokens, insightSchedule, insightHour, insightMinute,
+                insightDay, insightMode, insightDashboard,
+                insightNotifications, routineLearningEnabled,
+                realtimeFallbackModel, null);
+    }
+
+    GenAiConfig(boolean enabled, String provider, String baseUrl, String model,
+                String realtimeModel, String apiKey, int maxOutputTokens,
+                String insightSchedule, int insightHour, int insightMinute,
+                int insightDay, String insightMode,
+                boolean insightDashboard, boolean insightNotifications,
+                boolean routineLearningEnabled, String realtimeFallbackModel,
+                Object customHeaders) {
+        this(enabled, provider, baseUrl, model, realtimeModel, apiKey,
+                maxOutputTokens, insightSchedule, insightHour, insightMinute,
+                insightDay, insightMode, insightDashboard,
+                insightNotifications, routineLearningEnabled,
+                realtimeFallbackModel, customHeaders, "");
+    }
+
+    GenAiConfig(boolean enabled, String provider, String baseUrl, String model,
+                String realtimeModel, String apiKey, int maxOutputTokens,
+                String insightSchedule, int insightHour, int insightMinute,
+                int insightDay, String insightMode,
+                boolean insightDashboard, boolean insightNotifications,
+                boolean routineLearningEnabled, String realtimeFallbackModel,
+                Object customHeaders, String realtimeVoice) {
+        this(enabled, provider, baseUrl, model, realtimeModel, apiKey,
+                maxOutputTokens, insightSchedule, insightHour, insightMinute,
+                insightDay, insightMode, insightDashboard,
+                insightNotifications, routineLearningEnabled,
+                realtimeFallbackModel, customHeaders, realtimeVoice,
+                CloudVoiceSettings.EMPTY);
+    }
+
+    GenAiConfig(boolean enabled, String provider, String baseUrl, String model,
+                String realtimeModel, String apiKey, int maxOutputTokens,
+                String insightSchedule, int insightHour, int insightMinute,
+                int insightDay, String insightMode,
+                boolean insightDashboard, boolean insightNotifications,
+                boolean routineLearningEnabled, String realtimeFallbackModel,
+                Object customHeaders, String realtimeVoice,
+                CloudVoiceSettings cloudVoice) {
+        this(enabled, provider, baseUrl, model, realtimeModel, apiKey,
+                maxOutputTokens, insightSchedule, insightHour, insightMinute,
+                insightDay, insightMode, insightDashboard,
+                insightNotifications, routineLearningEnabled,
+                realtimeFallbackModel, customHeaders, realtimeVoice,
+                cloudVoice, false);
+    }
+
+    GenAiConfig(boolean enabled, String provider, String baseUrl, String model,
+                String realtimeModel, String apiKey, int maxOutputTokens,
+                String insightSchedule, int insightHour, int insightMinute,
+                int insightDay, String insightMode,
+                boolean insightDashboard, boolean insightNotifications,
+                boolean routineLearningEnabled, String realtimeFallbackModel,
+                Object customHeaders, String realtimeVoice,
+                CloudVoiceSettings cloudVoice,
+                boolean geminiTextGroundingEnabled) {
         this.enabled = enabled;
         this.provider = normalizeProvider(provider);
         this.baseUrl = normalizeBaseUrlOrDefault(baseUrl, this.provider);
         this.model = cleanModel(model);
         this.realtimeModel = cleanModel(realtimeModel);
         this.realtimeFallbackModel = cleanModel(realtimeFallbackModel);
+        this.realtimeVoice = cleanVoice(this.provider, realtimeVoice);
         this.apiKey = apiKey == null ? "" : apiKey;
+        this.customHeaders = normalizeCustomHeaders(customHeaders);
         this.maxOutputTokens = clampTokens(maxOutputTokens);
         this.insightSchedule = normalizeInsightSchedule(insightSchedule);
         this.insightHour = insightHour;
@@ -116,6 +223,9 @@ public final class GenAiConfig {
         this.insightDashboard = insightDashboard;
         this.insightNotifications = insightNotifications;
         this.routineLearningEnabled = routineLearningEnabled;
+        this.geminiTextGroundingEnabled = geminiTextGroundingEnabled;
+        this.cloudVoice = cloudVoice == null
+                ? CloudVoiceSettings.EMPTY : cloudVoice;
     }
 
     /** Load and decrypt the current configuration. */
@@ -131,6 +241,10 @@ public final class GenAiConfig {
         } else {
             CredentialUpgrade.reEncryptKeyIfLegacy(SECTION, "apiKey");
         }
+        // Cloud speech keys follow the same stable-key upgrade.
+        CredentialUpgrade.reEncryptKeyIfLegacy(SECTION, "sttApiKey");
+        CredentialUpgrade.reEncryptKeyIfLegacy(SECTION, "ttsApiKey");
+        CredentialUpgrade.reEncryptKeyIfLegacy(SECTION, "searchApiKey");
 
         String provider = normalizeProvider(
                 section.optString("provider", PROVIDER_OPENAI));
@@ -141,7 +255,7 @@ public final class GenAiConfig {
                 section.optString("model", ""),
                 section.optString("realtimeModel", ""),
                 apiKey,
-                section.optInt("maxOutputTokens", DEFAULT_MAX_OUTPUT_TOKENS),
+                outputTokens(section.optInt("maxOutputTokens", DEFAULT_MAX_OUTPUT_TOKENS)),
                 section.optString(
                         "insightSchedule", INSIGHT_SCHEDULE_OFF),
                 section.optInt("insightHour", DEFAULT_INSIGHT_HOUR),
@@ -152,7 +266,11 @@ public final class GenAiConfig {
                 section.optBoolean("insightDashboard", false),
                 section.optBoolean("insightNotifications", false),
                 section.optBoolean("routineLearningEnabled", false),
-                section.optString("realtimeFallbackModel", "")
+                section.optString("realtimeFallbackModel", ""),
+                decryptCustomHeaders(section.optJSONObject("customHeaders")),
+                section.optString("realtimeVoice", ""),
+                CloudVoiceSettings.fromSection(section, CredentialCipher::decrypt),
+                section.optBoolean("geminiTextGroundingEnabled", false)
         );
     }
 
@@ -206,11 +324,14 @@ public final class GenAiConfig {
             String realtimeFallbackModel = input.has("realtimeFallbackModel")
                     ? cleanModel(input.optString("realtimeFallbackModel", ""))
                     : cleanModel(existing.optString("realtimeFallbackModel", ""));
+            String realtimeVoice = input.has("realtimeVoice")
+                    ? input.optString("realtimeVoice", "")
+                    : existing.optString("realtimeVoice", "");
             int maxOutputTokens = input.has("maxOutputTokens")
-                    ? clampTokens(input.optInt(
-                            "maxOutputTokens", DEFAULT_MAX_OUTPUT_TOKENS))
-                    : clampTokens(existing.optInt(
-                            "maxOutputTokens", DEFAULT_MAX_OUTPUT_TOKENS));
+                    ? clampTokens(outputTokens(input.optInt(
+                            "maxOutputTokens", DEFAULT_MAX_OUTPUT_TOKENS)))
+                    : clampTokens(outputTokens(existing.optInt(
+                            "maxOutputTokens", DEFAULT_MAX_OUTPUT_TOKENS)));
             String insightSchedule = input.has("insightSchedule")
                     ? normalizeInsightSchedule(input.optString(
                             "insightSchedule", INSIGHT_SCHEDULE_OFF))
@@ -249,9 +370,21 @@ public final class GenAiConfig {
                                     "routineLearningEnabled", false)
                             : existing.optBoolean(
                                     "routineLearningEnabled", false);
+            boolean geminiTextGroundingEnabled =
+                    input.has("geminiTextGroundingEnabled")
+                            ? input.optBoolean(
+                                    "geminiTextGroundingEnabled", false)
+                            : existing.optBoolean(
+                                    "geminiTextGroundingEnabled", false);
             boolean enabled = input.has("enabled")
                     ? input.optBoolean("enabled", false)
                     : existing.optBoolean("enabled", false);
+            JSONObject savedHeaders = savedHeadersForTarget(
+                    decryptCustomHeaders(existing.optJSONObject("customHeaders")),
+                    oldProvider, oldBaseUrl, provider, baseUrl);
+            JSONObject customHeaders = input.has("customHeaders")
+                    ? mergeCustomHeaders(input.opt("customHeaders"), savedHeaders)
+                    : savedHeaders;
 
             String storedKey = existing.optString("apiKey", "");
             if ((!provider.equals(oldProvider)
@@ -279,13 +412,29 @@ public final class GenAiConfig {
                 }
             }
 
+            // The keys are decided on the stored text (see CloudVoiceSettings.merge):
+            // an untouched key is carried through byte for byte, so an undecryptable
+            // stored key survives a save that does not mention it.
+            CloudVoiceSettings.MergeResult cloudVoice = CloudVoiceSettings.merge(
+                    input, existing, CredentialCipher::encrypt,
+                    CredentialCipher::decrypt);
+            if (cloudVoice.sttStoredKey == null
+                    || cloudVoice.ttsStoredKey == null
+                    || cloudVoice.searchStoredKey == null) {
+                logger.warn("Credential encryption failed; GenAI config was not saved");
+                return SaveResult.error(GenAiText.get("genai.config_api_key_unprotected",
+                        "Could not protect the API key on this device."));
+            }
+
             String plainKey = CredentialCipher.decrypt(storedKey);
             GenAiConfig candidate = new GenAiConfig(
                     enabled, provider, baseUrl, model, realtimeModel,
                     plainKey, maxOutputTokens, insightSchedule,
                     insightHour, insightMinute, insightDay, insightMode,
                     insightDashboard, insightNotifications,
-                    routineLearningEnabled, realtimeFallbackModel);
+                    routineLearningEnabled, realtimeFallbackModel,
+                    customHeaders, realtimeVoice, cloudVoice.settings,
+                    geminiTextGroundingEnabled);
             String validationError = candidate.validationError();
             if (validationError != null) return SaveResult.error(validationError);
 
@@ -295,10 +444,29 @@ public final class GenAiConfig {
             section.put("baseUrl", candidate.baseUrl);
             section.put("model", candidate.model);
             section.put("realtimeModel", candidate.realtimeModel);
+            // Always written: updateSection merges per key, so omitting it would keep the old voice.
+            section.put("realtimeVoice", candidate.realtimeVoice);
             if (!candidate.realtimeFallbackModel.isEmpty()) {
                 section.put("realtimeFallbackModel", candidate.realtimeFallbackModel);
             }
+            if (candidate.customHeaders.length() > 0) {
+                JSONObject storedHeaders =
+                        encryptCustomHeaders(candidate.customHeaders);
+                if (storedHeaders == null) {
+                    logger.warn("Header value encryption failed; GenAI config was not saved");
+                    return SaveResult.error(GenAiText.get(
+                            "genai.config_headers_unprotected",
+                            "Could not protect the header values on this device."));
+                }
+                section.put("customHeaders", storedHeaders);
+            }
             section.put("apiKey", storedKey);
+            // These are always written: updateSection merges per key, so
+            // omitting one would keep a value the save just erased.
+            candidate.cloudVoice.putInto(section, cloudVoice.sttStoredKey,
+                    cloudVoice.ttsStoredKey);
+            candidate.cloudVoice.search.putInto(section,
+                    cloudVoice.searchStoredKey);
             section.put("maxOutputTokens", candidate.maxOutputTokens);
             section.put("insightSchedule", candidate.insightSchedule);
             section.put("insightHour", candidate.insightHour);
@@ -313,6 +481,8 @@ public final class GenAiConfig {
             section.put(
                     "routineLearningEnabled",
                     candidate.routineLearningEnabled);
+            section.put("geminiTextGroundingEnabled",
+                    candidate.geminiTextGroundingEnabled);
 
             if (!UnifiedConfigManager.updateSection(SECTION, section)) {
                 return SaveResult.error(GenAiText.get(
@@ -346,6 +516,72 @@ public final class GenAiConfig {
                 && !realtimeModel.isEmpty();
     }
 
+    /**
+     * Cloud speech is ready: GenAI is on and configured, the provider is
+     * openai_compatible, and the speech-to-text model, speech model and voice
+     * are all filled in.
+     */
+    public boolean isCloudVoiceConfigured() {
+        return enabled && isConfigured()
+                && PROVIDER_OPENAI_COMPATIBLE.equals(provider)
+                && !cloudVoice.sttModel.isEmpty()
+                && !cloudVoice.ttsModel.isEmpty()
+                && !cloudVoice.ttsVoice.isEmpty();
+    }
+
+    /**
+     * The config a transcription request goes to. A blank speech-to-text base URL
+     * means "use the provider above", so this config itself (its URL, key and
+     * headers) is returned. A base URL of its own is a separate host: only its own
+     * key is used (a local server needs none) and the main key and headers never
+     * cross to it.
+     */
+    GenAiConfig transcribeTarget() {
+        if (cloudVoice.sttBaseUrl.isEmpty()) return this;
+        return speechTarget(cloudVoice.sttBaseUrl, cloudVoice.sttApiKey);
+    }
+
+    /** The config a speech request goes to; see {@link #transcribeTarget()}. */
+    GenAiConfig speakTarget() {
+        if (cloudVoice.ttsBaseUrl.isEmpty()) return this;
+        return speechTarget(cloudVoice.ttsBaseUrl, cloudVoice.ttsApiKey);
+    }
+
+    /** A separate speech host: openai_compatible, its own URL and key, no custom headers. */
+    private GenAiConfig speechTarget(String baseUrl, String apiKey) {
+        return new GenAiConfig(enabled, PROVIDER_OPENAI_COMPATIBLE, baseUrl, model,
+                realtimeModel, apiKey, maxOutputTokens, insightSchedule, insightHour,
+                insightMinute, insightDay, insightMode, insightDashboard,
+                insightNotifications, routineLearningEnabled, realtimeFallbackModel,
+                new JSONObject(), realtimeVoice, CloudVoiceSettings.EMPTY);
+    }
+
+    /**
+     * The config a web search request goes to, or null when web search is off
+     * or runs on the owner's own SearXNG server: that server is not an AI
+     * provider, so it has no config here (see {@link GenAiRuntime#cloudWebSearch}).
+     * The main key, headers and address never go there, and the search key goes
+     * only to its own vendor: the vendor is the search provider and the address
+     * is that vendor's default, so a stored compatible URL is never reused.
+     */
+    GenAiConfig searchTarget() {
+        CloudSearchSettings search = cloudVoice.search;
+        if (!search.isConfigured()
+                || CloudSearchSettings.PROVIDER_SEARXNG.equals(search.provider)) {
+            return null;
+        }
+        String model = PROVIDER_GEMINI.equals(search.provider)
+                ? GenAiRuntime.GEMINI_SEARCH_MODELS[0]
+                : GenAiRuntime.WEB_SEARCH_FALLBACK_MODEL;
+        return new GenAiConfig(enabled, search.provider,
+                defaultBaseUrl(search.provider), model,
+                realtimeModel, search.apiKey, maxOutputTokens, insightSchedule,
+                insightHour, insightMinute, insightDay, insightMode,
+                insightDashboard, insightNotifications, routineLearningEnabled,
+                realtimeFallbackModel, new JSONObject(), realtimeVoice,
+                CloudVoiceSettings.EMPTY, geminiTextGroundingEnabled);
+    }
+
     /** Public shape; the decrypted key and encrypted blob never leave the daemon. */
     public JSONObject toPublicJson() {
         JSONObject json = new JSONObject();
@@ -356,11 +592,23 @@ public final class GenAiConfig {
             json.put("model", model);
             json.put("realtimeModel", realtimeModel);
             json.put("realtimeFallbackModel", realtimeFallbackModel);
+            json.put("realtimeVoice", realtimeVoice);
+            // Values are credentials: only the names leave the daemon.
+            JSONObject headerNames = new JSONObject();
+            Iterator<String> names = customHeaders.keys();
+            while (names.hasNext()) {
+                headerNames.put(names.next(), "");
+            }
+            json.put("customHeaders", headerNames);
             json.put("maxOutputTokens", maxOutputTokens);
             json.put("apiKeyConfigured", !apiKey.isEmpty());
             json.put("configured", isConfigured());
             json.put("nativeRealtimeAudioCapable",
                     supportsNativeRealtimeAudio());
+            // Cloud speech values, flat like the rest; the two keys stay on
+            // the daemon, only their presence crosses the wire.
+            cloudVoice.writePublicJson(json);
+            json.put("cloudVoiceConfigured", isCloudVoiceConfigured());
             json.put("insightSchedule", insightSchedule);
             json.put("insightHour", insightHour);
             json.put("insightMinute", insightMinute);
@@ -369,6 +617,8 @@ public final class GenAiConfig {
             json.put("insightDashboard", insightDashboard);
             json.put("insightNotifications", insightNotifications);
             json.put("routineLearningEnabled", routineLearningEnabled);
+            json.put("geminiTextGroundingEnabled",
+                    geminiTextGroundingEnabled);
             json.put("insightScheduleActive",
                     enabled && !INSIGHT_SCHEDULE_OFF.equals(
                             insightSchedule));
@@ -532,6 +782,152 @@ public final class GenAiConfig {
         }
     }
 
+    /**
+     * Validates the optional extra-header map sent with every provider request
+     * (for OpenAI-compatible endpoints that need routing or session headers).
+     * Blank values drop the entry; transport headers cannot be overridden.
+     */
+    static JSONObject normalizeCustomHeaders(Object raw) {
+        JSONObject out = new JSONObject();
+        JSONObject input = parseCustomHeaders(raw);
+        if (input.length() > MAX_CUSTOM_HEADERS) {
+            throw new InvalidSetting("config_headers_too_many",
+                    "Too many additional headers (maximum " + MAX_CUSTOM_HEADERS + ").");
+        }
+        int total = 0;
+        Iterator<String> keys = input.keys();
+        while (keys.hasNext()) {
+            String name = keys.next();
+            String value = input.optString(name, "");
+            value = value == null ? "" : value.trim();
+            if (value.isEmpty()) continue;
+            String cleanName = name == null ? "" : name.trim();
+            if (cleanName.isEmpty() || cleanName.length() > MAX_HEADER_NAME_CHARS
+                    || !HEADER_NAME.matcher(cleanName).matches()) {
+                throw new InvalidSetting("config_header_name_invalid",
+                        "Header names may contain only letters, digits and hyphens.");
+            }
+            if (RESERVED_HEADERS.contains(cleanName.toLowerCase(Locale.US))) {
+                throw new InvalidSetting("config_header_reserved",
+                        "Authorization, Content-Type and other transport headers are set automatically.");
+            }
+            if (value.length() > MAX_HEADER_VALUE_CHARS) {
+                throw new InvalidSetting("config_header_value_too_long",
+                        "A header value is too long.");
+            }
+            for (int i = 0; i < value.length(); i++) {
+                char c = value.charAt(i);
+                // OkHttp 4 rejects anything outside tab and printable ASCII.
+                if (c != '\t' && (c < 0x20 || c > 0x7E)) {
+                    throw new InvalidSetting("config_header_value_invalid",
+                            "A header value contains unsupported characters.");
+                }
+            }
+            total += cleanName.length() + value.length();
+            try {
+                out.put(cleanName, value);
+            } catch (Exception e) {
+                throw new InvalidSetting("config_header_name_invalid",
+                        "Header names may contain only letters, digits and hyphens.");
+            }
+        }
+        if (total > MAX_HEADER_TOTAL_CHARS) {
+            throw new InvalidSetting("config_headers_too_large",
+                    "Additional headers are too long.");
+        }
+        return out;
+    }
+
+    private static JSONObject parseCustomHeaders(Object raw) {
+        if (raw == null || raw == JSONObject.NULL) return new JSONObject();
+        if (raw instanceof JSONObject) return (JSONObject) raw;
+        try {
+            return new JSONObject(String.valueOf(raw));
+        } catch (Exception e) {
+            throw new InvalidSetting("config_headers_invalid",
+                    "Additional headers must be a JSON object of names and values.");
+        }
+    }
+
+    /**
+     * Resolves the map posted by the settings form against the saved values:
+     * an entry with a blank value keeps the saved value for that name, and a
+     * name that is not posted is removed.
+     */
+    static JSONObject mergeCustomHeaders(Object raw, JSONObject savedPlain) {
+        JSONObject input = parseCustomHeaders(raw);
+        JSONObject out = new JSONObject();
+        Iterator<String> keys = input.keys();
+        while (keys.hasNext()) {
+            String name = keys.next();
+            String cleanName = name == null ? "" : name.trim();
+            String value = input.optString(name, "");
+            value = value == null ? "" : value.trim();
+            if (value.isEmpty() && savedPlain != null) {
+                value = savedPlain.optString(cleanName, "");
+            }
+            if (cleanName.isEmpty() || value.isEmpty()) continue;
+            try {
+                out.put(cleanName, value);
+            } catch (Exception ignored) {
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Saved header values belong to the provider and origin they were entered
+     * for, like the API key: a different provider or origin starts empty, so
+     * only newly typed values are kept.
+     */
+    static JSONObject savedHeadersForTarget(JSONObject savedPlain,
+            String oldProvider, String oldBaseUrl,
+            String provider, String baseUrl) {
+        if (!normalizeProvider(provider).equals(normalizeProvider(oldProvider))
+                || !sameCredentialOrigin(oldBaseUrl, baseUrl)) {
+            return new JSONObject();
+        }
+        return savedPlain == null ? new JSONObject() : savedPlain;
+    }
+
+    /** Decrypts saved header values for runtime use; unreadable entries are dropped. */
+    static JSONObject decryptCustomHeaders(JSONObject stored) {
+        JSONObject out = new JSONObject();
+        if (stored == null) return out;
+        Iterator<String> keys = stored.keys();
+        while (keys.hasNext()) {
+            String name = keys.next();
+            String value = CredentialCipher.decrypt(stored.optString(name, ""));
+            if (value == null || value.isEmpty()) continue;
+            try {
+                out.put(name, value);
+            } catch (Exception ignored) {
+            }
+        }
+        return out;
+    }
+
+    /** Encrypts every header value for storage; null when one cannot be protected. */
+    private static JSONObject encryptCustomHeaders(JSONObject plain) {
+        JSONObject out = new JSONObject();
+        Iterator<String> keys = plain.keys();
+        while (keys.hasNext()) {
+            String name = keys.next();
+            String value = plain.optString(name, "");
+            String encrypted = CredentialCipher.encrypt(value);
+            if (!CredentialCipher.isEncrypted(encrypted)
+                    || !value.equals(CredentialCipher.decrypt(encrypted))) {
+                return null;
+            }
+            try {
+                out.put(name, encrypted);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+        return out;
+    }
+
     private static boolean isPrivateHttpHost(String rawHost) {
         String host = rawHost == null
                 ? "" : rawHost.trim().toLowerCase(Locale.ROOT);
@@ -589,6 +985,30 @@ public final class GenAiConfig {
             }
         }
         return value;
+    }
+
+    /** Exact, case-sensitive match; a voice of one provider never reaches the other. */
+    static String cleanVoice(String provider, String voice) {
+        String value = voice == null ? "" : voice.trim();
+        if (PROVIDER_OPENAI.equals(provider)) {
+            return OPENAI_VOICES.contains(value) ? value : "";
+        }
+        if (PROVIDER_GEMINI.equals(provider)) {
+            return GEMINI_VOICES.contains(value) ? value : "";
+        }
+        return "";
+    }
+
+    /** The saved voice, or the provider's default when none is saved. */
+    public String realtimeVoiceOrDefault() {
+        if (!realtimeVoice.isEmpty()) return realtimeVoice;
+        return PROVIDER_GEMINI.equals(provider)
+                ? DEFAULT_GEMINI_VOICE : DEFAULT_OPENAI_VOICE;
+    }
+
+    /** A saved {@link #LEGACY_DEFAULT_MAX_OUTPUT_TOKENS} is the old default, not a choice (#2373). */
+    static int outputTokens(int saved) {
+        return saved == LEGACY_DEFAULT_MAX_OUTPUT_TOKENS ? DEFAULT_MAX_OUTPUT_TOKENS : saved;
     }
 
     private static int clampTokens(int value) {

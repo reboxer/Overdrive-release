@@ -84,4 +84,21 @@ interface IRailsBar {
      * BarContract.VERSION 3.
      */
     oneway void renewSurface(IBarCallback callback, int surface, int generation);
+    /**
+     * From BarContract.VERSION_TOP_BAR: opens BYD's own pull-down panel, for a downward swipe that started at x (display
+     * px) on the top band (BarContract.SURFACE_TOP). Core opens it through the status bar service, else replays the
+     * swipe to BYD's status bar under the band; the band steps aside while the panel shows (onState: topAside).
+     */
+    oneway void openPullDown(IBarCallback callback, int x);
+
+    /**
+     * From BarContract.VERSION_LAYER: surface's layer (BarContract.SURFACE_BAR or SURFACE_TOP) for its generation.
+     * LAYER_OPAQUE: every frame from frame on (one already queued: Surface.getNextFrameNumber() - 1) paints every pixel
+     * of the surface's size, as last heard, opaque, until this renderer says otherwise; core makes the layer opaque
+     * together with that frame, so SurfaceFlinger leaves out what lies under it. Refused while a resize is under way and
+     * when epoch isn't core's latest (one landed since). LAYER_TRANSLUCENT: the next frames may have see-through parts;
+     * core makes the layer translucent at once. Every call is answered on onLayer with its seq (count up from 1); draw a
+     * see-through frame only once the answer to the latest call says translucent.
+     */
+    oneway void setLayer(IBarCallback callback, int surface, int generation, int epoch, int mode, long frame, int seq);
 }

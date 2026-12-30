@@ -87,7 +87,7 @@ class GlassRoadSenseView(context: Context, env: GlassEnv, ticker: GlassTicker) :
     private var builtFor: Terrain? = null
     private var builtScroll = Float.NaN
     private var fillShader: LinearGradient? = null
-    private var fillNight: Boolean? = null
+    private var fillTheme: GlassTheme? = null
     // the slope scene's shaders, built per theme: road, kerb, body, glass, rim, beam, contact shadow, tail lamp, dot
     private var sceneShaders: Array<Shader>? = null
     private val endPt = FloatArray(2)
@@ -100,7 +100,6 @@ class GlassRoadSenseView(context: Context, env: GlassEnv, ticker: GlassTicker) :
     private val verge = Path(); private val asphalt = Path(); private val kerbL = Path(); private val kerbR = Path()
     private var roadShaders: Array<Shader>? = null
     private val postShader = LinearGradient(0f, 0f, 1f, 0f, intArrayOf(0xFFC9CFCE.toInt(), 0xFF8E9695.toInt(), 0xFF5E6564.toInt()), floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
-    private val m = Matrix()
     private val r = RectF()
     private var glowShader: RadialGradient? = null
     private var glowColor = 0
@@ -568,8 +567,8 @@ class GlassRoadSenseView(context: Context, env: GlassEnv, ticker: GlassTicker) :
 
     private fun drawProfile(c: Canvas, t: GlassTheme, tr: Terrain, sh: Array<Shader>) {
         buildProfile(tr)
-        if (fillNight != t.night || fillShader == null) {
-            fillNight = t.night
+        if (fillTheme !== t || fillShader == null) {
+            fillTheme = t
             fillShader = LinearGradient(0f, PY0, 0f, PY1 + FILL_DEPTH,
                 GlassColor.alpha(t.glowAccent, if (t.night) 0.34f else 0.26f), GlassColor.clear(t.glowAccent), Shader.TileMode.CLAMP)
         }

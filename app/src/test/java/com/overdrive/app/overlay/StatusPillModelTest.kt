@@ -6,6 +6,7 @@ import com.overdrive.app.overlay.StatusPillModel.Tone
 import com.overdrive.rails.bar.HomeStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -97,6 +98,112 @@ class StatusPillModelTest {
     }
 
     @Test
+    fun theMicrophoneShowsGreyWhileOnlyTheWakeWordListens() {
+        // no recording mode and no cabin audio: the voice assistant alone has the microphone
+        val wake = model { mode = "NONE"; voiceCapturing = true }
+        assertTrue(wake.micShown)
+        assertEquals(Tone.OFF, wake.micTone)
+        assertFalse(wake.micIconActive)
+        assertEquals(StatusPillModel.PAGE_VOICE, wake.micTarget)
+        // push-to-talk only, the wake word off or ACC off: its capture is closed, so no microphone
+        assertFalse(model { mode = "NONE"; voiceHearing = true }.micShown)
+        assertNull(model { mode = "NONE" }.micTarget)
+    }
+
+    @Test
+    fun theMicrophoneIsGreenWhileTheAssistantHearsACommand() {
+        val hearing = model { mode = "NONE"; voiceCapturing = true; voiceHearing = true }
+        assertTrue(hearing.micShown)
+        assertEquals(Tone.LIVE, hearing.micTone)
+        assertTrue(hearing.micIconActive)
+        assertEquals(StatusPillModel.PAGE_VOICE, hearing.micTarget)
+    }
+
+    @Test
+    fun anOpenMicrophoneNeverReadsAsOff() {
+        // the floating pill strikes the glyph through only while no capture runs
+        assertTrue(model { mode = "NONE"; voiceCapturing = true }.micOpen)
+        assertTrue(model { mode = "CONTINUOUS"; audioEnabled = true; capturing = true }.micOpen)
+        assertTrue(model { listenerCapturing = true }.micOpen)
+        val armed = model { mode = "CONTINUOUS"; audioEnabled = true }
+        assertTrue(armed.micShown)
+        assertFalse(armed.micOpen)
+        assertEquals(Tone.ARMED, armed.micTone)
+    }
+
+    @Test
+    fun theWebConsolesListenerIsGreen() {
+        val listening = model { mode = "NONE"; listenerCapturing = true }
+        assertTrue(listening.micShown)
+        assertEquals(Tone.LIVE, listening.micTone)
+        assertEquals(StatusPillModel.PAGE_LISTENER, listening.micTarget)
+        // the listener is a stronger reason than the assistant's wake word: its settings open
+        assertEquals(StatusPillModel.PAGE_LISTENER, model { listenerCapturing = true; voiceCapturing = true }.micTarget)
+    }
+
+    @Test
+    fun oneMicrophoneShowsTheStrongestStateAndOpensTheRecordingsForCabinAudio() {
+        val armed = input { mode = "CONTINUOUS"; audioEnabled = true; capturing = true; voiceCapturing = true }
+        // cabin audio captured without a clip being written stays amber over the wake word's grey
+        assertEquals(Tone.ARMED, StatusPillModel.of(armed).micTone)
+        assertEquals(StatusPillModel.PAGE_RECORDINGS, StatusPillModel.of(armed).micTarget)
+        // a command heard is green over amber; the recordings still open, as they always have for cabin audio
+        val heard = StatusPillModel.of(armed.copy().apply { voiceHearing = true })
+        assertEquals(Tone.LIVE, heard.micTone)
+        assertTrue(heard.micIconActive)
+        assertEquals(StatusPillModel.PAGE_RECORDINGS, heard.micTarget)
+        // a failed cabin capture is red over the wake word's grey, green while a command is heard
+        val failed = input { mode = "CONTINUOUS"; audioEnabled = true; audioFailedRecently = true; voiceCapturing = true }
+        assertEquals(Tone.FAULT, StatusPillModel.of(failed).micTone)
+        assertEquals(Tone.LIVE, StatusPillModel.of(failed.copy().apply { voiceHearing = true }).micTone)
+        // and the home gets one MIC chip
+        val chips = StatusPillModel.home(armed).homeStatus(labels)
+        assertEquals(2, chips.size())
+        assertEquals(HomeStatus.KIND_MIC, chips.kind(1))
+        assertEquals(HomeStatus.TONE_ARMED, chips.tone(1))
+    }
+
+    @Test
+    fun theHomesMicChipNamesItsPageAndTheOthersNone() {
+        val chips = StatusPillModel.home(input {
+            mode = "CONTINUOUS"; isRecording = true; voiceCapturing = true; voiceHearing = true
+            replayConfigured = true; tripEnabled = true; tripActive = true; cameraVisible = false
+        }).homeStatus(labels)
+        assertEquals(4, chips.size())
+        assertEquals(HomeStatus.KIND_MIC, chips.kind(1))
+        assertEquals(HomeStatus.TONE_LIVE, chips.tone(1))
+        assertEquals("MIC", chips.label(1))
+        assertEquals(StatusPillModel.PAGE_VOICE, chips.target(1))
+        assertEquals(StatusPillModel.PAGE_VOICE, chips.targetOf(HomeStatus.KIND_MIC))
+        assertNull(chips.target(0))
+        assertNull(chips.target(2))
+        assertNull(chips.target(3))
+    }
+
+    @Test
+    fun theFloatingPillKeepsTheMicrophoneWithTheCameraSegment() {
+        val off = input { mode = "NONE"; voiceCapturing = true; listenerCapturing = true; cameraVisible = false }
+        assertFalse(StatusPillModel.of(off).micShown)
+        assertTrue(StatusPillModel.home(off).micShown)
+    }
+
+    @Test
+    fun theMicPagesAreOnesTheMainAppOpens() {
+        val main = source("src/main/java/com/overdrive/app/ui/MainActivity.kt")
+        for (page in listOf(StatusPillModel.PAGE_RECORDINGS, StatusPillModel.PAGE_VOICE, StatusPillModel.PAGE_LISTENER)) {
+            assertTrue(page, main.contains("\"$page\""))
+        }
+        // the voice assistant's page takes the "voice" tab: the Provider tab at its card
+        assertTrue(source("src/main/assets/web/local/assistant.html").contains("id === 'voice'"))
+    }
+
+    /** A file of the app module, from the module's directory or the repository's root. */
+    private fun source(path: String): String {
+        val direct = java.io.File(path)
+        return (if (direct.isFile) direct else java.io.File("app", path)).readText()
+    }
+
+    @Test
     fun theCameraSwitchHidesRecordingMicrophoneAndClip() {
         val m = model {
             mode = "CONTINUOUS"; isRecording = true; audioEnabled = true; replayConfigured = true
@@ -160,5 +267,85 @@ class StatusPillModelTest {
         val none = model { cameraVisible = false }.homeStatus(labels)
         assertTrue(none.isEmpty)
         assertFalse(model { cameraVisible = false }.anyShown())
+    }
+
+    @Test
+    fun theHomeKeepsItsRecordingChipsWithTheFloatingCameraSwitchOff() {
+        // the camera switch is the floating pill's, over other apps: the home's REC chip (its recording panel's way in)
+        // stays, and the microphone and clip with it by their own rules
+        val off = input {
+            mode = "CONTINUOUS"; isRecording = true; audioEnabled = true; capturing = true
+            replayConfigured = true; replay = "recording"; tripEnabled = true; tripActive = true; cameraVisible = false
+        }
+        assertFalse(StatusPillModel.of(off).recShown)
+        val home = StatusPillModel.home(off)
+        assertTrue(home.recShown)
+        assertTrue(home.micShown)
+        assertTrue(home.clipShown)
+        val chips = home.homeStatus(labels)
+        assertEquals(4, chips.size())
+        assertEquals(HomeStatus.KIND_REC, chips.kind(0))
+        assertEquals(HomeStatus.TONE_LIVE, chips.tone(0))
+        // the floating pill's input is left as it was
+        assertFalse(off.cameraVisible)
+        // with nothing set the home still has the OFF anchor
+        assertEquals("OFF", StatusPillModel.home(input { mode = "NONE"; cameraVisible = false }).homeStatus(labels).label(0))
+    }
+
+    @Test
+    fun theHomeStillFollowsTheClipAndTripSwitches() {
+        val home = StatusPillModel.home(input {
+            mode = "CONTINUOUS"; isRecording = true; replayConfigured = true; tripEnabled = true; tripActive = true
+            cameraVisible = false; replayVisible = false; tripVisible = false
+        })
+        assertTrue(home.recShown)
+        assertFalse(home.clipShown)
+        assertFalse(home.tripShown)
+        assertEquals(1, home.homeStatus(labels).size())
+    }
+
+    @Test
+    fun aCopyHasEveryField() {
+        val a = input {
+            cameraVisible = false; tripVisible = false; replayVisible = false; actionBarOpen = true; mode = "DRIVE_MODE"
+            isRecording = true; modeActive = true; pipelineRunning = true; wedged = true; gear = "R"
+            audioEnabled = true; capturing = true; audioFailedRecently = true; replayConfigured = true; replay = "saved"
+            tripEnabled = true; tripActive = true; listenerCapturing = true; voiceCapturing = true; voiceHearing = true
+        }
+        val b = a.copy()
+        for (f in StatusPillModel.Input::class.java.declaredFields) {
+            if (java.lang.reflect.Modifier.isStatic(f.modifiers)) continue
+            assertEquals(f.name, f.get(a), f.get(b))
+        }
+    }
+
+    // ── the launcher's talk buttons (VoiceTalk) ───────────────────────────────────────────────────────────────────
+
+    @Test
+    fun theHomeCarriesTheTalkStateEvenWithoutAMicChip() {
+        // the assistant ready, its microphone closed (held back): no MIC chip, but the talk buttons know it's ready
+        val chips = StatusPillModel.home(input { voiceTalk = com.overdrive.rails.bar.VoiceTalk.IDLE }).homeStatus(labels)
+        for (i in 0 until chips.size()) assertTrue(chips.kind(i) != HomeStatus.KIND_MIC)
+        assertEquals(com.overdrive.rails.bar.VoiceTalk.IDLE, chips.voice())
+        // a turn's phase is a change the home hears
+        val listening = StatusPillModel.home(input {
+            voiceTalk = com.overdrive.rails.bar.VoiceTalk.LISTENING; voiceCapturing = true; voiceHearing = true
+        }).homeStatus(labels)
+        assertEquals(com.overdrive.rails.bar.VoiceTalk.LISTENING, listening.voice())
+        assertTrue(listening != chips)
+    }
+
+    @Test
+    fun theFloatingPillsModelKeepsTheTalkStateToo() {
+        assertEquals(com.overdrive.rails.bar.VoiceTalk.THINKING,
+            StatusPillModel.of(input { voiceTalk = com.overdrive.rails.bar.VoiceTalk.THINKING }).talk)
+        assertEquals(com.overdrive.rails.bar.VoiceTalk.NONE, StatusPillModel.of(input()).talk)
+        assertEquals(com.overdrive.rails.bar.VoiceTalk.NONE, StatusPillModel.home(input()).homeStatus(labels).voice())
+    }
+
+    @Test
+    fun aCopyKeepsTheTalkState() {
+        val a = input { voiceTalk = com.overdrive.rails.bar.VoiceTalk.SPEAKING }
+        assertEquals(com.overdrive.rails.bar.VoiceTalk.SPEAKING, a.copy().voiceTalk)
     }
 }

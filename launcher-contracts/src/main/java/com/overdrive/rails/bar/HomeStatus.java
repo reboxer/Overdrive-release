@@ -10,21 +10,28 @@ import java.util.Arrays;
 /**
  * The main app's status chips for the home's header ({@link BarContract#ACTION_HOME_STATUS}): one per segment its
  * floating pill shows, in the pill's order, each a kind, a tone and the pill's own label (already in the app's
- * language). Immutable; {@link #of} drops anything malformed, so a bad extra shows nothing rather than garbage.
+ * language), and optionally the main app's page a tap on it opens. The recording chip is always there while the car is
+ * on: Settings → Status overlay's camera switch is the floating pill's, over other apps, and the chip is the way into
+ * the home's recording controls. Immutable; {@link #of} drops anything malformed, so a bad extra shows nothing rather
+ * than garbage. It also carries the voice assistant's talk state for the launcher's talk buttons ({@link #voice()},
+ * {@link VoiceTalk}), so a change of that alone is a change the home hears.
  */
 public final class HomeStatus {
     /** Dashcam recording (its label is the mode: off, recording or proximity). */
     public static final int KIND_REC = 1;
-    /** The cabin microphone recording with the video. */
+    /**
+     * OverDrive's microphone, open for any reason: the cabin audio recorded with the video, the web console's cabin
+     * listener or the voice assistant.
+     */
     public static final int KIND_MIC = 2;
     /** An instant-replay clip. */
     public static final int KIND_CLIP = 3;
     /** Trip detection. */
     public static final int KIND_TRIP = 4;
 
-    /** Off or idle (the pill's grey). */
+    /** Off or idle (the pill's grey); the microphone's while only the voice assistant's wake word listens. */
     public static final int TONE_OFF = 0;
-    /** Running as it should (green). */
+    /** Running as it should (green); the microphone's while its audio is heard or kept. */
     public static final int TONE_LIVE = 1;
     /** Armed, waiting (amber). */
     public static final int TONE_ARMED = 2;
@@ -36,6 +43,11 @@ public final class HomeStatus {
     public static final String EXTRA_KINDS = "com.overdrive.app.extra.STATUS_KINDS";
     public static final String EXTRA_TONES = "com.overdrive.app.extra.STATUS_TONES";
     public static final String EXTRA_LABELS = "com.overdrive.app.extra.STATUS_LABELS";
+    /**
+     * Optional, parallel to the kinds: the main app's page a tap on each chip opens (its navigate_to name), or null for
+     * the home's own choice. A home that doesn't know it ignores it, and an older main app doesn't send it.
+     */
+    public static final String EXTRA_TARGETS = "com.overdrive.app.extra.STATUS_TARGETS";
     /** A Messenger whose binder dies with the main app's process: the home then drops the chips. */
     public static final String EXTRA_ALIVE = "com.overdrive.app.extra.STATUS_ALIVE";
 
@@ -43,30 +55,57 @@ public final class HomeStatus {
     public static final int MAX = 4;
     /** Labels are cut to this many characters. */
     public static final int MAX_LABEL = 12;
+    /** A target is a page name of at most this many lower-case letters and '_'; anything else is no target. */
+    public static final int MAX_TARGET = 32;
 
-    public static final HomeStatus NONE = new HomeStatus(new int[0], new int[0], new String[0]);
+    public static final HomeStatus NONE = new HomeStatus(new int[0], new int[0], new String[0], new String[0],
+            VoiceTalk.NONE);
 
     private final int[] kinds;
     private final int[] tones;
     private final String[] labels;
+    private final String[] targets;
+    private final int voice;
 
-    private HomeStatus(int[] kinds, int[] tones, String[] labels) {
+    private HomeStatus(int[] kinds, int[] tones, String[] labels, String[] targets, int voice) {
         this.kinds = kinds;
         this.tones = tones;
         this.labels = labels;
+        this.targets = targets;
+        this.voice = voice;
+    }
+
+    /** Chips without targets: {@link #of(int[], int[], String[], String[])}. */
+    @NonNull
+    public static HomeStatus of(@Nullable int[] kinds, @Nullable int[] tones, @Nullable String[] labels) {
+        return of(kinds, tones, labels, null);
     }
 
     /**
      * Chips from parallel arrays. Entries with an unknown kind or tone, a kind already taken or no label are dropped;
-     * the arrays may be null or of different lengths (the shortest decides).
+     * the kinds, tones and labels may be null or of different lengths (the shortest decides). [targets] is optional: a
+     * missing array or entry, or one that isn't a page name, is no target.
      */
     @NonNull
-    public static HomeStatus of(@Nullable int[] kinds, @Nullable int[] tones, @Nullable String[] labels) {
+    public static HomeStatus of(@Nullable int[] kinds, @Nullable int[] tones, @Nullable String[] labels,
+                                @Nullable String[] targets) {
+        return of(kinds, tones, labels, targets, VoiceTalk.NONE);
+    }
+
+    /**
+     * Chips with the voice assistant's talk state [voice] ({@link VoiceTalk}; one it doesn't define is none). No chips
+     * and no state is {@link #NONE}; a state alone is not.
+     */
+    @NonNull
+    public static HomeStatus of(@Nullable int[] kinds, @Nullable int[] tones, @Nullable String[] labels,
+                                @Nullable String[] targets, int voice) {
         if (kinds == null || tones == null || labels == null) return NONE;
+        int v = VoiceTalk.known(voice) ? voice : VoiceTalk.NONE;
         int n = Math.min(kinds.length, Math.min(tones.length, labels.length));
         int[] k = new int[MAX];
         int[] t = new int[MAX];
         String[] l = new String[MAX];
+        String[] g = new String[MAX];
         int out = 0;
         for (int i = 0; i < n && out < MAX; i++) {
             int kind = kinds[i];
@@ -79,10 +118,23 @@ public final class HomeStatus {
             k[out] = kind;
             t[out] = tone;
             l[out] = label.length() > MAX_LABEL ? label.substring(0, MAX_LABEL) : label;
+            g[out] = targets != null && i < targets.length ? page(targets[i]) : null;
             out++;
         }
-        if (out == 0) return NONE;
-        return new HomeStatus(Arrays.copyOf(k, out), Arrays.copyOf(t, out), Arrays.copyOf(l, out));
+        if (out == 0 && v == VoiceTalk.NONE) return NONE;
+        return new HomeStatus(Arrays.copyOf(k, out), Arrays.copyOf(t, out), Arrays.copyOf(l, out),
+                Arrays.copyOf(g, out), v);
+    }
+
+    /** [s] when it is a page name (lower-case letters and '_', at most {@link #MAX_TARGET}), else null. */
+    @Nullable
+    private static String page(@Nullable String s) {
+        if (s == null || s.isEmpty() || s.length() > MAX_TARGET) return null;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!(c >= 'a' && c <= 'z' || c == '_')) return null;
+        }
+        return s;
     }
 
     /** Reads the chips {@link #writeTo} put on [intent]. */
@@ -90,22 +142,40 @@ public final class HomeStatus {
     public static HomeStatus from(@Nullable Intent intent) {
         if (intent == null) return NONE;
         return of(intent.getIntArrayExtra(EXTRA_KINDS), intent.getIntArrayExtra(EXTRA_TONES),
-                intent.getStringArrayExtra(EXTRA_LABELS));
+                intent.getStringArrayExtra(EXTRA_LABELS), intent.getStringArrayExtra(EXTRA_TARGETS),
+                intent.getIntExtra(VoiceTalk.EXTRA_VOICE, VoiceTalk.NONE));
     }
 
-    /** Puts the chips on [intent]. */
+    /** Puts the chips on [intent] (the targets only when a chip has one, the talk state only when there is one). */
     public void writeTo(@NonNull Intent intent) {
         intent.putExtra(EXTRA_KINDS, kinds.clone())
                 .putExtra(EXTRA_TONES, tones.clone())
                 .putExtra(EXTRA_LABELS, labels.clone());
+        if (voice != VoiceTalk.NONE) intent.putExtra(VoiceTalk.EXTRA_VOICE, voice);
+        for (String target : targets) {
+            if (target == null) continue;
+            intent.putExtra(EXTRA_TARGETS, targets.clone());
+            break;
+        }
     }
 
     public int size() {
         return kinds.length;
     }
 
+    /** No chips (a talk state may still come with none). */
     public boolean isEmpty() {
         return kinds.length == 0;
+    }
+
+    /** No chips and no talk state: {@link #NONE}'s. */
+    public boolean isNone() {
+        return kinds.length == 0 && voice == VoiceTalk.NONE;
+    }
+
+    /** The voice assistant's talk state ({@link VoiceTalk}), {@link VoiceTalk#NONE} from an older main app. */
+    public int voice() {
+        return voice;
     }
 
     public int kind(int i) {
@@ -121,17 +191,34 @@ public final class HomeStatus {
         return labels[i];
     }
 
+    /** The main app's page a tap on chip [i] opens (a navigate_to name), or null for the home's own choice. */
+    @Nullable
+    public String target(int i) {
+        return targets[i];
+    }
+
+    /** The target of the chip of [kind], or null when it has none or doesn't show. */
+    @Nullable
+    public String targetOf(int kind) {
+        for (int i = 0; i < kinds.length; i++) {
+            if (kinds[i] == kind) return targets[i];
+        }
+        return null;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (!(o instanceof HomeStatus)) return false;
         HomeStatus s = (HomeStatus) o;
-        return Arrays.equals(kinds, s.kinds) && Arrays.equals(tones, s.tones) && Arrays.equals(labels, s.labels);
+        return Arrays.equals(kinds, s.kinds) && Arrays.equals(tones, s.tones) && Arrays.equals(labels, s.labels)
+                && Arrays.equals(targets, s.targets) && voice == s.voice;
     }
 
     @Override
     public int hashCode() {
-        return 31 * (31 * Arrays.hashCode(kinds) + Arrays.hashCode(tones)) + Arrays.hashCode(labels);
+        return 31 * (31 * (31 * (31 * Arrays.hashCode(kinds) + Arrays.hashCode(tones)) + Arrays.hashCode(labels))
+                + Arrays.hashCode(targets)) + voice;
     }
 
     @NonNull
@@ -141,7 +228,9 @@ public final class HomeStatus {
         for (int i = 0; i < kinds.length; i++) {
             if (i > 0) b.append(", ");
             b.append(kinds[i]).append(':').append(tones[i]).append(':').append(labels[i]);
+            if (targets[i] != null) b.append('>').append(targets[i]);
         }
+        if (voice != VoiceTalk.NONE) b.append(kinds.length > 0 ? ", " : "").append("voice:").append(VoiceTalk.name(voice));
         return b.append(']').toString();
     }
 }

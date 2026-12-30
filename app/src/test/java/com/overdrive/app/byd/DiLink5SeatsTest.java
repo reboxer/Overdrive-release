@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import com.overdrive.app.rails.host.RailsSeatRouteAccess;
+import com.overdrive.rails.CommandResult;
 import com.overdrive.rails.VehicleCommand;
 
 import org.junit.Test;
@@ -87,6 +88,34 @@ public class DiLink5SeatsTest {
                 RailsSeatRouteAccess.route(VehicleCommand.seat(VehicleCommand.SEAT_SET_VENT, 0, 1)));
         assertArrayEquals(new String[] {"/api/vehicle/seat", "{\"action\":\"ventilation\",\"position\":2,\"level\":0}"},
                 RailsSeatRouteAccess.route(VehicleCommand.seat(VehicleCommand.SEAT_SET_VENT, 1, 0)));
+        // seat-levels: a third level goes to the seat route, which takes it only on a seat that proved one.
+        assertArrayEquals(new String[] {"/api/vehicle/seat", "{\"action\":\"heating\",\"position\":1,\"level\":3}"},
+                RailsSeatRouteAccess.route(VehicleCommand.seat(VehicleCommand.SEAT_SET_HEAT, 0, 3)));
+        assertArrayEquals(new String[] {"/api/vehicle/seat", "{\"action\":\"ventilation\",\"position\":2,\"level\":3}"},
+                RailsSeatRouteAccess.route(VehicleCommand.seat(VehicleCommand.SEAT_SET_VENT, 1, 3)));
+        // The bar's Seat memory key: the Vehicle screen's memory tiles' own request (a memory position, not a seat).
+        assertArrayEquals(new String[] {"/api/vehicle/seat", "{\"action\":\"position\",\"position\":1}"},
+                RailsSeatRouteAccess.route(VehicleCommand.seatMemory(false, 1)));
+        assertArrayEquals(new String[] {"/api/vehicle/seat", "{\"action\":\"save\",\"position\":2}"},
+                RailsSeatRouteAccess.route(VehicleCommand.seatMemory(true, 2)));
+    }
+
+    @Test
+    public void aSeatMemoryHoldReachesTheLauncherAsWhyNothingWasSent() {
+        // The seat route's hold codes, as the bar's Seat memory key hears them over the rails.
+        assertEquals(CommandResult.REASON_MOVING,
+                RailsSeatRouteAccess.holdReason(Sealion7SeatMemory.holdCode(Sealion7SeatMemory.Gate.MOVING)));
+        assertEquals(CommandResult.REASON_BUSY,
+                RailsSeatRouteAccess.holdReason(Sealion7SeatMemory.holdCode(Sealion7SeatMemory.Gate.JUST_SENT)));
+        assertEquals(CommandResult.REASON_BUSY,
+                RailsSeatRouteAccess.holdReason(Sealion7SeatMemory.holdCode(Sealion7SeatMemory.Gate.UNKNOWN_RECENT)));
+        assertEquals(CommandResult.REASON_BUSY, RailsSeatRouteAccess.holdReason(BydDataCollector.SEAT_MEMORY_HOLD_BUSY));
+        assertEquals(CommandResult.REASON_NEEDS_POWER,
+                RailsSeatRouteAccess.holdReason(BydDataCollector.SEAT_MEMORY_HOLD_CAR_OFF));
+        // Any other reply keeps its usual reason (blocked, unsupported, failed).
+        assertEquals(-1, RailsSeatRouteAccess.holdReason(""));
+        assertEquals(-1, RailsSeatRouteAccess.holdReason(null));
+        assertEquals(-1, RailsSeatRouteAccess.holdReason("not_confirmed_parked"));
     }
 
     @Test
@@ -99,7 +128,8 @@ public class DiLink5SeatsTest {
         // The launcher's snapshot: heat from the car's heating levels, vent from its ventilation (cool) levels.
         String source = read("app/src/main/java/com/overdrive/app/rails/host/DaemonVehicleSource.java");
         assertTrue(source.contains("seat(out.seatHeat, vd.seatHeat);"));
-        assertTrue(source.contains("seat(out.seatVent, vd.seatCool);"));
+        // (a DiLink 3/4 zero counts only from a complete seat read: SeatVentReadingTest)
+        assertTrue(source.contains("seatVent(out.seatVent, vd.seatCool, di5, vd.seatClimateAtMs);"));
         // The seat route: ventilation is the vent command, anything else (heating) the heat command.
         String handler = read("app/src/main/java/com/overdrive/app/server/VehicleControlApiHandler.java");
         String seat = between(handler, "private static void handleSeat(OutputStream out, String body)",
@@ -110,7 +140,7 @@ public class DiLink5SeatsTest {
                 + "                    cmd = new VehicleCommandRouter.SeatHeatCommand(position, level,"));
         String router = read("app/src/main/java/com/overdrive/app/byd/routing/VehicleCommandRouter.java");
         assertTrue(router.contains(
-                "public boolean executeViaSdk(BydDataCollector c) { return c.setSeatHeating(position, level); }"));
+                "public boolean executeViaSdk(BydDataCollector c) { return c.setSeatHeating(position, sdkLevel); }"));
         assertTrue(router.contains(
                 "public boolean executeViaSdk(BydDataCollector c) { return c.setSeatVentilation(position, sdkLevel); }"));
         // The SDK calls, named as BYD names them on DiLink 3 and DiLink 5 (seat 1 driver, 2 passenger).
@@ -119,9 +149,13 @@ public class DiLink5SeatsTest {
                 "public boolean setSeatVentilation(int position, int level) {");
         assertTrue(heating.contains("\"setSeatHeatingState\", position, normalizedLevel"));
         assertFalse(heating.contains("Ventilat"));
+        // seat-levels: both writes cap at the seat's top as the write's process knows it (DiLink 5's app process takes
+        // the level the daemon's seat route already checked)
+        assertTrue(heating.contains("Math.min(level, seatTopForWrite(position, true)) + 1"));
         String venting = between(collector, "public boolean setSeatVentilation(int position, int level) {",
                 "private boolean confirmSeatClimateWrite(");
         assertTrue(venting.contains("getMethod(\"setSeatVentilatingState\", int.class, int.class)"));
+        assertTrue(venting.contains("Math.min(level, seatTopForWrite(position, false)) + 1"));
         assertTrue(venting.contains("readSeatClimateNow(false, position)"));
         assertFalse(venting.contains("setSeatHeatingState"));
         String readNow = between(collector, "public int readSeatClimateNow(boolean heat, int area) {",

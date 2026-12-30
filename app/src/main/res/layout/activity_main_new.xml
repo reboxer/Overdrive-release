@@ -185,6 +185,11 @@
                         layout="@layout/item_rail_destination"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />
+                    <include
+                        android:id="@+id/railDestMaintenance"
+                        layout="@layout/item_rail_destination"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
 
                     <include
                         android:id="@+id/railSectionDriving"
@@ -234,6 +239,11 @@
                         layout="@layout/item_rail_section" />
                     <include
                         android:id="@+id/railDestNotifications"
+                        layout="@layout/item_rail_destination"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+                    <include
+                        android:id="@+id/railDestModuleFaults"
                         layout="@layout/item_rail_destination"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content" />

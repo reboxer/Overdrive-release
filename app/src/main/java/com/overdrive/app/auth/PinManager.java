@@ -22,7 +22,8 @@ import javax.crypto.spec.PBEKeySpec;
  * cam daemon, AccSentry, surveillance, recording, Telegram alerts, status
  * overlay, and DeterrentActivity all run independently and never read this
  * state — by design. A lock on the user UI must never disable a safety or
- * security flow.
+ * security flow. (The one exception only tells: the Service Mode page shows
+ * whether a PIN is set, {@link #hasPinIn}.)
  *
  * Persistence: PIN material lives inside {@link UnifiedConfigManager}'s
  * {@code "pinLock"} section, the same cross-UID-safe store used by
@@ -44,7 +45,7 @@ import javax.crypto.spec.PBEKeySpec;
  */
 public class PinManager {
 
-    private static final String CONFIG_SECTION = "pinLock";
+    public static final String CONFIG_SECTION = "pinLock";
     private static final String KEY_ENABLED = "enabled";
     private static final String KEY_SALT = "salt";
     private static final String KEY_HASH = "hash";
@@ -52,6 +53,8 @@ public class PinManager {
     private static final String KEY_AUTOLOCK_MS = "autoLockMs";
     private static final String KEY_FAILED_ATTEMPTS = "failedAttempts";
     private static final String KEY_LOCKOUT_UNTIL = "lockoutUntilMs";
+    /** The PIN is set with the app lock off ({@link #setPinKeepingAppLock}): usable to confirm, never locking the UI. */
+    private static final String KEY_PIN_ONLY = "pinWithoutAppLock";
 
     private static final String RESET_FLAG_FILE = com.overdrive.app.util.ScratchRoot.path(".overdrive_pin_reset");
     private static final String KEY_LAST_RECOVERY_APPLIED = "lastRecoveryAppliedMs";
@@ -114,6 +117,30 @@ public class PinManager {
                 && !section.optString(KEY_SALT, "").isEmpty();
     }
 
+    /**
+     * True iff a PIN is set, whether or not the app lock is on: set with the app lock ({@link #setPin}) or for a
+     * feature that confirms with the owner's PIN ({@link #setPinKeepingAppLock}). {@link #verify} checks either. Same
+     * recovery-flag side effect as {@link #isEnabled}.
+     */
+    public static synchronized boolean hasPin() {
+        maybeApplyRecoveryFlag();
+        return hasPinIn(loadSection());
+    }
+
+    /**
+     * {@link #hasPin}'s rule on a {@link #CONFIG_SECTION} section as saved, read by nothing else and with no side
+     * effect: for the Service Mode page, which asks the owner to set a PIN for its on-car exit. Never gates a flow.
+     */
+    public static boolean hasPinIn(JSONObject section) {
+        if (section == null || !pinUsable(section)) return false;
+        return !section.optString(KEY_HASH, "").isEmpty() && !section.optString(KEY_SALT, "").isEmpty();
+    }
+
+    /** The section holds a PIN meant to be checked: the app lock's, or one set without it. */
+    private static boolean pinUsable(JSONObject section) {
+        return section.optBoolean(KEY_ENABLED, false) || section.optBoolean(KEY_PIN_ONLY, false);
+    }
+
     /** Auto-lock timeout in ms, or DEFAULT_AUTOLOCK_MS if unset. 0 = lock immediately on pause. -1 = never. */
     public static synchronized long getAutoLockMs() {
         JSONObject section = loadSection();
@@ -139,6 +166,20 @@ public class PinManager {
      * flow. For a fresh enable (no prior PIN) just call this directly.
      */
     public static synchronized SetResult setPin(String newPin) {
+        return writePin(newPin, true);
+    }
+
+    /**
+     * Sets or replaces the owner PIN without switching the app lock on, for a feature that confirms actions with the
+     * owner's PIN: the app lock stays as it is (on, with the new PIN; or off). Same rules, hash and attempt reset as
+     * {@link #setPin}; {@link #verify} and the backoff apply to it as to the app lock's. A caller replacing an existing
+     * PIN must have verified it first.
+     */
+    public static synchronized SetResult setPinKeepingAppLock(String newPin) {
+        return writePin(newPin, isEnabled());
+    }
+
+    private static SetResult writePin(String newPin, boolean appLock) {
         if (newPin == null || newPin.length() < MIN_PIN_LEN || newPin.length() > MAX_PIN_LEN) {
             return SetResult.INVALID_LENGTH;
         }
@@ -159,7 +200,8 @@ public class PinManager {
         JSONObject section = loadSection();
         if (section == null) section = new JSONObject();
         try {
-            section.put(KEY_ENABLED, true);
+            section.put(KEY_ENABLED, appLock);
+            section.put(KEY_PIN_ONLY, !appLock);
             section.put(KEY_SALT, base64(salt));
             section.put(KEY_HASH, base64(hash));
             section.put(KEY_ITERATIONS, DEFAULT_ITERATIONS);
@@ -181,7 +223,7 @@ public class PinManager {
             }
             volatileFailedAttempts = 0;
             volatileLockoutUntilMs = 0L;
-            log("PIN set/updated");
+            log(appLock ? "PIN set/updated" : "PIN set/updated (app lock off)");
             return SetResult.OK;
         } catch (Exception e) {
             log("setPin failed: " + e.getMessage());
@@ -209,6 +251,7 @@ public class PinManager {
         JSONObject delta = new JSONObject();
         try {
             delta.put(KEY_ENABLED, false);
+            delta.put(KEY_PIN_ONLY, false);
             delta.put(KEY_SALT, JSONObject.NULL);
             delta.put(KEY_HASH, JSONObject.NULL);
             delta.put(KEY_ITERATIONS, JSONObject.NULL);
@@ -245,7 +288,7 @@ public class PinManager {
     public static synchronized VerifyResult verify(String candidate) {
         if (candidate == null) return VerifyResult.WRONG;
         JSONObject section = loadSection();
-        if (section == null || !section.optBoolean(KEY_ENABLED, false)) {
+        if (section == null || !pinUsable(section)) {
             return VerifyResult.NOT_ENABLED;
         }
 
@@ -403,6 +446,7 @@ public class PinManager {
 
             JSONObject cleared = new JSONObject();
             cleared.put(KEY_ENABLED, false);
+            cleared.put(KEY_PIN_ONLY, false);
             cleared.put(KEY_SALT, JSONObject.NULL);
             cleared.put(KEY_HASH, JSONObject.NULL);
             cleared.put(KEY_ITERATIONS, JSONObject.NULL);

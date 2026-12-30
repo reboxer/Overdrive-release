@@ -71,25 +71,28 @@ public class ProximityGuardController implements ProximityRadarMonitor.TriggerCa
     // honours the highest tier seen, not just the latest. Reset when we
     // return to MONITORING.
     private volatile boolean redEscalatedThisSession = false;
+    // RecordingModeManager's camera-profile reconcile (it owns the camera rate); asked when the monitor starts.
+    private volatile Runnable cameraProfileListener;
     
     public ProximityGuardController(Context context, GpuSurveillancePipeline pipeline) {
         this.pipeline = pipeline;
         
         // Load config
         this.config = loadConfig();
-        
-        // Create components
-        this.radarMonitor = new ProximityRadarMonitor(context, config.getTriggerLevel());
-        this.radarMonitor.setCallback(this);
-        
-        this.recordingHandler = new ProximityRecordingHandler(pipeline);
-        
-        // Create scheduler for post-record timer
+
+        // The post-record timer, and where both triggers deliver: starting a clip can block on
+        // storage, which must never hold up the BYD SDK's event thread.
         this.scheduler = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "ProximityPostRecordTimer");
             t.setDaemon(true);
             return t;
         });
+
+        // Create components
+        this.radarMonitor = new ProximityRadarMonitor(context, config.getTriggerLevel(), scheduler);
+        this.radarMonitor.setCallback(this);
+
+        this.recordingHandler = new ProximityRecordingHandler(pipeline);
         this.blindSpotMonitor = new ProximityBlindSpotMonitor(scheduler, this);
         
         logger.info("ProximityGuardController initialized: " + config.toString());
@@ -199,6 +202,22 @@ public class ProximityGuardController implements ProximityRadarMonitor.TriggerCa
         return 0;
     }
 
+    /** Set by RecordingModeManager: runs its camera-profile reconcile, on a thread of its own (never inline). */
+    public void setCameraProfileListener(Runnable listener) {
+        this.cameraProfileListener = listener;
+    }
+
+    /** Ask the camera-rate authority to re-derive the profile for the new state. */
+    private void requestCameraProfile() {
+        Runnable listener = cameraProfileListener;
+        if (listener == null) return;
+        try {
+            listener.run();
+        } catch (Throwable t) {
+            logger.warn("Camera profile request failed: " + t.getMessage());
+        }
+    }
+
     /**
      * Re-derive the MONITORING draw stride against the CURRENT camera fps, but
      * ONLY while we are in MONITORING. Called by RecordingModeManager after it
@@ -244,9 +263,9 @@ public class ProximityGuardController implements ProximityRadarMonitor.TriggerCa
     // ==================== TRIGGER CALLBACKS ====================
     
     @Override
-    public synchronized void onProximityTrigger(int area, int state, String level) {
-        // A callback that waited on this lock across stop()/start() belongs to the old session.
-        if (!radarMonitor.isTriggered()) {
+    public synchronized void onProximityTrigger(long session, int area, int state, String level) {
+        // Edges are queued in order; one queued before stop()/start() belongs to the old session.
+        if (!radarMonitor.isSession(session)) {
             logger.debug("Ignoring stale proximity trigger: area=" + area);
             return;
         }
@@ -290,8 +309,9 @@ public class ProximityGuardController implements ProximityRadarMonitor.TriggerCa
     }
     
     @Override
-    public synchronized void onProximitySafe() {
-        if (radarMonitor.isTriggered()) {
+    public synchronized void onProximitySafe(long session) {
+        // Edges arrive in order: a trigger queued after this one cancels the countdown it starts.
+        if (!radarMonitor.isSession(session)) {
             logger.debug("Ignoring stale proximity safe");
             return;
         }
@@ -448,6 +468,8 @@ public class ProximityGuardController implements ProximityRadarMonitor.TriggerCa
                 // filling (so pre-roll is preserved) but at a fraction of the
                 // GPU-encode / drain / disk cost.
                 applyMonitorProfile();
+                // The camera drops to the monitor rate now, not at the next 30 s profile check.
+                requestCameraProfile();
                 break;
             case RECORDING:
                 logger.info("Entered RECORDING state");
@@ -510,7 +532,7 @@ public class ProximityGuardController implements ProximityRadarMonitor.TriggerCa
             // wall-clock cadence: one immediately + a periodic pulse.
             pipeline.requestRecordingSyncFrame();
             startKeyframePulse();
-            logger.info("Monitor profile applied: stride=" + stride + " (camera HAL fps="
+            logger.info("Monitor profile applied: stride=" + stride + " (camera fps="
                     + cameraFps + " -> ring ~" + (cameraFps / stride) + " fps), bitrate="
                     + (config.getMonitorBitrate() / 1_000_000.0) + " Mbps, keyframe pulse on");
         } catch (Exception e) {

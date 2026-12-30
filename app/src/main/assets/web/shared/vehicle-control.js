@@ -71,6 +71,8 @@ var VC = {
         seatHeat: [0, 0],  // [driver, passenger]; 0=off, 1=low, 2=high
         seatCool: [0, 0],
         seatCoolTop: [2, 2],
+        // 3 on a seat whose heater proved a third level (seats.heatTopLevel), else 2.
+        seatHeatTop: [2, 2],
         // null = not read yet. The wheel heater is on/off only (no low/high), and
         // an unread state must not render as "off" — see updateSteeringHeatUI.
         steeringHeat: null,
@@ -157,6 +159,8 @@ var VC = {
     // The default 'seal' is bundled in the APK; everything else is downloaded on demand
     // and persisted on the device, so re-selecting a model after first download is instant.
     activeModelId: 'seal',
+    // GET /api/models/selected's modelSource; '' until read. Only 'user' is the owner's own pick.
+    _savedModelSource: '',
     manifest: null,
     _downloadPollTimer: null,
     // Monotonic generation tag. Bumped on every loadModel() so async callbacks from
@@ -198,8 +202,28 @@ var VC = {
         this.bindSafetyControls();
         this.bindStepUpControls();
         this.bindRemoteKeyDiagControls();
+        this.bindCampControls();
         // Read once at boot so the Safety tab dot shows a switched-off guard before it is opened.
         this.fetchSafetySettings();
+        // Simple hides the Diagnostics tab, so the new interface reads its options for the "Custom settings
+        // active" note: now with the cached mode, or when the car's answer arrives. Classic waits for the tab.
+        var vc = this, shellUi = window.OverdriveAppShell && window.OverdriveAppShell.uiMode;
+        if (shellUi) {
+            var readDiag = function () { if (shellUi() && !vc._rkdiagLoaded) vc.fetchRemoteKeyDiag(); };
+            readDiag();
+            window.addEventListener('od:ui-mode', function () {
+                readDiag();
+                // A switch to Simple reads the engine sound now rather than at the next AC current tick.
+                if (shellUi() === 'simple') vc.fetchEngineSoundState();
+            });
+            // Show in the note opens the closed panel that holds a revealed setting (AC current in Charging).
+            document.addEventListener('od:reveal', function (e) {
+                var row = e.target && e.target.closest ? e.target.closest('.vc-panel-row') : null;
+                if (row && vc._activePanel !== row.id) {
+                    vc.togglePanel(row.id, document.querySelector('.vc-tab[data-panel="' + row.id + '"]'));
+                }
+            });
+        }
         this.startStateSync();
         this.startAcChargeCurrentSync();
         this.startCloudStatusSync();
@@ -252,6 +276,7 @@ var VC = {
             }
             self._savedInterior = selected && typeof selected.interior === 'string' ? selected.interior : '';
             self._markInterior(self._savedInterior);
+            self._savedModelSource = selected && typeof selected.modelSource === 'string' ? selected.modelSource : '';
             // Server has already validated modelId against the manifest, so trust the response.
             var chosenId = (selected && selected.modelId) || self.manifest['default'] || 'seal';
             var sel = document.getElementById('modelPicker');
@@ -605,7 +630,7 @@ var VC = {
         xhr.send();
     },
 
-    _saveSelected: function(patch) {
+    _saveSelected: function(patch, onSaved) {
         // The UI doesn't wait for the round-trip, so the click is felt at once; a save that
         // fails says so. fetch(), never XMLHttpRequest: inside the app's WebView only fetch()
         // writes reach the daemon as writes (AndroidBridge.httpWrite). An XHR POST is re-sent
@@ -617,6 +642,7 @@ var VC = {
                 self.toast(BYD.i18n.t('errors.save_failed'), 'error');
                 return;
             }
+            if (onSaved) onSaved();
             // Sidebar EV card mirrors the same /api/models/selected. Tell it to re-fetch
             // once the save has landed (a re-read racing the write repainted the old colour).
             try {
@@ -2365,8 +2391,13 @@ var VC = {
     },
 
     setModel: function(id) {
-        if (!id || id === this.activeModelId) return;
-        this._saveSelected({ modelId: id });
+        if (!id) return;
+        var self = this;
+        var shown = id === this.activeModelId;
+        // The shown car can be only the daemon's default (the Sealion 7 on DiLink 5): picking it saves it as the owner's.
+        if (shown && (this._savedModelSource === 'user' || !this._savedModelSource)) return;
+        this._saveSelected({ modelId: id }, function() { self._savedModelSource = 'user'; });
+        if (shown) return;
         // The lite hero caches the previous model's render; drop it so a later
         // switch back to lite fetches art for the car now selected.
         var hero = document.getElementById('vcLiteHero');
@@ -2439,6 +2470,7 @@ var VC = {
             this.fetchChargeCap();
             this.fetchAcChargeCurrentLimit();
             this.fetchV2l();
+            this.fetchCamp();
         }
         if (panelId === 'panelClimate') {
             this.fetchClimateSchedule();
@@ -2489,6 +2521,7 @@ var VC = {
             if (hint) hint.style.display = 'none';
             if (engineRow) engineRow.style.display = data.supported ? '' : 'none';
             self.vehicleState.engineSoundOn = data.on === true;
+            self._engineSoundKnown = true;
             if (typeof data.preset === 'number' && data.preset >= 1) {
                 self.vehicleState.enginePreset = data.preset;
             }
@@ -2507,6 +2540,11 @@ var VC = {
         if (toggle) {
             if (this.vehicleState.engineSoundOn) toggle.classList.add('active');
             else toggle.classList.remove('active');
+        }
+        // Simple hides the Sound tab; the note counts the engine sound while it is on, once known.
+        var shell = window.OverdriveAppShell, tab = document.querySelector('.vc-tab[data-panel="panelSound"]');
+        if (this._engineSoundKnown && shell && shell.setCustomized && tab) {
+            shell.setCustomized('engineSound', this.vehicleState.engineSoundOn ? [tab] : []);
         }
     },
 
@@ -2668,14 +2706,14 @@ var VC = {
 
         this.bindBtn('btnIviReboot', function() {
             var body = self.translatedText('vehicle.ivi_reboot_confirm_body',
-                'The display and OverDrive will be unavailable while the IVI restarts.');
-            var title = self.translatedText('vehicle.ivi_reboot_confirm_title', 'Reboot IVI?');
+                'The display and OverDrive will be unavailable while the head unit restarts.');
+            var title = self.translatedText('vehicle.ivi_reboot_confirm_title', 'Restart head unit?');
             var confirmation = window.BYD && BYD.utils
                     && BYD.utils.confirmDialog
                 ? BYD.utils.confirmDialog({
                     title: title,
                     body: body,
-                    confirmLabel: self.translatedText('vehicle.ivi_reboot', 'Reboot IVI'),
+                    confirmLabel: self.translatedText('vehicle.ivi_reboot', 'Restart head unit'),
                     cancelLabel: self.translatedText('common.cancel', 'Cancel'),
                     danger: true
                 })
@@ -2689,8 +2727,8 @@ var VC = {
                     self.setPending('btnIviReboot', false);
                     self.toastFromResult(
                         result,
-                        self.translatedText('vehicle.ivi_reboot_requested', 'IVI reboot requested'),
-                        self.translatedText('vehicle.ivi_reboot_failed', 'IVI reboot failed'));
+                        self.translatedText('vehicle.ivi_reboot_requested', 'Head unit restart requested'),
+                        self.translatedText('vehicle.ivi_reboot_failed', 'Head unit restart failed'));
                 });
             });
         });
@@ -3177,16 +3215,7 @@ var VC = {
         this.bindBtn('btnV2lToggle', function() {
             var v2l = self.vehicleState.v2l || {};
             if (self._v2lPending || !self._v2lSeen) return;
-            var start = v2l.state === 'off';
-            self._v2lPending = true;
-            self.updateV2lUI();
-            self.apiPost('/api/vehicle/v2l', { action: start ? 'start' : 'stop' }).then(function(result) {
-                self._v2lPending = false;
-                if (result && result.v2l) self.vehicleState.v2l = result.v2l;
-                self.updateV2lUI();
-                self.toastFromResult(result, null, null);
-                if (result && result.success) self.followV2l(start ? 'running' : 'off', 5);
-            });
+            self.sendV2l(v2l.state === 'off');
         });
 
         // === CLIMATE CONTROLS ===
@@ -3460,7 +3489,7 @@ var VC = {
         this.bindBtn('btnEngineToggle', function() {
             var next = !self.vehicleState.engineSoundOn;
             self.apiPost('/api/audio/engine-sound', { on: next, preset: self.vehicleState.enginePreset || 1 }).then(function(r) {
-                if (r.success) { self.vehicleState.engineSoundOn = next; self.updateEngineSoundUI(); }
+                if (r.success) { self.vehicleState.engineSoundOn = next; self._engineSoundKnown = true; self.updateEngineSoundUI(); }
                 self.toastFromResult(r, BYD.i18n.t('vehicle.engine_sound'), BYD.i18n.t('vehicle.avas_failed'));
             });
         });
@@ -3483,7 +3512,7 @@ var VC = {
             });
         });
 
-        // Seat heating — cycles 0→1→2→0
+        // Seat heating — cycles 0→1→2→0, and through 3 on a seat with a third level
         function seatLevelFeedbackMessage(kind, level) {
             var levelLabel = level === 1
                 ? (BYD.i18n.t('vehicle.level_low') || 'Low')
@@ -3582,7 +3611,8 @@ var VC = {
                         cool: self.vehicleState.seatCool.slice(0)
                     };
                     var cur = self.vehicleState.seatHeat[pos - 1] || 0;
-                    var next = (cur + 1) % 3;
+                    var top = self.vehicleState.seatHeatTop[pos - 1] === 3 ? 3 : 2;
+                    var next = cur >= top ? 0 : cur + 1;
                     self.vehicleState.seatHeat[pos - 1] = next;
                     self.vehicleState.seatCool[pos - 1] = 0;
                     self.updateSeatUI();
@@ -3648,23 +3678,49 @@ var VC = {
         // seat's current position into that slot (mirrors the physical door memory
         // buttons). Two distinct SDK feature ids back these — see BydDataCollector
         // setSeatMemoryPosition (WAKE/recall) vs setSeatMemorySave (SET/store).
+        // The toast is the car's answer, so it waits for the reply: on a refusal,
+        // the server's reason, else a plain failure for the slot.
+        function seatMemoryHeldText(reason) {
+            // Held back on purpose (Sealion 7, #2018): nothing was sent, so it's not an error.
+            switch (reason) {
+                case 'seat_memory_moving': return BYD.i18n.t('vehicle.seat_memory_held_moving');
+                case 'seat_memory_just_sent': return BYD.i18n.t('vehicle.seat_memory_held_just_sent');
+                case 'seat_memory_unreadable': return BYD.i18n.t('vehicle.seat_memory_held_unreadable');
+                case 'seat_memory_busy': return BYD.i18n.t('vehicle.seat_memory_held_busy');
+                default: return null;
+            }
+        }
+        function submitSeatMemory(pos, save) {
+            self.apiPost('/api/vehicle/seat', { action: save ? 'save' : 'position', position: pos }).then(function(result) {
+                var okText = BYD.i18n.t(save ? 'vehicle.seat_memory_saved' : 'vehicle.seat_memory_position', {pos: pos});
+                var failText = BYD.i18n.t(save ? 'vehicle.seat_memory_save_failed' : 'vehicle.seat_memory_recall_failed', {pos: pos});
+                var held = result && !result.success ? seatMemoryHeldText(result.reason) : null;
+                if (result && result.success) {
+                    // The slot's own words with the path badge; the server's message is a generic "sent".
+                    self.toastFromResult({ success: true, path: result.path, message: okText }, okText, failText);
+                } else if (held) {
+                    self.toast(held, 'info');
+                } else {
+                    self.toastFromResult(result || { success: false }, okText, failText);
+                }
+            });
+        }
         for (var smi = 1; smi <= 2; smi++) {
             (function(pos) {
                 self.bindTileTapHold('btnSeatMemory' + pos,
                     function() {
-                        // TAP → recall. Blue sonar at the driver seat.
+                        // TAP → recall. Blue sonar at the driver seat, after the send: the
+                        // effect is decoration and must not keep the command from going out.
+                        submitSeatMemory(pos, false);
                         var sp = self.seatGlowPosition(1);
                         self.triggerSonarVFX(sp.x, sp.y, sp.z, new THREE.Color(0x00BFFF));
-                        self.toast(BYD.i18n.t('vehicle.seat_memory_position', {pos: pos}), 'success');
-                        self.apiPost('/api/vehicle/seat', { action: 'position', position: pos });
                     },
                     function() {
                         // LONG-PRESS → save current position. Green sonar to signal
                         // "stored" (distinct from the blue recall pulse).
+                        submitSeatMemory(pos, true);
                         var sp = self.seatGlowPosition(1);
                         self.triggerSonarVFX(sp.x, sp.y, sp.z, new THREE.Color(0x00D4AA));
-                        self.toast(BYD.i18n.t('vehicle.seat_memory_saved', {pos: pos}), 'success');
-                        self.apiPost('/api/vehicle/seat', { action: 'save', position: pos });
                     });
             })(smi);
         }
@@ -4156,6 +4212,7 @@ var VC = {
             this.fetchChargingSchedule();
             this.fetchChargeCap();
             this.fetchV2l();
+            this.fetchCamp();
         } else if (panel === 'panelClimate') {
             this.fetchClimateSchedule();
         } else if (panel === 'panelSound') {
@@ -4319,12 +4376,15 @@ var VC = {
                 self.vehicleState.lights = data.lights;
             }
             if (data.adas) self.vehicleState.adas = data.adas;
+            // Only DiLink 5 leaves out a speed-limit warning the car did not report clearly.
+            self._slwCanBeUnknown = data.dilink5 === true;
             if (data.setting) self.vehicleState.setting = data.setting;
 
             if (seatCommandRevision === self._seatCommandRevision && !self._seatPending) {
                 if (data.seats && data.seats.heat) self.vehicleState.seatHeat = data.seats.heat;
                 if (data.seats && data.seats.cool) self.vehicleState.seatCool = data.seats.cool;
                 if (data.seats && data.seats.coolTopLevel) self.vehicleState.seatCoolTop = data.seats.coolTopLevel;
+                if (data.seats && data.seats.heatTopLevel) self.vehicleState.seatHeatTop = data.seats.heatTopLevel;
             }
             // Steering-wheel heat is omitted from the payload when neither the SDK
             // nor a fresh cloud snapshot could read it — leave the state null in
@@ -5679,6 +5739,8 @@ var VC = {
         if (tab) {
             var nonDefault = (format && format.value === 'dynamic') || data.mcuReadyGate === false;
             if (nonDefault) tab.classList.add('has-active'); else tab.classList.remove('has-active');
+            var shell = window.OverdriveAppShell;
+            if (shell && shell.setCustomized) shell.setCustomized('remoteKey', nonDefault ? [tab] : []);
         }
         return true;
     },
@@ -5853,6 +5915,26 @@ var VC = {
             // uses to stop.
             if (hasReading) this.markWindowPresetFromActual(area, val);
         }
+        this.updateWindowsSummary();
+    },
+
+    // Simple hides the per-window rows, so All Windows says how many side windows are open.
+    // Side windows only: the All Windows buttons never move the sunroof or sunshade.
+    updateWindowsSummary: function() {
+        var el = document.getElementById('winLabel_all');
+        if (!el) return;
+        var sides = ['lf', 'rf', 'lr', 'rr'], open = 0, unknown = 0;
+        for (var i = 0; i < sides.length; i++) {
+            var val = this.vehicleState.windows[sides[i]];
+            var flag = this.vehicleState.windowOpen ? this.vehicleState.windowOpen[sides[i]] : null;
+            if (typeof val === 'number' && val >= 0) { if (val > 0) open++; }
+            else if (flag === true) open++;
+            else unknown++;
+        }
+        // An unread window is never reported as closed.
+        el.textContent = open
+            ? this.translatedText('dashboard.glance_windows_open', '{n} open').replace('{n}', open)
+            : (unknown ? '—' : this.translatedText('dashboard.glance_windows_closed', 'All closed'));
     },
 
     /** Visually mark one preset as the active target for a window. */
@@ -6134,7 +6216,7 @@ var VC = {
             var coolLvl = this.vehicleState.seatCool[i] || 0;
 
             if (heatBtn) {
-                heatBtn.classList.remove('on1', 'on2');
+                heatBtn.classList.remove('on1', 'on2', 'on3');
                 if (heatLvl > 0) heatBtn.classList.add('on' + heatLvl);
             }
             if (coolBtn) {
@@ -6326,6 +6408,10 @@ var VC = {
         var btnSLW = document.getElementById('btnSLW');
         var on = !!(this.vehicleState.adas && this.vehicleState.adas.speedLimitWarning);
         if (btnSLW) { if (on) btnSLW.classList.add('on'); else btnSLW.classList.remove('on'); }
+        // An unread state shows a dash, not "off".
+        var slwUnknown = this._slwCanBeUnknown === true
+            && typeof (this.vehicleState.adas || {}).speedLimitWarning !== 'boolean';
+        if (btnSLW) btnSLW.classList.toggle('unknown', slwUnknown);
         var btnCPD = document.getElementById('btnCPD');
         var cpdOn = !!(this.vehicleState.setting && this.vehicleState.setting.childPresenceDetection);
         if (btnCPD) { if (cpdOn) btnCPD.classList.add('on'); else btnCPD.classList.remove('on'); }
@@ -6495,6 +6581,14 @@ var VC = {
                 || state.supported !== true
                 || state.available !== true;
         }
+        // Simple hides this section; the note counts a limit below Max (5). An unread or failed read
+        // reports nothing, so the note neither flickers nor clears on a parked DiLink 5 null.
+        var shell = window.OverdriveAppShell;
+        if (shell && shell.setCustomized && section) {
+            if (state.supported === false || state.state === 5) shell.setCustomized('acCurrent', []);
+            else if (state.supported === true && state.available === true
+                    && state.state >= 1 && state.state <= 4) shell.setCustomized('acCurrent', [section]);
+        }
     },
 
     /**
@@ -6551,15 +6645,296 @@ var VC = {
         }, 2000);
     },
 
+    /** Starts or stops V2L for the V2L switch and for camp mode, then follows it until it settles. */
+    sendV2l: function(start) {
+        var self = this;
+        this._v2lPending = true;
+        this.updateV2lUI();
+        return self.apiPost('/api/vehicle/v2l', { action: start ? 'start' : 'stop' }).then(function(result) {
+            self._v2lPending = false;
+            if (result && result.v2l) self.vehicleState.v2l = result.v2l;
+            self.updateV2lUI();
+            self.toastFromResult(result, null, null);
+            if (result && result.success) self.followV2l(start ? 'running' : 'off', 5);
+            return result;
+        });
+    },
+
+    // Camp mode (Charging panel, under the V2L row). Backed by /api/vehicle/camp; V2L itself is
+    // started and stopped by the V2L row. One write at a time; every answer repaints the whole
+    // card. Refreshes every 10 s while the page is visible, the Charging panel is open and the card
+    // is shown with camp mode on or something still to put back: on DiLink 5 each read is a call
+    // over the bridge, so a car with no V2L, or camp mode off, is not read again.
+    _campBusy: false,
+    _campState: null,
+    _campTimer: null,
+    // Shown once the car has shown V2L or camp mode is in use, so it can always be switched off.
+    _campSeen: false,
+    _campToggleIds: ['vcCampEnabled', 'vcCampLightsOff', 'vcCampInteriorOff', 'vcCampWelcomeOff',
+        'vcCampScreenOff', 'vcCampKeepOn', 'vcCampClimateOff'],
+
+    /** Wires the toggles, source and slider once. */
+    bindCampControls: function() {
+        var self = this;
+        this._campToggleIds.forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el && !el._vcBound) {
+                el._vcBound = true;
+                el.addEventListener('change', function() {
+                    var patch = {};
+                    patch[el.getAttribute('data-camp-key')] = !!el.checked;
+                    self.saveCamp(patch);
+                });
+            }
+        });
+        var source = document.getElementById('vcCampSource');
+        if (source && !source._vcBound) {
+            source._vcBound = true;
+            source.addEventListener('change', function() {
+                var picked = source.value === 'socket' || source.value === 'both'
+                    ? source.value : 'v2l';
+                self.saveCamp({ source: picked });
+            });
+        }
+        var slider = document.getElementById('vcCampMinSoc');
+        if (slider && !slider._vcBound) {
+            slider._vcBound = true;
+            slider.addEventListener('input', function() {
+                var readout = document.getElementById('vcCampMinSocValue');
+                if (readout) readout.textContent = slider.value + '%';
+            });
+            slider.addEventListener('change', function() {
+                self.saveCamp({ minSocPercent: parseInt(slider.value, 10) });
+            });
+        }
+    },
+
+    /**
+     * Starts the 10 s refresh the first time the Charging panel opens. It reads only while the
+     * page is visible, that panel is the one showing and the card has something live to show.
+     */
+    startCampSync: function() {
+        var self = this;
+        if (this._campTimer) return;
+        this._campTimer = setInterval(function() {
+            if (document.visibilityState === 'visible'
+                    && self._activePanel === 'panelCharging' && !self._campBusy
+                    && self.campNeedsRefresh()) {
+                self.fetchCamp();
+            }
+        }, 10 * 1000);
+    },
+
+    /** The card is shown, and camp mode is on, in effect or still has something to put back. */
+    campNeedsRefresh: function() {
+        var camp = this._campState && this._campState.camp;
+        if (!this._campSeen || !camp) return false;
+        return camp.enabled === true || camp.active === true
+            || (camp.applied && camp.applied.length > 0);
+    },
+
+    /** Translated text with {name} placeholders, falling back to the English given. */
+    campText: function(key, fallback, params) {
+        var value = BYD.i18n && typeof BYD.i18n.t === 'function' ? BYD.i18n.t(key, params) : null;
+        if (!value || value === key) {
+            value = fallback;
+            if (params) {
+                Object.keys(params).forEach(function(name) {
+                    value = value.replace('{' + name + '}', params[name]);
+                });
+            }
+        }
+        return value;
+    },
+
+    /** Locks the card while a write runs. */
+    setCampDisabled: function(disabled) {
+        this._campToggleIds.concat(['vcCampMinSoc', 'vcCampSource']).forEach(function(id) {
+            var el = document.getElementById(id);
+            if (el) el.disabled = disabled;
+        });
+    },
+
+    /**
+     * The status line: off, on, or what camp mode waits for (V2L to run, or the car in Park for
+     * the tray socket), then the battery. V2L's own state and time left are in the V2L row.
+     */
+    campStatusText: function(v2l, camp, socket) {
+        var parts = [];
+        var carOn = camp.source === 'socket' || camp.source === 'both';
+        if (camp.active === true) {
+            parts.push(this.campText('vehicle_control.camp_status_on', 'On'));
+        } else if (camp.enabled !== true) {
+            parts.push(this.campText('vehicle_control.camp_status_off', 'Off'));
+        } else if (!carOn) {
+            parts.push(this.campText('vehicle_control.camp_status_waiting_v2l', 'Waiting for V2L'));
+        } else {
+            var reason = socket && socket.parkReason;
+            if (socket && socket.parked === true) {
+                parts.push(this.campText('vehicle_control.camp_socket_parked', 'In Park'));
+            } else if (reason === 'car_off') {
+                parts.push(this.campText('vehicle_control.camp_socket_car_off', 'Car off'));
+            } else if (reason === 'not_park') {
+                parts.push(this.campText('vehicle_control.camp_socket_not_park', 'Not in Park'));
+            } else if (reason === 'moving') {
+                parts.push(this.campText('vehicle_control.camp_socket_moving', 'Moving'));
+            } else {
+                parts.push(this.campText('vehicle_control.camp_socket_waiting', 'Waiting for Park'));
+            }
+        }
+        if (typeof v2l.socPercent === 'number') {
+            parts.push(this.campText('vehicle_control.camp_battery', 'battery {pct}%',
+                { pct: v2l.socPercent }));
+        }
+        return parts.join(', ');
+    },
+
+    /** Paints a verified answer; returns false (painting nothing) when it is malformed. */
+    applyCamp: function(data) {
+        var camp = data && data.camp;
+        var v2l = data && data.v2l;
+        if (!camp || !v2l || typeof camp.enabled !== 'boolean'
+                || typeof camp.minSocPercent !== 'number' || typeof v2l.state !== 'string') {
+            return false;
+        }
+        this._campState = data;
+        if (v2l.supported === true || camp.enabled === true || camp.active === true
+                || (camp.applied && camp.applied.length > 0)) {
+            this._campSeen = true;
+        }
+        var card = document.getElementById('vcCamp');
+        if (card) card.style.display = this._campSeen ? '' : 'none';
+        var values = [camp.enabled, camp.lightsOff, camp.interiorOff, camp.welcomeOff,
+            camp.screenOff, camp.keepV2lOn, camp.climateOff];
+        this._campToggleIds.forEach(function(id, i) {
+            var el = document.getElementById(id);
+            if (el) el.checked = values[i] === true;
+        });
+        var sourceKey = camp.source === 'socket' || camp.source === 'both' ? camp.source : 'v2l';
+        var source = document.getElementById('vcCampSource');
+        if (source) source.value = sourceKey;
+        var climateRow = document.getElementById('vcCampClimateRow');
+        if (climateRow) climateRow.style.display = sourceKey !== 'v2l' ? '' : 'none';
+        // The screen is only ever switched off with the car off, so the row is the V2L source's.
+        var screenRow = document.getElementById('vcCampScreenRow');
+        if (screenRow) screenRow.style.display = sourceKey === 'v2l' ? '' : 'none';
+        var keepOnRow = document.getElementById('vcCampKeepOnRow');
+        if (keepOnRow) keepOnRow.style.display = sourceKey !== 'socket' ? '' : 'none';
+        var desc = document.getElementById('vcCampEnabledDesc');
+        if (desc) {
+            if (sourceKey === 'socket') {
+                desc.textContent = this.campText('vehicle_control.camp_mode_desc_socket', 'With the car on in Park, switch off what you pick below so only the tray socket stays on. It all goes back on when the car leaves Park. When the car switches off, camp mode turns itself off too, so turn it on again with the car on each time.');
+            } else if (sourceKey === 'both') {
+                desc.textContent = this.campText('vehicle_control.camp_mode_desc_both', 'With the car on in Park, switch off what you pick below and start V2L, so only the tray socket and V2L stay on. It all goes back on when the car leaves Park. When the car switches off, camp mode turns itself off too, so turn it on again with the car on each time.');
+            } else {
+                desc.textContent = this.campText('vehicle_control.camp_mode_desc', 'While V2L runs with the car off, switch off what you pick below. Turning this on also starts V2L if the adapter is plugged in. When V2L stops, the light settings go back. The inside lights and screen stay off until the car comes on, so they do not drain the 12 V battery.');
+            }
+        }
+        var socLabel = document.getElementById('vcCampMinSocLabel');
+        if (socLabel) {
+            if (sourceKey === 'socket') {
+                socLabel.textContent = this.campText('vehicle_control.camp_min_soc_socket', 'Battery level for a low battery alert');
+            } else if (sourceKey === 'both') {
+                socLabel.textContent = this.campText('vehicle_control.camp_min_soc_both', 'Lowest battery for V2L and a low battery alert');
+            } else {
+                socLabel.textContent = this.campText('vehicle_control.camp_min_soc', 'Lowest battery for keep on');
+            }
+        }
+        var slider = document.getElementById('vcCampMinSoc');
+        if (slider) slider.value = String(camp.minSocPercent);
+        var readout = document.getElementById('vcCampMinSocValue');
+        if (readout) readout.textContent = camp.minSocPercent + '%';
+        var status = document.getElementById('vcCampStatus');
+        if (status) status.textContent = this.campStatusText(v2l, camp, data.socket);
+        var note = document.getElementById('vcCampNote');
+        if (note) {
+            note.textContent = typeof camp.note === 'string' ? camp.note : '';
+            note.style.display = typeof camp.note === 'string' && camp.note ? '' : 'none';
+        }
+        return true;
+    },
+
+    /** Reads /api/vehicle/camp and repaints; shows the error line when it fails. */
+    fetchCamp: function() {
+        var self = this;
+        this.startCampSync();
+        if (this._campBusy) return Promise.resolve();
+        var error = document.getElementById('vcCampError');
+        return fetch('/api/vehicle/camp', { cache: 'no-store' }).then(function(resp) {
+            return resp.json().then(function(data) {
+                // A save started meanwhile: its own answer repaints the card, not this older one.
+                if (self._campBusy) return;
+                if (!resp.ok || !data || data.success !== true || !self.applyCamp(data)) {
+                    throw new Error('invalid camp response');
+                }
+                if (error) error.style.display = 'none';
+                if (!self._campBusy) self.setCampDisabled(false);
+            });
+        }).catch(function(e) {
+            if (error) error.style.display = '';
+            console.warn('[VC] Failed to load camp mode:', e);
+        });
+    },
+
+    /**
+     * Saves one change. Switching camp mode on with the V2L source while V2L is off and the
+     * adapter is in also starts V2L, so one tap sets up the camp; the toggle's text says so. A
+     * refused save shows the server's own reason, as the safety settings do.
+     */
+    saveCamp: function(patch) {
+        var self = this;
+        var before = this._campState && this._campState.v2l;
+        var camp = this._campState && this._campState.camp;
+        var startAfter = patch.enabled === true && !!before && before.state === 'off'
+            && before.adapterConnected === true
+            && !(camp && (camp.source === 'socket' || camp.source === 'both'));
+        this._campBusy = true;
+        this.setCampDisabled(true);
+        return fetch('/api/vehicle/camp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(patch)
+        }).then(function(resp) {
+            return resp.json().then(function(data) {
+                if (!resp.ok || !data || data.success !== true || !self.applyCamp(data)) {
+                    var refused = new Error('camp settings were not saved');
+                    refused.reply = data;
+                    throw refused;
+                }
+            });
+        }).then(function() {
+            self._campBusy = false;
+            self.setCampDisabled(false);
+            if (startAfter) {
+                return self.sendV2l(true).then(function() { return self.fetchCamp(); });
+            }
+        }, function(e) {
+            console.warn('[VC] Failed to save camp mode:', e);
+            self._campBusy = false;
+            var reply = e && e.reply;
+            var said = reply && typeof reply.message === 'string' && reply.message ? reply.message
+                : (reply && typeof reply.error === 'string' ? reply.error : '');
+            self.toast(said || self.translatedText('common.settings_save_failed',
+                'Failed to save settings'), self.stepUpToastType(reply));
+            // The save may have landed before its answer was lost, so read it again.
+            return self.fetchCamp();
+        });
+    },
+
     startAcChargeCurrentSync: function() {
         var self = this;
         if (this.acChargeCurrentInterval) {
             clearInterval(this.acChargeCurrentInterval);
         }
-        this.fetchAcChargeCurrentLimit();
-        this.acChargeCurrentInterval = setInterval(function() {
+        // Simple hides the Sound tab, so its note follows the engine sound on this cadence too
+        // (boot, every 15 s, back on the page, reconnect); classic and Advanced read it on the tab.
+        var tick = function() {
             self.fetchAcChargeCurrentLimit();
-        }, 15 * 1000);
+            var ui = window.OverdriveAppShell && window.OverdriveAppShell.uiMode;
+            if (ui && ui() === 'simple') self.fetchEngineSoundState();
+        };
+        tick();
+        this.acChargeCurrentInterval = setInterval(tick, 15 * 1000);
     },
 
     fetchAcChargeCurrentLimit: function() {

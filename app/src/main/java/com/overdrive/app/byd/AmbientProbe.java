@@ -59,6 +59,8 @@ public final class AmbientProbe {
     private static final int OFF = 2;
 
     private static final int BRIGHTNESS_MAX = 5;
+    /** DiLink 5: BYD's slider goes 1-6 on the Sealion 7 (car-tested). */
+    private static final int DILINK5_BRIGHTNESS_MAX = 6;
 
     /** Highest colour BydDataCollector.setAmbientLightZoned will write. */
     private static final int WRITABLE_COLOUR_MAX = 31;
@@ -186,20 +188,32 @@ public final class AmbientProbe {
     /** {@link #colourMax} for a setting-device handle the caller already holds. */
     public static int colourMaxFor(Object setting) {
         if (setting == null) return DEFAULT_SEEKBAR_MAX + 1;
-        // A feature-id read, not a named getter: BYD reads SET_IAL_COLOR_CONFIG off the HAL
-        // and maps it to a seekbar max. There is no getIALColorConfig() method to call.
-        Integer cfg = validOrNull(BydDeviceHelper.callGetSingle(setting, IAL_COLOUR_CONFIG));
-        int seekbarMax;
-        switch (cfg == null ? -1 : cfg) {
-            case 3:  seekbarMax = 6; break;
-            case 5:  seekbarMax = 63; break;
-            case 6:  seekbarMax = 126; break;
-            default: seekbarMax = DEFAULT_SEEKBAR_MAX; break;
-        }
         // Never advertise more colours than the write path accepts: setAmbientLightZoned
         // rejects anything above 31, so a 63/126 trim would offer swatches that validate
         // on save and then silently fail to apply.
-        return Math.min(seekbarMax + 1, WRITABLE_COLOUR_MAX);
+        return Math.min(colourCountFor(setting), WRITABLE_COLOUR_MAX);
+    }
+
+    /**
+     * lv2-ambientaccent: how many colours this trim has (7, 31, 64 or 127), as BYD's own screen decides it, uncapped:
+     * what a read colour index means. -1 without a setting device.
+     */
+    public static int colourCountFor(Object setting) {
+        if (setting == null) return -1;
+        // A feature-id read, not a named getter: BYD reads SET_IAL_COLOR_CONFIG off the HAL
+        // and maps it to a seekbar max. There is no getIALColorConfig() method to call.
+        Integer cfg = validOrNull(BydDeviceHelper.callGetSingle(setting, IAL_COLOUR_CONFIG));
+        return seekbarMaxOf(cfg == null ? -1 : cfg) + 1;
+    }
+
+    /** BYD's seekbar max for a SET_IAL_COLOR_CONFIG value: 6, 63 or 126 for 3, 5 and 6, else 30. */
+    static int seekbarMaxOf(int config) {
+        switch (config) {
+            case 3:  return 6;
+            case 5:  return 63;
+            case 6:  return 126;
+            default: return DEFAULT_SEEKBAR_MAX;
+        }
     }
 
     // ── apply ───────────────────────────────────────────────────────────────────
@@ -342,9 +356,10 @@ public final class AmbientProbe {
         if (zone.has("brightness")) {
             if (zone.has("colour")) settle();   // same zone, but still two writes in a row
             int level = clamp(zone.getInt("brightness"), 0, BRIGHTNESS_MAX);
-            // DI5 brightness commands switch the cabin on; a restore must not.
+            // DI5 brightness commands switch the cabin on; a restore must not. DI5 levels go to 6.
             r.put("brightness", com.overdrive.app.camera.dilink5.DiLink5Platform.isSelected()
-                    ? collector.restoreDiLink5AmbientLevel(zoneName, level)
+                    ? collector.restoreDiLink5AmbientLevel(zoneName,
+                            clamp(zone.getInt("brightness"), 0, DILINK5_BRIGHTNESS_MAX))
                     : collector.setAmbientBrightnessZoned(zoneName, level * 20));
         }
         return r;

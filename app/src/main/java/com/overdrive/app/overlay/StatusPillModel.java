@@ -1,6 +1,7 @@
 package com.overdrive.app.overlay;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import com.overdrive.rails.bar.HomeStatus;
 
@@ -10,6 +11,13 @@ import com.overdrive.rails.bar.HomeStatus;
  * the same rules, and the rules are tested on the JVM. Inputs are the service's fields as updateUI reads them.
  */
 public final class StatusPillModel {
+    /** The main app's pages a tap on the home's MIC chip opens (navigate_to names): why the microphone is open. */
+    public static final String PAGE_RECORDINGS = "recordings";
+    /** The voice assistant's settings: the Assistant page's Provider tab, at its card. */
+    public static final String PAGE_VOICE = "assistant_voice";
+    /** Settings → Status overlay, whose Remote communication card has the web console's cabin listener. */
+    public static final String PAGE_LISTENER = "remote_communication";
+
     /** The segment's colour: the pill's status tokens. */
     public enum Tone { OFF, LIVE, ARMED, FAULT, SAVED }
 
@@ -35,15 +43,53 @@ public final class StatusPillModel {
         @NonNull public String gear = "P";
         public boolean daemonReachable;
         public boolean audioEnabled;
-        /** The cabin microphone capture is running. */
+        /** The cabin microphone capture is running for recording (its audio goes with the video). */
         public boolean capturing;
         /** A capture start failed recently. */
         public boolean audioFailedRecently;
+        /** The web console's cabin listener has the microphone: its capture is running. */
+        public boolean listenerCapturing;
+        /** The voice assistant's capture is running: its wake word listens, or a pressed turn hears. */
+        public boolean voiceCapturing;
+        /** The voice assistant is in a turn, from its wake word (or a press) until it ends: it hears a command. */
+        public boolean voiceHearing;
         public boolean replayConfigured;
         /** idle, recording, saved or failed. */
         @NonNull public String replay = "idle";
         public boolean tripEnabled;
         public boolean tripActive;
+        /** The voice assistant as the launcher's talk buttons show it ({@link com.overdrive.rails.bar.VoiceTalk}). */
+        public int voiceTalk = com.overdrive.rails.bar.VoiceTalk.NONE;
+
+        /** A copy with every field. */
+        @NonNull
+        public Input copy() {
+            Input c = new Input();
+            c.cameraVisible = cameraVisible;
+            c.tripVisible = tripVisible;
+            c.replayVisible = replayVisible;
+            c.actionBarOpen = actionBarOpen;
+            c.mode = mode;
+            c.isRecording = isRecording;
+            c.modeActive = modeActive;
+            c.pipelineRunning = pipelineRunning;
+            c.wedged = wedged;
+            c.accOn = accOn;
+            c.gear = gear;
+            c.daemonReachable = daemonReachable;
+            c.audioEnabled = audioEnabled;
+            c.capturing = capturing;
+            c.audioFailedRecently = audioFailedRecently;
+            c.listenerCapturing = listenerCapturing;
+            c.voiceCapturing = voiceCapturing;
+            c.voiceHearing = voiceHearing;
+            c.replayConfigured = replayConfigured;
+            c.replay = replay;
+            c.tripEnabled = tripEnabled;
+            c.tripActive = tripActive;
+            c.voiceTalk = voiceTalk;
+            return c;
+        }
     }
 
     public final boolean recShown;
@@ -52,31 +98,41 @@ public final class StatusPillModel {
     @NonNull public final Tone recTone;
     public final boolean micShown;
     public final boolean micIconActive;
+    /** A capture runs for one of the MIC segment's reasons: the microphone is open, so its icon never reads as off. */
+    public final boolean micOpen;
     @NonNull public final Tone micTone;
+    /** The page a tap on the home's MIC chip opens: why the microphone is open ({@link #PAGE_RECORDINGS} …). */
+    @Nullable public final String micTarget;
     public final boolean clipShown;
     @NonNull public final ClipIcon clipIcon;
     @NonNull public final Tone clipTone;
     public final boolean tripShown;
     public final boolean tripIconActive;
     @NonNull public final Tone tripTone;
+    /** The launcher's talk buttons' state ({@link com.overdrive.rails.bar.VoiceTalk}), which the home's chips carry. */
+    public final int talk;
 
     private StatusPillModel(boolean recShown, boolean recIconActive, RecLabel recLabel, Tone recTone,
-                            boolean micShown, boolean micIconActive, Tone micTone,
+                            boolean micShown, boolean micIconActive, boolean micOpen, Tone micTone,
+                            String micTarget,
                             boolean clipShown, ClipIcon clipIcon, Tone clipTone,
-                            boolean tripShown, boolean tripIconActive, Tone tripTone) {
+                            boolean tripShown, boolean tripIconActive, Tone tripTone, int talk) {
         this.recShown = recShown;
         this.recIconActive = recIconActive;
         this.recLabel = recLabel;
         this.recTone = recTone;
         this.micShown = micShown;
         this.micIconActive = micIconActive;
+        this.micOpen = micOpen;
         this.micTone = micTone;
+        this.micTarget = micTarget;
         this.clipShown = clipShown;
         this.clipIcon = clipIcon;
         this.clipTone = clipTone;
         this.tripShown = tripShown;
         this.tripIconActive = tripIconActive;
         this.tripTone = tripTone;
+        this.talk = talk;
     }
 
     /** A recording mode is set (not off, and known). */
@@ -139,21 +195,36 @@ public final class StatusPillModel {
             recTone = Tone.OFF;
         }
 
-        // MIC: with audio on, a mode set and the camera segment on.
-        boolean micShown = in.audioEnabled && recConfigured && in.cameraVisible;
-        boolean wantCapture = in.audioEnabled && in.daemonReachable && in.accOn
-                && ("CONTINUOUS".equals(in.mode) || "DRIVE_MODE".equals(in.mode) || "PROXIMITY_GUARD".equals(in.mode));
-        boolean micIconActive = false;
-        Tone micTone;
-        if (in.capturing && in.isRecording && !in.wedged) {
-            micIconActive = true;
-            micTone = Tone.LIVE;
-        } else if (wantCapture && !in.capturing && in.audioFailedRecently) {
-            micTone = Tone.FAULT;
-        } else {
-            // capturing but not saved yet, or armed: the cabin may be listened to without a clip being written
-            micTone = Tone.ARMED;
+        // MIC, with the camera segment on: whenever OverDrive's microphone is open, for any reason, and while recording
+        // with cabin audio is set (audio on and a mode set) even when its capture isn't running. One segment, the
+        // strongest state of its reasons: green while the audio is heard or kept (a clip saves it, the web console's
+        // listener streams it, the voice assistant hears a command), red when the recording's capture failed, amber
+        // while that capture runs without a clip being written (or waits), grey while only the wake word listens.
+        boolean cabinAudio = in.audioEnabled && recConfigured;
+        boolean micShown = in.cameraVisible && (cabinAudio || in.listenerCapturing || in.voiceCapturing);
+        Tone micTone = Tone.OFF;
+        if (cabinAudio) {
+            boolean wantCapture = in.audioEnabled && in.daemonReachable && in.accOn
+                    && ("CONTINUOUS".equals(in.mode) || "DRIVE_MODE".equals(in.mode)
+                    || "PROXIMITY_GUARD".equals(in.mode));
+            if (in.capturing && in.isRecording && !in.wedged) {
+                micTone = Tone.LIVE;
+            } else if (wantCapture && !in.capturing && in.audioFailedRecently) {
+                micTone = Tone.FAULT;
+            } else {
+                // capturing but not saved yet, or armed: the cabin may be listened to without a clip being written
+                micTone = Tone.ARMED;
+            }
         }
+        if (in.listenerCapturing) micTone = stronger(micTone, Tone.LIVE);
+        // never green unless the assistant's capture runs: a turn without audio hears nothing
+        if (in.voiceCapturing && in.voiceHearing) micTone = stronger(micTone, Tone.LIVE);
+        boolean micIconActive = micTone == Tone.LIVE;
+        boolean micOpen = in.capturing || in.listenerCapturing || in.voiceCapturing;
+        // a tap opens the reason's page: the recordings while recording with cabin audio is set (as it always has),
+        // else the listener's settings, else the voice assistant's
+        String micTarget = !micShown ? null
+                : cabinAudio ? PAGE_RECORDINGS : in.listenerCapturing ? PAGE_LISTENER : PAGE_VOICE;
 
         // CLIP: only when a replay binding or automation exists.
         boolean clipShown = in.replayConfigured && in.cameraVisible && in.replayVisible;
@@ -180,9 +251,37 @@ public final class StatusPillModel {
 
         boolean tripShown = in.tripEnabled && in.tripVisible;
         return new StatusPillModel(recShown, recIconActive, recLabel, recTone,
-                micShown, micIconActive, micTone,
+                micShown, micIconActive, micOpen, micTone, micTarget,
                 clipShown, clipIcon, clipTone,
-                tripShown, in.tripActive, in.tripActive ? Tone.LIVE : Tone.FAULT);
+                tripShown, in.tripActive, in.tripActive ? Tone.LIVE : Tone.FAULT, in.voiceTalk);
+    }
+
+    /**
+     * The segments OverDrive's home shows as chips for [in]. Its header always has the camera group (REC, with the
+     * microphone and clip by their own rules): Settings → Status overlay's camera switch is the floating pill's, over
+     * other apps (the home's recording panel turns it on and off, and the REC chip is the way into that panel). The
+     * clip and trip switches apply as they do over other apps.
+     */
+    @NonNull
+    public static StatusPillModel home(@NonNull Input in) {
+        Input h = in.copy();
+        h.cameraVisible = true;
+        return of(h);
+    }
+
+    /** The stronger of two MIC states: green (heard or kept), then red, amber and grey. */
+    @NonNull
+    private static Tone stronger(@NonNull Tone a, @NonNull Tone b) {
+        return micRank(b) > micRank(a) ? b : a;
+    }
+
+    private static int micRank(@NonNull Tone t) {
+        switch (t) {
+            case LIVE: return 3;
+            case FAULT: return 2;
+            case ARMED: return 1;
+            default: return 0;
+        }
     }
 
     /** True when at least one segment shows. */
@@ -205,12 +304,17 @@ public final class StatusPillModel {
         }
     }
 
-    /** The OverDrive home's chips: the segments that show, in the pill's order (REC, MIC, CLIP, TRIP). */
+    /**
+     * The OverDrive home's chips: the segments that show, in the pill's order (REC, MIC, CLIP, TRIP); the MIC chip names
+     * the page a tap opens ({@link #micTarget}), the others leave it to the home. The talk state ({@link #talk}) goes
+     * with them, chip or not.
+     */
     @NonNull
     public HomeStatus homeStatus(@NonNull Labels labels) {
         int[] kinds = new int[4];
         int[] tones = new int[4];
         String[] text = new String[4];
+        String[] targets = new String[4];
         int n = 0;
         if (recShown) {
             kinds[n] = HomeStatus.KIND_REC;
@@ -220,6 +324,7 @@ public final class StatusPillModel {
         if (micShown) {
             kinds[n] = HomeStatus.KIND_MIC;
             tones[n] = tone(micTone);
+            targets[n] = micTarget;
             text[n++] = labels.mic;
         }
         if (clipShown) {
@@ -233,7 +338,7 @@ public final class StatusPillModel {
             text[n++] = labels.trip;
         }
         return HomeStatus.of(java.util.Arrays.copyOf(kinds, n), java.util.Arrays.copyOf(tones, n),
-                java.util.Arrays.copyOf(text, n));
+                java.util.Arrays.copyOf(text, n), java.util.Arrays.copyOf(targets, n), talk);
     }
 
     private static int tone(@NonNull Tone t) {

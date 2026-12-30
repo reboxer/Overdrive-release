@@ -60,6 +60,8 @@ public class BydEvent {
     public static final EventData LOCK = new EventData("lock");
     /** Trusted-phone proximity presence, independent of the vehicle lock actuator. */
     public static final EventData PROXIMITY_PRESENCE = new EventData("proximityPresence");
+    /** Physical key fob evidence, separate from trusted-phone proximity. */
+    public static final EventData KEY_FOB_PROXIMITY = new EventData("keyFobProximity");
     // "fob" for 2 minutes after a key-fob unlock press, and for the rest of a drive started in that
     // time; otherwise "none". DiLink 3 only (BydDataCollector key fob channel).
     public static final EventData UNLOCK_SOURCE = new EventData("unlockSource");
@@ -97,6 +99,8 @@ public class BydEvent {
     // has no telephony access). Enables "mute media when a call comes in" etc. Published
     // via Automations.publishExternalEvent from CallStateMonitor.
     public static final EventData CALL_STATE = new EventData("callState");
+    // Whether a route is being navigated (OverDrive map, Google Maps, Waze), relayed from the app process: RouteEvent.
+    public static final EventData ROUTE_GUIDANCE = new EventData("routeGuidance");
     // The same "speed" event is stored twice under different units so a condition can
     // pick either without any runtime unit conversion — the km/h value is the canonical
     // BydVehicleData.speedKmh, the mph value is derived once here.
@@ -112,6 +116,11 @@ public class BydEvent {
     // Published as-is so a condition can gate on magnitude (abs handled UI-side by
     // offering a symmetric range) or direction.
     public static final EventData STEERING_ANGLE = new EventData("steeringAngle");
+    // Hard braking and hard acceleration, one change per episode (HardMotionDetector, fed by DynamicsEvent's
+    // 250 ms poll only while a rule references them). The value is the episode's peak in HUNDREDTHS of a g, as a
+    // magnitude (57 = 0.57 g, slowing down or speeding up). It reads 0 when no episode was seen in the last minute.
+    public static final EventData HARD_BRAKE = new EventData("hardBrake");
+    public static final EventData HARD_ACCEL = new EventData("hardAccel");
     // Turn indicators. Sourced from the reliable combined getTurnLightFlashState
     // (readTurnNow), NOT the per-side getTurnLightState which is dead on this
     // firmware. Published on/off per side (see updateTurnSignals).
@@ -146,13 +155,16 @@ public class BydEvent {
     // "bluetooth-by-name"-style condition can match a specific WiFi SSID.
     public static final EventData WIFI_STATE = new EventData("wifiState");
     public static final EventData WIFI_SSID = new EventData("wifiSsid");
-    // Relayed from the app-process BluetoothStateMonitor via Automations.publishExternalEvent
-    // (the daemon can't reliably read BT from UID 2000 — see that class). btState is
-    // connected/disconnected; btDeviceName is the connected device's friendly name (or ""
-    // when disconnected) so a "connect to <name>" condition can match a specific phone —
-    // the BT analogue of WIFI_SSID.
+    // Relayed from the app-process BluetoothStateMonitor via Automations.publishExternalEvent,
+    // with BluetoothEvent's daemon poll as the backup (see both). btState is whether a phone is
+    // connected on the head unit's client profiles; btDeviceName is its friendly name (its
+    // address while the name is unknown, "" when disconnected) so a "connect to <name>"
+    // condition can match a specific phone — the BT analogue of WIFI_SSID.
     public static final EventData BT_STATE = new EventData("btState");
     public static final EventData BT_DEVICE_NAME = new EventData("btDeviceName");
+    // The Google account of the seat position applied last ("" when it has none), published by
+    // PositionsApiHandler on every apply, so an automation can forward it to apps.
+    public static final EventData SEAT_POSITION_GOOGLE_ACCOUNT = new EventData("seatPositionGoogleAccount");
     // Published by SafeLocationManager on a geofence transition: the name of the
     // zone the car is currently inside, or "none" when outside every zone. Lets an
     // automation trigger on entering/leaving a map-picked location (the same zones
@@ -360,6 +372,10 @@ public class BydEvent {
     // republish fire a false power flip — a wrong action, which is worse than a late one.
     // Written only inside the POWER latest-state mutation, same as the latch it accompanies.
     private static volatile long lastPowerEdgeAtNanos = 0;
+    // Whether this daemon process has delivered (or deliberately restated) any power edge yet.
+    // The first edge after a daemon start is compared with the side the rules last saw before the
+    // restart (RestartMemory), so a restart is not reported as the car powering on or off.
+    private static volatile boolean powerEdgeHandledThisProcess = false;
 
     // How long a contradicting SNAPSHOT publish is dropped after an ACC edge. The stale-field
     // window the suppression exists for is bounded: after an edge, partial toBuilder().build()
@@ -461,11 +477,29 @@ public class BydEvent {
                     // A plain update() made boot-time power rules a race between this handler
                     // and the telemetry seed (see Automations.updateObservedEdge).
                     String word = powerEdgeWord(accOn);
+                    java.io.File memory = RestartMemory.dir();
+                    String bootId = RestartMemory.currentBootId();
+                    if (!powerEdgeHandledThisProcess
+                            && Boolean.valueOf(accOn).equals(RestartMemory.lastPowerOn(memory, bootId))) {
+                        // A daemon restart re-observing the side the car was already on, which
+                        // the rules saw before the restart: store it for conditions, fire nothing,
+                        // and count it as delivered so a replay stays silent too.
+                        Automations.updateEdgeRestatement(POWER, word);
+                        powerEdgeDelivered = true;
+                        powerEdgeHandledThisProcess = true;
+                        logger.info("Power edge '" + word + "' after daemon start matches the state"
+                                + " before the restart; power rules not run");
+                        return;
+                    }
                     Automations.updateObservedEdge(POWER, word);
                     // Did this occurrence actually reach triggers? Ask the engine rather than
                     // assuming: it is false while automations are disabled, and false when a
                     // racing sampler had already delivered the same value.
                     powerEdgeDelivered = Automations.isLastDelivered(POWER, word);
+                    if (powerEdgeDelivered) {
+                        powerEdgeHandledThisProcess = true;
+                        RestartMemory.rememberPowerOn(memory, accOn, bootId);
+                    }
                 });
     }
 
@@ -686,14 +720,14 @@ public class BydEvent {
 
     public static void bydEvent(BydVehicleData data) {
         // Do nothing when no automations enabled — EXCEPT while the editor is asking for live
-        // values. With nothing enabled, Automations.update() short-circuits and stores nothing,
+        // values, or a Car value tile on the Home shows one (HomeSignals). With nothing enabled, Automations.update() short-circuits and stores nothing,
         // so the whole state map was empty and every signal in the editor read "not reported yet
         // on this car" — including on the very first automation a user ever builds, which is
         // exactly when the hint matters most. The store itself is allowed by the matching gate in
         // Automations.update (one central place, since most publish sites call plain update); this
         // gate only stops the poller returning before it ever gets there. Storing is never
         // firing — update() forces fire=false while disabled.
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
 
         publishPower(data.powerLevel);
         publishFromSnapshot(GEAR, GearMonitor.gearToString(data.gearMode).toLowerCase());
@@ -1022,7 +1056,7 @@ public class BydEvent {
      * rule never sees a manufactured drop to 0.
      */
     public static void pollChargingPower() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         com.overdrive.app.monitor.VehicleDataMonitor monitor =
                 com.overdrive.app.monitor.VehicleDataMonitor.getInstance();
         if (monitor == null) return;
@@ -1140,7 +1174,7 @@ public class BydEvent {
      * the value hasn't changed since the last sample.
      */
     public static void pollSeatbelts() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         int[] belts;
         try {
             belts = com.overdrive.app.byd.BydDataCollector.getInstance().readSeatbeltsNow();
@@ -1161,7 +1195,7 @@ public class BydEvent {
      * is exactly the parked case — so the trigger lagged by up to 90s.
      */
     public static void pollOccupants() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         try {
             com.overdrive.app.byd.BydDataCollector.getInstance().pollPassengerOccupancyEvent();
         } catch (Throwable t) {
@@ -1171,7 +1205,7 @@ public class BydEvent {
 
     /** Publish one validated front-passenger callback state through the normal dedup path. */
     public static void publishPassengerOccupancy(int occupancy) {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         publishOccupant(OCCUPANT_PASSENGER, occupancy);
     }
 
@@ -1198,7 +1232,7 @@ public class BydEvent {
      * clears "occupied" to a silent, expired "unknown" so the next confirmed presence fires again.
      */
     public static void pollDriverOccupant() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         int occ;
         try {
             occ = com.overdrive.app.byd.BydDataCollector.getInstance().readDriverOccupancyNow();
@@ -1229,7 +1263,7 @@ public class BydEvent {
         // The fast poll already gates on Automations.isEventReferenced, but re-guard on
         // isDisabled so a race that disables the last automation mid-tick is a no-op
         // (mirrors Automations.update's own guard; keeps this a true no-op when off).
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         updateTurnSignals();
     }
 
@@ -1244,7 +1278,7 @@ public class BydEvent {
      * from conditions until the collector can identify it again.
      */
     public static void pollDriveMode() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         int mode = com.overdrive.app.byd.BydDataCollector.getInstance().getDriveConfigMode();
         String word = driveModeToString(mode);
         if (word == null) {
@@ -1268,7 +1302,7 @@ public class BydEvent {
      * trim without the getter never manufactures a spurious edge.
      */
     public static void pollGear() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         int gear = com.overdrive.app.byd.BydDataCollector.getInstance()
                 .readGearNow(SHARED_SIGNAL_MAX_AGE_MS);
         if (gear == BydVehicleData.UNAVAILABLE) return;
@@ -1288,7 +1322,7 @@ public class BydEvent {
      * an enabled rule references speed, reusing a recent RoadSense sample when available.
      */
     public static void pollSpeed() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         double speedKmh =
                 com.overdrive.app.byd.BydDataCollector.getInstance()
                         .readSpeedNowKmh(SHARED_SIGNAL_MAX_AGE_MS);
@@ -1300,6 +1334,53 @@ public class BydEvent {
         if (Double.isNaN(speedKmh) || Double.isInfinite(speedKmh) || speedKmh < 0.0) return;
         Automations.update(SPEED_KMPH, (int) Math.round(speedKmh));
         Automations.update(SPEED_MPH, (int) Math.round(speedKmh * 0.621371));
+    }
+
+    /** How long an episode's peak stays readable before {@link #HARD_BRAKE} / {@link #HARD_ACCEL} read 0 again. */
+    static final long HARD_MOTION_SHOWN_MS = 60_000L;
+    // When each key last showed an episode (the poll's clock); 0: it reads 0. The DynamicsEvent poll thread only.
+    private static long hardBrakeShownAt;
+    private static long hardAccelShownAt;
+
+    /**
+     * One speed reading for {@code detector}, and its episode published, for DynamicsEvent's poll while a rule
+     * references hard braking or acceleration. Reuses the speed poll's recent reading.
+     */
+    static void pollHardMotion(HardMotionDetector detector, long nowMs) {
+        if (!Automations.publishWanted()) return;
+        double speedKmh = com.overdrive.app.byd.BydDataCollector.getInstance()
+                .readSpeedNowKmh(SHARED_SIGNAL_MAX_AGE_MS);
+        publishHardMotion(detector.feed(speedKmh, nowMs), nowMs);
+    }
+
+    /**
+     * Publishes an episode's peak g (negative braking, positive acceleration; null for none) as hundredths of a g.
+     *
+     * <p>The engine fires on a change, so each key rests at 0: it is seeded with 0, an episode's peak goes over it
+     * (one trigger), and a minute later it is quietly set back to 0, so the next episode is a change even with the
+     * same peak, and a condition read during the trigger, or the delay after it, still sees the peak. Each rest is
+     * stored silently: it never runs a rule.
+     */
+    static void publishHardMotion(Double peakG, long nowMs) {
+        hardBrakeShownAt = rest(HARD_BRAKE, hardBrakeShownAt, nowMs);
+        hardAccelShownAt = rest(HARD_ACCEL, hardAccelShownAt, nowMs);
+        if (peakG == null || Double.isNaN(peakG) || peakG == 0) return;
+        EventData key = peakG < 0 ? HARD_BRAKE : HARD_ACCEL;
+        int hundredths = (int) Math.min(1_000, Math.round(Math.abs(peakG) * 100.0));
+        Automations.runSilentSeed(() -> Automations.update(key, 0));
+        Automations.update(key, hundredths);
+        if (key == HARD_BRAKE) hardBrakeShownAt = nowMs; else hardAccelShownAt = nowMs;
+        logger.info((key == HARD_BRAKE ? "Hard braking" : "Hard acceleration") + ": "
+                + String.format(java.util.Locale.ROOT, "%.2f", Math.abs(peakG)) + " g");
+    }
+
+    /** Seeds {@code key} with 0, or sets it back to 0 once its episode is a minute old; returns its new shown time. */
+    private static long rest(EventData key, long shownAt, long nowMs) {
+        boolean seed = Automations.getStateValue(key) == null;
+        boolean old = shownAt != 0 && nowMs - shownAt >= HARD_MOTION_SHOWN_MS;
+        if (!seed && !old) return shownAt;
+        Automations.runSilentSeed(() -> Automations.update(key, 0));
+        return 0;
     }
 
     /**
@@ -1315,7 +1396,7 @@ public class BydEvent {
      * of them never reads the others' SDK getters.
      */
     public static void pollClimate() {
-        if (Automations.isDisabled() && !Automations.editorSeedActive()) return;
+        if (!Automations.publishWanted()) return;
         com.overdrive.app.byd.BydDataCollector collector =
                 com.overdrive.app.byd.BydDataCollector.getInstance();
         // AC system power. This must be a live read: while parked, the regular telemetry
@@ -1377,10 +1458,14 @@ public class BydEvent {
             if (v != BydVehicleData.UNAVAILABLE) Automations.update(AUTO_WIPER, v == 1 ? "on" : "off");
         }
         if (Automations.isEventReferenced(WIPER_ACTIVE) || Automations.editorSeedActive()) {
-            int v = collector.readWiperActiveNow();
+            // Held across the still motor between intermittent strokes (WiperActivityHold).
+            int v = WIPER_HOLD.next(collector.readWiperActiveNow());
             if (v != BydVehicleData.UNAVAILABLE) Automations.update(WIPER_ACTIVE, v == 1 ? "on" : "off");
         }
     }
+
+    private static final WiperActivityHold WIPER_HOLD =
+            new WiperActivityHold(android.os.SystemClock::elapsedRealtime);
 
     /**
      * Publish documented safety/ADAS states. The raw bodywork "emergency alarm" enum is

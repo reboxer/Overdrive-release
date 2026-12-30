@@ -599,6 +599,9 @@ public class OemDashcamApiHandler {
         // state must forceReload first.
         com.overdrive.app.config.UnifiedConfigManager.forceReload();
         String rec = com.overdrive.app.config.UnifiedConfigManager.getOemRecordingMode();
+        // A hidden Service Mode visit that doesn't keep the dashcam: the drive-time axis is off for the visit
+        // (RecordingModeManager asks for a fresh pass at its start and end). The parked axis carries on, like Sentry.
+        if (com.overdrive.app.recording.RecordingModeManager.dashcamHeldOff()) rec = "off";
         String surv = com.overdrive.app.config.UnifiedConfigManager.getOemSurveillanceMode();
 
         boolean accOn = com.overdrive.app.monitor.AccMonitor.isAccOn();
@@ -643,6 +646,12 @@ public class OemDashcamApiHandler {
         // ACC-ON recording axis (recordingDesired for rec=continuous&&accOn, keepWarmRec)
         // fully intact. Fail-open: false → normal parked behaviour.
         if (com.overdrive.app.config.UnifiedConfigManager.isVehicleOnOnlyMode()) {
+            survSuppressed = true;
+        }
+        // BYD100F (#1911): without the owner's opt-in the parked surveillance axis must not
+        // keep a camera open either (same resolver-level placement as G5, so the 30 s ticker
+        // cannot bypass it). Only the !accOn clauses read survSuppressed.
+        if (!accOn && com.overdrive.app.camera.Byd100fParkedSentryGate.blocksParkedSurveillance()) {
             survSuppressed = true;
         }
 

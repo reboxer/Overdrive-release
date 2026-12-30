@@ -32,9 +32,13 @@ public class SohModelCapacityTest {
         assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Song Plus DM-i"), 0.001);
         assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Song Pro DMI"), 0.001);
         assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Qin Plus DM-i"), 0.001);
+        assertEquals(15.874, SohEstimator.mapCarTypeToCapacity("Qin L DM-i"), 0.001);
+        assertEquals(15.874, SohEstimator.mapCarTypeToCapacity("QIN L DMI"), 0.001);
+        assertEquals(15.874, SohEstimator.mapCarTypeToCapacity("QinL DM-i"), 0.001);
         assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Frigate 07 DM-i"), 0.001);
         assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Seal U DM-i"), 0.001);
         assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Destroyer 05"), 0.001);
+        assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("BYD King GS"), 0.001);
     }
 
     /**
@@ -125,6 +129,7 @@ public class SohModelCapacityTest {
             assertEquals(21.5, SohEstimator.mapCarTypeToCapacity("Tang DM-i"), 0.001);
             assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Seal U DM-i"), 0.001);
             assertEquals(18.3, SohEstimator.mapCarTypeToCapacity("Qin Plus DM-i"), 0.001);
+            assertEquals(15.874, SohEstimator.mapCarTypeToCapacity("Qin L DM-i"), 0.001);
             assertEquals(0.0, SohEstimator.mapCarTypeToCapacity("Han DM-i"), 0.001);
             // BEV names containing i must also retain their existing mapping.
             assertEquals(26.6, SohEstimator.mapCarTypeToCapacity("Sealion 6"), 0.001);
@@ -136,5 +141,15 @@ public class SohModelCapacityTest {
         } finally {
             Locale.setDefault(previous);
         }
+    }
+
+    /** #2095: the generic "BYD AUTO" build names no car, so the car-type code names the pack. */
+    @Test
+    public void genericDiLink3BuildWithCarType191IsTheSeal6Pack() {
+        assertEquals(0.0, SohEstimator.mapCarTypeToCapacity("BYD AUTO"), 0.001);
+        assertEquals(56.64, SohEstimator.carTypeCodeCapacity("BYD AUTO", "DiLink3.0", "191", "191"), 0.001);
+        assertEquals(0.0, SohEstimator.carTypeCodeCapacity("BYD AUTO", "DiLink3.0", "", ""), 0.001);
+        assertEquals(0.0, SohEstimator.carTypeCodeCapacity("BYD AUTO", "DiLink4.0", "191", "191"), 0.001);
+        assertEquals(0.0, SohEstimator.carTypeCodeCapacity("BYD Seal", "DiLink3.0", "191", "191"), 0.001);
     }
 }

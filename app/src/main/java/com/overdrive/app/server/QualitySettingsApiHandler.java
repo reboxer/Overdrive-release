@@ -36,10 +36,11 @@ public class QualitySettingsApiHandler {
     private static final int MAX_ROAD_SENSE_VOLUME_WRITERS = 512;
     private static final Map<String, Long> roadSenseVolumeSequences =
             new LinkedHashMap<>();
-    // Generic-writer sections that can arm or reach a step-up gated vehicle action.
+    // Generic-writer sections that can arm or reach a step-up gated vehicle action, or stop Sentry
+    // (power: the low-battery cutoff, written by /api/surveillance/config only).
     private static final java.util.Set<String> STEP_UP_SECTIONS = java.util.Set.of(
             "keymap", "quickControls", "remoteAccess", "automation", "drivingSafety", "telegram",
-            "cloudflared", "updates", "adbRecovery");
+            "cloudflared", "updates", "adbRecovery", "remoteCommunication", "power");
 
     // Stored quality settings
     // Single user-facing recording quality tier (ECONOMY/STANDARD/HIGH/PREMIUM/MAX).
@@ -73,6 +74,7 @@ public class QualitySettingsApiHandler {
                 case "/api/settings/recording-layout": sendLayoutSettings(out, false); break;
                 case "/api/settings/surveillance-layout": sendLayoutSettings(out, true); break;
                 case "/api/settings/range-display": sendRangeDisplay(out); break;
+                case "/api/settings/screenshot-privacy": sendScreenshotPrivacy(out); break;
                 case "/api/settings/appearance": sendAppearance(out); break;
                 case "/api/settings/status-overlay": sendStatusOverlaySettings(out); break;
                 case "/api/settings/telegram-status": sendTelegramStatus(out); break;
@@ -91,6 +93,7 @@ public class QualitySettingsApiHandler {
                 case "/api/settings/recording-layout": handleLayoutPost(out, body, false); break;
                 case "/api/settings/surveillance-layout": handleLayoutPost(out, body, true); break;
                 case "/api/settings/range-display": handleRangeDisplayPost(out, body); break;
+                case "/api/settings/screenshot-privacy": handleScreenshotPrivacyPost(out, body); break;
                 case "/api/settings/appearance": handleAppearancePost(out, body); break;
                 case "/api/settings/status-overlay": handleStatusOverlayPost(out, body); break;
                 default: return false;
@@ -128,6 +131,37 @@ public class QualitySettingsApiHandler {
         // doesn\'t have to re-compute the same logic.
         response.put("enabled", configured && paired);
         HttpResponse.sendJson(out, response.toString());
+    }
+
+    private static void sendScreenshotPrivacy(OutputStream out) throws Exception {
+        HttpResponse.sendJson(out, new JSONObject()
+                .put("success", true)
+                .put("enabled", com.overdrive.app.config.UnifiedConfigManager.isScreenshotPrivacyModeEnabled())
+                .put("writable", !CameraDaemon.isPublicMode()).toString());
+    }
+
+    private static void handleScreenshotPrivacyPost(OutputStream out, String body) throws Exception {
+        if (CameraDaemon.isPublicMode()) {
+            HttpResponse.sendJson(out, 403, new JSONObject().put("success", false).toString());
+            return;
+        }
+        JSONObject request;
+        try {
+            request = new JSONObject(body == null ? "" : body);
+        } catch (Exception e) {
+            request = new JSONObject();
+        }
+        Object enabled = request.opt("enabled");
+        if (!(enabled instanceof Boolean)) {
+            HttpResponse.sendJson(out, 400, new JSONObject().put("success", false)
+                    .put("error", "enabled must be a boolean").toString());
+            return;
+        }
+        boolean saved = com.overdrive.app.config.UnifiedConfigManager
+                .setScreenshotPrivacyModeEnabled((Boolean) enabled);
+        JSONObject response = new JSONObject().put("success", saved);
+        if (saved) response.put("enabled", enabled);
+        HttpResponse.sendJson(out, saved ? 200 : 500, response.toString());
     }
 
     /** Both dashboards use the same persisted preference, not browser-local storage. */
@@ -341,6 +375,9 @@ public class QualitySettingsApiHandler {
             response.put("sdCardTotalFormatted", StorageManager.formatSize(sdTotal));
         }
 
+        response.put("sdStuckRestartSupported", StorageManager.isStuckCardRestartSupported());
+        response.put("sdStuckRestart", StorageManager.isStuckCardRestartOn());
+
         // USB info
         response.put("usbAvailable", storage.isUsbAvailable());
         response.put("usbPath", storage.getUsbPath());
@@ -385,6 +422,13 @@ public class QualitySettingsApiHandler {
         }
     }
     
+    /** The request sets key below the current limit; 0 means no limit. */
+    static boolean lowersLimit(JSONObject settings, String key, long currentMb) {
+        if (!settings.has(key)) return false;
+        long next = settings.optLong(key, 0);
+        return (next == 0 ? Long.MAX_VALUE : next) < (currentMb == 0 ? Long.MAX_VALUE : currentMb);
+    }
+
     /**
      * Handle storage settings POST.
      */
@@ -392,7 +436,24 @@ public class QualitySettingsApiHandler {
         try {
             JSONObject settings = new JSONObject(body);
             StorageManager storage = StorageManager.getInstance();
-            
+            // A lower limit deletes the oldest recordings right away.
+            if ((lowersLimit(settings, "recordingsLimitMb", storage.getRecordingsLimitMb())
+                    || lowersLimit(settings, "surveillanceLimitMb", storage.getSurveillanceLimitMb()))
+                    && !StepUpGate.requireBundle("storage", Messages.get("stepup.delete_recordings"), out)) return;
+
+            // Its switch saves on its own, without the clean-up a new limit needs.
+            if (settings.has("sdStuckRestart")) {
+                boolean on = settings.getBoolean("sdStuckRestart");
+                if (!StorageManager.isStuckCardRestartSupported() || !StorageManager.setStuckCardRestart(on)) {
+                    HttpResponse.sendJsonError(out, Messages.get("errors.quality_config_section_save_failed"));
+                    return;
+                }
+                CameraDaemon.log("Head unit restart for a stuck SD card: " + (on ? "on" : "off"));
+                HttpResponse.sendJson(out, new JSONObject().put("success", true)
+                        .put("sdStuckRestart", StorageManager.isStuckCardRestartOn()).toString());
+                return;
+            }
+
             // Handle storage type changes first (before limit changes)
             boolean storageTypeChanged = false;
             // Track explicitly-requested storage type changes that the StorageManager
@@ -539,9 +600,7 @@ public class QualitySettingsApiHandler {
             File unifiedFile = new File(UNIFIED_CONFIG_FILE);
             if (RemovableStorageFs.exists(unifiedFile)) {
                 JSONObject config = readSettingsFile(unifiedFile);
-                // (never the device secret: it's the login code, and loopback callers get here without one)
-                JSONObject auth = config.optJSONObject("auth");
-                if (auth != null) auth.remove("deviceSecret");
+                redactSecrets(config);
                 response.put("config", config);
                 response.put("lastModified", RemovableStorageFs.lastModified(unifiedFile));
             } else {
@@ -572,9 +631,101 @@ public class QualitySettingsApiHandler {
             response.put("config", config);
         }
         
+        response.put("rearViewSupported", com.overdrive.app.camera.rearview.ReverseRearView.isSupported());
         HttpResponse.sendJson(out, response.toString());
     }
-    
+
+    /*
+     * Secrets never cross GET/POST /api/settings/unified. Any session (including remote
+     * tunnel callers) reaches it, and the ENC: values decrypt with the device id GET /status
+     * returns. Each feature's own API is the only way in or out: it masks secrets on read and
+     * (for routing and AI) clears a key when its provider or origin changes. No shipped client
+     * reads or writes these keys here (they read navMap.autoProjectCluster, recording, ...).
+     */
+
+    /** Sections only their own API reads or writes: dropped from GET, refused by POST. */
+    private static final java.util.Set<String> OWN_API_SECTIONS = java.util.Set.of(
+            "pinLock",   // the PIN verifier; changing it asks for the current PIN
+            "safeKeep",  // destination servers and webhook URLs (often bearer URLs themselves)
+            com.overdrive.app.safekeep.SafeKeepSecrets.SECTION);
+
+    private static final String[] NO_KEYS = new String[0];
+
+    /**
+     * Secret values per section. Named keys also catch plaintext and legacy
+     * (pre-encryption) values the ENC: sweep would miss.
+     */
+    private static String[] secretKeys(String section) {
+        switch (section) {
+            // deviceSecret is the login code; loopback callers reach here without one.
+            case "auth": return new String[]{"deviceSecret"};
+            case "bydCloud": return new String[]{"loginKey", "signPassword", "commandPwd", "rawPassword"};
+            case "telegram": return new String[]{"botToken", "pairPin", "pairPinExpiry"};
+            case "navMap": return new String[]{"routingApiKey", "googleApiKey"};
+            case "genAi": return new String[]{"apiKey", "sttApiKey", "ttsApiKey", "searchApiKey", "customHeaders"};
+            case "cloudflared": return new String[]{"token"};
+            case "hotspot": return new String[]{"password"};
+            case "hotspotState": return new String[]{"activePassword"};
+            case "community": return new String[]{"publisherId"}; // the ownership key
+            // Seeds community.publisherId, so for most installs it is the same key.
+            case "roadSense": return new String[]{"deviceId"};
+            default: return NO_KEYS;
+        }
+    }
+
+    /**
+     * Keys that decide where a stored secret is sent, or who gets the bot's messages.
+     * Readable, but not written here: written here, they would send the kept key to a server
+     * the caller picked. (roadSense.syncWorkerUrl stays writable: the RoadSense page saves it here.)
+     */
+    private static String[] secretDestinationKeys(String section) {
+        switch (section) {
+            case "telegram": return new String[]{"ownerChatId"};
+            case "navMap": return new String[]{"routingEndpoint"};
+            // sttBaseUrl/ttsBaseUrl decide where the stored sttApiKey/ttsApiKey are sent.
+            // searchProvider and searchBaseUrl decide where the search key and the search
+            // words are sent.
+            case "genAi": return new String[]{"provider", "baseUrl", "sttBaseUrl", "ttsBaseUrl", "searchProvider", "searchBaseUrl"};
+            case "community": return new String[]{"workerUrl"};
+            default: return NO_KEYS;
+        }
+    }
+
+    /**
+     * Strip secrets before the unified config leaves the daemon over HTTP. The ENC: sweep
+     * last (shared with the SafeKeep cloud copy) catches every CredentialCipher value,
+     * including ones later features add. Package-private for direct unit testing.
+     */
+    static void redactSecrets(JSONObject config) {
+        if (config == null) return;
+        for (String section : OWN_API_SECTIONS) config.remove(section);
+        // Only nested sections change, so iterating the top level is safe.
+        java.util.Iterator<String> sections = config.keys();
+        while (sections.hasNext()) {
+            String section = sections.next();
+            removeKeys(config.optJSONObject(section), secretKeys(section));
+        }
+        com.overdrive.app.safekeep.Staging.stripEncrypted(config);
+    }
+
+    /** False for a section the generic writer must refuse. Package-private for tests. */
+    static boolean isWritableSection(String section) {
+        return !OWN_API_SECTIONS.contains(section);
+    }
+
+    /** Drops what the generic writer must not write from one section's data. Package-private for tests. */
+    static void stripUnwritableKeys(String section, JSONObject data) {
+        if (section == null || data == null) return;
+        removeKeys(data, secretKeys(section));
+        removeKeys(data, secretDestinationKeys(section));
+        com.overdrive.app.safekeep.Staging.stripEncrypted(data);
+    }
+
+    private static void removeKeys(JSONObject section, String... keys) {
+        if (section == null) return;
+        for (String k : keys) section.remove(k);
+    }
+
     private static JSONObject defaultProximityGuard() throws Exception {
         JSONObject proximityGuard = new JSONObject();
         proximityGuard.put("triggerLevel", "RED");
@@ -634,17 +785,39 @@ public class QualitySettingsApiHandler {
                 return;
             }
             // Service Mode is device-local runtime state with its own authenticated
-            // API. Do not let the generic section writer mutate it or import a stale
-            // schedule through a broad settings payload.
-            if ("serviceMode".equals(section)) {
+            // API. Do not let the generic section writer mutate it (or its preset) or
+            // import a stale schedule through a broad settings payload.
+            if (ServiceModeManager.ownsSection(section)) {
                 HttpResponse.sendJson(out, 403, new JSONObject()
                         .put("success", false)
                         .put("error", "Service Mode state must be changed through its dedicated API.")
                         .toString());
                 return;
             }
+            // Secrets and their servers go through each feature's own API (see OWN_API_SECTIONS).
+            if (!isWritableSection(section)) {
+                HttpResponse.sendJson(out, 403, new JSONObject()
+                        .put("success", false)
+                        .put("error", "This setting must be changed through its own page.")
+                        .toString());
+                return;
+            }
             if (STEP_UP_SECTIONS.contains(section)
                     && !StepUpGate.requireBundle("config", Messages.get("stepup.change_settings"), out)) {
+                return;
+            }
+            if ("recording".equals(section) && data.optBoolean("audioEnabled", false)
+                    && !mayRecordCabinAudio(out)) {
+                return;
+            }
+            if ("surveillance".equals(section) && SurveillanceApiHandler.mayTurnSentryOff(data)
+                    && !StepUpGate.requireBundle("config", Messages.get("stepup.turn_off_sentry"), out)) {
+                return;
+            }
+            // The retention limits and the SD cleaner settings their own routes ask for.
+            String retention = "storage".equals(section) ? "stepup.delete_recordings"
+                    : "externalCleanup".equals(section) ? "stepup.delete_old_dashcam_files" : null;
+            if (retention != null && !StepUpGate.requireBundle("storage", Messages.get(retention), out)) {
                 return;
             }
             // Collect first: removing during keys() iteration would throw.
@@ -660,6 +833,9 @@ public class QualitySettingsApiHandler {
                 data.remove("deviceSecret");
                 data.remove("handedOff");
             }
+            // Nor a credential, the server it's sent to, or any ENC: value. updateSection merges,
+            // so the stored values survive and every other key in the request still writes.
+            stripUnwritableKeys(section, data);
 
             // This is a GENERIC section writer, so without this it is a way straight around
             // the shell-execution gates in KeymapApiHandler.handleSaveConfig and
@@ -832,13 +1008,14 @@ public class QualitySettingsApiHandler {
                 }
             }
             // A cluster-layout (size-profile) change must take effect live: force the
-            // open projection closed so the next turn signal reopens with the new
-            // profile (the daemon re-reads it on open; onClusterProjectionReady then
-            // re-resolves the layerStack + geometry for the new layout).
+            // open projection closed (the close restores BYD's view in the new profile,
+            // onClusterProjectionReady then re-resolves the layerStack + geometry). With
+            // nothing projected, BYD's view changes at once.
             if ("blindspot".equals(section) && data.has("clusterSizeProfile")) {
                 try {
                     com.overdrive.app.surveillance.GpuSurveillancePipeline p = CameraDaemon.getGpuPipeline();
                     if (p != null) p.relayoutCluster();
+                    com.overdrive.app.surveillance.ClusterProjectionController.onSizeSaved();
                 } catch (Exception e) {
                     CameraDaemon.log("blindspot relayout dispatch failed: " + e.getMessage());
                 }
@@ -901,6 +1078,10 @@ public class QualitySettingsApiHandler {
                 } catch (Exception e) {
                     CameraDaemon.log("blindspot enable dispatch failed: " + e.getMessage());
                 }
+            }
+
+            if (com.overdrive.app.camera.rearview.ReverseRearViewConfig.SECTION.equals(section)) {
+                com.overdrive.app.camera.rearview.ReverseRearView.sync();
             }
 
             // Low-power-while-parked toggle (camera.surveillanceIdleThrottle): the
@@ -1632,6 +1813,8 @@ public class QualitySettingsApiHandler {
             // effect on the next ACC-off transition. Byte-identical to the pre-split
             // world until the user sends one of these keys.
             boolean surveillanceDirty = false;
+            // A DVR in follow mode reads the parked fps only when a session starts.
+            boolean oemFollowsParkedFps = false;
             if (settings.has("surveillanceQuality")) {
                 String tier = settings.getString("surveillanceQuality").toUpperCase(Locale.ROOT);
                 if (tier.equals("ECONOMY") || tier.equals("STANDARD")
@@ -1671,6 +1854,7 @@ public class QualitySettingsApiHandler {
                         camCfg.put("surveillanceTargetFps", fps);
                         com.overdrive.app.config.UnifiedConfigManager.updateSection("camera", camCfg);
                         surveillanceDirty = true;
+                        oemFollowsParkedFps = com.overdrive.app.config.UnifiedConfigManager.isOemFpsFollow();
                         CameraDaemon.log("Surveillance camera FPS set to: " + fps);
                     } catch (Exception e) {
                         CameraDaemon.log("Failed to persist surveillanceTargetFps: " + e.getMessage());
@@ -1691,6 +1875,16 @@ public class QualitySettingsApiHandler {
                             + (applied ? "applied (parked)" : "deferred (ACC-on or idle)"));
                     } catch (Exception e) {
                         CameraDaemon.log("Surveillance profile re-assert failed: " + e.getMessage());
+                    }
+                }
+                // A running OEM DVR re-reads its parked bitrate and fixed fps live; a following DVR gets
+                // the restart below instead (it reads the parked fps only at session start).
+                if (!oemFollowsParkedFps) {
+                    try {
+                        com.overdrive.app.camera.OemDashcamPipeline oem = CameraDaemon.getOemDashcamPipeline();
+                        if (oem != null) oem.reapplyAxisProfileFromUcm();
+                    } catch (Exception e) {
+                        CameraDaemon.log("OEM parked profile reapply failed: " + e.getMessage());
                     }
                 }
             }
@@ -1725,7 +1919,8 @@ public class QualitySettingsApiHandler {
                     CameraDaemon.log("Failed to save camera FPS: " + e.getMessage());
                 }
             }
-            if (oemFollowsFps) {
+            // A codec/quality change above already queued the restart; a parked fps alone queues it here.
+            if (oemFollowsFps || (oemFollowsParkedFps && oemDelta.length() == 0)) {
                 com.overdrive.app.config.UnifiedConfigManager.forceReload();
                 scheduleOemQualityRestart();
             }
@@ -2221,6 +2416,12 @@ public class QualitySettingsApiHandler {
         return response;
     }
 
+    // Turning the cabin mic on in clips asks like remote listening; turning it off never does.
+    private static boolean mayRecordCabinAudio(OutputStream out) throws Exception {
+        return !VehicleControlApiHandler.isRemoteCaller()
+                || StepUpGate.requireBundle("cabinAudio", Messages.get("stepup.record_cabin_audio"), out);
+    }
+
     /**
      * POST /api/settings/audio-recording — set audioEnabled. Hot-reload
      * applies at the next segment rotation (~2 min) or next event trigger;
@@ -2233,6 +2434,7 @@ public class QualitySettingsApiHandler {
         try {
             JSONObject settings = new JSONObject(body);
             boolean enabled = settings.optBoolean("enabled", false);
+            if (enabled && !mayRecordCabinAudio(out)) return;
 
             // Read current value BEFORE writing so we can detect an OFF→ON
             // transition. getRecording() returns the live shared JSONObject
@@ -2460,7 +2662,8 @@ public class QualitySettingsApiHandler {
 
     /**
      * GET /api/settings/geocoding — return the full geocoding schema:
-     * {@code { recording:{enabled,allowOnline}, surveillance:{enabled,allowOnline},
+     * {@code { recording:{enabled,allowOnline,embedLocation},
+     * surveillance:{enabled,allowOnline,embedLocation},
      * advanced:{customNominatimBase} } }.
      *
      * <p>The persisted {@code nominatimCooldownUntilMs} is intentionally
@@ -2480,11 +2683,13 @@ public class QualitySettingsApiHandler {
         JSONObject recOut = new JSONObject();
         recOut.put("enabled", rec != null && rec.optBoolean("enabled", false));
         recOut.put("allowOnline", rec != null && rec.optBoolean("allowOnline", false));
+        recOut.put("embedLocation", rec != null && rec.optBoolean("embedLocation", false));
         response.put("recording", recOut);
 
         JSONObject surOut = new JSONObject();
         surOut.put("enabled", sur != null && sur.optBoolean("enabled", false));
         surOut.put("allowOnline", sur != null && sur.optBoolean("allowOnline", false));
+        surOut.put("embedLocation", sur != null && sur.optBoolean("embedLocation", false));
         response.put("surveillance", surOut);
 
         response.put("parking", parkingGeocodingView(geo));
@@ -2526,8 +2731,8 @@ public class QualitySettingsApiHandler {
     /**
      * POST /api/settings/geocoding — accept a partial delta. Body:
      * <pre>{
-     *   recording?: { enabled?: bool, allowOnline?: bool },
-     *   surveillance?: { enabled?: bool, allowOnline?: bool },
+     *   recording?: { enabled?: bool, allowOnline?: bool, embedLocation?: bool },
+     *   surveillance?: { enabled?: bool, allowOnline?: bool, embedLocation?: bool },
      *   advanced?: { customNominatimBase?: string }
      * }</pre>
      *
@@ -2587,6 +2792,10 @@ public class QualitySettingsApiHandler {
                             inRec != null && inRec.has("allowOnline")
                                     ? inRec.optBoolean("allowOnline", false)
                                     : curRec.optBoolean("allowOnline", false));
+                    outRec.put("embedLocation",
+                            inRec != null && inRec.has("embedLocation")
+                                    ? inRec.optBoolean("embedLocation", false)
+                                    : curRec.optBoolean("embedLocation", false));
                     merged.put("recording", outRec);
                 }
 
@@ -2603,6 +2812,10 @@ public class QualitySettingsApiHandler {
                             inSur != null && inSur.has("allowOnline")
                                     ? inSur.optBoolean("allowOnline", false)
                                     : curSur.optBoolean("allowOnline", false));
+                    outSur.put("embedLocation",
+                            inSur != null && inSur.has("embedLocation")
+                                    ? inSur.optBoolean("embedLocation", false)
+                                    : curSur.optBoolean("embedLocation", false));
                     merged.put("surveillance", outSur);
                 }
 
@@ -2661,9 +2874,11 @@ public class QualitySettingsApiHandler {
             JSONObject echoRec = new JSONObject();
             echoRec.put("enabled", readRec != null && readRec.optBoolean("enabled", false));
             echoRec.put("allowOnline", readRec != null && readRec.optBoolean("allowOnline", false));
+            echoRec.put("embedLocation", readRec != null && readRec.optBoolean("embedLocation", false));
             JSONObject echoSur = new JSONObject();
             echoSur.put("enabled", readSur != null && readSur.optBoolean("enabled", false));
             echoSur.put("allowOnline", readSur != null && readSur.optBoolean("allowOnline", false));
+            echoSur.put("embedLocation", readSur != null && readSur.optBoolean("embedLocation", false));
             JSONObject echoAdv = new JSONObject();
             echoAdv.put("customNominatimBase",
                     readAdv != null ? readAdv.optString("customNominatimBase", "") : "");

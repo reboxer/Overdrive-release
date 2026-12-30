@@ -38,6 +38,12 @@ class OverdriveApplication : Application(), com.facebook.react.ReactApplication 
             return
         }
 
+        // A hidden Service Mode visit turns MainActivity off. If that visit is gone, turn it back on, so the owner is
+        // never locked out. In the background; nothing is read or changed while MainActivity is on (the normal case).
+        if (packageName == android.app.Application.getProcessName()) {
+            com.overdrive.app.server.ServiceVisitEntry.selfHeal(this)
+        }
+
         // The device secret's private copy (the shared config only hands it over).
         com.overdrive.app.auth.AuthManager.useAppPrivateDir(filesDir)
         com.overdrive.app.auth.AuthManager.useDaemonSecretReader(com.overdrive.app.auth.DaemonSecretShellReader(this))
@@ -63,6 +69,16 @@ class OverdriveApplication : Application(), com.facebook.react.ReactApplication 
         // never reached it (dead config), and LogCleaner was never scheduled
         // (dead retention). setupLogging() closes both gaps.
         setupLogging()
+        if (packageName == android.app.Application.getProcessName()) {
+            // Read the daemon-owned preference once, without blocking startup.
+            Thread({
+                try {
+                    ConfigManager.getInstance(this).refreshSharedLogLevel()
+                } catch (e: Exception) {
+                    Log.w("OverdriveApplication", "Shared log level unavailable: ${e.message}")
+                }
+            }, "SharedLogLevel").apply { isDaemon = true }.start()
+        }
 
         // Initialize PreferencesManager before any ViewModel is created
         PreferencesManager.init(this)
@@ -93,6 +109,10 @@ class OverdriveApplication : Application(), com.facebook.react.ReactApplication 
         // App-process listener that binds Telenav's OEM AIDL for the daemon's
         // HTTP endpoint (the daemon can't bindService itself). Idempotent.
         com.overdrive.app.telenav.TelenavIpcServer.start(this)
+
+        // App end of exclusive wheel-key capture: the daemon asks here per bound key
+        // whether KeyMapDispatcher consumes it. Listens only while that setting is on.
+        com.overdrive.app.keygrab.KeyGrabBridge.start()
 
         // Signal relays for the daemon (it cannot read call/Bluetooth state from
         // UID 2000). Started HERE, on plain process start, and not only from
@@ -125,6 +145,7 @@ class OverdriveApplication : Application(), com.facebook.react.ReactApplication 
             if (com.overdrive.app.camera.DiLink100Platform.isByd100f()) try { com.overdrive.app.shell.HiddenApiBypass.bypass() } catch (ignored: Throwable) { }
             com.overdrive.app.remoteaccess.SharedBluetoothKeepAliveController.resume(this)
             com.overdrive.app.remoteaccess.KeyFobAccessMonitor.resumeIfEnabled(this)
+            com.overdrive.app.remoteaccess.KeyFobDi5Probe.resumeIfEnabled(this)
             com.overdrive.app.remoteaccess.BluetoothAccessMonitor.resumeIfEnabled(this)
             // A crash or kill while parked must not leave call audio refused on the next drive.
             com.overdrive.app.remoteaccess.BluetoothAccessMonitor.restoreParkedPhoneAudioOnStartup(this)
@@ -138,6 +159,12 @@ class OverdriveApplication : Application(), com.facebook.react.ReactApplication 
             } catch (ignored: Throwable) {
                 // Guard only: the a11y hook calls start() again if it ever binds.
             }
+            com.overdrive.app.navmap.RouteSignal.start()
+            // BYD's switch-off force-stop took the cluster keyboard's service out of the enabled list.
+            com.overdrive.app.services.ClusterTextInputAccess.relistAfterStart(this)
+            // A killed process may have left a turn on the windshield HUD.
+            com.overdrive.app.navmap.cluster.WindshieldHudReceiver.restoreAfterRestart(this)
+            com.overdrive.app.AppStartHook.onMainProcess(this)
         }
     }
 

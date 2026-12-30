@@ -33,6 +33,7 @@ public final class MultiPhoneProximityPolicy {
         public final boolean radioOn;
         /** No connected observation of this phone in the current monitor generation. */
         public final boolean neverConnected;
+        private final boolean requireAwayBeforeDisconnect;
         /** First observation of the current monitor generation, or -1 when unknown. */
         public final long monitorStartedElapsedMs;
         /** Time of the native read behind {@link #connectionKnown}/{@link #radioOn}, or -1 when none. */
@@ -55,6 +56,17 @@ public final class MultiPhoneProximityPolicy {
                 ProximityEvaluator.State state, long lastObservedMs, boolean confirmedDisconnection,
                 boolean connectionKnown, boolean radioOn, boolean neverConnected,
                 long monitorStartedElapsedMs, long nativeObservedMs, long lastNearEvidenceMs) {
+            this(enabled, connected, rawPresent, state, lastObservedMs, confirmedDisconnection,
+                    connectionKnown, radioOn, neverConnected, monitorStartedElapsedMs, nativeObservedMs,
+                    lastNearEvidenceMs, false);
+        }
+
+        public Observation(boolean enabled, boolean connected, boolean rawPresent,
+                ProximityEvaluator.State state, long lastObservedMs, boolean confirmedDisconnection,
+                boolean connectionKnown, boolean radioOn, boolean neverConnected,
+                long monitorStartedElapsedMs, long nativeObservedMs, long lastNearEvidenceMs,
+                boolean requireAwayBeforeDisconnect) {
+            this.requireAwayBeforeDisconnect = requireAwayBeforeDisconnect;
             this.enabled = enabled;
             this.connected = connected;
             this.rawPresent = rawPresent;
@@ -124,6 +136,8 @@ public final class MultiPhoneProximityPolicy {
      */
     public static boolean absentAway(Observation observation, long now, long staleMs) {
         if (observation == null || now < 0 || staleMs <= 0) return false;
+        // A second departing phone cannot turn an unqualified drop into Away for a phone seen this visit.
+        if (observation.requireAwayBeforeDisconnect && !observation.neverConnected) return false;
         if (observation.connected || observation.rawPresent) return false;
         if (observation.state == ProximityEvaluator.State.NEAR
                 || observation.state == ProximityEvaluator.State.TRANSITION) return false;
@@ -183,6 +197,17 @@ public final class MultiPhoneProximityPolicy {
         if (!phoneDeparture && phonePriority && anyConfirmedNear(observations, now, staleMs)) return false;
         return canLock(phoneDeparture, !phoneDeparture || (fobConfigured && !keyInside && waitsForKeyAbsence),
                 fobAway, observations, now, staleMs);
+    }
+
+    /**
+     * The key half of {@code consensus(true, ...)}: what it requires besides every phone being away.
+     * A detected key vetoes unless the owner allows locking with the key inside, and a configured
+     * wait for key absence needs that absence confirmed.
+     */
+    public static boolean keysAllowAway(boolean keyDetected, boolean keyInsideConsent, boolean fobConfigured,
+            boolean waitsForKeyAbsence, boolean fobAway) {
+        if (keyDetected && !keyInsideConsent) return false;
+        return !(fobConfigured && !keyInsideConsent && waitsForKeyAbsence) || fobAway;
     }
 
     /** Phone priority: an enabled phone whose fresh connected reading is a confirmed Near. */

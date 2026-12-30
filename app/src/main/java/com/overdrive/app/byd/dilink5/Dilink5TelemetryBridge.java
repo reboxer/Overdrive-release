@@ -29,6 +29,8 @@ public final class Dilink5TelemetryBridge {
     public static final String TELEMETRY_COMMAND = "DILINK5_TELEMETRY";
     public static final String EVENT_COMMAND = "DILINK5_VEHICLE_EVENT";
     public static final String POWER_EVENT = "enginePower";
+    /** Blind-spot turn relay (#1604): readTurnNow's packed turn ("turn", -1 unknown), on its own numbering. */
+    public static final String TURN_COMMAND = "DILINK5_TURN";
 
     private static final DaemonLogger logger =
             DaemonLogger.getInstance("Dilink5TelemetryBridge");
@@ -39,6 +41,8 @@ public final class Dilink5TelemetryBridge {
     private static final long SOURCE_EPOCH = SystemClock.elapsedRealtimeNanos();
     private static final AtomicLong telemetrySequence = new AtomicLong();
     private static final AtomicLong eventSequence = new AtomicLong();
+    private static final AtomicLong dynamicsSequence = new AtomicLong();
+    private static final AtomicLong turnSequence = new AtomicLong();
     private static final AtomicLong lifecycleGeneration = new AtomicLong();
     private static final AtomicReference<JSONObject> pendingTelemetry =
             new AtomicReference<>();
@@ -46,6 +50,10 @@ public final class Dilink5TelemetryBridge {
             new LinkedBlockingDeque<>(128);
     // Latest-only power sample, kept out of the event queue so it never pushes out real events.
     private static final AtomicReference<JSONObject> pendingPower = new AtomicReference<>();
+    // Latest-only car adapter dynamics sample (#1869); its own numbering, never queued behind itself.
+    private static final AtomicReference<JSONObject> pendingDynamics = new AtomicReference<>();
+    // Latest-only blind-spot turn relay (#1604); its own command and numbering, never queued behind itself.
+    private static final AtomicReference<JSONObject> pendingTurn = new AtomicReference<>();
     private static final Object eventEnqueueLock = new Object();
     private static final AtomicBoolean drainScheduled = new AtomicBoolean();
     private static final ScheduledExecutorService io =
@@ -229,6 +237,36 @@ public final class Dilink5TelemetryBridge {
         }
     }
 
+    /** One fast-poll turn read for the daemon's blind-spot trigger; a newer one replaces an unsent one. */
+    public static void publishTurn(int packed) {
+        if (!isActiveProcess()) return;
+        try {
+            JSONObject request = baseRequest(TURN_COMMAND, turnSequence.incrementAndGet());
+            request.put("turn", packed);
+            active = true;
+            pendingTurn.set(request);
+            scheduleDrain(0L);
+        } catch (Exception e) {
+            logger.debug("Turn relay encode failed: " + e.getMessage());
+        }
+    }
+
+    /** One car adapter speed/gear/pedal sample (#1869); a newer one replaces an unsent one. */
+    public static void publishAdapterDynamics(DiLink5AdapterDynamics.Sample sample) {
+        if (sample == null || !isActiveProcess()) return;
+        try {
+            JSONObject request = DiLink5AdapterDynamics.encodeInto(
+                    baseRequest(DiLink5AdapterDynamics.COMMAND,
+                            dynamicsSequence.incrementAndGet()),
+                    sample);
+            active = true;
+            pendingDynamics.set(request);
+            scheduleDrain(0L);
+        } catch (Exception e) {
+            logger.debug("Adapter dynamics encode failed: " + e.getMessage());
+        }
+    }
+
     public static void stop() {
         active = false;
         lifecycleGeneration.incrementAndGet();
@@ -236,6 +274,8 @@ public final class Dilink5TelemetryBridge {
         pendingTelemetry.set(null);
         pendingEvents.clear();
         pendingPower.set(null);
+        pendingDynamics.set(null);
+        pendingTurn.set(null);
     }
 
     private static JSONObject baseRequest(String command, long sequence)
@@ -264,6 +304,20 @@ public final class Dilink5TelemetryBridge {
         boolean retry = false;
         try {
             while (isLifecycleActive(generation)) {
+                // The turn relay goes first (its own numbering; the blind-spot trigger ages it by send
+                // time). A failed one is kept unless a newer one replaced it.
+                JSONObject turn = pendingTurn.getAndSet(null);
+                if (turn != null) {
+                    if (!send(turn, generation)) {
+                        if (isLifecycleActive(generation)) {
+                            pendingTurn.compareAndSet(null, turn);
+                            retry = true;
+                        }
+                        break;
+                    }
+                    continue;
+                }
+
                 JSONObject event = pendingEvents.pollFirst();
                 if (event != null) {
                     if (!send(event, generation)) {
@@ -286,6 +340,16 @@ public final class Dilink5TelemetryBridge {
                     continue;
                 }
 
+                // Like power, a failed dynamics sample is dropped: a newer one is due shortly.
+                JSONObject dynamics = pendingDynamics.getAndSet(null);
+                if (dynamics != null) {
+                    if (!send(dynamics, generation)) {
+                        retry = isLifecycleActive(generation);
+                        break;
+                    }
+                    continue;
+                }
+
                 JSONObject telemetry = pendingTelemetry.getAndSet(null);
                 if (telemetry == null) break;
                 if (!send(telemetry, generation)) {
@@ -300,7 +364,8 @@ public final class Dilink5TelemetryBridge {
         } finally {
             drainScheduled.set(false);
             if (active && (!pendingEvents.isEmpty() || pendingTelemetry.get() != null
-                    || pendingPower.get() != null)) {
+                    || pendingPower.get() != null || pendingDynamics.get() != null
+                    || pendingTurn.get() != null)) {
                 scheduleDrain(retry ? 1000L : 0L);
             }
         }

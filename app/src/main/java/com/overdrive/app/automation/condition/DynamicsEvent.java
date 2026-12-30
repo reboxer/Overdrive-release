@@ -8,7 +8,8 @@ import com.overdrive.app.logging.DaemonLogger;
 /**
  * Publishes the fast dynamic-driving inputs — speed, accelerator, brake and steering angle —
  * into the automation state at a FAST cadence so an "accelerator past X%" / "hard brake"
- * / "steering past Y°" automation fires promptly.
+ * / "steering past Y°" automation fires promptly. The same speed reading also feeds the hard
+ * braking / hard acceleration episodes ({@link HardMotionDetector}).
  *
  * <p><b>Why a dedicated fast poll.</b> These inputs piggy-backed on the telemetry
  * snapshot ({@link BydEvent#bydEvent}), which is built sub-second WHILE DRIVING but only
@@ -24,11 +25,22 @@ import com.overdrive.app.logging.DaemonLogger;
 public final class DynamicsEvent {
     private static final DaemonLogger logger = DaemonLogger.getInstance("Automations");
     static final long POLL_MS = 250L;
+    /**
+     * Wanted by a Home tile alone, once a second (a tile shows no more), unless it shows hard braking or acceleration,
+     * whose episodes need the fast speed samples.
+     */
+    static final long HOME_POLL_MS = 1_000L;
     private static final ConditionalPoller poller = new ConditionalPoller(
             "dynamics",
             POLL_MS,
             DynamicsEvent::referenced,
-            DynamicsEvent::poll);
+            DynamicsEvent::poll,
+            true,
+            () -> com.overdrive.app.automation.HomeSignals.shown(BydEvent.HARD_BRAKE)
+                    || com.overdrive.app.automation.HomeSignals.shown(BydEvent.HARD_ACCEL) ? POLL_MS : HOME_POLL_MS);
+
+    // Hard braking / acceleration episodes from the speed. The poll's own worker thread only.
+    private static final HardMotionDetector hardMotion = new HardMotionDetector();
 
     private DynamicsEvent() {}
 
@@ -37,7 +49,13 @@ public final class DynamicsEvent {
                 || Automations.isEventReferenced(BydEvent.SPEED_MPH)
                 || Automations.isEventReferenced(BydEvent.ACCELERATOR)
                 || Automations.isEventReferenced(BydEvent.BRAKE)
-                || Automations.isEventReferenced(BydEvent.STEERING_ANGLE);
+                || Automations.isEventReferenced(BydEvent.STEERING_ANGLE)
+                || hardMotionReferenced();
+    }
+
+    private static boolean hardMotionReferenced() {
+        return Automations.isEventReferenced(BydEvent.HARD_BRAKE)
+                || Automations.isEventReferenced(BydEvent.HARD_ACCEL);
     }
 
     public static void refresh() {
@@ -46,6 +64,11 @@ public final class DynamicsEvent {
 
     static boolean isScheduledForTest() {
         return poller.isScheduledForTest();
+    }
+
+    /** The pace it runs at now, ms; 0 while it doesn't run. */
+    static long periodForTest() {
+        return poller.scheduledPeriodForTest();
     }
 
     /**
@@ -66,6 +89,8 @@ public final class DynamicsEvent {
             if (b != BydVehicleData.UNAVAILABLE) Automations.update(BydEvent.BRAKE, b);
             int s = collector.readSteeringNow();
             if (s != BydVehicleData.UNAVAILABLE) Automations.update(BydEvent.STEERING_ANGLE, s);
+            // No episode to show: hard braking and acceleration read their resting 0.
+            BydEvent.publishHardMotion(null, System.nanoTime() / 1_000_000L);
         } catch (Throwable t) {
             logger.warn("Failed to seed dynamics for the editor: " + t.getMessage());
         }
@@ -88,6 +113,9 @@ public final class DynamicsEvent {
         if (Automations.isEventReferenced(BydEvent.STEERING_ANGLE)) {
             int s = collector.readSteeringNow();
             if (s != BydVehicleData.UNAVAILABLE) Automations.update(BydEvent.STEERING_ANGLE, s);
+        }
+        if (hardMotionReferenced()) {
+            BydEvent.pollHardMotion(hardMotion, System.nanoTime() / 1_000_000L);
         }
     }
 }

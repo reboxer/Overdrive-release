@@ -9,6 +9,8 @@ import android.os.Bundle;
 import android.os.IBinder;
 import android.util.Log;
 
+import com.overdrive.app.config.ServiceVisit;
+import com.overdrive.app.server.ServiceVisitEntry;
 import com.overdrive.rails.RailsContract;
 
 /**
@@ -16,8 +18,17 @@ import com.overdrive.rails.RailsContract;
  * {@code EXTRA_RAILS}. Only the shell UID is accepted, and the manifest also limits access to holders of DUMP (shell and
  * system). Holds nothing itself; the state lives in {@link RailsBroker}. It may be called before
  * {@code Application.onCreate} finishes, so it touches nothing else in the app.
+ *
+ * <p>It also answers {@link ServiceVisit#PROVIDER_METHOD}, a hidden Service Mode visit's switch for the app's own
+ * launcher entry, to the shell and root only ({@link ServiceVisitEntry}).</p>
  */
 public final class RailsRegistrationProvider extends ContentProvider {
+    /**
+     * Core's bar: the launcher (re)attached and draws its top band, and has none of the main app's status chips until
+     * they change; the main app sends them again ({@link com.overdrive.app.overlay.StatusOverlayService}).
+     */
+    public static final String METHOD_STATUS_AGAIN = "bar.statusAgain";
+
     private static final String TAG = "RailsBroker";
     private static volatile boolean refusedLogged;
 
@@ -28,6 +39,11 @@ public final class RailsRegistrationProvider extends ContentProvider {
 
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
+        // Hide OverDrive: the daemon asks the app to change its own entry, which the shell may not; refuses all but
+        // the shell and root.
+        if (ServiceVisit.PROVIDER_METHOD.equals(method)) {
+            return ServiceVisitEntry.onProviderCall(getContext(), Binder.getCallingUid(), arg, extras);
+        }
         int uid = Binder.getCallingUid();
         if (uid != RailsContract.SHELL_UID) {
             if (!refusedLogged) {
@@ -37,6 +53,10 @@ public final class RailsRegistrationProvider extends ContentProvider {
             return null;
         }
         if (extras == null) return null;
+        if (METHOD_STATUS_AGAIN.equals(method)) {
+            com.overdrive.app.overlay.StatusOverlayService.sendHomeStatusAgain();
+            return Bundle.EMPTY;
+        }
         // lv2-fixcore: core's HOME watch asks the app to show (or clear) its home notice.
         if (com.overdrive.rails.bundle.BundleContract.METHOD_HOME_NOTICE.equals(method)) {
             com.overdrive.app.rails.bundle.HomeNotices.onCoreNotice(getContext(),

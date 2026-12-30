@@ -10,10 +10,12 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketException;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -423,7 +425,7 @@ public class SurveillanceIpcServer implements Runnable {
             // → loop ends. This converts ~10 TCP connect/teardown per second
             // (IMU) + ~1/s (GPS) into ZERO once the connection is established.
             String line;
-            while ((line = in.readLine()) != null) {
+            while ((line = readClientLine(in)) != null) {
                 // Skip blank/whitespace lines instead of feeding them to the
                 // JSON parser. A connect-then-send-empty-line probe (and the
                 // brief window between a client's connect and its first write)
@@ -469,6 +471,8 @@ public class SurveillanceIpcServer implements Runnable {
                         String signedCommand = request.optString("command", "");
                         if (!"DILINK5_TELEMETRY".equals(signedCommand)
                                 && !"DILINK5_VEHICLE_EVENT".equals(signedCommand)
+                                && !"DILINK5_DYNAMICS".equals(signedCommand)
+                                && !"DILINK5_TURN".equals(signedCommand)
                                 && !"DILINK5_HELLO".equals(signedCommand)) {
                             throw new SecurityException("signed command is not a vehicle ingress");
                         }
@@ -488,6 +492,11 @@ public class SurveillanceIpcServer implements Runnable {
                         denied.put("error", "Not permitted for this caller");
                         out.println(denied.toString());
                         continue;
+                    }
+                    if (caller == IpcCallerPolicy.Caller.MAIN_APP
+                            && "DEBUG_STREAM".equals(request.optString("command"))) {
+                        com.overdrive.app.diagnostics.DaemonFeed.serve(client, in, out, request);
+                        return;
                     }
                     if ("DETERRENT_INPUT_CAPTURE".equals(
                             request.optString("command", ""))) {
@@ -518,6 +527,20 @@ public class SurveillanceIpcServer implements Runnable {
         } catch (Exception e) {
             logger.error("Error handling client", e);
             try { client.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    // A peer that resets while we wait for its next command has disconnected,
+    // just like EOF. Do not hide unrelated socket or command-handler failures.
+    static String readClientLine(BufferedReader in) throws IOException {
+        try {
+            return in.readLine();
+        } catch (SocketException e) {
+            if ("Connection reset".equals(e.getMessage())
+                    || "Connection reset by peer".equals(e.getMessage())) {
+                return null;
+            }
+            throw e;
         }
     }
 
@@ -600,6 +623,27 @@ public class SurveillanceIpcServer implements Runnable {
         }
     }
     
+    /** The longest argument list and argument a feature's Telegram command is given. */
+    private static final int FEATURE_COMMAND_MAX_ARGS = 16;
+    private static final int FEATURE_COMMAND_MAX_ARG = 128;
+
+    /** {@code FEATURE_COMMAND}: {"name":"lights","args":["/lights","on"]} to {"handled":bool,"text":reply}. */
+    private static void handleFeatureCommand(JSONObject request, JSONObject response) throws Exception {
+        String name = request.optString("name", "");
+        org.json.JSONArray raw = request.optJSONArray("args");
+        int n = raw == null ? 0 : Math.min(raw.length(), FEATURE_COMMAND_MAX_ARGS);
+        String[] args = new String[Math.max(1, n)];
+        args[0] = "/" + name;
+        for (int i = 0; i < n; i++) {
+            String a = raw.optString(i, "");
+            args[i] = a.length() > FEATURE_COMMAND_MAX_ARG ? a.substring(0, FEATURE_COMMAND_MAX_ARG) : a;
+        }
+        String reply = com.overdrive.app.telegram.TelegramCommands.run(name, args);
+        response.put("success", true);
+        response.put("handled", reply != null);
+        if (reply != null) response.put("text", reply);
+    }
+
     private JSONObject handleCommand(
             JSONObject request, boolean diLink5Authenticated) {
         JSONObject response = new JSONObject();
@@ -684,6 +728,42 @@ public class SurveillanceIpcServer implements Runnable {
                                         com.overdrive.app.byd.BydDataCollector
                                                 .decodeDiLink5LockReadings(
                                                         request.optJSONArray("lockReadings")));
+                    }
+                    return null;
+                }
+
+                case "DILINK5_DYNAMICS": {
+                    // #1869: app-process car adapter speed/gear sample; preferred over the
+                    // car_service dump while fresh (CarSvcTelemetry), never stored in the app.
+                    if (!diLink5Authenticated
+                            || !hasCurrentDiLink5IngressSession(request)
+                            || !com.overdrive.app.camera.dilink5.DiLink5Platform.isSelected()) {
+                        return null;
+                    }
+                    long receivedAt = android.os.SystemClock.elapsedRealtime();
+                    com.overdrive.app.byd.dilink5.DiLink5AdapterDynamics.accept(
+                            request.optLong("sourceEpoch", 0L),
+                            request.optLong("sequence", 0L),
+                            com.overdrive.app.byd.dilink5.DiLink5AdapterDynamics.decode(
+                                    request, receivedAt),
+                            receivedAt);
+                    return null;
+                }
+
+                case "DILINK5_TURN": {
+                    // #1604: the app producer's per-tick turn read for the blind-spot trigger; its own
+                    // numbering, so it never displaces or is displaced by a vehicle event.
+                    if (!diLink5Authenticated
+                            || !hasCurrentDiLink5IngressSession(request)) {
+                        return null;
+                    }
+                    if (request.optInt("protocol", -1) == 1) {
+                        com.overdrive.app.byd.BydDataCollector.getInstance()
+                                .acceptDiLink5Turn(
+                                        request.optInt("turn", -1),
+                                        request.optLong("sourceEpoch", 0L),
+                                        request.optLong("sequence", 0L),
+                                        request.optLong("sentElapsedMs", 0L));
                     }
                     return null;
                 }
@@ -775,7 +855,7 @@ public class SurveillanceIpcServer implements Runnable {
                     
                 case "POWER_NOTICE": {
                     // A battery protection acted in AccSentryDaemon; publish it here, where the
-                    // notification sinks live. Only the two known kinds are accepted.
+                    // notification sinks live. Only the known kinds are accepted.
                     String kind = request.optString("kind", "");
                     String detail = request.optString("detail", "");
                     String title;
@@ -783,6 +863,9 @@ public class SurveillanceIpcServer implements Runnable {
                     if (com.overdrive.app.power.PowerNotice.KIND_LOW_12V_STOP.equals(kind)) {
                         title = Messages.get("notifications.power_notice_low_12v_title");
                         body = Messages.get("notifications.power_notice_low_12v_body");
+                    } else if (com.overdrive.app.power.PowerNotice.KIND_EMPTY_12V_PARK_END.equals(kind)) {
+                        title = Messages.get("notifications.power_notice_empty_12v_title");
+                        body = Messages.get("notifications.power_notice_empty_12v_body");
                     } else if (com.overdrive.app.power.PowerNotice.KIND_SOC_CUTOFF.equals(kind)) {
                         title = Messages.get("notifications.power_notice_soc_title");
                         // The English detail stays in data; the body words the numbers when they came.
@@ -811,6 +894,9 @@ public class SurveillanceIpcServer implements Runnable {
                                         com.overdrive.app.notifications.NotificationEvent.Severity.WARN,
                                         title, body, "power-" + kind,
                                         "/surveillance.html", data));
+                        if (com.overdrive.app.power.PowerNotice.KIND_EMPTY_12V_PARK_END.equals(kind)) {
+                            CameraDaemon.endParkOnceLatched();
+                        }
                         response.put("success", true);
                     } catch (Throwable t) {
                         response.put("success", false);
@@ -929,8 +1015,8 @@ public class SurveillanceIpcServer implements Runnable {
                     String s = request.optString("section", "");
                     JSONObject data = request.optJSONObject("data");
                     boolean ok = false;
-                    // Service Mode state is owned by the daemon's dedicated manager.
-                    if ("serviceMode".equals(s)) {
+                    // Service Mode state (and its preset) is owned by the daemon's dedicated manager.
+                    if (ServiceModeManager.ownsSection(s)) {
                         response.put("success", false);
                         response.put("error", "Service Mode state uses its dedicated API");
                         break;
@@ -964,7 +1050,7 @@ public class SurveillanceIpcServer implements Runnable {
                     String s = request.optString("section", "");
                     JSONObject values = request.optJSONObject("values");
                     boolean ok = false;
-                    if ("serviceMode".equals(s)) {
+                    if (ServiceModeManager.ownsSection(s)) {
                         response.put("success", false);
                         response.put("error", "Service Mode state uses its dedicated API");
                         break;
@@ -1316,6 +1402,11 @@ public class SurveillanceIpcServer implements Runnable {
                     // Same JSON the HTTP API serves, so both surfaces agree.
                     ParkingApiHandler.fillStatus(response);
                     response.put("success", true);
+                    break;
+
+                case "FEATURE_COMMAND":
+                    // A Telegram command a feature added (TelegramCommands); "handled" false when none did.
+                    handleFeatureCommand(request, response);
                     break;
 
                 default:
@@ -2518,7 +2609,7 @@ public class SurveillanceIpcServer implements Runnable {
      * via UpdateApiHandler-style writes so the same polling path serves both
      * the webapp and Telegram.
      */
-    private void handleInstallUpdate(JSONObject request, JSONObject response) throws Exception {
+    private static void handleInstallUpdate(JSONObject request, JSONObject response) throws Exception {
         android.content.Context ctx = CameraDaemon.getAppContext();
         if (ctx == null) {
             response.put("success", false);
@@ -2531,6 +2622,13 @@ public class SurveillanceIpcServer implements Runnable {
         if (CameraDaemon.isPublicMode()) {
             response.put("success", false);
             response.put("error", Messages.get("errors.update_disabled_in_public_mode"));
+            return;
+        }
+
+        // A hidden Service Mode visit holds every update (Telegram's and the app's alike).
+        if (com.overdrive.app.updater.UpdateHold.isHeld()) {
+            response.put("success", false);
+            response.put("error", Messages.get("service_mode.update_held"));
             return;
         }
 
@@ -2818,7 +2916,20 @@ public class SurveillanceIpcServer implements Runnable {
         response.put("remoteVersion", versionRef[0] != null ? versionRef[0] : "");
     }
 
-    private static void writeInstallProgress(String phase, int percent, String message, String error) {
+    /**
+     * updnotice: the main app's Update button's install (INSTALL_UPDATE for the Braveheart release core offers), for the
+     * launcher's update notice: the same checks (public mode, a hidden Service Mode visit, one install at a time, the
+     * release check, storage), the same queued record and install thread. Blocks up to about 20 s (the release check).
+     * Its reply as INSTALL_UPDATE's: {@code status} "scheduled", else {@code error} (with {@code code}
+     * "update_in_progress" when another install runs).
+     */
+    public static JSONObject installUpdate() throws Exception {
+        JSONObject response = new JSONObject();
+        handleInstallUpdate(new JSONObject(), response);
+        return response;
+    }
+
+    static void writeInstallProgress(String phase, int percent, String message, String error) {
         JSONObject r = new JSONObject();
         try {
             r.put("phase", phase);
@@ -2830,6 +2941,8 @@ public class SurveillanceIpcServer implements Runnable {
         try (java.io.Writer fw = new java.io.OutputStreamWriter(RemovableStorageFs.openOutput(new java.io.File(com.overdrive.app.util.ScratchRoot.path("overdrive_update_progress.json"))), java.nio.charset.StandardCharsets.UTF_8)) {
             fw.write(r.toString());
         } catch (Exception ignored) {}
+        // updnotice: the launcher's update sheet hears it too, pushed over the rails' widgets extension
+        com.overdrive.app.updater.UpdateNotice.progress(phase, percent, message, error);
     }
 
     /**

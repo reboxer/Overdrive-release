@@ -1,5 +1,6 @@
 package com.overdrive.app.byd
 
+import com.overdrive.app.byd.dilink5.DiLink5AdapterDynamics
 import com.overdrive.app.camera.dilink5.DiLink5Platform
 import com.overdrive.app.logging.DaemonLogger
 import com.overdrive.app.monitor.ChargingStateData
@@ -29,6 +30,10 @@ object CarSvcTelemetry {
     private const val PROP_SOC_VALUE = 0x21404622
     private const val PROP_REMAINING_BATTERY_POWER = 0x21604420
     private const val PROP_ELEC_RANGE = 0x21404401
+    // #2288 (UK Sealion 7, DiLink 5 3.3.0): BYD's distance-unit properties, 1 = km and 2 = miles, flipping
+    // with the car's unit setting. MILES_TYPE_R (0x21403908) did not follow it.
+    private const val PROP_MILEAGE_UNIT = 0x21406401
+    private const val PROP_MILEAGE_UNIT_ONE_TWO = 0x2140640b
     private const val PROP_STATISTIC_TOTAL_MILEAGE = 0x21401000
     private const val PROP_STATISTIC_TOTAL_MILEAGE_FLOAT = 0x21601000
     private const val PROP_TOTAL_MILEAGE = 0x21604409
@@ -706,6 +711,59 @@ object CarSvcTelemetry {
 
     fun elecRangeKm(): Int = elecRangeKm(dumpsysText())
 
+    /**
+     * The car's distance unit: true miles, false km, null when car_service names none (or its two unit
+     * properties disagree). The last reading is held across a failed dump.
+     */
+    internal fun distanceUnitMiles(text: String?): Boolean? {
+        val unit = unitOf(heldInt(text, PROP_MILEAGE_UNIT, 1, 2))
+        val oneTwo = unitOf(heldInt(text, PROP_MILEAGE_UNIT_ONE_TWO, 1, 2))
+        return if (unit != null && oneTwo != null && unit != oneTwo) null else unit ?: oneTwo
+    }
+
+    private fun unitOf(raw: Int): Boolean? = when (raw) {
+        1 -> false
+        2 -> true
+        else -> null
+    }
+
+    private val carUnit = CarUnitMemory(
+        read = {
+            com.overdrive.app.config.UnifiedConfigManager.getVehicle().opt("diLink5DistanceMiles") as? Boolean
+        },
+        write = {
+            com.overdrive.app.config.UnifiedConfigManager.updateValues("vehicle", mapOf("diLink5DistanceMiles" to it))
+            logger.info("DI5 car distance unit: ${if (it) "miles" else "km"}, reported by the car")
+        },
+        log = { logger.info("DI5 car distance unit: $it") })
+    @Volatile private var unitDumpAtElapsedMs = Long.MIN_VALUE
+    private const val UNIT_DUMP_INTERVAL_MS = 10 * 60_000L
+
+    /**
+     * [distanceUnitMiles] for the telemetry ingress: from the latest dump other readers took, and from a dump of
+     * its own at most once per 10 min, so the ingress never pays for a dump per message. When car_service names
+     * none, the last known unit or the range tells ([CarUnitMemory]). Null off DiLink 5 and when nothing tells.
+     */
+    @JvmStatic
+    fun distanceUnitMilesForIngress(nowElapsedMs: Long): Boolean? = distanceUnitMilesForIngress(nowElapsedMs, -1)
+
+    /** As above; [rawRange] is the electric range as the statistic device counts it now, -1 when unknown. */
+    @JvmStatic
+    fun distanceUnitMilesForIngress(nowElapsedMs: Long, rawRange: Int): Boolean? {
+        if (!isActive()) return null
+        val last = unitDumpAtElapsedMs
+        val text = if (last == Long.MIN_VALUE || nowElapsedMs - last >= UNIT_DUMP_INTERVAL_MS) {
+            unitDumpAtElapsedMs = nowElapsedMs
+            dumpsysText()
+        } else {
+            cachedDump?.text
+        }
+        return carUnit.unit(distanceUnitMiles(text), rawRange) {
+            // Only from a dump taken just now: an older one can lag behind the range while driving.
+            cachedDump()?.let { findInText(it.text, PROP_ELEC_RANGE)?.toInt() } ?: -1
+        }
+    }
+
     fun findPropertyIdByName(text: String?, name: String): Int? {
         if (text == null || name.isBlank()) return null
         val nameMarker = "Property name:$name"
@@ -884,6 +942,8 @@ object CarSvcTelemetry {
         if (direct != null || DiLink5DirectTelemetry.ownsDynamics()) {
             return direct
         }
+        // #1869: a fresh relayed car adapter sample (daemon only) replaces the dump.
+        if (isActive()) DiLink5AdapterDynamics.currentObservation()?.let { return it }
         val snapshot = dumpSnapshot() ?: return null
         return dynamicObservation(
             snapshot.text,
@@ -900,6 +960,7 @@ object CarSvcTelemetry {
         if (direct != null || DiLink5DirectTelemetry.ownsDynamics()) {
             return direct
         }
+        if (isActive()) DiLink5AdapterDynamics.currentObservation()?.let { return it }
         val snapshot = dumpSnapshot() ?: return null
         val parsed = healthyDynamicObservation(snapshot.text, 0L) ?: return null
         // Aged after parsing so the caller's clock sees the dump's true age.
@@ -1082,7 +1143,8 @@ object CarSvcTelemetry {
         val range = elecRangeKm(text)
         if (range > 0) builder.elecRangeKm(range)
         val odometer = totalMileageKm(text)
-        if (odometer > 0) builder.totalMileageKm(odometer)
+        // Never over a statistic reading still in the car's own unit (#2598).
+        if (odometer > 0 && !builder.mileageInCarUnit) builder.totalMileageKm(odometer)
 
         if (includeDynamics) {
             val accel = heldInt(text, PROP_ACCEL_DEEPNESS, 0, 100)
@@ -1149,11 +1211,13 @@ object CarSvcTelemetry {
     @JvmStatic
     fun clearForTest() {
         lastKnown.clear()
+        unitDumpAtElapsedMs = Long.MIN_VALUE
         lastGear = -1
         lastOdometerKm = -1
         cachedDump = null
         lastDumpFailureAtNanos = 0L
         propertyIndex = PropertyIndex(null, emptyMap(), emptyMap())
         DiLink5DirectTelemetry.clearForTest()
+        DiLink5AdapterDynamics.clearForTest()
     }
 }

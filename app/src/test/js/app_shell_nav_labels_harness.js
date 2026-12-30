@@ -100,13 +100,14 @@ async function run() {
 
     // New interface: Simple mode hides the advanced links and the Diagnostics
     // header (all advanced); the current page and its group stay listed.
-    const ADVANCED = ['abrp', 'assistant', 'automations', 'daemons', 'key-mapping', 'module-faults', 'mqtt', 'network',
+    const ADVANCED = ['abrp', 'assistant', 'automations', 'daemons', 'key-mapping', 'mqtt', 'network',
         'performance', 'remote-dev-view', 'road-sense', 'widget-builder', 'wireguard'].map(p => p + '.html');
     const flagged = list => list.filter(r => r.link.getAttribute('data-advanced') === '1').map(r => r.href).sort();
     const advancedHeaders = markup => Array.from(markup.matchAll(
         /<div class="nav-group-header" data-advanced="1">[\s\S]*?data-i18n="([^"]+)"/g), m => m[1]);
     assert.deepStrictEqual(flagged(rows), ADVANCED);
-    assert.deepStrictEqual(advancedHeaders(rows.html), ['nav.diagnostics_group']);
+    assert.deepStrictEqual(advancedHeaders(rows.html), []);
+    assert.ok(rows.some(r => r.href === 'module-faults.html'), 'module faults stays in the nav list');
     assert.deepStrictEqual([...rows.shell.getPages()].filter(p => p.adv).map(p => p.href).sort(), ADVANCED);
     const onPerformance = render(false, { path: '/performance' });
     assert.deepStrictEqual(flagged(onPerformance), ADVANCED.filter(h => h !== 'performance.html'));
@@ -118,6 +119,8 @@ async function run() {
     assert.ok(rows.html.includes('<label class="nav-link od-ui-row" hidden>'));
     // A cached Simple choice is stamped before first paint in a browser.
     const simple = render(false, { stored: 'simple' });
+    assert.ok(simple.some(r => r.href === 'module-faults.html'),
+        'module faults visible in Simple (not advanced)');
     assert.strictEqual(simple.root.getAttribute('data-od-ui'), 'simple');
     assert.strictEqual(simple.shell.uiMode(), 'simple');
     assert.ok(simple.html.includes('id="odUiNew" checked'));
@@ -140,12 +143,55 @@ async function run() {
     assert.deepStrictEqual(calls, [['main', 'od-ui-gap', 'page-body'], ['layout', 'od-ui-strip', true],
         ['applyUi', false, false], ['saveUi', '{"newInterface":false}']]);
     assert.strictEqual(render(false, { stored: 'bogus' }).root.getAttribute('data-od-ui'), null);
-    // The car app ignores the flag: no stamp and no switch rows.
+    // The car app stamps the cached mode for its strip, but has no switch rows (its native rail is the menu).
     const car = render(true, { stored: 'simple' });
-    assert.strictEqual(car.root.getAttribute('data-od-ui'), null);
-    assert.strictEqual(car.shell.uiMode(), '');
+    assert.strictEqual(car.root.getAttribute('data-od-ui'), 'simple');
+    assert.strictEqual(car.shell.uiMode(), 'simple');
     assert.ok(!car.html.includes('od-ui-row'));
-    assert.strictEqual(car.style, undefined);
+    assert.strictEqual(render(true).root.getAttribute('data-od-ui'), null);
+    // Car only: the button 64px clear of both edges, a 48px hit area without pointer:coarse, the stuck tabs below it.
+    const C = 'html[data-od-ui][data-android-embed="1"] ';
+    assert.ok(car.style.textContent.includes(C + '.od-ui-strip{padding:0 58px}'));
+    assert.ok(car.style.textContent.includes(C + '.od-ui-strip>button::after{content:"";position:absolute;left:0;right:0;top:-2px;bottom:-18px}'));
+    assert.ok(car.style.textContent.includes(C + 'body.ot-tabs-on .bottom-tabs.is-inflow{top:48px}'));
+    assert.ok(shell.includes("if (inCarApp()) window.addEventListener('overdrive:resume', syncUi);"));
+    // The on-page Advanced switch: only where a page places its slot, same setting as the menu's.
+    const here = [], input = { addEventListener: (t, f) => { input.flip = f; } };
+    const slot = { querySelector: () => input };
+    const mountHere = found => vm.runInNewContext(shell.slice(shell.indexOf('function mountAdvancedHere()'),
+        shell.indexOf('// "Custom settings active" (#1944 D3)')) + 'mountAdvancedHere();', {
+        document: { querySelector: sel => sel === '[data-od-advanced-slot]' ? found : null }, uiAdv: false,
+        i18nText: (k, f) => f,
+        applyUi: (on, adv) => here.push(['applyUi', on, adv]), saveUi: patch => here.push(['saveUi', JSON.stringify(patch)]) });
+    mountHere(null);
+    mountHere(slot);
+    assert.ok(slot.innerHTML.includes('<span data-i18n="ui_mode.show_advanced">Show advanced options</span>'));
+    assert.ok(slot.innerHTML.includes('id="odAdvHere" aria-label="Show advanced options"'));
+    input.checked = true;
+    input.flip();
+    assert.deepStrictEqual(here, [['applyUi', true, true], ['saveUi', '{"advanced":true}']]);
+    assert.ok(simple.style.textContent.includes('.od-adv-tile{display:none}'));
+    assert.ok(fs.readFileSync(path.join(web, 'local/recording.html'), 'utf8').includes('<div data-od-advanced-slot></div>'));
+    // A reply older than a save is dropped, a confirmed save no longer mutes later syncs (the car
+    // re-reads on resume), and the car's native rail is told after each saved or applied change.
+    const replies = [], applied = [], natives = [], tick = () => new Promise(r => setImmediate(r));
+    const ui = { uiGen: 0, uiMode: '', uiAdv: false, embeddedInNativeApp: true,
+        AndroidBridge: { syncUiMode: () => natives.push('sync') },
+        applyUi: (on, adv) => { applied.push([on, adv]); ui.uiMode = on ? 'on' : ''; ui.uiAdv = adv; },
+        fetch: () => new Promise(res => replies.push(j => res({ ok: true, json: () => j }))) };
+    const api = vm.runInNewContext(shell.slice(shell.indexOf('function syncUi()'), shell.indexOf('// "Back to classic" strip'))
+        + '({ syncUi: syncUi, saveUi: saveUi })', ui);
+    api.syncUi();
+    ui.uiMode = 'on';
+    api.saveUi({ newInterface: true });
+    replies[0]({ newInterface: false });
+    replies[1]({ newInterface: true });
+    await tick();
+    assert.deepStrictEqual([applied, natives], [[], ['sync']]);
+    api.syncUi();
+    replies[2]({ newInterface: true, advanced: true });
+    await tick();
+    assert.deepStrictEqual([applied, natives], [[[true, true]], ['sync', 'sync']]);
     console.log('app_shell_nav_labels_harness: all assertions passed');
 }
 run().catch(e => { console.error(e); process.exitCode = 1; });

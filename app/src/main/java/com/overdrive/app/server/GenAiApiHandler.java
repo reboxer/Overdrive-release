@@ -280,7 +280,10 @@ public final class GenAiApiHandler {
         if ("/api/genai/config".equals(pathOnly) && "DELETE".equals(method)) {
             JSONObject clear = new JSONObject()
                     .put("enabled", false)
-                    .put("clearApiKey", true);
+                    .put("clearApiKey", true)
+                    .put("clearSttApiKey", true)
+                    .put("clearTtsApiKey", true)
+                    .put("clearSearchApiKey", true);
             GenAiConfig.SaveResult saved = GenAiConfig.save(clear);
             if (!saved.success) {
                 sendError(out, 500, "clear_failed", saved.error);
@@ -545,6 +548,19 @@ public final class GenAiApiHandler {
         }
 
         String type = action.optString("type", "");
+        // The hands-free path is the car's voice assistant: a feature may turn it off on the car for now.
+        if (voicePath && !com.overdrive.app.policy.OnCarPolicy.allows(
+                com.overdrive.app.policy.OnCarPolicy.VOICE, type)) {
+            HttpResponse.sendJsonNoCors(out, 403, new JSONObject()
+                    .put("success", false)
+                    .put("ok", false)
+                    .put("code", "on_car_policy")
+                    .put("status", "refused")
+                    .put("error", "That isn't available on the car right now.")
+                    .put("message", "That isn't available on the car right now.")
+                    .toString());
+            return;
+        }
         if ("run_automation".equals(type)) {
             String id = action.optString("automationId", "");
             if (Automations.isServiceModeDisabled()) {
@@ -570,7 +586,8 @@ public final class GenAiApiHandler {
                 }
             }
             if (!StepUpGate.requireBundle("run", Messages.get("stepup.run_an_automation"), out)) return;
-            AutomationApiHandler.dispatchExplicitAutomation(id, false);
+            AutomationApiHandler.dispatchExplicitAutomation(id, false,
+                    com.overdrive.app.automation.AutomationRunHistory.SOURCE_ASSISTANT);
             JSONObject accepted = new JSONObject()
                     .put("success", true)
                     .put("accepted", true)

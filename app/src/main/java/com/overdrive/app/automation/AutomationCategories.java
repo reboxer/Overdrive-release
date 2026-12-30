@@ -59,8 +59,8 @@ public final class AutomationCategories {
     private static final Set<String> HYBRID_ONLY = new HashSet<>();
     static {
         // ── Vehicle composite (remote-ish) ──
-        put(VEHICLE, "lock", "unlock", "flash", "findCar", "find_car", "powerOn", "powerOff",
-                "unlockSource", "proximityPresence");
+        put(VEHICLE, "lock", "unlock", "flash", "findCar", "find_car", "powerOn", "powerOff", "batteryPreheat", "batteryPreheatStop",
+                "unlockSource", "proximityPresence", "keyFobProximity", "steeringKey");
         // ── Climate ──
         put(CLIMATE, "setAc", "setAcTemp", "stepAcTemp", "setAcFan", "stepAcFan", "ac", "temperature", "outsideTemp",
                 "seat", "seatClimate", "seat_heat_driver", "seat_heat_passenger",
@@ -74,7 +74,7 @@ public final class AutomationCategories {
                 "wireless_charging_state", "wireless_charging_left", "wireless_charging_right",
                 // Seat/mirror GEOMETRY — physically moving the body, unlike the seat
                 // heating/venting ids above, which are climate.
-                "seatPosition", "seatSave", "applySeatPosition", "easyEntry");
+                "seatPosition", "seatSave", "applySeatPosition", "seatPositionGoogleAccount", "seatPositionApplied", "easyEntry");
         // ── Lighting ──
         put(LIGHTING, "drl", "headlight_mode", "hazard", "setAmbient", "ambient_colour", "ambientBrightness",
                 "turnSignalLeft", "turnSignalRight", "turn_signal_left", "turn_signal_right",
@@ -96,26 +96,27 @@ public final class AutomationCategories {
         // ── Drive / powertrain dynamics ──
         put(DRIVE, "drive_mode", "driveMode", "powertrain_mode", "powertrainMode",
                 "hold_battery", "regen_level", "energyRegen", "steering_mode", "brake_feel",
-                "gear", "speed", "accelerator", "brake", "steeringAngle", "slope",
+                "gear", "speed", "accelerator", "brake", "steeringAngle", "hardBrake", "hardAccel", "slope",
                 // The real SOC-hold pair, alongside hold_battery so users comparing the two
                 // find them together (hold_battery is only an energy-mode HEV alias).
                 "charge_cap_enabled", "charge_cap_percent", "battery_hold", "target_soc",
                 "acChargeCurrentLimit");
         // ── Media / audio ──
         put(MEDIA, "mediaVolume", "channelVolume", "engineSound", "volumeStep", "mediaControl",
-                "playAudio", "playVideo", "stopAudio", "speak");
+                "playAudio", "playVideo", "stopAudio", "speak", "audioMode",
+                "mediaSession", "mediaKeyToApp", "carKey");
         // ── Displays ──
-        put(DISPLAYS, "screenBrightness", "clusterBrightness", "hudBrightness",
-                "hudPower", "screenPower");
+        put(DISPLAYS, "screenBrightness", "clusterBrightness", "hudBrightness", "launcherAccent",
+                "hudPower", "screenPower", "appWindow", "openAppWindow", "clusterProjection");
         // ── System / apps / notification ──
-        put(SYSTEM, "notification", "showToast", "showDialog", "openApp", "openAppSplit",
-                "openAppsSplit", "shell", "radio",
+        put(SYSTEM, "notification", "showToast", "showDialog", "openApp", "appRunning", "appCommand", "openAppSplit",
+                "openAppsSplit", "shell", "radio", "feature",
                 "mqttPublish", "mqttTrigger",
-                "wifiState", "wifiSsid", "btState", "btDeviceName", "locationZone",
+                "wifiState", "wifiSsid", "btState", "btDeviceName", "locationZone", "routeGuidance",
                 "boot", "power", "time", "day", "dayOfMonth", "month", "sunPhase",
                 "uiNav", "screenshot", "iviReboot", "moveAppToDisplay", "stopClusterCast");
         // ── Surveillance / recording / camera ──
-        put(SURVEILLANCE, "surveillance", "operatingMode", "recording", "manualClip",
+        put(SURVEILLANCE, "surveillance", "operatingMode", "di5ParkedKeepAlive", "recording", "manualClip",
                 "showCameraFeed", "setCameraViewSize", "setBlindSpotOverlaySize", "hideCameraView",
                 "surveillanceArmed", "surveillanceThreat", "surveillanceObject",
                 // Blind-spot CARD actions (OverDrive's own rear+side view). The OEM ADAS

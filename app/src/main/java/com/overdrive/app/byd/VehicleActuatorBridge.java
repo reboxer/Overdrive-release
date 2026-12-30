@@ -63,6 +63,10 @@ public final class VehicleActuatorBridge {
             new ThreadLocal<>();
     /** Daemon side, per dispatching thread: the app's lock outcome of the last DI5 dispatch. */
     private static final ThreadLocal<String> LAST_DILINK5_LOCK_OUTCOME = new ThreadLocal<>();
+    /** App → daemon: why a seat-memory write was held back ({@code BydDataCollector#takeSeatMemoryHold}). */
+    public static final String DILINK5_RESULT_SEAT_MEMORY_HOLD = "seatMemoryHold";
+    /** Daemon side, per dispatching thread: the seat-memory hold reason of the last DI5 dispatch. */
+    private static final ThreadLocal<String> LAST_DILINK5_SEAT_MEMORY_HOLD = new ThreadLocal<>();
     /** Same freshness the daemon applies to bridged DI5 dynamics. */
     private static final long DILINK5_SCOPED_DYNAMICS_MAX_AGE_MS =
             CarSvcTelemetry.DUMP_TTL_MS + 1_000L;
@@ -88,6 +92,9 @@ public final class VehicleActuatorBridge {
     public static final String DILINK5_AC_CHARGE_LIMIT_CONFIG = "ac_charge_limit_config";
     public static final String DILINK5_CALIBRATION_READ = "calibration_read";
     public static final String DILINK5_V2L_READ = "v2l_read";
+    /** Camp mode: V2L status, battery and (when asked) the lights, read in the app process. */
+    public static final String DILINK5_CAMP_READ = "camp_read";
+    public static final String DILINK5_CAMP_WITH_LIGHTS = "camp_with_lights";
     // The shell-identity start is this daemon's normal path; log it once, and again after a failure.
     private static volatile boolean diLink5ShellStartLogged;
     public static final String DILINK5_RESULT_SETPOINT = "result_setpoint";
@@ -312,6 +319,13 @@ public final class VehicleActuatorBridge {
         else LAST_DILINK5_LOCK_OUTCOME.set(outcome);
     }
 
+    /** Daemon side: get-and-clear of why the app held the last seat-memory dispatch on this thread back, or null. */
+    public static String takeLastDiLink5SeatMemoryHold() {
+        String hold = LAST_DILINK5_SEAT_MEMORY_HOLD.get();
+        LAST_DILINK5_SEAT_MEMORY_HOLD.remove();
+        return hold;
+    }
+
     public static final class NativeWriteOutcome {
         public final com.overdrive.app.byd.dilink5.NativeVehicleWriteBoundary.Kind kind;
         public final boolean hasStatus;
@@ -473,6 +487,7 @@ public final class VehicleActuatorBridge {
             com.overdrive.app.byd.routing.VehicleCommandRouter.VehicleCommand command) {
         RemoteKeyControl.takeLastAbort();
         LAST_NATIVE_WRITE.remove();
+        LAST_DILINK5_SEAT_MEMORY_HOLD.remove();
         if (command == null) return false;
         android.content.Intent intent = newDiLink5BridgeIntent(DILINK5_VEHICLE_COMMAND);
         intent.putExtra(DILINK5_VEHICLE_COMMAND, command);
@@ -551,6 +566,8 @@ public final class VehicleActuatorBridge {
         }
         // Always (re)set: a previous dispatch's outcome must not survive into this one.
         noteDiLink5LockOutcome(result == null ? null : result.getString(DILINK5_RESULT_LOCK_OUTCOME));
+        String seatMemoryHold = result == null ? null : result.getString(DILINK5_RESULT_SEAT_MEMORY_HOLD);
+        if (seatMemoryHold != null) LAST_DILINK5_SEAT_MEMORY_HOLD.set(seatMemoryHold);
         if (success && result.getString(DILINK5_RESULT_DETAIL) != null) {
             logger.info("DI5 app-process '" + command.name() + "': "
                     + result.getString(DILINK5_RESULT_DETAIL));
@@ -719,6 +736,18 @@ public final class VehicleActuatorBridge {
                 context, newDiLink5BridgeIntent(DILINK5_V2L_READ), false, false);
     }
 
+    /**
+     * Camp mode read, run in the app process where the charging, light and setting devices
+     * answer: {@link V2lControl#status}, the battery and, when asked, the lights. Reads only, so
+     * no ACC lease.
+     */
+    public static org.json.JSONObject readDiLink5Camp(
+            android.content.Context context, boolean withLights) {
+        android.content.Intent intent = newDiLink5BridgeIntent(DILINK5_CAMP_READ);
+        intent.putExtra(DILINK5_CAMP_WITH_LIGHTS, withLights);
+        return dispatchDiLink5Json(context, intent, false, false);
+    }
+
     public static final class DiLink5AcChargeLimitSample {
         public final int state;
         public final int configState;
@@ -883,6 +912,8 @@ public final class VehicleActuatorBridge {
                     LocalActuationAbort.Kind.REQUEST_EXPIRED, "active vehicle mode unavailable"));
             return null;
         }
+        // Outside the lock below, and before the gear/speed sample so that sample stays fresh.
+        if (withAccLease) com.overdrive.app.monitor.AccMonitor.renewDiLink5StateForCommand();
         if (withDynamics) {
             // The app UID cannot read DI5 gear/speed; it gates on the daemon's sample.
             BydDataCollector collector = BydDataCollector.getInstance();
@@ -1272,36 +1303,56 @@ public final class VehicleActuatorBridge {
 
     static boolean dispatchStandaloneEnergyMode(
             android.content.Context context, int mode, long generation) {
+        String command = buildStandaloneEnergyCommand(mode, generation);
         return dispatchStandaloneMode(
                 context,
-                buildStandaloneEnergyCommand(mode, generation),
+                command,
                 "energy_mode=" + mode + " generation=" + generation,
+                () -> isEnergyLaunchCommandCurrent(command),
+                false) == LaunchOutcome.SUCCESS;
+    }
+
+    /**
+     * SUCCESS when the helper confirmed the mode, UNVERIFIED when it wrote but could not read it back.
+     * A launch still queued when {@code stillWanted} turns false never starts, and one the caller
+     * stopped waiting for is cancelled rather than left to land later.
+     */
+    static LaunchOutcome dispatchStandaloneDriveMode(
+            android.content.Context context,
+            int mode,
+            java.util.function.BooleanSupplier stillWanted) {
+        return dispatchStandaloneMode(
+                context,
+                buildStandaloneDriveCommand(mode),
+                "drive_mode=" + mode,
+                stillWanted == null ? null : stillWanted::getAsBoolean,
                 true);
     }
 
-    static boolean dispatchStandaloneDriveMode(android.content.Context context, int mode) {
-        return dispatchStandaloneMode(
-                context, buildStandaloneDriveCommand(mode), "drive_mode=" + mode, false);
-    }
-
-    private static boolean dispatchStandaloneMode(
-            android.content.Context context, String command, String tag, boolean fenced) {
-        if (hasDiLink5RequestScope() || command == null || context == null) return false;
+    private static LaunchOutcome dispatchStandaloneMode(
+            android.content.Context context,
+            String command,
+            String tag,
+            LaunchAuthority authority,
+            boolean cancelAtDeadline) {
+        if (hasDiLink5RequestScope() || command == null || context == null) {
+            return LaunchOutcome.FAILURE;
+        }
         String classpath;
         try {
             classpath = context.getApplicationInfo().sourceDir;
         } catch (Throwable unavailable) {
             classpath = System.getenv("CLASSPATH");
         }
-        if (classpath == null || classpath.trim().isEmpty()) return false;
-        LaunchOutcome outcome = execLoggedBlocking(
+        if (classpath == null || classpath.trim().isEmpty()) return LaunchOutcome.FAILURE;
+        return execLoggedBlocking(
                 command,
                 tag + " standalone",
                 ENERGY_STANDALONE_TIMEOUT_MS,
                 null,
-                fenced,
-                classpath);
-        return outcome == LaunchOutcome.SUCCESS;
+                authority,
+                classpath,
+                cancelAtDeadline);
     }
 
     static String buildStandaloneEnergyCommand(int mode, long generation) {
@@ -1367,7 +1418,18 @@ public final class VehicleActuatorBridge {
         SUCCESS,
         FAILURE,
         TIMEOUT,
-        INTERRUPTED
+        INTERRUPTED,
+        /** The standalone mode helper wrote but could not read the mode back in its process. */
+        UNVERIFIED
+    }
+
+    /** Exit status of one launch; only the standalone helper reports UNVERIFIED. */
+    static LaunchOutcome classifyLaunchExit(int exitCode, String output, boolean standalone) {
+        if (standalone && exitCode == BydModeCommand.EXIT_UNVERIFIED) return LaunchOutcome.UNVERIFIED;
+        if (exitCode != 0 || !standalone && output != null && output.contains("Error")) {
+            return LaunchOutcome.FAILURE;
+        }
+        return LaunchOutcome.SUCCESS;
     }
 
     static final class EnergyGenerationGate {
@@ -3805,7 +3867,8 @@ public final class VehicleActuatorBridge {
     private static LaunchOutcome execLoggedBlocking(
             String cmd, String tag, long timeoutMs, Runnable onInterrupted) {
         return execLoggedBlocking(
-                cmd, tag, timeoutMs, onInterrupted, true, null);
+                cmd, tag, timeoutMs, onInterrupted,
+                () -> isEnergyLaunchCommandCurrent(cmd), null, false);
     }
 
     private static LaunchOutcome execLoggedBlocking(
@@ -3813,15 +3876,19 @@ public final class VehicleActuatorBridge {
             String tag,
             long timeoutMs,
             Runnable onInterrupted,
-            boolean fenced,
-            String classpath) {
-        LaunchTask task = ENERGY_LAUNCH_LANE.submit(
-                cmd, tag, timeoutMs,
-                fenced ? () -> isEnergyLaunchCommandCurrent(cmd) : null,
-                classpath);
+            LaunchAuthority authority,
+            String classpath,
+            boolean cancelAtDeadline) {
+        LaunchTask task = ENERGY_LAUNCH_LANE.submit(cmd, tag, timeoutMs, authority, classpath);
         try {
             if (!task.done.await(timeoutMs, TimeUnit.MILLISECONDS)) {
-                logger.warn(tag + ": am launch still running at caller deadline");
+                if (cancelAtDeadline) {
+                    // Nothing waits for this launch any more; it must not start, or land, later.
+                    ENERGY_LAUNCH_LANE.cancel(task);
+                    logger.warn(tag + ": launch cancelled at caller deadline");
+                } else {
+                    logger.warn(tag + ": am launch still running at caller deadline");
+                }
                 return LaunchOutcome.TIMEOUT;
             }
             return task.outcome;
@@ -3879,13 +3946,15 @@ public final class VehicleActuatorBridge {
             drainAvailableProcessOutput(stream, output);
             String text = output.toString().trim();
             int exitCode = process.exitValue();
-            if (exitCode != 0 || task.classpath == null && text.contains("Error")) {
+            LaunchOutcome outcome = classifyLaunchExit(exitCode, text, task.classpath != null);
+            if (outcome == LaunchOutcome.FAILURE) {
                 logger.warn(task.tag + ": am FAILED (exit=" + exitCode + ") " + text);
-                return LaunchOutcome.FAILURE;
+            } else if (outcome == LaunchOutcome.UNVERIFIED) {
+                logger.info(task.tag + ": written, readback left to the daemon — " + text);
             } else if (!text.isEmpty()) {
                 logger.debug(task.tag + ": am ok — " + text);
             }
-            return LaunchOutcome.SUCCESS;
+            return outcome;
         } catch (Throwable t) {
             if (t instanceof InterruptedException) {
                 Thread.currentThread().interrupt();

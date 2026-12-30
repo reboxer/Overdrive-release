@@ -16,7 +16,11 @@ public final class BarSpec implements Parcelable {
     public boolean enabled;
     /** Hide BYD's bar under ours ("Hide BYD's bar"); otherwise ours only covers it. */
     public boolean hideByd = true;
-    /** The band apps give up at the bottom of display 0, in px: the bar plus its margins. */
+    /**
+     * The band at the bottom of display 0, in px: the bar plus its margins, over our home. Apps give it up too, but for
+     * a launcher from {@link BarContract#VERSION_SLIM_BAND} that draws a compact bar ({@link #compactBand}): over them
+     * the band is BYD's own bar's height where BYD's bar fits under ours.
+     */
     public int bandPx;
     /** {@link BarContract#AUTOHIDE_OFF} or {@link BarContract#AUTOHIDE_FULLSCREEN}. */
     public int autoHide;
@@ -33,6 +37,11 @@ public final class BarSpec implements Parcelable {
      * Senders before this field read false.
      */
     public boolean compactBand;
+    /**
+     * The top band over BYD's status bar on every app ({@link BarContract#SURFACE_TOP}, Customise's "OverDrive top bar
+     * over apps"), independent of {@link #enabled}. Senders before {@link BarContract#VERSION_TOP_BAR} read false.
+     */
+    public boolean topBar;
 
     public BarSpec() {}
 
@@ -47,12 +56,14 @@ public final class BarSpec implements Parcelable {
         s.edgePx = edgePx;
         s.homeShowsNavigation = homeShowsNavigation;
         s.compactBand = compactBand;
+        s.topBar = topBar;
         return s;
     }
 
     public boolean sameAs(@NonNull BarSpec o) {
         return enabled == o.enabled && hideByd == o.hideByd && bandPx == o.bandPx && autoHide == o.autoHide
-                && edgePx == o.edgePx && homeShowsNavigation == o.homeShowsNavigation && compactBand == o.compactBand;
+                && edgePx == o.edgePx && homeShowsNavigation == o.homeShowsNavigation && compactBand == o.compactBand
+                && topBar == o.topBar;
     }
 
     @Override
@@ -66,6 +77,7 @@ public final class BarSpec implements Parcelable {
         p.writeInt(edgePx);
         p.writeInt(homeShowsNavigation ? 1 : 0);
         p.writeInt(compactBand ? 1 : 0);
+        p.writeInt(topBar ? 1 : 0);
         BarParcels.end(p, start);
     }
 
@@ -79,6 +91,7 @@ public final class BarSpec implements Parcelable {
         edgePx = BarParcels.readInt(p, end, 0);
         homeShowsNavigation = BarParcels.readBoolean(p, end, false);
         compactBand = BarParcels.readBoolean(p, end, false);
+        topBar = BarParcels.readBoolean(p, end, false);
         BarParcels.close(p, end);
     }
 
@@ -106,7 +119,7 @@ public final class BarSpec implements Parcelable {
     public String toString() {
         return "BarSpec{" + (enabled ? "on" : "off") + (hideByd ? " hide" : " cover") + " band=" + bandPx
                 + " autoHide=" + autoHide + " edge=" + edgePx + (homeShowsNavigation ? " homeNav" : "")
-                + (compactBand ? " compact" : "") + " v" + version
+                + (compactBand ? " compact" : "") + (topBar ? " top" : "") + " v" + version
                 + "}";
     }
 }

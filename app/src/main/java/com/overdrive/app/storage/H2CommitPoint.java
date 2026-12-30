@@ -1,5 +1,6 @@
 package com.overdrive.app.storage;
 
+import com.overdrive.app.diagnostics.WorkTrace;
 import com.overdrive.app.logging.DaemonLogger;
 
 import org.h2.engine.Database;
@@ -23,7 +24,7 @@ import java.util.concurrent.TimeUnit;
  *
  * <p>At H2's default WRITE_DELAY (500 ms) the background writer wakes every 50 ms for the
  * life of the store, because it is the only thing that commits. {@link #wrap} raises the
- * delay to 5000 ms (housekeeping at 2 Hz) and commits writes itself: every write through
+ * delay to 60000 ms (housekeeping every 6 s) and commits writes itself: every write through
  * the returned connection schedules one MVStore commit plus fsync on a shared thread, at
  * most once per 250 ms per store. H2 at 500 ms committed within 50 ms of a first write and
  * then every 500-550 ms, so a kill loses no more than before, and the fsync (which H2
@@ -35,7 +36,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class H2CommitPoint {
 
-    static final int WRITE_DELAY_MS = 5000;
+    // H2's own commit at this delay is only the backstop for a flush that failed (#2112).
+    static final int WRITE_DELAY_MS = 60_000;
     // Half of H2's default WRITE_DELAY, so a burst never loses more than the 500-550 ms the
     // background writer left open; bounds a sustained writer to 4 commits/s per store.
     private static final long MIN_GAP_NANOS = TimeUnit.MILLISECONDS.toNanos(250);
@@ -137,10 +139,18 @@ public final class H2CommitPoint {
     }
 
     private static Object call(Object target, Method m, Object[] args) throws Throwable {
+        Object trace = WorkTrace.database(m.getName());
+        Throwable failure = null;
         try {
             return m.invoke(target, args);
         } catch (InvocationTargetException e) {
-            throw e.getCause();
+            failure = e.getCause();
+            throw failure;
+        } catch (Throwable t) {
+            failure = t;
+            throw t;
+        } finally {
+            if (trace != null) WorkTrace.end(trace, failure, failure == null);
         }
     }
 

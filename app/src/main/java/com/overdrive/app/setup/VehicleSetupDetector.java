@@ -25,14 +25,25 @@ public final class VehicleSetupDetector {
         public final String buildDevice;
         /** {@code /system/lib64/libais_test_util.so} is present. */
         public final boolean di5CameraLibrary;
+        /** {@code persist.sys.car.type}; null when unreadable or empty. */
+        public final String carType;
+        /** {@code persist.sys.vehicle_40d_code}; null when unreadable or empty. */
+        public final String code40d;
 
         public Evidence(String vehicleType, String buildModel, String buildProduct,
                 String buildDevice, boolean di5CameraLibrary) {
+            this(vehicleType, buildModel, buildProduct, buildDevice, di5CameraLibrary, null, null);
+        }
+
+        public Evidence(String vehicleType, String buildModel, String buildProduct,
+                String buildDevice, boolean di5CameraLibrary, String carType, String code40d) {
             this.vehicleType = trimToNull(vehicleType);
             this.buildModel = buildModel != null ? buildModel : "";
             this.buildProduct = buildProduct != null ? buildProduct : "";
             this.buildDevice = buildDevice != null ? buildDevice : "";
             this.di5CameraLibrary = di5CameraLibrary;
+            this.carType = trimToNull(carType);
+            this.code40d = trimToNull(code40d);
         }
     }
 
@@ -61,7 +72,10 @@ public final class VehicleSetupDetector {
         // "DiLink50_5.0UI"), so the core version in the build identity decides first.
         int core = coreVersion(evidence);
         if (core == 3 || core == 4) {
-            return new Detection(Platform.LEGACY, Confidence.HIGH, null, null, false);
+            // A generic "BYD AUTO" build model names no car; its car-type code can (#2095).
+            String hint = BydCarTypeCodes.modelId(evidence.buildModel, evidence.buildProduct,
+                    evidence.carType, evidence.code40d);
+            return new Detection(Platform.LEGACY, Confidence.HIGH, null, hint, false);
         }
         String type = evidence.vehicleType != null
                 ? evidence.vehicleType.toLowerCase(Locale.ROOT) : null;
@@ -76,8 +90,12 @@ public final class VehicleSetupDetector {
         if (version(type, "di") == 5 || core == 5) {
             // Only the field-proven "Di5.0_" family earns a suggestion.
             boolean certain = evidence.di5CameraLibrary && type != null && type.startsWith("di5.0_");
-            String hint = certain && namesShark(evidence) ? "shark" : null;
-            boolean shared = hint == null && type != null && type.startsWith("di5.0_dxf");
+            String sharkHint = certain && namesShark(evidence) ? "shark" : null;
+            boolean shared = sharkHint == null && type != null && type.startsWith("di5.0_dxf");
+            // A generic "DiLink5.0 For BYD AUTO" build model names no car; its car-type code can
+            // (#2336). A model hint only: the camera suggestion still needs the proven family.
+            String hint = sharkHint != null ? sharkHint : BydCarTypeCodes.modelId(evidence.buildModel,
+                    evidence.buildProduct, evidence.carType, evidence.code40d);
             return new Detection(Platform.DILINK5,
                     certain ? Confidence.HIGH : Confidence.LOW,
                     certain ? MODE_DILINK5 : null, hint, shared);

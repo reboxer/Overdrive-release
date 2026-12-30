@@ -1,5 +1,6 @@
 package com.overdrive.app.automation.action;
 
+import com.overdrive.app.automation.FeatureActions;
 import com.overdrive.app.automation.type.AppType;
 import com.overdrive.app.automation.type.AudioType;
 import com.overdrive.app.automation.type.StringType;
@@ -21,6 +22,8 @@ import java.util.Map;
 public class Actions {
     // Create LinkedHashMap to maintain the insertion order of actions to display in the frontend
     private final Map<String, Action> actions = new LinkedHashMap<>();
+    // Resolvable by id but never offered in the editor's catalog (a feature's own automations use them).
+    private final java.util.Set<String> hidden = new java.util.HashSet<>();
 
     /**
      * Preset "switch the AC off again after…" windows, in MINUTES, shared by the {@code setAc}
@@ -83,6 +86,13 @@ public class Actions {
         addAction(new ApiAction(
                 new Label("powerOff", "automation.power_off"), "automation.power_off_description",
                 "POST", "/api/vehicle/power-off", ""));
+        // The Vehicle control page's battery preheating.
+        addAction(new ApiAction(
+                new Label("batteryPreheat", "automation.battery_preheat"), "automation.battery_preheat_description",
+                "POST", "/api/vehicle/battery-heat", "{\"enabled\":true}"));
+        addAction(new ApiAction(
+                new Label("batteryPreheatStop", "automation.battery_preheat_stop"), "automation.battery_preheat_stop_description",
+                "POST", "/api/vehicle/battery-heat", "{\"enabled\":false}"));
         // Seal D50F (#1252): driver monitoring off now, as a fallback to the ignition opt-in.
         addAction(new ApiAction(
                 new Label("dmsOff", "automation.dms_off"), "automation.dms_off_description",
@@ -589,14 +599,16 @@ public class Actions {
                         new Label("area", "automation.area"),
                         new Label("driver", "automation.driver"),
                         new Label("passenger", "automation.passenger")),
-                // Seat climate is 3-level hardware (off/low/high); the SDK write path collapses any
+                // Seat climate is off/low/high on most seats; the SDK write path collapses any
                 // "medium" onto high, so exposing only these three keeps the action honest and
-                // symmetric with the seatClimate condition enum.
+                // symmetric with the seatClimate condition enum. "max" is a seat's third level, sent
+                // by the launcher's car control tiles only where the seat proved one; the catalog
+                // refuses it on any other seat, and the editor never offers it.
                 new EnumType(
                         new Label("payload", "automation.state"),
                         new Label("off", "automation.off"),
                         new Label("low", "automation.low"),
-                        new Label("high", "automation.high"))));
+                        new Label("high", "automation.high")).alsoAccepts("max")));
         addAction(new ApiAction(
                 new Label("seatPosition", "automation.set_seat_position"),
                 "automation.set_seat_position_description",
@@ -667,6 +679,11 @@ public class Actions {
                 "{\"target\":\"ambientColour\",\"value\":${colour},\"zone\":\"${zone}\"}",
                 new DynamicColourType(new Label("colour", "automation.colour"), LightConstants.AMBIENT_COLOURS),
                 ambientZoneType()));
+        // lv2-ambientaccent: the OverDrive Launcher's accent, or matching the ambient light again (in-process: core calls
+        // the launcher's own provider)
+        addAction(new LauncherAccentAction(
+                new Label("launcherAccent", "automation.launcher_accent"),
+                "automation.launcher_accent_description"));
         // Media volume (STREAM_MUSIC) as an ABSOLUTE step 0-40 — the same scale as the
         // car's own volume button. Routes through the allowlisted /api/vehicle/media
         // (AudioManager on the daemon context; the index is clamped to the stream max).
@@ -777,7 +794,8 @@ public class Actions {
                         new Label("sport", "automation.brake_sport"),
                         new Label("toggle", "automation.toggle"))));
         // Media transport (play/pause/next/prev) via AudioManager.dispatchMediaKeyEvent
-        // — controls whatever media app currently holds the session (radio, BT, etc.).
+        // — controls whatever media app currently holds the session (radio, BT, etc.);
+        // source_next moves to the next audio source through core's audio-source model.
         addAction(new ApiAction(
                 new Label("mediaControl", "automation.media_control"),
                 "automation.media_control_description",
@@ -790,7 +808,9 @@ public class Actions {
                         new Label("play", "automation.media_play"),
                         new Label("pause", "automation.media_pause"),
                         new Label("next", "automation.media_next"),
-                        new Label("previous", "automation.media_previous"))));
+                        new Label("previous", "automation.media_previous"),
+                        // audiosrc: the next audio source (radio, Bluetooth, an app…) that can play now
+                        new Label("source_next", "automation.media_source_next"))));
         // Volume up / down — one relative step on a chosen channel (value carries the
         // direction: +1 up / -1 down; the daemon clamps to the stream max).
         addAction(new ApiAction(
@@ -1081,6 +1101,16 @@ public class Actions {
                         new Label("onOnly", "automation.operating_mode_on_only"),
                         new Label("onAndOff", "automation.operating_mode_on_and_off"))));
         addAction(new ApiAction(
+                new Label("di5ParkedKeepAlive", "automation.set_di5_keep_alive"),
+                "automation.set_di5_keep_alive_description",
+                "POST",
+                "/api/surveillance/config",
+                "{\"di5ParkedKeepAlive\":${state},\"applyCurrentAccState\":true}",
+                new EnumType(
+                        new Label("state", "automation.state"),
+                        new Label("false", "automation.off"),
+                        new Label("true", "automation.on"))));
+        addAction(new ApiAction(
                 new Label("recording", "automation.set_recording"),
                 "automation.set_recording_description",
                 "POST",
@@ -1179,7 +1209,7 @@ public class Actions {
                 "/api/system/ivi-reboot",
                 "{\"confirm\":\"REBOOT\"}"));
         // Centre-screen orientation through the same catalog entity used by key mapping.
-        // Toggle alternates horizontal/vertical using the catalog's readback-less select cache.
+        // Toggle turns from where the screen stands now, else from the catalog's command cache.
         addAction(new VehicleControlAction(
                 new Label("infotainment_rotation", "automation.rotate_infotainment"),
                 "automation.rotate_infotainment_description",
@@ -1509,13 +1539,38 @@ public class Actions {
                 new Label("mqttPublish", "automation.mqtt_publish"),
                 "automation.mqtt_publish_description"));
 
+        // Something a feature registered (FeatureActions). Listed only while one offers something, see sectionJson.
+        addAction(new FeatureAction());
+
         // Shell command — the free-text StringType variable is defined inside
+        // Send a command (a package-limited broadcast, in-process) to an app.
+        addAction(new AppCommandAction(
+                new Label(AppCommandAction.TYPE, "automation.app_command"),
+                "automation.app_command_description"));
+        // Open an app's window on the cluster while it projects, otherwise on the head unit.
+        addAction(new OpenAppWindowAction(
+                new Label(OpenAppWindowAction.TYPE, "automation.open_app_window"),
+                "automation.open_app_window_description"));
+
+        // Send a media key to one app's media session. From a steering-key automation the
+        // key-grab fast path runs it inline on the key thread with the pressed key.
+        addAction(new MediaKeyAction(
+                new Label(MediaKeyAction.TYPE, "automation.media_key_to_app"),
+                "automation.media_key_to_app_description"));
+        // Press a steering-wheel key on the car (through the key grab's clone when active).
+        addAction(new CarKeyAction(
+                new Label(CarKeyAction.TYPE, "automation.car_key"),
+                "automation.car_key_description"));
+
         // ShellAction. Autonomous exec, so it self-gates on the dedicated
         // automation.allowShell flag (toggle on the Automations page) at fire
         // time (off → logged no-op). Registered last so curated actions lead.
         addAction(new ShellAction(
                 new Label("shell", "automation.run_shell"), "automation.run_shell_description"));
 
+        // A feature-owned automation telling its feature it fired (FeatureAutomations). Never in the catalog, and
+        // refused at run time in an owner's automation.
+        addHiddenAction(new FeatureEventAction());
     }
 
     /**
@@ -1549,6 +1604,11 @@ public class Actions {
      */
     private void addAction(Action action) {
         actions.put(action.getLabel().getId(), action);
+    }
+
+    private void addHiddenAction(Action action) {
+        addAction(action);
+        hidden.add(action.getLabel().getId());
     }
 
     /**
@@ -1599,6 +1659,8 @@ public class Actions {
                     com.overdrive.app.automation.AutomationCategories
                             .supportsHybridOnlyItemsOnCurrentVehicle();
             for (Action action : this.actions.values()) {
+                if (hidden.contains(action.getLabel().getId())) continue;
+                if (action instanceof FeatureAction && FeatureActions.options().length() == 0) continue;
                 if (!includeHybridOnly
                         && com.overdrive.app.automation.AutomationCategories.isHybridOnly(
                                 action.getLabel().getId())) {

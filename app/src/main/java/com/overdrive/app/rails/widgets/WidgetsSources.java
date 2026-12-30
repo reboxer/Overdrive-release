@@ -57,7 +57,8 @@ final class WidgetsSources {
         }
         com.overdrive.app.trips.TripRecord live = null;
         try {
-            live = tam.getLiveTripSnapshot();
+            // priced, as the launcher summary reads it: the plain snapshot has no cost until the trip is saved
+            live = tam.getPricedLiveTripSnapshot();
         } catch (Throwable ignored) {
             // no live trip
         }
@@ -113,6 +114,16 @@ final class WidgetsSources {
         out.tripScore = score > 0 ? score : UNKNOWN;
         out.tripSocStart = trip.socStart > 0 ? (int) Math.round(trip.socStart) : UNKNOWN;
         out.tripSocEnd = trip.socEnd > 0 ? (int) Math.round(trip.socEnd) : UNKNOWN;
+        // what the card's word for the consumption goes by, as the trip widget's does (#2749)
+        Boolean engine = trip.engineRan();
+        out.tripEngine = engine == null ? UNKNOWN : engine ? YES : NO;
+        try {
+            com.overdrive.app.trips.RangeEstimator re = tam.getRangeEstimator();
+            Integer usual = re != null ? re.efficiencyBaselineWhPerKm(live != null ? 0L : trip.endTime) : null;
+            if (usual != null) out.tripUsualWhPerKm = usual;
+        } catch (Throwable t) {
+            warnOnce("usual consumption", t);
+        }
         // the speed along a finished trip, from its 1 Hz telemetry: read once per trip
         if (live == null && trip.id != sparkTripId) {
             sparkTripId = trip.id;
@@ -251,6 +262,14 @@ final class WidgetsSources {
         } catch (Throwable ignored) {
             // unknown
         }
+        try {
+            Boolean heating = com.overdrive.app.server.VehicleControlApiHandler.batteryHeating(
+                    com.overdrive.app.byd.BydDataCollector.getInstance().getData(),
+                    com.overdrive.app.byd.cloud.BydCloudDataProvider.getInstance().getSnapshot(), nowWall);
+            if (heating != null) out.batteryHeating = heating ? YES : NO;
+        } catch (Throwable ignored) {
+            // unknown
+        }
     }
 
     // ── DEPART ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -327,22 +346,24 @@ final class WidgetsSources {
 
     // ── RANGE ────────────────────────────────────────────────────────────────────────────────────────────────────
 
-    void range(WidgetsState out) {
+    /** The learned electric range; false while the trip history or the battery reading isn't there yet after a start. */
+    boolean range(WidgetsState out) {
         out.reset(WidgetsState.SECTION_RANGE);
         units(out); // lv2-fixmisc, lv2-units
         try {
             com.overdrive.app.trips.TripAnalyticsManager tam = com.overdrive.app.daemon.CameraDaemon.getTripAnalyticsManager();
             com.overdrive.app.trips.RangeEstimator re = tam != null ? tam.getRangeEstimator() : null;
-            if (re == null) return;
+            if (re == null) return false;
             com.overdrive.app.byd.BydVehicleData vd = com.overdrive.app.byd.BydDataCollector.getInstance().getData();
             double soc = vd != null ? vd.socPercent : Double.NaN;
             double temp = vd != null && finite(vd.outsideTempC) ? vd.outsideTempC : 20.0;
-            if (!finite(soc) || soc <= 0) return;
+            if (!finite(soc) || soc <= 0) return false;
             com.overdrive.app.trips.RangeEstimate est = re.estimate(soc, temp, tam.getLiveTripSnapshot());
             if (est != null && finite(est.predictedRangeKm) && est.predictedRangeKm > 0) out.calibratedKm = (int) Math.round(est.predictedRangeKm);
         } catch (Throwable t) {
             warnOnce("range", t);
         }
+        return true;
     }
 
     // lv2-units: the car's temperature unit as last read, kept while the car can't say
@@ -697,6 +718,28 @@ final class WidgetsSources {
         double dLat = (lat1 - lat2) * 111.32;
         double dLon = (lon1 - lon2) * 111.32 * Math.cos(Math.toRadians(lat1));
         return dLat * dLat + dLon * dLon <= km * km;
+    }
+
+    // ── SIGNALS (lv2-widgetkeys) ─────────────────────────────────────────────────────────────────────────────────
+
+    /**
+     * The Widget Builder readings of the groups in [interest] (WidgetsContract.INTEREST_SIGNALS_*) for the home's custom
+     * widgets, with the values the builder's own /api/widgets/values gives them: its feed, from only the reads those
+     * groups need ({@link com.overdrive.app.server.CustomWidgetsApiHandler#homeValues}). No group: an empty section, and
+     * nothing is read.
+     */
+    void signals(WidgetsState out, int interest) {
+        out.reset(WidgetsState.SECTION_SIGNALS);
+        if ((interest & com.overdrive.rails.widgets.WidgetsContract.INTEREST_SIGNALS) == 0) return;
+        try {
+            java.util.Map<String, ?> m = com.overdrive.app.server.CustomWidgetsApiHandler.homeValues(
+                    (interest & com.overdrive.rails.widgets.WidgetsContract.INTEREST_SIGNALS_PEDALS) != 0,
+                    (interest & com.overdrive.rails.widgets.WidgetsContract.INTEREST_SIGNALS_ROAD) != 0,
+                    (interest & com.overdrive.rails.widgets.WidgetsContract.INTEREST_SIGNALS_TERRAIN) != 0);
+            out.putSignals(m, interest);
+        } catch (Throwable t) {
+            warnOnce("widget readings", t);
+        }
     }
 
     // ── helpers ──────────────────────────────────────────────────────────────────────────────────────────────────
