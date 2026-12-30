@@ -94,6 +94,7 @@ export default function SafeZones() {
         <Rule
           title={say('safe_zones_unlock')}
           desc={say('safe_zones_unlock_desc')}
+          mark="unlockOutsideZones"
           value={draft.unlockOutsideZones}
           disabled={!can.unlockOutsideZones}
           onChange={v => edit({ unlockOutsideZones: v })}
@@ -101,6 +102,7 @@ export default function SafeZones() {
         <Rule
           title={say('safe_zones_bluetooth')}
           desc={say('safe_zones_bluetooth_desc')}
+          mark="bluetoothOffInZones"
           value={draft.bluetoothOffInZones}
           disabled={!can.action}
           onChange={v => edit({ bluetoothOffInZones: v })}
@@ -110,6 +112,7 @@ export default function SafeZones() {
         <Rule
           title={say('safe_zones_lock')}
           desc={say('safe_zones_lock_desc')}
+          mark="lockOutsideZones"
           value={draft.lockOutsideZones}
           disabled={!can.lockOutsideZones}
           onChange={v => edit({ lockOutsideZones: v })}

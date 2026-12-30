@@ -115,7 +115,10 @@
       "storage_path_default": "텔레메트리가 Overdrive/trips에 저장됨",
       "storage_limit": "저장 제한",
       "storage_limit_desc": "제한이 도달되면 가장 오래된 것을 자동으로 삭제합니다",
-      "not_loaded": "저장된 주행 설정을 읽을 수 없습니다 — 변경하기 전에 페이지를 다시 불러오세요."
+      "not_loaded": "저장된 주행 설정을 읽을 수 없습니다 — 변경하기 전에 페이지를 다시 불러오세요.",
+      "rate_source_note": "여행 요금은 저장된 요금 체계에서 마지막으로 지불한 요금을 기준으로 계산됩니다. 해당 요금은 그때까지 적용됩니다.",
+      "rate_from_charge": "이동 요금은 마지막 요금({rate}/kWh)을 기준으로 계산됩니다.",
+      "rate_from_charge_named": "여행 요금은 마지막 요금({rate}/kWh, {label})을 기준으로 계산됩니다."
     },
     "cdr": {
       "delete_confirm": "오래된 BYD 대시캠 파일을 자유롭게 삭제하세요?",
@@ -161,7 +164,12 @@
       "delete_trip": "트립을 삭제",
       "end_soc": "종료 SOC",
       "start_odo": "시작 주행거리계",
-      "end_odo": "종료 주행거리계"
+      "end_odo": "종료 주행거리계",
+      "export": "내보내다",
+      "export_title": "이 여행을 내보내기",
+      "export_desc": "GPX 파일은 지도 및 피트니스 앱에서, KML 파일은 Google Earth에서, CSV 파일은 스프레드시트에서 열립니다.",
+      "export_failed": "파일을 저장할 수 없습니다.",
+      "export_saved": "{path}에 저장됨"
     },
     "timeline": {
       "title": "여행 시간표",
@@ -227,7 +235,7 @@
       "speed_disc_text": "적절한 속도를 얼마나 꾸준히 유지하는지 평가합니다. 빈번한 속도와 큰 속도 변동은 이 점수를 감소시킵니다.",
       "speed_disc_tip": "팁: 고속도로에서 크루즈 컨트롤을 사용하세요. 제한 5 km/h 내에서 유지하면 상당한 에너지를 절약합니다.",
       "efficiency_text": "차량, 노선 및 조건에 대한 최적의 기본 기준과 km당 에너지 소비를 비교합니다.",
-      "efficiency_tip": "팁: 잠입할 때 기내를 미리 정비하고 정류장에서 전동 발사를 피하십시오.",
+      "efficiency_tip": "팁: 충전 케이블이 연결된 상태에서 실내 온도를 미리 조절하세요. 정차 후 급출발은 피하세요.",
       "consistency_text": "여행 도중 운전 방식 이 얼마나 일정한지 측정 합니다.",
       "consistency_tip": "팁: 운전 방식 을 선택 하고 그 에 충실 하라. 일관 한 습관 은 효율성 을 위해 근육 기억 을 키워 준다."
     },
@@ -350,6 +358,34 @@
       "from": "시작",
       "to": "종료",
       "apply": "적용"
-    }
+    },
+    "enable_now": "주행 기록 기능을 켜세요",
+    "partial": {
+      "tag": "부분 데이터",
+      "detail_note": "이 여정은 재시작 후 복구 과정에서 종료되었습니다. 거리, 속도, 경로 및 운전 점수는 확인할 수 있지만, 여정 종료 시 배터리 잔량, 에너지 소비량 및 비용은 기록되지 않았습니다.",
+      "rescore_button": "운전 점수를 계산합니다",
+      "rescoring": "컴퓨팅…",
+      "rescore_done": "이번 여정에 대한 운전 점수가 계산되었습니다.",
+      "rescore_failed": "점수를 계산할 수 없었습니다. 이번 여정에 필요한 원격 측정 데이터가 충분하지 않습니다."
+    },
+    "values_rejected": "일부 값이 거부되었습니다: {fields}",
+    "rate_from_charge_title": "마지막 청구 금액과 동일한 가격으로 책정됩니다.",
+    "cost_ev_label": "전기차",
+    "cost_petrol_label": "가솔린",
+    "ice_share_distance_minimal": "엔진이 전체 거리의 1% 미만을 주행했습니다.",
+    "ice_share_distance_pct_only": "엔진이 {pct}%만큼 주행했습니다.",
+    "ice_share_time_label": "엔진은 시간의 {pct}% 동안 작동했습니다.",
+    "no_score_badge_title": "이번 여정의 운전 점수를 확인할 수 없습니다.",
+    "speed_hist_avg": "평균:",
+    "speed_hist_max": "맥스:",
+    "speed_hist_low": "저속:",
+    "speed_hist_high": "고속:",
+    "export_csv": "CSV 내보내기",
+    "label_value": "{label}: {value}",
+    "range_band": "{lower} – {upper} {unit} 범위",
+    "range_vs_builtin": "{predicted} vs {builtIn} {unit}",
+    "ice_share_distance_km_only": "엔진 주행 {km} {unit}",
+    "ice_share_distance_label": "엔진 주행 {km} {unit} ({pct}%)",
+    "tier_score": "점수: {score}"
   }
 }

@@ -46,6 +46,11 @@
     "app_mode_running": "O ABRP está em execução (incluindo segundo plano)",
     "app_grace": "Período de tolerância",
     "app_status": "Aplicativo ABRP",
-    "card_token": "Token do ABRP"
+    "card_token": "Token do ABRP",
+    "app_state_foreground": "Primeiro plano",
+    "app_state_background": "Fundo",
+    "app_state_not_running": "Não está em execução",
+    "temp_ext": "ext.",
+    "temp_battery": "bateria"
   }
 }

@@ -7,6 +7,7 @@ import SelectField from '@components/forms/SelectField';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { Chip } from './parts';
+import type { MarkAll } from './useMarkAll';
 import type { Playlist, Skip, usePlaylist } from './usePlaylist';
 
 const SKIPS: [Skip, string][] = [
@@ -15,6 +16,8 @@ const SKIPS: [Skip, string][] = [
   ['skipEvent', 'events.playlist_skip_event'],
   ['skipCam', 'events.playlist_skip_cam'],
   ['unwatchedOnly', 'events.playlist_unwatched_only'],
+  ['markedOnly', 'events.playlist_marked_only'],
+  ['markAllWatchedOnEnd', 'events.playlist_mark_all_watched'],
 ];
 
 type List = ReturnType<typeof usePlaylist>;
@@ -63,7 +66,13 @@ export function PlaylistSettings({ list }: { list: List }) {
   );
 }
 
-export default function PlaylistBar({ list }: { list: List }) {
+export default function PlaylistBar({
+  list,
+  markAll,
+}: {
+  list: List;
+  markAll: MarkAll;
+}) {
   return (
     <View style={styles.bar}>
       <WButton
@@ -71,6 +80,12 @@ export default function PlaylistBar({ list }: { list: List }) {
         label={tr('events.playlist_resume')}
         disabled={list.busy}
         onPress={list.resume}
+      />
+      <WButton
+        quiet
+        label={markAll.doing ?? tr('events.mark_all_watched')}
+        disabled={markAll.doing !== null}
+        onPress={() => markAll.run(true)}
       />
       <PlaylistSettings list={list} />
     </View>

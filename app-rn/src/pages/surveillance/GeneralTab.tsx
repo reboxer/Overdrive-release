@@ -1,104 +1,26 @@
 // Shared: the Surveillance page's General tab (surveillance.html data-tab="general"): operating and
 // arm modes, ACC-OFF mode, parked power and keep-alive switches, assist-off profile, battery cutoff.
-import React from 'react';
+import React, { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
-import type { AssistControl } from '@api/endpoints/surveillance';
 import InfoNote from '@components/feedback/InfoNote';
 import ChoiceCards from '@components/forms/ChoiceCards';
 import SettingRow from '@components/rows/SettingRow';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { clamp } from '@lib/values';
+import { PageLookContext } from '@components/cards/changed';
+import AssistRows from './general/AssistRows';
 import GeneralCards from './general/GeneralCards';
 import type { GeneralLink } from './general/parts';
-import SettingHint from '@components/rows/SettingHint';
 import { tr } from '@i18n/useT';
 import { ChoiceRow, SliderRow, SwitchRow } from '@components/rows/controlRows';
-import {
-  ASSIST_CONTROLS,
-  isInert,
-  surv,
-  useSurv,
-  type AccOffMode,
-} from './survStore';
-import { FilmIcon, SparklesIcon } from '@components/icons/lucide';
+import { isInert, surv, useSurv, type AccOffMode } from './survStore';
+import { FilmIcon, PowerIcon, SparklesIcon } from '@components/icons/lucide';
 
-const assistText = (): Record<AssistControl, [string, string]> => ({
-  cpd: [
-    tr('surveillance.assist_off_cpd'),
-    tr('surveillance.assist_off_cpd_desc'),
-  ],
-  lda: [
-    tr('surveillance.assist_off_lda'),
-    tr('surveillance.assist_off_lda_desc'),
-  ],
-  elka: [
-    tr('surveillance.assist_off_elka'),
-    tr('surveillance.assist_off_elka_desc'),
-  ],
-  dms: [
-    tr('surveillance.assist_off_dms'),
-    tr('surveillance.assist_off_dms_desc'),
-  ],
-  slw: [
-    tr('surveillance.assist_off_slw'),
-    tr('surveillance.assist_off_slw_desc'),
-  ],
-  whileDriving: [
-    tr('surveillance.assist_off_while_driving'),
-    tr('surveillance.assist_off_while_driving_desc'),
-  ],
-});
-
-function AssistOff() {
-  const { assistOff, available, dmsAvail, hydrated } = useSurv(
-    useShallow(s => ({
-      assistOff: s.config.assistOff,
-      available: s.config.assistOffAvailable === true,
-      dmsAvail: s.config.assistOffDmsAvailable === true,
-      hydrated: s.hydrated,
-    })),
-  );
-  // DiLink 5 on another model: only driver monitoring and speed-limit warning apply.
-  const dmsOnly = !available && dmsAvail;
-  const d50f = (c: AssistControl) => c === 'dms' || c === 'slw';
-  return (
-    <View>
-      <SettingHint
-        text={
-          dmsOnly
-            ? tr('surveillance.assist_off_section_d50f')
-            : tr('surveillance.assist_off_section')
-        }
-      />
-      {ASSIST_CONTROLS.filter(c => !dmsOnly || d50f(c)).map(c => {
-        const on = available || (dmsOnly && d50f(c));
-        const [name, desc] = assistText()[c];
-        return (
-          <View key={c} style={!on && styles.unavailable}>
-            <SwitchRow
-              name={name}
-              desc={[
-                c === 'dms' && dmsOnly
-                  ? tr('surveillance.assist_off_dms_desc_d50f')
-                  : desc,
-              ]}
-              value={assistOff[c] === true}
-              disabled={!on || !hydrated}
-              onChange={v => surv.toggleAssistOff(c, v)}
-            />
-          </View>
-        );
-      })}
-      {!available && !dmsOnly && (
-        <SettingHint text={tr('surveillance.assist_off_unavailable_hint')} />
-      )}
-    </View>
-  );
-}
-
-function MainCard() {
+/** `ParkedCard` on the one page, where it folds like the others and so needs its name. */
+export function ParkedCard() {
+  const { onePage } = useContext(PageLookContext);
   const { c, cameraMode, hydrated, btPending } = useSurv(
     useShallow(s => ({
       c: s.config,
@@ -120,7 +42,10 @@ function MainCard() {
   const locked = !hydrated || inert;
 
   return (
-    <WCard>
+    <WCard
+      icon={onePage ? PowerIcon : undefined}
+      title={onePage ? tr('surveillance.parked_title') : undefined}
+    >
       <ChoiceRow
         name={tr('surveillance.operating_mode')}
         desc={tr('surveillance.operating_mode_desc')}
@@ -180,6 +105,7 @@ function MainCard() {
       <SettingRow
         dim={inert}
         stack
+        mark="accOffMode"
         name={tr('surveillance.accoff_mode')}
         desc={tr('surveillance.accoff_mode_desc')}
         control={
@@ -206,6 +132,7 @@ function MainCard() {
       />
       <SwitchRow
         dim={inert}
+        mark="keepUsbPowerOnAccOff"
         name={
           wakeOnly
             ? tr('surveillance.keep_usb_wake_name')
@@ -226,13 +153,26 @@ function MainCard() {
       />
       <SwitchRow
         dim={inert}
+        mark="mobileDataKeepAlive"
         name={tr('surveillance.mobile_data_keepalive')}
         desc={tr('surveillance.mobile_data_keepalive_desc')}
         value={c.mobileDataKeepAlive === true}
         disabled={locked}
         onChange={v => surv.toggleMobileDataKeepAlive(v)}
       />
+      {c.parkedWifiRejoinAvailable === true && (
+        <SwitchRow
+          dim={inert}
+          mark="parkedWifiRejoin"
+          name={tr('surveillance.parked_wifi_rejoin')}
+          desc={tr('surveillance.parked_wifi_rejoin_desc')}
+          value={c.parkedWifiRejoin === true}
+          disabled={locked}
+          onChange={surv.toggleParkedWifiRejoin}
+        />
+      )}
       <SwitchRow
+        mark="bluetoothKeepAlive"
         name={tr('surveillance.bluetooth_keepalive')}
         desc={[
           tr('surveillance.bluetooth_keepalive_desc'),
@@ -245,6 +185,7 @@ function MainCard() {
       {cloudSupported && (
         <SwitchRow
           dim={inert}
+          mark="di5CloudKeepAlive"
           name={tr('surveillance.di5_cloud_keepalive')}
           desc={tr('surveillance.di5_cloud_keepalive_desc')}
           hint={
@@ -259,18 +200,30 @@ function MainCard() {
       )}
       <SwitchRow
         dim={inert}
+        mark="di5ParkedKeepAlive"
         name={tr('surveillance.di5_parked_keepalive')}
         desc={tr('surveillance.di5_parked_keepalive_desc')}
         value={c.di5ParkedKeepAlive === true}
         disabled={locked}
         onChange={v => surv.toggleDi5ParkedKeepAlive(v)}
       />
-      <AssistOff />
+      {c.byd100fParkedSentrySupported === true && (
+        <SwitchRow
+          dim={inert}
+          name={tr('surveillance.byd100f_parked_sentry')}
+          desc={tr('surveillance.byd100f_parked_sentry_desc')}
+          value={c.byd100fParkedSentry === true}
+          disabled={locked}
+          onChange={surv.toggleByd100fParkedSentry}
+        />
+      )}
+      <AssistRows />
       {c.keepUsbPowerOnAccOff === false && (
         <InfoNote warning text={tr('surveillance.usb_off_storage_notice')} />
       )}
       <SwitchRow
         dim={inert}
+        mark="lowPowerWhileParked"
         name={tr('surveillance.low_power_mode')}
         desc={tr('surveillance.low_power_mode_desc')}
         value={c.lowPowerWhileParked === true}
@@ -280,6 +233,7 @@ function MainCard() {
       <SliderRow
         dim={inert}
         last
+        mark="lowSocCutoffPercent"
         name={tr('surveillance.low_soc_cutoff')}
         desc={tr('surveillance.low_soc_cutoff_desc')}
         hint={tr('surveillance.low_soc_cutoff_hint')}
@@ -302,7 +256,7 @@ export default function GeneralTab({
 }) {
   return (
     <>
-      <MainCard />
+      <ParkedCard />
       <GeneralCards onOpen={onOpen} />
     </>
   );
@@ -311,5 +265,4 @@ export default function GeneralTab({
 const styles = StyleSheet.create({
   notice: { marginTop: 4, marginBottom: 8 },
   noticeBtn: { alignSelf: 'flex-start', marginTop: 8 },
-  unavailable: { opacity: 0.6 },
 });

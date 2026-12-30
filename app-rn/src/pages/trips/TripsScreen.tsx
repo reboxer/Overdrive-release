@@ -14,6 +14,12 @@ import { askDeleteTrip } from './tripActions';
 import TripDetail from './detail/TripDetail';
 import { unitsFrom } from '@lib/tripFormat';
 import TripsTab from './list/TripsTab';
+import LiveTripCard from './live/LiveTripCard';
+import { useLiveTrip } from './live/useLiveTrip';
+import OnePageTrips from './simple/OnePageTrips';
+import { SIMPLE_DAYS } from './simple/PeriodCard';
+import { useTripLayout } from './tripLayout';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import { useSavedTab } from '@hooks/savedTab';
 import { patchTripConfig } from '@hooks/useTripConfig';
 import { useTripList } from './list/useTripList';
@@ -21,6 +27,7 @@ import TabPane from '@components/layout/TabPane';
 import { useOpened } from '@hooks/useOpened';
 
 const TABS = ['trips', 'stats', 'settings'] as const;
+const WEEK: TripWindow = { days: 7 };
 type TabId = (typeof TABS)[number];
 
 export default function TripsScreen() {
@@ -32,7 +39,16 @@ export default function TripsScreen() {
   const [tab, setTab, pressTab] = useSavedTab<TabId>('trips', TABS);
   /** The Dashboard's Calibrate link: the dialog opens once the range is read. */
   const [calibrate, setCalibrate] = useState(false);
-  const [window, setWindow] = useState<TripWindow>({ days: 7 });
+  const [picked, setWindow] = useState<TripWindow>({ days: 7 });
+  const onePage = useUiMode(s => s.newInterface);
+  const simple = useUiMode(isSimple);
+  // A window picked in Advanced would show without its name.
+  const window =
+    simple && !('days' in picked && SIMPLE_DAYS.includes(picked.days))
+      ? WEEK
+      : picked;
+  const live = useLiveTrip();
+  const layout = useTripLayout();
   const list = useTripList(window);
   const { retry } = list;
   const units = useMemo(() => unitsFrom(list.config), [list.config]);
@@ -73,20 +89,34 @@ export default function TripsScreen() {
 
   return (
     <View style={styles.flex}>
-      <PageTabs<TabId>
-        tabs={[
-          { id: 'trips', label: tr('trip.tab_trips') },
-          { id: 'stats', label: tr('trip.tab_stats') },
-          { id: 'settings', label: tr('common.settings') },
-        ]}
-        active={tab}
-        onChange={id => {
-          show(null);
-          pressTab(id);
-        }}
-      />
+      {!onePage && (
+        <PageTabs<TabId>
+          tabs={[
+            { id: 'trips', label: tr('trip.tab_trips') },
+            { id: 'stats', label: tr('trip.tab_stats') },
+            { id: 'settings', label: tr('common.settings') },
+          ]}
+          active={tab}
+          onChange={id => {
+            show(null);
+            pressTab(id);
+          }}
+        />
+      )}
       <View style={styles.flex}>
-        {tab === 'trips' ? (
+        {onePage ? (
+          <OnePageTrips
+            list={list}
+            live={live}
+            units={units}
+            window={window}
+            onWindow={setWindow}
+            onOpen={show}
+            onDelete={remove}
+            calibrate={calibrate}
+            onCalibrate={() => setCalibrate(false)}
+          />
+        ) : tab === 'trips' ? (
           <TripsTab
             list={list}
             units={units}
@@ -94,6 +124,11 @@ export default function TripsScreen() {
             onWindow={setWindow}
             onOpen={show}
             onDelete={remove}
+            lead={
+              live.trip && (
+                <LiveTripCard trip={live.trip} units={units} layout={layout} />
+              )
+            }
           />
         ) : (
           <ScrollView
@@ -108,6 +143,7 @@ export default function TripsScreen() {
               {tab === 'stats' ? (
                 <StatsTab
                   trips={list.trips}
+                  period={list.period}
                   units={units}
                   calibrate={calibrate}
                   onCalibrate={() => setCalibrate(false)}

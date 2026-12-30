@@ -16,23 +16,25 @@ type TabId = (typeof TABS)[number];
 
 /** The link in the notification about a pack capacity that doesn't fit. */
 const SOH_LINK = 'soh-fix';
+/** Diagnostics' 12 V tile. */
+const VOLTS_LINK = 'batt12v';
 
 export default function PerformanceScreen() {
   const link = useRoute().params as { tab?: string } | undefined;
   const [tab, setTab, pressTab] = useSavedTab<TabId>('performance', TABS);
-  const [asked, setAsked] = useState(false);
+  const [asked, setAsked] = useState<string | null>(null);
   const [scrollTo, setScrollTo] = useState<{ y: number; key: number }>();
   useLiveReadings(tab === 'system' || tab === 'live');
 
   // The whole link, so the same one can be opened twice.
   useEffect(() => {
-    if (link?.tab === SOH_LINK) {
+    if (link?.tab === SOH_LINK || link?.tab === VOLTS_LINK) {
       setTab('battery');
-      setAsked(true);
+      setAsked(link.tab);
     }
   }, [link, setTab]);
   const found = (y: number) => {
-    setAsked(false);
+    setAsked(null);
     setScrollTo({ y, key: Date.now() });
   };
 
@@ -44,7 +46,10 @@ export default function PerformanceScreen() {
       scrollTo={scrollTo}
     >
       {tab === 'battery' && (
-        <BatteryTab onHealthCard={asked ? found : undefined} />
+        <BatteryTab
+          onHealthCard={asked === SOH_LINK ? found : undefined}
+          onVoltCard={asked === VOLTS_LINK ? found : undefined}
+        />
       )}
       {tab === 'system' && <SystemTab />}
       {tab === 'data' && <DataTab />}

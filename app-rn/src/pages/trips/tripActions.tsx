@@ -6,7 +6,7 @@ import {
   type Trip,
 } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
-import { saveFile } from '@platform/downloads';
+import { saveAndTell } from '@hooks/saveAndTell';
 import { showToast } from '@platform/toast';
 import { showDialog } from '@components/dialog/dialog';
 
@@ -35,14 +35,11 @@ export async function askDeleteTrip(id: Trip['id']): Promise<boolean> {
 
 export async function askExportTrip(id: Trip['id']): Promise<void> {
   const save = async (format: ExportFormat) => {
-    const path = await saveFile(
+    await saveAndTell(
       tripExportPath(id, format),
       `trip-${id}.${format}`,
+      'trip.detail',
     );
-    // The browser shows its own download; only the car needs to be told where the file is.
-    if (path === 'browser') return;
-    if (path) showToast(tr('trip.detail.export_saved', { path }), 'success');
-    else showToast(tr('trip.detail.export_failed'), 'error');
   };
   await showDialog({
     title: tr('trip.detail.export_title'),

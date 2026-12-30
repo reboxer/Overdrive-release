@@ -1,5 +1,5 @@
 // Browser: push on this device: switching it on, which categories, and the lowest severity.
-import React, { useEffect, useState } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import type { NotifCategory, Severity } from '@api/endpoints/notification';
@@ -11,6 +11,8 @@ import InfoNote from '@components/feedback/InfoNote';
 import { SettingDesc } from '@components/rows/SettingRow';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
+import { PageLookContext } from '@components/cards/changed';
+import { useCardFold } from '@components/cards/fold';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
 import { LogPill, severityLook } from '../log/LogCard';
@@ -38,6 +40,7 @@ import Hero from '@components/layout/Hero';
 const HIDDEN = 'surveillance.motion';
 
 function DeliveryCard() {
+  const { onePage } = useContext(PageLookContext);
   const t = usePageColors();
   const { permission, categories, busy } = usePush(
     useShallow(s => ({
@@ -55,16 +58,10 @@ function DeliveryCard() {
       ? t.warning
       : t.onSurfaceVariant;
   const stuck = busy || !PUSH_ORIGIN;
-  return (
-    <Hero
-      icon={BellIcon}
-      on={false}
-      asRow="wide"
-      iconColor={t.primary}
-      flush
-      title={tr('notif.push_delivery')}
-      desc={tr('notif.push_delivery_sub')}
-    >
+  const title = tr('notif.push_delivery');
+  const desc = tr('notif.push_delivery_sub');
+  const body = (
+    <>
       {!ZROK_ORIGIN && <InfoNote warning text={tr('notif.origin_banner')} />}
       {categories === 'not_ready' && (
         <InfoNote warning text={tr('notif.backend_banner')} />
@@ -106,6 +103,24 @@ function DeliveryCard() {
           />
         )}
       </View>
+    </>
+  );
+  // One more card to fold where they are all on one page.
+  return onePage ? (
+    <WCard icon={BellIcon} title={title} desc={desc}>
+      {body}
+    </WCard>
+  ) : (
+    <Hero
+      icon={BellIcon}
+      on={false}
+      asRow="wide"
+      iconColor={t.primary}
+      flush
+      title={title}
+      desc={desc}
+    >
+      {body}
     </Hero>
   );
 }
@@ -160,6 +175,7 @@ function CategoryRow({ c, last }: { c: NotifCategory; last: boolean }) {
 }
 
 function CategoriesCard() {
+  const fold = useCardFold('never');
   const t = usePageColors();
   const categories = usePush(s => s.categories);
   const quiet = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
@@ -178,7 +194,7 @@ function CategoriesCard() {
   return (
     <WCard
       icon={TagIcon}
-      fold="never"
+      fold={fold}
       title={tr('notif.categories')}
       desc={tr('notif.categories_sub')}
     >
@@ -206,6 +222,7 @@ function CategoriesCard() {
 }
 
 function ImportanceCard() {
+  const fold = useCardFold('never');
   const t = usePageColors();
   const { me, minSeverity } = usePush(
     useShallow(s => ({ me: s.me, minSeverity: s.minSeverity })),
@@ -213,7 +230,7 @@ function ImportanceCard() {
   return (
     <WCard
       icon={FunnelIcon}
-      fold="never"
+      fold={fold}
       title={tr('notif.min_importance')}
       desc={tr('notif.min_importance_sub')}
     >

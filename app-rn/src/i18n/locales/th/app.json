@@ -19,11 +19,32 @@
     "road_sense_title": "RoadSense - OverDrive",
     "charging_title": "การชาร์จ - OverDrive",
     "automations_title": "ระบบอัตโนมัติ - OverDrive",
-    "key_mapping_title": "การแมปปุ่ม - OverDrive"
+    "key_mapping_title": "กำหนดการทำงานปุ่ม - OverDrive",
+    "wireguard_title": "WireGuard - OverDrive",
+    "seat_positions_title": "ตำแหน่งเบาะ - OverDrive",
+    "widgets_title": "วิดเจ็ต - OverDrive",
+    "network_title": "เครือข่ายและ Hotspot - OverDrive",
+    "communicate_title": "การสื่อสาร - OverDrive",
+    "assistant_title": "ผู้ช่วย - OverDrive",
+    "parking_title": "การจอดรถ - OverDrive",
+    "safekeep_title": "SafeKeep - OverDrive",
+    "service_mode_title": "Service Mode - OverDrive",
+    "factory_dvr_title": "กล้องติดรถ BYD - OverDrive"
   },
   "theme": {
     "dark": "ธีมมืด",
     "light": "ธีมสว่าง",
-    "auto": "ปรับอัตโนมัติ"
+    "auto": "ปรับอัตโนมัติ",
+    "picker_aria": "ธีม"
+  },
+  "ui_mode": {
+    "new_interface": "อินเทอร์เฟซแบบใหม่ (ทดลองใช้งาน)",
+    "back_to_classic": "กลับไปใช้แบบเดิม",
+    "show_advanced": "แสดงตัวเลือกขั้นสูง",
+    "custom_title": "กำลังใช้การตั้งค่าที่กำหนดเอง",
+    "custom_count_other": "การตั้งค่าขั้นสูง {count} รายการต่างจากค่าเริ่มต้น",
+    "custom_show": "แสดง",
+    "custom_hide": "ซ่อน",
+    "custom_tag": "เปลี่ยนจากค่าเริ่มต้น"
   }
 }

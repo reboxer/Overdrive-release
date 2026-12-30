@@ -11,7 +11,12 @@ import { useRecording } from './store/state';
 import { tr } from '@i18n/useT';
 import { ChoiceRow, SwitchRow } from '@components/rows/controlRows';
 
-export default function OemTab({ onStorage }: { onStorage: () => void }) {
+export default function OemTab({
+  onStorage,
+}: {
+  /** Without it the way to Storage is elsewhere on the page. */
+  onStorage?: () => void;
+}) {
   const {
     config: c,
     oem,
@@ -107,12 +112,14 @@ export default function OemTab({ onStorage }: { onStorage: () => void }) {
         />
       )}
 
-      <LinkCard
-        icon={ICONS.storage}
-        title={tr('recording.tab_storage')}
-        desc={tr('recording.cdr_reserved')}
-        onPress={onStorage}
-      />
+      {onStorage && (
+        <LinkCard
+          icon={ICONS.storage}
+          title={tr('recording.tab_storage')}
+          desc={tr('recording.cdr_reserved')}
+          onPress={onStorage}
+        />
+      )}
     </>
   );
 }

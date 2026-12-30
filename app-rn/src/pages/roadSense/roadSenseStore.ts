@@ -2,6 +2,7 @@
 // goes back if the car refuses it. The blend, the placement and the speed range wait for their Apply button.
 import { Platform } from 'react-native';
 import { create } from 'zustand';
+import { navMapApi } from '@api/endpoints/navMap';
 import {
   roadSenseApi as api,
   type Raw,
@@ -24,6 +25,7 @@ import {
   type Blend,
   type Config,
   type Display,
+  type RearView,
   type Side,
 } from './config';
 
@@ -82,10 +84,18 @@ export async function load(): Promise<void> {
   if (pending) return;
   const before = writes;
   try {
-    const reply = await api.settings();
+    const [reply, cluster] = await Promise.all([
+      api.settings(),
+      navMapApi.cluster().catch(() => null),
+    ]);
     if (pending || before !== writes) return;
     if (!reply.success || !reply.config) throw new Error('no settings');
-    const config = readConfig(reply.config, get().config);
+    const config = readConfig(
+      reply.config,
+      get().config,
+      reply.rearViewSupported === true,
+      cluster?.clusterSize,
+    );
     // A preview belongs to the car's own screen: a browser must not end it.
     if (Platform.OS === 'web') config.bsPreview = false;
     set({
@@ -144,6 +154,19 @@ export async function testChime() {
   const reply = await api.testChime(warnChannel, warnVolume).catch(() => null);
   if (reply?.dispatched) showToast(say('warn_test_playing'), 'success');
   else showToast(say('warn_test_failed'), 'error');
+}
+
+const REAR_KEYS = { enabled: 'enabled', size: 'sizePct', corner: 'corner' };
+export function setRearView(patch: Partial<Omit<RearView, 'supported'>>) {
+  const data = Object.entries(patch).map(([k, v]) => [
+    REAR_KEYS[k as keyof typeof REAR_KEYS],
+    v,
+  ]);
+  return change(
+    'reverseView',
+    { rearView: { ...get().config.rearView, ...patch } },
+    Object.fromEntries(data),
+  );
 }
 
 // ---- Blind spot: live adjustments while the preview is on ----
@@ -331,7 +354,10 @@ export async function applyDisplay() {
     { display: next },
     {
       target: next.target,
-      clusterSizeProfile: next.clusterLayout,
+      // Only one somebody picked: a wrong one shrinks the car's own cluster.
+      ...(next.clusterLayout !== get().config.display.clusterLayout && {
+        clusterSizeProfile: next.clusterLayout,
+      }),
       geometry: geometry(next.places.head_unit),
       geometryCluster: geometry(next.places.cluster),
     },

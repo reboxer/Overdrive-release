@@ -13,6 +13,7 @@ export const NAV_ICONS: Record<string, IconName> = {
   custom_layouts: 'custom_layouts',
   trips: 'trips',
   charging: 'charging',
+  maintenance: 'maintenance',
   automations: 'automations',
   key_mapping: 'key_mapping',
   integrations: 'integrations',

@@ -58,7 +58,10 @@ function valueText(spec: FieldSpec, value: Value, names: Names): string {
       return typeof value === 'number' ? clock(value) : raw;
     case 'app':
       return names.apps?.find(a => a.value === value)?.label ?? raw;
+    case 'accent':
+      return raw.toUpperCase();
     case 'savedSeatPosition': {
+      if (spec.any && value === 'any') return tr('automation.position_any');
       if (!names.positions) return raw;
       const position = names.positions.find(p => p.value === value);
       return position?.label ?? `${raw} (${tr('automation.position_missing')})`;
@@ -198,7 +201,7 @@ export function runsText(a: Automation): string {
     : runs;
 }
 
-function agoText(at: number): string {
+export function agoText(at: number): string {
   const s = Math.floor((Date.now() - at) / 1000);
   if (s < 60) return tr('automation.stats_just_now');
   if (s < 3600)

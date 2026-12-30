@@ -382,6 +382,9 @@
     "speed_hist_avg": "平均：",
     "speed_hist_max": "最高：",
     "speed_hist_low": "低速：",
-    "speed_hist_high": "高速："
+    "speed_hist_high": "高速：",
+    "label_value": "{label}：{value}",
+    "range_band": "{lower} – {upper} {unit} 範圍",
+    "range_vs_builtin": "{predicted} 對比 {builtIn} {unit}"
   }
 }

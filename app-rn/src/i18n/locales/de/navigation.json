@@ -26,9 +26,27 @@
     "brand_home": "OverDrive — Dashboard öffnen",
     "telegram": "Telegram",
     "road_sense": "RoadSense",
-    "key_mapping": "Tastenbelegung"
+    "key_mapping": "Tastenbelegung",
+    "sessions": "Angemeldete Browser",
+    "service_mode": "Servicemodus",
+    "daemons": "Daemons",
+    "assistant": "Assistent",
+    "module_faults": "Steuergerätefehler",
+    "seat_positions": "Sitzpositionen",
+    "widgets": "Widgets",
+    "network": "Netzwerk",
+    "communicate": "Kommunikation",
+    "parking": "Parken",
+    "safekeep": "SafeKeep",
+    "remote_access": "Annäherung",
+    "remote_dev_view": "Remote-Dev-Ansicht",
+    "close_menu": "Menü schließen"
+  },
+  "dashboardBuilder": {
+    "nav": "Dashboard Builder"
   },
   "rail": {
+    "assistant": "Assistent",
     "automations": "Automatisierungen",
     "charging": "Aufladen",
     "collapse_label": "Einklappen",
@@ -38,11 +56,14 @@
     "integrations": "Integrationen",
     "key_mapping": "Tastenzuordnung",
     "live": "Lebendig",
+    "network": "Netzwerk",
+    "notifications": "Benachrichtigungen",
     "parking": "Parken",
     "projection": "Projektion",
     "recordings": "Aufnahmen",
     "remote_details": "QR-Code und Zugriffscode",
     "roadsense": "RoadSense",
+    "seat_positions": "Sitzpositionen",
     "section_automation": "Automatisierung",
     "section_cameras": "Kameras",
     "section_controls": "Steuerung",
@@ -51,6 +72,7 @@
     "settings": "Einstellungen",
     "settings_section_about": "Über",
     "trips": "Fahrten",
-    "vehicle": "Fahrzeug"
+    "vehicle": "Fahrzeug",
+    "widgets": "Widgets"
   }
 }

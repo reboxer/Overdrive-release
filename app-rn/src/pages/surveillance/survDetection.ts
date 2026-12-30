@@ -134,6 +134,7 @@ export const detection = {
   setZone: (z: DetectionZone) => changeTuning({ detectionZone: z }),
   setLoitering: (n: number) => changeTuning({ loiteringTime: n }),
   setApproach: (n: number) => change({ approachTrigger: n }),
+  setDwell: (n: number) => change({ criticalDwell: n }),
   setShadow: (n: number) => change({ shadowFilter: n }),
   setFlag: (key: DetectionFlag, on: boolean) =>
     change({ [key]: on } as Partial<Config>),
@@ -147,6 +148,16 @@ export const detection = {
 };
 
 // ---- Safe Locations ----
+
+/** The radius slider: 5 m steps up to 500 m over most of it, then 100 m steps up to 5 km. */
+export const RADIUS_STEPS = 142;
+const SMALL_STEPS = 97;
+export const radiusAt = (step: number) =>
+  step <= SMALL_STEPS ? 15 + step * 5 : 500 + (step - SMALL_STEPS) * 100;
+export const radiusStep = (metres: number) =>
+  metres <= 500
+    ? Math.max(0, Math.round((metres - 15) / 5))
+    : Math.min(RADIUS_STEPS, SMALL_STEPS + Math.round((metres - 500) / 100));
 
 export interface SafeZone {
   id: string;
@@ -186,6 +197,8 @@ interface SafeState {
   statusKind: SafeKind;
   gpsText: string;
   gps: { lat: number; lng: number } | null;
+  /** The place the car is in, whether or not it is switched on. */
+  here: string | null;
   /** The radius a new zone starts with (the page's map circle). */
   radius: number;
 }
@@ -200,6 +213,7 @@ const safeInitial = (): SafeState => ({
   statusKind: 'pending',
   gpsText: '--',
   gps: null,
+  here: null,
   radius: 150,
 });
 
@@ -261,6 +275,7 @@ function safeStatus(d: SafeReply, zones: SafeZone[]): Partial<SafeState> {
         : tr('safe_loc.waiting_gps');
   }
   return {
+    here: d.currentZone || null,
     statusText,
     statusKind,
     gps: hasGps ? { lat: d.lat as number, lng: d.lng as number } : null,
@@ -366,6 +381,7 @@ export const safe = {
       const zone = d.zone;
       if (!zone) throw new Error(tr('safe_loc.add_zone_failed'));
       sSet(s => ({ zones: [...s.zones, zone], radius: radiusM }));
+      refreshSafe();
       showToast(
         tr('safe_loc.zone_added', { name: zone.name, radius: zone.radiusM }),
         'success',

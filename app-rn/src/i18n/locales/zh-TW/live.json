@@ -32,7 +32,19 @@
     "trunk_open_confirm_title": "開啟後車廂？",
     "trunk_open_confirm_body": "這將開啟車輛的後車廂。",
     "trunk_close_confirm_title": "關閉後車廂？",
-    "trunk_close_confirm_body": "關閉前請確認後車廂區域無障礙物。"
+    "trunk_close_confirm_body": "關閉前請確認後車廂區域無障礙物。",
+    "broadway_diagnostic": "Broadway A/B 診斷（切換模式並重新載入即時畫面）",
+    "broadway_auto": "A/B：自動",
+    "broadway_off": "A/B：重用關閉",
+    "broadway_on": "A/B：重用開啟",
+    "broadway_summary": "Broadway 測量",
+    "broadway_frames": "影格",
+    "broadway_regular": "一般影格",
+    "broadway_refresh": "每第 30 個影格",
+    "broadway_first": "調整大小後第一個",
+    "broadway_cpu": "CPU 呼叫",
+    "broadway_readback": "繪製 + GPU 讀回",
+    "broadway_mean_p95": "平均／p95（毫秒）"
   },
   "map": {
     "your_vehicle": "您的車輛",
@@ -43,7 +55,12 @@
     "location_inaccurate": "位置不準確（{m}m）。請嘗試啟用 GPS。",
     "location_found": "已找到位置",
     "location_failed": "無法取得位置",
-    "car_location_unavailable": "車輛位置不可用"
+    "car_location_unavailable": "車輛位置不可用",
+    "tiles_unavailable": "無法使用地圖：請檢查網路連線",
+    "osm_contributors": "OpenStreetMap 貢獻者",
+    "zoom_in": "放大",
+    "zoom_out": "縮小",
+    "no_gps": "無 GPS"
   },
   "pip": {
     "select_camera": "選擇相機",
@@ -111,6 +128,7 @@
     "view_name_3": "後方",
     "view_name_4": "左側",
     "view_name_5": "原始",
-    "view_name_6": "原廠行車記錄器"
+    "view_name_6": "原廠行車記錄器",
+    "combined_view_dvr_not_live": "DVR 畫面未即時"
   }
 }

@@ -2,6 +2,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import { useTheme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
 import { ICON } from './icons';
@@ -10,6 +11,7 @@ import { useProximity } from './proximityStore';
 import { radioView } from './view/radio';
 
 export default function BluetoothBadge() {
+  const simple = useUiMode(isSimple);
   const theme = useTheme();
   const t = theme.page;
   const { radio, receivedAt, unreachable } = useProximity(
@@ -24,6 +26,7 @@ export default function BluetoothBadge() {
     receivedAt ? Math.max(0, Date.now() - receivedAt) : 0,
     unreachable,
   );
+  if (simple) return null;
   const look = {
     on: { color: theme.primary, back: theme.primaryContainer },
     off: { color: t.onSurfaceVariant, back: t.well },

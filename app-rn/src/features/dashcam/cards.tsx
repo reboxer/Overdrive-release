@@ -46,6 +46,7 @@ export function LayoutCard({
     <WCard icon={ICONS.layout} title={tr('recording.layout_title')}>
       <SettingRow
         stack
+        mark="layout"
         name={tr('recording.layout_label')}
         badge={tr('recording.applies_live')}
         desc={[tr('recording.layout_desc'), dashcam && hint]}
@@ -62,6 +63,7 @@ export function LayoutCard({
         <SwitchRow
           sub
           last
+          mark="windshield"
           name={tr('recording.layout_use_windshield_label')}
           desc={[
             tr('recording.layout_use_windshield_desc'),
@@ -124,6 +126,7 @@ export function FisheyeCard({
     >
       <SliderRow
         last
+        mark="rectifyStrength"
         name={tr('recording.rectify_label')}
         desc={[!plain && tr('recording.rectify_desc')]}
         min={0}
@@ -179,6 +182,7 @@ export function OemCard({
         <>
           <SettingRow
             last
+            mark="oemMode"
             name={tr(`oem_dashcam.${use}_mode_title`)}
             desc={desc}
           />
@@ -217,6 +221,7 @@ export function NativeDvrCard({
     <WCard icon={ICONS.dvr} title={tr('oem_dashcam.native_dvr_title')}>
       <SettingRow
         last
+        mark="nativeDvr"
         desc={tr('oem_dashcam.native_dvr_explainer')}
         control={
           <WButton

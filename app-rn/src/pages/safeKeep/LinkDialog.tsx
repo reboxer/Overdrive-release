@@ -12,7 +12,7 @@ import FormField from '@components/forms/FormField';
 import TextLink from '@components/buttons/TextLink';
 import Note from '@components/feedback/Note';
 import { Code, Waiting } from './parts';
-import { sk } from './safeKeepText';
+import { sk } from '@features/safeKeep/safeKeepText';
 import { closeDialog, loadSafeKeep, refreshStatus } from './safeKeepStore';
 import { TestOutcome } from './TestDialog';
 

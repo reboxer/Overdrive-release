@@ -129,6 +129,14 @@
     "end_trigger_drive_away": "當我駛離時",
     "trigger_drive_away": "已駛離",
     "energy_used": "消耗電量",
-    "soc_charged": "停車期間已充電"
+    "soc_charged": "停車期間已充電",
+    "live_tag": "直播",
+    "signage_level": "{n} 樓",
+    "signage_roof": "頂樓",
+    "signage_ground": "G",
+    "signage_basement": "B{n}",
+    "signage_zone": "{zone} 區",
+    "signage_bay": "{bay} 號車位",
+    "trigger_disabled": "停車智慧已關閉"
   }
 }

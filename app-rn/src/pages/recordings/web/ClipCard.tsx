@@ -4,17 +4,19 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Clip } from '@api/endpoints/recordings';
 import { useTile } from '@theme/surface';
 import { tr } from '@i18n/useT';
-import { downloadMedia } from '@platform/media';
 import Animated from 'react-native-reanimated';
 import { savedGlow } from '@components/motion/motion';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
+import { ClockIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
-import { actorsOf } from '@lib/clip';
+import { actorsOf, clock } from '@lib/clip';
 import ClipPicture from '../ClipPicture';
 import type { SafeKeep } from '../useClipSafeKeep';
+import { isEvent, keptState, sizeOf, videosOf } from '../events';
 import { evidencePack } from './actions';
+import { download } from './downloadEvent';
 import { ICON } from './icons';
-import { badgeText, openSafeKeep } from './safeKeepSheet';
+import { badgeText, openSafeKeep, partlyText } from './safeKeepSheet';
 import {
   bytesText,
   clipTime,
@@ -27,12 +29,16 @@ import {
   typeText,
 } from './text';
 import type { Join } from './useJoin';
+import { useNear } from './useNear';
 
 export default function ClipCard({
   clip,
   width,
   justSaved,
   selected,
+  grouped,
+  advanced,
+  paused,
   safeKeep,
   join,
   onPress,
@@ -44,6 +50,12 @@ export default function ClipCard({
   justSaved?: boolean;
   /** Null while nothing is being chosen. */
   selected: boolean | null;
+  /** Rows are moments. */
+  grouped: boolean;
+  /** Every file's name. */
+  advanced: boolean;
+  /** A clip plays: a picture not there yet waits for it. */
+  paused: boolean;
   safeKeep: SafeKeep;
   join: Join;
   onPress: () => void;
@@ -52,10 +64,19 @@ export default function ClipCard({
   const t = usePageColors();
   const tile = useTile();
   const [missing, setMissing] = useState(false);
-  const kept = safeKeep.on ? safeKeep.states[clip.filename] : undefined;
+  const { ref, near } = useNear();
+  const [pictured, setPictured] = useState(false);
+  const event = isEvent(clip);
+  const kept = safeKeep.on ? keptState(clip, safeKeep.states) : undefined;
+  // A moment is as long as its own span.
+  const span = (clip.end ?? 0) - (clip.start ?? 0);
+  const length = (event || grouped) && span > 0 ? clock(span) : clip.duration;
+  const names = event && advanced ? videosOf(clip) : [clip];
   const severity = severityOf(clip);
   const joining = selected === null ? join.stateOf(clip) : null;
   const place = clip.place?.medium || clip.place?.short;
+  // It joins its event in a moment.
+  const where = clip.pairPending ? tr('events.event_pending') : place;
   const storage = storageText(clip.storage);
   const soft = { color: t.onSurfaceVariant };
   /** Buttons and pills stand out from the card's own colour. */
@@ -109,6 +130,7 @@ export default function ClipCard({
   const distance = distanceText(clip);
   return (
     <Animated.View
+      ref={ref}
       style={[
         styles.card,
         tile,
@@ -124,8 +146,8 @@ export default function ClipCard({
         accessibilityRole={selected === null ? 'button' : 'checkbox'}
         accessibilityState={selected === null ? {} : { checked: selected }}
         accessibilityLabel={`${typeText(clip)}, ${clipTime(clip)}, ${
-          clip.filename
-        }`}
+          event ? `${tr('events.event_badge_aria')}, ` : ''
+        }${clip.filename}`}
         onPress={onPress}
         style={StyleSheet.absoluteFill}
       />
@@ -148,11 +170,14 @@ export default function ClipCard({
           pointerEvents="none"
           style={[StyleSheet.absoluteFill, clip.watched && styles.seen]}
         >
-          <ClipPicture
-            clip={clip}
-            style={StyleSheet.absoluteFill}
-            onMissing={() => setMissing(true)}
-          />
+          {near && (pictured || !paused) && (
+            <ClipPicture
+              clip={clip}
+              style={StyleSheet.absoluteFill}
+              onMissing={() => setMissing(true)}
+              onShown={() => setPictured(true)}
+            />
+          )}
         </View>
         <View pointerEvents="none" style={styles.play}>
           <LineIcon icon={ICON.play} size={18} color="#FFFFFF" />
@@ -163,9 +188,14 @@ export default function ClipCard({
           />
           <Text style={styles.overText}>{typeText(clip)}</Text>
         </View>
+        {event && (
+          <View pointerEvents="none" style={[styles.over, styles.pair]}>
+            <Text style={styles.overText}>{tr('events.event_badge')}</Text>
+          </View>
+        )}
         <View pointerEvents="none" style={[styles.over, styles.meta]}>
           <Text style={styles.overText}>
-            {[clip.duration, bytesText(clip.size)].filter(Boolean).join(' · ')}
+            {[length, bytesText(sizeOf(clip))].filter(Boolean).join(' · ')}
           </Text>
         </View>
         {selected !== null && (
@@ -192,14 +222,20 @@ export default function ClipCard({
           <Pressable
             accessibilityRole="button"
             disabled={selected !== null}
-            onPress={() => openSafeKeep(safeKeep, clip.filename)}
+            accessibilityHint={
+              kept.partly ? partlyText(clip, safeKeep) : undefined
+            }
+            onPress={() => openSafeKeep(safeKeep, clip, advanced)}
             style={[
               styles.over,
               styles.kept,
-              { backgroundColor: KEPT[kept.state ?? ''] ?? OVER },
+              {
+                backgroundColor:
+                  KEPT[kept.partly ? 'queued' : kept.state ?? ''] ?? OVER,
+              },
             ]}
           >
-            {kept.locked && (
+            {(kept.locked || kept.partly) && (
               <LineIcon icon={ICON.lock} size={12} color="#FFFFFF" />
             )}
             <Text style={styles.overText}>{badgeText(kept)}</Text>
@@ -247,11 +283,15 @@ export default function ClipCard({
               storageColors[clip.storage ?? ''],
             )}
         </View>
-        {!!place && (
+        {!!where && (
           <View pointerEvents="none" style={styles.line}>
-            <LineIcon icon={ICON.place} size={14} color={t.onSurfaceVariant} />
+            <LineIcon
+              icon={clip.pairPending ? ClockIcon : ICON.place}
+              size={14}
+              color={t.onSurfaceVariant}
+            />
             <Text numberOfLines={1} style={[styles.place, soft]}>
-              {place}
+              {where}
             </Text>
           </View>
         )}
@@ -286,13 +326,17 @@ export default function ClipCard({
           {deterrentTexts(clip).map(d => pill(d, d))}
         </View>
         <View pointerEvents="box-none" style={styles.foot}>
-          <Text
-            pointerEvents="none"
-            numberOfLines={1}
-            style={[styles.name, soft]}
-          >
-            {clip.filename}
-          </Text>
+          <View pointerEvents="none" style={styles.names}>
+            {names.map(v => (
+              <Text
+                key={v.filename}
+                numberOfLines={1}
+                style={[styles.name, soft]}
+              >
+                {v.filename}
+              </Text>
+            ))}
+          </View>
           {selected === null && (
             <>
               {joining &&
@@ -308,9 +352,13 @@ export default function ClipCard({
                   evidencePack(clip),
                 )}
               {action(ICON.download, tr('common.download'), () =>
-                downloadMedia(clip.videoUrl, clip.filename),
+                download(clip),
               )}
-              {action(ICON.bin, tr('common.delete'), onDelete)}
+              {action(
+                ICON.bin,
+                tr(event ? 'events.delete_event_confirm' : 'common.delete'),
+                onDelete,
+              )}
             </>
           )}
         </View>
@@ -374,6 +422,7 @@ const styles = StyleSheet.create({
   },
   overText: { color: '#FFFFFF', fontSize: 12, fontWeight: '700' },
   type: { top: 8, start: 8 },
+  pair: { top: 36, start: 8 },
   dot: { width: 7, height: 7, borderRadius: 4 },
   meta: { bottom: 8, end: 8, ...SMALL },
   kept: { bottom: 8, start: 8, ...SMALL },
@@ -420,7 +469,8 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     minHeight: 40,
   },
-  name: { flex: 1, minWidth: 0, fontSize: 12 },
+  names: { flex: 1, minWidth: 0 },
+  name: { fontSize: 12 },
   action: {
     width: 36,
     height: 36,

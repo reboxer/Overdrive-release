@@ -36,5 +36,16 @@
     "light": "Chiaro",
     "auto": "Auto",
     "picker_aria": "Tema"
+  },
+  "ui_mode": {
+    "new_interface": "Nuova interfaccia (sperimentale)",
+    "back_to_classic": "Torna alla classica",
+    "show_advanced": "Mostra opzioni avanzate",
+    "custom_title": "Impostazioni personalizzate attive",
+    "custom_count_one": "{count} impostazione avanzata diversa dal valore predefinito",
+    "custom_count_other": "{count} impostazioni avanzate diverse dal valore predefinito",
+    "custom_show": "Mostra",
+    "custom_hide": "Nascondi",
+    "custom_tag": "Modificato rispetto al predefinito"
   }
 }

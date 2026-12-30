@@ -50,10 +50,17 @@ export interface UnifiedReply {
   config?: {
     recording?: {
       mode?: RecMode;
+      /** The mode to come back to when the dashcam is switched on again. */
+      lastMode?: RecMode;
+      /** Car-on recordings; 0 is the camera's own size. */
+      outputWidth?: number;
+      audioHoldInPark?: boolean;
       rectifyStrength?: number;
       segmentDurationMinutes?: number;
       dilink5FisheyeStrength?: number;
     };
+    recordings?: { listAdvanced?: boolean };
+    storage?: { recordingsStorageType?: string };
     proximityGuard?: Partial<ProximityGuard>;
     camera?: { cameraMode?: string };
     vehicle?: { modelId?: string; modelSource?: string };
@@ -124,6 +131,7 @@ export const recordingApi = {
     apiTry<{
       success?: boolean;
       indexUnavailable?: boolean;
+      hasDashcamClips?: boolean;
       byType?: Record<string, { todayCount?: number }>;
       indexState?: { warming?: boolean };
       [flat: string]: unknown;
@@ -136,7 +144,11 @@ export const recordingApi = {
   geocoding: () =>
     apiTry<{
       success?: boolean;
-      recording?: { enabled?: boolean; allowOnline?: boolean };
+      recording?: {
+        enabled?: boolean;
+        allowOnline?: boolean;
+        embedLocation?: boolean;
+      };
       advanced?: { customNominatimBase?: string };
     }>('/api/settings/geocoding'),
   layout: () =>
@@ -150,6 +162,16 @@ export const recordingApi = {
     apiTry<{ success?: boolean; state?: string }>(
       '/api/oem-dashcam/native-dvr/status',
     ),
+  /** What builds the recording: the setting, what runs now and why. */
+  engine: () =>
+    apiTry<{
+      success?: boolean;
+      config?: {
+        recordingEngineCpu?: boolean;
+        recordingEngineActive?: string;
+        recordingEngineWhy?: string;
+      };
+    }>('/api/surveillance/config'),
   oemConfig: () => apiTry<OemConfigReply>('/api/oem-dashcam/config'),
   status: () => apiTry<{ recordingStatus?: RecordingStatus }>('/status'),
 };

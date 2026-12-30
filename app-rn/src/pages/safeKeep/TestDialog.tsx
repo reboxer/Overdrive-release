@@ -12,7 +12,12 @@ import { tr } from '@i18n/useT';
 import { DialogView } from '@components/dialog/DialogHost';
 import Note from '@components/feedback/Note';
 import { Code, Waiting } from './parts';
-import { quotaText, routeText, sk, storageError } from './safeKeepText';
+import {
+  quotaText,
+  routeText,
+  sk,
+  storageError,
+} from '@features/safeKeep/safeKeepText';
 import {
   closeDialog,
   loadSafeKeep,
@@ -27,6 +32,7 @@ const FAILURES: Record<string, string> = {
   network: 'test_failed_network',
   timeout: 'test_failed_timeout',
   auth_expired: 'r_needs_auth',
+  auth_retry: 'r_auth_retry',
   quota_full: 'r_quota_full',
   rate_limited: 'test_failed_rate_limited',
   permanent: 'test_failed_refused',

@@ -145,7 +145,10 @@ function barsText(c: Carrier) {
   const on = c.config?.removeOemBars !== false;
   if (c.busy) return 'working';
   if (!on && !c.restartRecommended) return 'off';
+  if (on && c.state === 'notInstalled' && c.reason === 'foreign_carrier')
+    return 'foreign';
   if (c.restartRecommended && c.state !== 'pendingRestart') return 'restored';
+  if (c.state === 'error' && c.reason === 'no_cluster_link') return 'no_link';
   return (
     {
       pendingRestart: 'restart',

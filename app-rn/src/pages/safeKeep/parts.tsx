@@ -7,7 +7,7 @@ import { SelectRow } from '@components/rows/controlRows';
 import Round, { type RoundButtonProps } from '@components/buttons/RoundButton';
 import Note from '@components/feedback/Note';
 import ProgressBar from '@components/feedback/ProgressBar';
-import { sk } from './safeKeepText';
+import { sk } from '@features/safeKeep/safeKeepText';
 
 /** A heading inside a card. */
 export function Sub({ text }: { text: string }) {

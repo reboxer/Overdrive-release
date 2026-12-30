@@ -24,7 +24,6 @@ import type {
 } from '@react-navigation/native';
 import { tr } from '@i18n/useT';
 import { useLatest } from '@hooks/useLatest';
-import { RAIL_OWNER } from '@app/navigation/carRail';
 import type { CarRailEntry } from '@app/navigation/types';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
@@ -39,7 +38,7 @@ import { useSpot } from '@hooks/spots';
 import { clamp } from '@lib/values';
 import RemoteRow from './RemoteRow';
 import { railDims as dims } from './railDims';
-import { useRailRows, watchRail } from './railRows';
+import { useRailRow, useRailRows, watchRail } from './railRows';
 import { useRailSlide } from './useRailSlide';
 
 const SIDE = I18nManager.isRTL ? -1 : 1;
@@ -355,7 +354,7 @@ export default function RailFrame({
   const hidden = useImmersive();
   const upright = useUpright();
   const open = state.routes[state.index].name;
-  const current = RAIL_OWNER[open] ?? open;
+  const current = useRailRow(open);
   const [chosen, setChosen] = useState(true);
   // Settings shows its own sections, so the rail makes room there until someone opens it (updateSettingsRailCollapse).
   const [opened, setOpened] = useState(false);

@@ -12,7 +12,6 @@ import {
   driveModeWindow,
   readAppearance,
   resetNav,
-  setInterfaceFlag,
   setNavVisible,
   setTheme,
 } from '@platform/appearance';
@@ -24,7 +23,8 @@ import { switchToClassic } from '@platform/interfaceMode';
 import { showToast } from '@platform/toast';
 import { bydBar } from '@platform/bydBarNative';
 import { launcherNative } from '@platform/launcherNative';
-import { refreshRail } from '@app/car/railRows';
+import { useAppearance } from '@hooks/appearance';
+import { setUiMode } from '@hooks/uiMode';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
@@ -49,9 +49,6 @@ const DRIVE_MODE_STATUS: Record<DriveModeWindow['status'], string> = {
   FAILED: 'settings.drive_mode_window_status_failed',
   ERROR: 'settings.drive_mode_window_status_error',
 };
-
-const toastFailed = () =>
-  showToast(tr('common.toast_failed_to_save_short'), 'error');
 
 function DriveModeCard() {
   const t = useTheme();
@@ -176,21 +173,9 @@ function NavigationCard({
 
 export default function AppearancePane() {
   const t = useTheme();
-  const [app, setShown] = useState<AppearanceState>(readAppearance);
-  const setApp = (next: AppearanceState) => {
-    setShown(next);
-    refreshRail(next);
-  };
+  const app = useAppearance();
+  const setApp = (next: AppearanceState) => useAppearance.setState(next);
   const sub = { color: t.onSurfaceVariant };
-
-  const saveFlag = (key: 'newInterface' | 'advanced', on: boolean) => {
-    const before = app;
-    setApp({ ...app, [key]: on });
-    setInterfaceFlag(key, on).catch(() => {
-      setApp(before);
-      toastFailed();
-    });
-  };
 
   return (
     <ScrollView contentContainerStyle={ps.page}>
@@ -213,7 +198,7 @@ export default function AppearancePane() {
           title={tr('settings.new_interface_title')}
           desc={[tr('settings.new_interface_desc')]}
           value={app.newInterface}
-          onChange={on => saveFlag('newInterface', on)}
+          onChange={on => setUiMode({ newInterface: on })}
         />
         {app.newInterface && (
           <>
@@ -222,7 +207,7 @@ export default function AppearancePane() {
               title={tr('settings.show_advanced_title')}
               desc={[tr('settings.show_advanced_desc')]}
               value={app.advanced}
-              onChange={on => saveFlag('advanced', on)}
+              onChange={on => setUiMode({ advanced: on })}
             />
           </>
         )}

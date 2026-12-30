@@ -1,5 +1,5 @@
 // Shared: the Battery tab: charge, 12 V and temperature over time, battery health, and the pack right now.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import { distText, useCarUnits } from '@hooks/useCarUnits';
@@ -424,11 +424,19 @@ function CellsCard() {
 
 export default function BatteryTab({
   onHealthCard,
+  onVoltCard,
 }: {
   /** Asked for by a link: gets where the health card is, once it has its data. */
   onHealthCard?: (y: number) => void;
+  /** The same for the 12 V history. */
+  onVoltCard?: (y: number) => void;
 }) {
   const [at, setAt] = useState<number | null>(null);
+  const [voltAt, setVoltAt] = useState<number | null>(null);
+  const loaded = !!useBattery();
+  useEffect(() => {
+    if (loaded && voltAt !== null) onVoltCard?.(voltAt);
+  }, [loaded, voltAt, onVoltCard]);
   const { packVolt, cellVoltMin, cellVoltMax } = useCells() ?? {};
   const cells =
     packVolt != null ||
@@ -436,7 +444,9 @@ export default function BatteryTab({
   return (
     <>
       <SocCard />
-      <VoltageCard />
+      <View onLayout={e => setVoltAt(e.nativeEvent.layout.y)}>
+        <VoltageCard />
+      </View>
       <ThermalCard />
       <View onLayout={e => setAt(e.nativeEvent.layout.y)}>
         <HealthCard

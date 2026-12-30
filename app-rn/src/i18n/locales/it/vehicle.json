@@ -303,6 +303,13 @@
     "interior_grey": "Grigio",
     "interior_tan": "Cuoio",
     "interior_blue_grey": "Grigio-blu",
-    "interior_beige": "Beige"
+    "interior_beige": "Beige",
+    "level_max": "Max",
+    "seat_memory_recall_failed": "Impossibile richiamare la posizione sedile {pos}",
+    "seat_memory_save_failed": "Impossibile salvare la posizione del sedile nello slot {pos}",
+    "seat_memory_held_moving": "Non inviato: il sedile è ancora in movimento",
+    "seat_memory_held_just_sent": "Non inviato: un richiamo del sedile è partito un momento fa",
+    "seat_memory_held_unreadable": "Non inviato: il sedile potrebbe essere ancora in movimento dopo l'ultimo richiamo. Riprova a breve",
+    "seat_memory_held_busy": "Non inviato: un'altra richiesta di memoria sedile è ancora in corso"
   }
 }

@@ -63,7 +63,7 @@ function gateFrom(r: PositionsReply | CurrentReply, before: Gate): Gate {
     acc: r.acc ?? before.acc,
     movementBlocked,
     movementBlockReason:
-      r.movementBlockReason ?? (movementBlocked ? 'not_park' : null),
+      r.movementBlockReason ?? (movementBlocked ? 'state_unknown' : null),
     positioningBlocked: r.positioningBlocked ?? true,
     geometryReadOnly: r.geometryReadOnly ?? before.geometryReadOnly,
   };

@@ -7,6 +7,7 @@ import {
   type RangeEstimate,
   type RangeReply,
   type Trip,
+  type TripPeriod,
 } from '@api/endpoints/trip';
 import { queries, readAgain } from '@api/queries';
 import { useRead } from '@hooks/useRead';
@@ -25,11 +26,13 @@ const MIN_TILE = 220;
 
 export default function StatsTab({
   trips,
+  period,
   units,
   calibrate,
   onCalibrate,
 }: {
   trips: Trip[];
+  period: TripPeriod | null;
   units: Units;
   /** Open the range calibration as soon as the range is read. */
   calibrate: boolean;
@@ -67,7 +70,7 @@ export default function StatsTab({
             onReply={setRange}
             onReload={reloadRange}
           />
-          <CostCard trips={trips} units={units} width={tile} />
+          <CostCard trips={trips} period={period} units={units} width={tile} />
         </View>
       )}
       <DnaRadar dna={dna} units={units} />

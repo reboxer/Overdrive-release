@@ -7,7 +7,7 @@ import type {
   Rule,
   Storage,
 } from '@api/endpoints/safeKeep';
-import { signsInOnline, sk } from './safeKeepText';
+import { signsInOnline, sk } from '@features/safeKeep/safeKeepText';
 
 export const LANES: {
   id: LaneId;

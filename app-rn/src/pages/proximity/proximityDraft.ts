@@ -64,6 +64,8 @@ export interface Draft extends AdvancedRules {
   lockWithKeyInside: boolean;
   d50f: boolean;
   d50fLock: boolean;
+  di5Probe: boolean;
+  awayFirst: boolean;
   unlockOutsideZones: boolean;
   lockOutsideZones: boolean;
   bluetoothOffInZones: boolean;
@@ -192,6 +194,8 @@ export function draftOf(c: ProximityConfig): Draft {
     lockWithKeyInside: fob && c.lockWithKeyInside === true,
     d50f,
     d50fLock: d50f && c.keyFobD50fLock === true,
+    di5Probe: c.keyFobDi5Probe === true,
+    awayFirst: c.sealion7RequireAwayBeforeDisconnect === true,
     unlockOutsideZones: c.restrictUnlockToOutsideSafeZones === true,
     lockOutsideZones: c.restrictLockToOutsideSafeZones === true,
     bluetoothOffInZones: c.parkedBluetoothSafeZoneEnabled === true,
@@ -241,10 +245,10 @@ export const switchMode = (
   phones: withThresholds(d.phones, advanced ? kept.phones : []),
 });
 
+// Not the cloud: the dashboard's Lock and Unlock use it.
 const LOCKED_OFF = {
   unlock: false,
   lock: false,
-  cloudFallback: false,
   keyFobLock: false,
   phonePriority: false,
   lockWithKeyInside: false,
@@ -262,6 +266,10 @@ export const actionsLocked = (s: ProximityStatus | null) =>
   s?.capabilities?.actionsLocked === true;
 export const d50fOffered = (s: ProximityStatus | null) =>
   s?.capabilities?.keyFobD50fExperiment === true;
+export const di5ProbeOffered = (s: ProximityStatus | null) =>
+  s?.capabilities?.keyFobDi5Probe === true;
+export const awayFirstOffered = (s: ProximityStatus | null) =>
+  s?.capabilities?.sealion7WalkAwaySupported === true;
 
 /** On a car that only detects, everything that acts is off whatever was saved. */
 export const effective = (d: Draft, s: ProximityStatus | null): Draft =>
@@ -428,7 +436,11 @@ export function configOf(
     notifyTelegram: d.notifyTelegram,
     advancedMode: d.advanced,
     cloudFallback: d.cloudFallback,
-    // Only a car that offers the experiment is told about it.
+    // Only a car that offers one of these is told about it.
+    ...(di5ProbeOffered(s) && { keyFobDi5Probe: d.di5Probe }),
+    ...(awayFirstOffered(s) && {
+      sealion7RequireAwayBeforeDisconnect: d.awayFirst,
+    }),
     ...(d50fOffered(s) && {
       keyFobD50fExperiment: d.d50f,
       keyFobD50fLock: d.d50f && d.d50fLock,

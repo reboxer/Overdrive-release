@@ -1,4 +1,20 @@
 {
+  "launcher": {
+    "body": "OverDrive 內建專為您的車輛打造的主畫面。最常用的功能一目了然。",
+    "done": "OverDrive 啟動器現在是您的主畫面。",
+    "failed": "無法開啟 OverDrive 啟動器。請在「設定 → 外觀 → 主畫面啟動器」中再試一次。",
+    "later": "您隨時可以在「設定 → 外觀 → 主畫面啟動器」開啟 OverDrive 啟動器。",
+    "not_now": "稍後再說",
+    "note": "除非您開啟，否則不會有任何變更。您隨時可以在「設定 → 外觀 → 主畫面啟動器」回到 BYD 主畫面。",
+    "on_not_home": "OverDrive 啟動器已開啟。若要設為主畫面，請在「設定 → 外觀 → 主畫面啟動器」中使用「設為預設主畫面」。",
+    "point_car": "3D 車輛",
+    "point_climate": "空調",
+    "point_data": "即時車輛資料",
+    "point_music": "音樂",
+    "title": "試用 OverDrive 啟動器",
+    "turn_on": "開啟",
+    "working": "正在開啟 OverDrive 啟動器…"
+  },
   "onboarding": {
     "action_done": "已完成",
     "action_remind_me_later": "記得我後來",
@@ -111,6 +127,9 @@
     "autostart_enabled": "已啟用自啟動 ✓",
     "autostart_enabling": "正在啟用自啟動…",
     "autostart_failed": "無法自動啟用自啟動——正在開啟比亞迪自啟動設定，以便你手動操作。",
+    "autostart_not_needed": "此車不需要。其系統不會限制 OverDrive 自行啟動。",
+    "autostart_reapply": "更新後自動重新套用",
+    "autostart_reapply_hint": "每次更新後，OverDrive 會視需要勾選並取消勾選 BYD 的限制，最多嘗試三次。僅在駐車且螢幕開啟時執行。",
     "autostart_title": "禁用自動啟動限制",
     "camera_fix_body": "攝影機探測器,設定攝影機ID為0,按 Save,然後重新啟動攝影機模擬器. 如果傳遞仍錯誤,請使用攝影機ID重複.",
     "camera_fix_title": "攝影機提供黑色或不正确的訊息?",

@@ -52,6 +52,8 @@
     "stopping": "Parando o roteador…",
     "starting": "Iniciando o roteador…",
     "usage_reset": "Contador de uso zerado",
+    "proxy_clients_desc_static": "Conectar ao hotspot não basta — este veículo não consegue encaminhar dispositivos à internet sozinho, então cada dispositivo precisa apontar para o proxy do carro. No dispositivo, após entrar neste hotspot: 1) abra as configurações de Wi-Fi e edite esta rede, 2) defina Proxy como Manual, 3) informe o hostname e a porta mostrados aqui, 4) salve e navegue. O dispositivo continua mostrando \"sem internet\" e o ícone de dados móveis dele mesmo quando isso está funcionando — essa verificação ignora proxies.",
+    "copy_failed": "Não foi possível copiar",
     "autostart_title": "Iniciar quando o carro for ligado",
     "behaviour_section": "Comportamento",
     "client_meta": "{ip} · {mac}",

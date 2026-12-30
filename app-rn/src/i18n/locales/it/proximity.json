@@ -700,6 +700,12 @@
     "safe_zones_bluetooth_restore_detail": "La sostituzione della zona sicura è terminata; il ripristino del Bluetooth è in sospeso.",
     "safe_zones_bluetooth_unknown_detail": "La posizione è incerta, quindi OverDrive mantiene disponibile il Bluetooth.",
     "safe_zones_bluetooth_waiting_detail": "L'allontanamento è confermato, ma OverDrive attende che lo stato attuale del veicolo e della radio consenta la sostituzione della zona sicura.",
-    "safe_zones_bluetooth_waiting_lock_detail": "Il Bluetooth resta disponibile finché OverDrive non conferma l'allontanamento del telefono."
+    "safe_zones_bluetooth_waiting_lock_detail": "Il Bluetooth resta disponibile finché OverDrive non conferma l'allontanamento del telefono.",
+    "sealion7_walk_away": "Richiedi il segnale Lontano prima di bloccare alla disconnessione",
+    "bluetooth_walk_away_desc": "Calibra Vicino e Lontano in modalità Avanzata. Una disconnessione conta per il blocco solo dopo ripetute letture deboli. Sia il tempo trascorso Lontano sia la conferma della disconnessione contano per la conferma del blocco.",
+    "sealion7_walk_away_lock_detail": "Ogni telefono attivo deve essere Lontano da poco. Una disconnessione può confermare l'allontanamento solo dopo un segnale Lontano.",
+    "phone_disconnection_without_away": "Telefono disconnesso senza ripetute letture Lontano. Il blocco all'allontanamento è in pausa.",
+    "keyfob_paused": "Monitoraggio del telecomando in pausa",
+    "keyfob_reason_vehicle_on_only": "Il monitoraggio da parcheggiata è in pausa. Controlla la modalità operativa e la soglia di spegnimento della batteria nelle impostazioni Sentry."
   }
 }

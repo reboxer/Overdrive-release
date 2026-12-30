@@ -32,12 +32,19 @@ const limitsOf = (d: CdrReply): Partial<CdrState> => ({
 });
 
 /** Queued write that counts only on success === true; null otherwise. */
-function postOk(send: () => Promise<{ ok: boolean; data: CdrReply | null }>) {
+function postOk(
+  send: () => Promise<{ ok: boolean; data: CdrReply | null }>,
+  onError?: (message: string) => void,
+) {
   return enqueue(async () => {
     try {
       const { ok, data } = await send();
-      return ok && data?.success === true ? data : null;
+      if (ok && data?.success === true) return data;
+      onError?.(data?.error ?? '');
+      return null;
     } catch {
+      // No answer says nothing about what the car did.
+      onError?.(tr('offline.car_unreachable'));
       return null;
     }
   });
@@ -146,10 +153,14 @@ export const cdrActions = {
       writesPending: c.writesPending + 1,
     });
     try {
-      const data = await postOk(() => api.saveCdr({ enabled }));
+      let failure = '';
+      const data = await postOk(
+        () => api.saveCdr({ enabled }),
+        message => (failure = message),
+      );
       if (!data) {
         patchCdr({ enabled: previous });
-        showToast(tr('recording.cdr_toggle_failed'), 'error');
+        showToast(failure || tr('recording.cdr_toggle_failed'), 'error');
         return;
       }
       saved = true;

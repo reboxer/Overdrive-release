@@ -14,6 +14,18 @@ const KEYS: Record<string, number> = {
   End: Infinity,
 };
 
+/** A finger slides this far sideways before the slider follows it. */
+const SLOP = 6;
+const STOP_MS = 120;
+let scrolledAt = -STOP_MS;
+window.addEventListener('scroll', () => (scrolledAt = performance.now()), {
+  capture: true,
+  passive: true,
+});
+
+/** React Native Web names the DOM's event. */
+type PressEvent = GestureResponderEvent['nativeEvent'] & { type: string };
+
 export default function SliderInput({
   value,
   min,
@@ -32,6 +44,9 @@ export default function SliderInput({
   const [ring, setRing] = useState(false);
   const box = useRef({ left: 0, width: 1 });
   const last = useRef(value);
+  /** A touch that may still turn out to scroll the page. */
+  const waiting = useRef<{ x: number; y: number } | null>(null);
+  const stopped = useRef(false);
 
   const move = (to: number) => {
     const steps = Math.round((to - min) / step);
@@ -46,6 +61,10 @@ export default function SliderInput({
     const { left, width } = box.current;
     const at = (e.nativeEvent.pageX - left - thumb / 2) / (width - thumb);
     move(min + clamp(at, 0, 1) * (max - min));
+  };
+  const begin = (e: GestureResponderEvent) => {
+    onStart?.();
+    follow(e);
   };
   const release = () => {
     setHeld(undefined);
@@ -85,12 +104,38 @@ export default function SliderInput({
           e.currentTarget as unknown as HTMLElement
         ).getBoundingClientRect();
         last.current = value;
-        onStart?.();
-        follow(e);
+        const { type, pageX, pageY } = e.nativeEvent as PressEvent;
+        waiting.current = type.startsWith('touch')
+          ? { x: pageX, y: pageY }
+          : null;
+        // A touch that stops a scrolling page sets nothing.
+        stopped.current =
+          !!waiting.current && performance.now() - scrolledAt < STOP_MS;
+        if (!waiting.current) begin(e);
       }}
-      onResponderMove={follow}
-      onResponderRelease={release}
-      onResponderTerminate={release}
+      onResponderMove={e => {
+        if (stopped.current) return;
+        const from = waiting.current;
+        if (from) {
+          const { pageX, pageY } = e.nativeEvent;
+          const [dx, dy] = [Math.abs(pageX - from.x), Math.abs(pageY - from.y)];
+          // The page scrolls, and the browser goes on telling where the finger is.
+          if (dy >= SLOP && dy >= dx) stopped.current = true;
+          if (dx < SLOP || stopped.current) return;
+        }
+        waiting.current = null;
+        if (from) begin(e);
+        else follow(e);
+      }}
+      onResponderRelease={e => {
+        if (stopped.current) return;
+        if (waiting.current) begin(e);
+        release();
+      }}
+      // The page scrolls instead.
+      onResponderTerminate={() => {
+        if (!waiting.current && !stopped.current) release();
+      }}
       onFocus={e =>
         setRing((e.target as unknown as HTMLElement).matches(':focus-visible'))
       }

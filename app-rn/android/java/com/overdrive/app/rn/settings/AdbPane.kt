@@ -8,11 +8,14 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.WritableMap
 import com.overdrive.app.R
+import com.overdrive.app.camera.DiLink100Platform
 import com.overdrive.app.launcher.AdbShellExecutor
 import com.overdrive.app.launcher.DiLink5OemAdbEnableClient
 import com.overdrive.app.launcher.adb.AdbRecoveryManager
+import com.overdrive.app.launcher.adb.AdbTlsShell
 import com.overdrive.app.launcher.adb.DiLink5AdbRecoveryCoordinator
 import com.overdrive.app.launcher.adb.DiLink5ClassicAdbRestart
+import com.overdrive.app.launcher.adb.WirelessAdbHeadUnit
 import com.overdrive.app.launcher.dilink5.enable.BydManualAdbCapabilities
 import com.overdrive.app.launcher.dilink5.enable.BydManualAdbModeAuthority
 import com.overdrive.app.launcher.dilink5.enable.DiLink5AdbEnableCoordinator
@@ -20,6 +23,7 @@ import com.overdrive.app.launcher.dilink5.enable.DiLink5DeveloperToolsExport
 import com.overdrive.app.rn.core.AppText
 import com.overdrive.app.rn.core.inOrder
 import com.overdrive.app.rn.core.putText
+import com.overdrive.app.ui.fragment.settings.AdbSettingsAvailability
 import com.overdrive.app.ui.fragment.settings.DiLink5AdbOperationScheduler
 import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.ExecutorService
@@ -42,6 +46,8 @@ internal class AdbPane(private val context: ReactApplicationContext) {
     private var classicVisible = false
     private var manualVisible = false
     private var permissionNoteVisible = false
+    var keysKept = false
+        private set
     var autoRestore = false
     private var autoRestoreEnabled = false
     var dialogConfirm = false
@@ -55,6 +61,9 @@ internal class AdbPane(private val context: ReactApplicationContext) {
     private var manualAdbCapabilities = BydManualAdbCapabilities.NONE
     private var manualAdbModeAvailable = false
     var authority: String? = null
+        private set
+    /** For the automatic restore and Recover ADB now; a BYD100F may have only this one. */
+    var recoveryAuthority: String? = null
         private set
     var tlsRecoveryAvailable = false
         private set
@@ -99,6 +108,7 @@ internal class AdbPane(private val context: ReactApplicationContext) {
         putBoolean("classicVisible", classicVisible)
         putBoolean("manualVisible", manualVisible)
         putBoolean("permissionNoteVisible", permissionNoteVisible)
+        putBoolean("keysKept", keysKept)
         putBoolean("autoRestore", autoRestore)
         putBoolean("autoRestoreEnabled", autoRestoreEnabled)
         putBoolean("dialogConfirm", dialogConfirm)
@@ -145,42 +155,48 @@ internal class AdbPane(private val context: ReactApplicationContext) {
         val refresh = ++generation
         val app = app
         io().execute {
-            val scope = BydManualAdbModeAuthority.currentScope()
-            val modeAvailable = scope?.authority() != null
             val capabilities = BydManualAdbCapabilities.forContext(app)
-            val tlsAvailable = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                BydManualAdbModeAuthority.committedDiLink5RecoveryAvailable()
-            val recovery = DiLink5AdbRecoveryCoordinator.get(app).recoverySettingsSnapshot()
-            val recoveryOwned = AdbRecoveryManager.get(app).hasManualRecoveryOwner()
+            val committedDiLink5 = BydManualAdbModeAuthority.committedDiLink5RecoveryAvailable()
+            val offer = AdbSettingsAvailability.of(
+                manualAuthority = BydManualAdbModeAuthority.currentScope()?.authority(),
+                byd100f = DiLink100Platform.isByd100f(),
+                tls = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && WirelessAdbHeadUnit.recoveryAvailable(),
+                classic = committedDiLink5 && DiLink5OemAdbEnableClient.isClassicAdbServiceAvailable(app),
+                manualTools = capabilities.available,
+                recoveryOwned = AdbRecoveryManager.get(app).hasManualRecoveryOwner(),
+            )
+            val coordinator = DiLink5AdbRecoveryCoordinator.get(app)
+            val recovery = coordinator.recoverySettingsSnapshot()
+            val keepsKeys = offer.tls && coordinator.keepsKeys()
             val settingsPermission = app.checkSelfPermission(
                 android.Manifest.permission.WRITE_SECURE_SETTINGS,
             ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-            val dialogEnabledHere = tlsAvailable && DiLink5AdbRecoveryCoordinator.get(app)
-                .isDialogAutoConfirmEnabledForCurrentNetwork()
-            val classicAvailable = BydManualAdbModeAuthority.committedDiLink5RecoveryAvailable() &&
-                DiLink5OemAdbEnableClient.isClassicAdbServiceAvailable(app)
+            val dialogEnabledHere = offer.tls && coordinator.isDialogAutoConfirmEnabledForCurrentNetwork()
             main.post {
                 if (refresh != generation) {
                     done?.invoke()
                     return@post
                 }
                 manualAdbCapabilities = capabilities
-                manualAdbModeAvailable = modeAvailable
-                authority = scope?.authority()
-                tlsRecoveryAvailable = tlsAvailable
-                enablementVisible = modeAvailable || tlsAvailable || recoveryOwned
-                recoveryVisible = modeAvailable || recoveryOwned
-                tlsVisible = tlsAvailable
-                classicRestartAvailable = classicAvailable
-                classicVisible = classicAvailable
-                manualVisible = modeAvailable && capabilities.available
+                manualAdbModeAvailable = offer.manualAuthority != null
+                authority = offer.manualAuthority
+                recoveryAuthority = offer.recoveryAuthority
+                tlsRecoveryAvailable = offer.tls
+                enablementVisible = offer.enablementVisible
+                recoveryVisible = offer.recoveryVisible
+                tlsVisible = offer.tls
+                classicRestartAvailable = offer.classic
+                classicVisible = offer.classic
+                manualVisible = offer.manualToolsVisible
+                keysKept = keepsKeys
                 permissionNoteVisible = !settingsPermission
                 autoRestore = recovery?.automaticRestore == true
                 dialogConfirm = dialogEnabledHere
-                autoRestoreEnabled = recovery != null && (modeAvailable || recovery.automaticRestore)
-                dialogConfirmEnabled = tlsAvailable
+                autoRestoreEnabled = offer.automaticSwitchEnabled(recovery?.automaticRestore)
+                dialogConfirmEnabled = offer.tls
                 status = when {
                     AdbShellExecutor.isConnected() -> "settings.dilink5_adb_status_authorized"
+                    AdbTlsShell.isAnswering() -> "settings.adb_status_wireless"
                     AdbShellExecutor.isAuthPending() -> "settings.dilink5_adb_status_pending"
                     AdbShellExecutor.wasDiLink5PortClosed() -> "settings.dilink5_adb_status_port_closed"
                     else -> "settings.dilink5_adb_status_disconnected"
@@ -194,10 +210,13 @@ internal class AdbPane(private val context: ReactApplicationContext) {
                 val exportResult = lastExport
                 val recovered = lastRecovery
                 val classic = lastClassic
+                val automatic = coordinator.lastAutomaticResult()?.takeUnless { AdbShellExecutor.isConnected() }
                 if (classic != null) {
                     show(AdbTexts.of(classic))
                 } else if (recovered != null) {
                     show(AdbTexts.of(recovered))
+                } else if (automatic != null && lastEnable == null && exportResult == null) {
+                    show(AdbTexts.recovery(automatic))
                 } else if (exportResult == null) {
                     showResult(lastEnable)
                 } else {
@@ -215,7 +234,7 @@ internal class AdbPane(private val context: ReactApplicationContext) {
         val base = manualAdbModeAvailable && manualAdbCapabilities.available
         fun on(compatible: Boolean) = enabled && compatible && !localBusy
         controlsEnabled = mapOf(
-            "recover" to on(manualAdbModeAvailable),
+            "recover" to on(recoveryAuthority != null),
             "enable" to on(manualAdbModeAvailable && manualAdbCapabilities.canEnable),
             "developerPage" to on(manualAdbModeAvailable && manualAdbCapabilities.developerPage),
             "diagnostics" to on(base),

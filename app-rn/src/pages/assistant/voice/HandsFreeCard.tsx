@@ -51,6 +51,7 @@ const REASONS = [
   'genai_incomplete',
   'provider_unsupported',
   'no_realtime_model',
+  'no_cloud_voice',
   'unavailable',
 ];
 const DASH = '—';
@@ -161,10 +162,11 @@ function Choices() {
     name: string,
     fallback: string | number,
     list: { value: string | number; label: string }[],
+    more?: string,
   ) => (
     <FormSelect
       key={field}
-      hint={vt(`${name}_hint`)}
+      hint={[vt(`${name}_hint`), more && vt(more)].filter(Boolean).join('\n')}
       label={vt(name)}
       options={list}
       value={(config?.[field] as string | number | undefined) ?? fallback}
@@ -203,6 +205,12 @@ function Choices() {
             { value: 'zh-CN', label: vt('command_language_zh_cn') },
             { value: 'zh-TW', label: vt('command_language_zh_tw') },
           ]),
+          choice(
+            'speaksAs',
+            'speaks_as',
+            'unspecified',
+            options('speaks_as', ['unspecified', 'male', 'female']),
+          ),
         ]}
       </AutoGrid>
       {choice(
@@ -221,6 +229,7 @@ function Choices() {
           'voice_communication',
           'car_array',
         ]),
+        'mic_source_recording_hint',
       )}
     </>
   );
@@ -273,12 +282,21 @@ export default function HandsFreeCard({ onSetUp }: { onSetUp: () => void }) {
     off: !!status && !config?.enabled,
   });
   // The provider card next to this one decides whether Hybrid and GenAI can work.
-  const voiceReady = useGenAi(s => s.status?.nativeRealtimeAudioAvailable);
+  const provider = useGenAi(({ status: s }) =>
+    s
+      ? [
+          s.nativeRealtimeAudioAvailable,
+          s.enabled,
+          s.provider,
+          s.sttModel,
+          s.ttsModel,
+          s.ttsVoice,
+        ].join('|')
+      : '',
+  );
   useEffect(() => {
-    const s = useHandsFree.getState();
-    if (voiceReady !== undefined && s.status && voiceReady !== aiReady(s))
-      loadHandsFree();
-  }, [voiceReady]);
+    if (provider && useHandsFree.getState().status) loadHandsFree();
+  }, [provider]);
   const note = failed
     ? vt('status_load_failed')
     : config?.enabled

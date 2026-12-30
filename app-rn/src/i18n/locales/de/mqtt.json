@@ -76,6 +76,9 @@
     "ha_short": "Hausassistent",
     "allow_control": "Fahrzeugsteuerung erlauben",
     "allow_control_desc": "Enthält kontrollierbare Entitäten (Klima, Fenster, Sitzplätze, Einstellungen…) und agiert auf Befehle des Home Assistant. Nur lokales SDK — nie die BYD-Cloud. Standardmäßig aus.",
-    "control_short": "steuern"
+    "control_short": "steuern",
+    "wireguard_hint": "Bevorzugen Sie einen einfachen WireGuard-Tunnel zu Ihrem Heimnetzwerk? Richten Sie ihn auf der WireGuard-Seite ein.",
+    "wireguard_link": "Oder WireGuard verwenden",
+    "live_preview_title": "Live-Telemetrie-Vorschau"
   }
 }

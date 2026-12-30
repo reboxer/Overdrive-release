@@ -1,4 +1,5 @@
 // Shared: how much SafeKeep may use: networks, data, battery, space on the car, and who it tells.
+import { useCardFold } from '@components/cards/fold';
 import SmallChips from '@components/forms/SmallChips';
 import ActionRow from '@components/buttons/ActionRow';
 import React, { useState } from 'react';
@@ -17,7 +18,7 @@ import WCard from '@components/cards/WCard';
 import { ChoiceRow, SelectRow, SwitchRow } from '@components/rows/controlRows';
 import Note from '@components/feedback/Note';
 import { RoundButton } from './parts';
-import { sk } from './safeKeepText';
+import { sk } from '@features/safeKeep/safeKeepText';
 import {
   editLimits,
   saveLimits,
@@ -86,12 +87,13 @@ function HomeCard({ d }: { d: LimitsDraft }) {
   const [typed, setTyped] = useState('');
   const network = useSafeKeep(s => s.status.network);
   const names = d.homeSsids;
+  const fold = useCardFold();
   const add = (name: string) => {
     if (name && !names.includes(name))
       editLimits({ homeSsids: [...names, name] });
   };
   return (
-    <WCard icon={WifiIcon} title={sk('home_wifi_title')}>
+    <WCard icon={WifiIcon} fold={fold} title={sk('home_wifi_title')}>
       <Note text={sk('home_wifi_desc')} />
       <View style={styles.row}>
         {names.length ? (
@@ -258,10 +260,11 @@ export default function LimitsTab() {
   } = useSafeKeep(
     useShallow(s => ({ limits: s.limits, busy: s.busy, status: s.status })),
   );
+  const fold = useCardFold();
   return (
     <>
       <HomeCard d={d} />
-      <WCard icon={SmartphoneIcon} title={sk('data_title')}>
+      <WCard icon={SmartphoneIcon} fold={fold} title={sk('data_title')}>
         <NumberRow k="mobileCapMb" name="mobile_cap" desc="mobile_cap_desc" />
         <SelectRow
           name={sk('reset_day')}
@@ -293,7 +296,7 @@ export default function LimitsTab() {
           onChange={maxConcurrent => editLimits({ maxConcurrent })}
         />
       </WCard>
-      <WCard icon={BatteryIcon} title={sk('power_title')}>
+      <WCard icon={BatteryIcon} fold={fold} title={sk('power_title')}>
         <SelectRow
           name={sk('parked_minutes')}
           desc={sk('parked_minutes_desc')}
@@ -314,12 +317,12 @@ export default function LimitsTab() {
         />
         {status.onOnlyMode && <InfoNote text={sk('on_only_note')} />}
       </WCard>
-      <WCard icon={LockIcon} title={sk('car_storage_title')}>
+      <WCard icon={LockIcon} fold={fold} title={sk('car_storage_title')}>
         <NumberRow k="vehicleName" name="vehicle_name" />
         <NumberRow k="pinMaxGb" name="pin_cap" desc="pin_cap_desc" />
         <NumberRow last k="lockMaxGb" name="lock_cap" desc="lock_cap_desc" />
       </WCard>
-      <WCard icon={BellIcon} title={sk('notify_title')}>
+      <WCard icon={BellIcon} fold={fold} title={sk('notify_title')}>
         {TELLS.map(([key, name], i) => (
           <SwitchRow
             key={key}

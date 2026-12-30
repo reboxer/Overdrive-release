@@ -24,5 +24,32 @@
     "load_failed": "無法載入清單。",
     "action_failed": "無法登出。請重試。",
     "refresh": "重新整理"
+  },
+  "shortcuts": {
+    "title": "捷徑權杖",
+    "subtitle": "權杖可讓 iPhone 捷徑一鍵啟動您車輛的空調，無需登入。僅適用於啟動與停止空調。",
+    "warning": "任何擁有此權杖的人都能啟動您車輛的空調。若手機遺失，請撤銷權杖。若開啟了啟動車輛時的 Face ID／指紋鎖，捷徑無法通過驗證，因此在該鎖開啟期間會拒絕捷徑啟動空調。",
+    "create": "建立權杖",
+    "shown_once": "請立即複製：權杖只會顯示一次。",
+    "copy": "複製權杖",
+    "done": "完成",
+    "recipe_title": "設定 iPhone 捷徑",
+    "step1": "在「捷徑」中建立新捷徑，並加入「取得 URL 的內容」（Get Contents of URL）動作。",
+    "step2": "URL：",
+    "step3": "點按「顯示更多」。方法：POST。使用下方這行新增標頭（鍵：Authorization，值：Bearer + 權杖）。",
+    "step4": "要求主體：JSON，包含以下欄位（temp 17-31 °C，durationMinutes 10/15/20/25/30，driverHeat keep/off/low/high）：",
+    "step4_steering": "選用：加入 steeringHeat keep/on/off，在座椅加熱後切換方向盤加熱，例如 driverHeat high 搭配 steeringHeat off。",
+    "step5": "可選擇加入「顯示結果」（Show Result），然後將捷徑加入主畫面。",
+    "empty": "沒有捷徑權杖。",
+    "load_failed": "無法載入權杖。",
+    "default_label": "iPhone 捷徑",
+    "last_used": "上次使用：{date}",
+    "expires": "到期：{date}",
+    "never": "永不",
+    "revoke": "撤銷",
+    "revoked": "權杖已撤銷",
+    "revoke_failed": "無法撤銷權杖。",
+    "create_failed": "無法建立權杖。",
+    "copied": "已複製"
   }
 }

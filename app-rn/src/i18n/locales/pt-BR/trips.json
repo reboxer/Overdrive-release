@@ -382,6 +382,9 @@
     "speed_hist_avg": "Média:",
     "speed_hist_max": "Máx.:",
     "speed_hist_low": "Velocidade baixa:",
-    "speed_hist_high": "Velocidade alta:"
+    "speed_hist_high": "Velocidade alta:",
+    "label_value": "{label}: {value}",
+    "range_band": "faixa de {lower} – {upper} {unit}",
+    "range_vs_builtin": "{predicted} vs {builtIn} {unit}"
   }
 }

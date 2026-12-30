@@ -27,6 +27,7 @@ import {
   openTab,
   removeBinding,
   saveConfig,
+  takeKeys,
   toggleBinding,
   useKeymap,
 } from './keymapStore';
@@ -213,13 +214,20 @@ const Empty = () => (
 );
 
 export default function BindingsTab() {
-  const { config, saving, restart } = useKeymap(
+  const { config, saving, restart, exclusive } = useKeymap(
     useShallow(s => ({
       config: s.config,
       saving: s.saving,
       restart: s.restartRequired,
+      exclusive: s.exclusive,
     })),
   );
+  const taken = !exclusive.supported
+    ? 'exclusive_unsupported'
+    : config.exclusiveCapture &&
+      (exclusive.active
+        ? 'exclusive_capture_active'
+        : 'exclusive_capture_waiting');
   const [wait, setWait] = useState<number | null>(null);
   return (
     <>
@@ -236,6 +244,17 @@ export default function BindingsTab() {
           value={config.allowAdvanced}
           disabled={saving}
           onChange={allowAdvanced => saveConfig({ allowAdvanced })}
+        />
+        <SwitchRow
+          name={
+            taken
+              ? `${km('exclusive_capture')} (${km(taken)})`
+              : km('exclusive_capture')
+          }
+          desc={km('exclusive_capture_desc')}
+          value={config.exclusiveCapture}
+          disabled={saving || !exclusive.supported}
+          onChange={takeKeys}
         />
         <SliderRow
           name={km('double_tap_window')}

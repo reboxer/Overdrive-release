@@ -328,6 +328,21 @@
     "bs_speed_err_range": "請輸入 0 到 {max} km/h 之間的整數（0 = 任意）。",
     "bs_speed_max_aria": "最高車速（km/h），0 表示任意",
     "bs_speed_min_aria": "最低車速（km/h），0 表示任意",
-    "bs_speed_not_loaded": "無法讀取已儲存的車速範圍——更改前請重新載入頁面。"
+    "bs_speed_not_loaded": "無法讀取已儲存的車速範圍——更改前請重新載入頁面。",
+    "google_spend_estimate_amounts": "本月預估花費：{spent} / {limit}",
+    "map_cluster_bars": "完整儀表板（移除 BYD 列）",
+    "map_cluster_bars_checking": "正在檢查此車輛的儀表板…",
+    "map_cluster_bars_restart": "需要重新啟動 · 請在駐車時重新啟動儀表板以套用",
+    "map_cluster_bars_active": "使用中 · OverDrive 使用整個儀表板",
+    "map_cluster_bars_error": "錯誤 · 無法設定完整儀表板，請再試一次。",
+    "map_cluster_bars_not_installed": "尚未設定",
+    "map_cluster_bars_foreign": "已選用其他應用程式的儀表板版面 · 請將「完整儀表板」關閉後再開啟，以使用 OverDrive 的版面",
+    "map_cluster_bars_working": "正在設定儀表板…",
+    "map_cluster_bars_off": "關閉 · 保留 BYD 上下列",
+    "map_cluster_bars_restored": "已還原 BYD 儀表板 · 請重新啟動儀表板以完成",
+    "map_cluster_icons_desc": "完整儀表板執行時隱藏 BYD 的指示燈、輔助及模式圖示。BYD 故障與安全警示一律保持顯示。",
+    "map_cluster_bars_restart_hint": "若要重新啟動儀表板，請在駐車時使用車上應用程式的「自訂版面」或「投影」。",
+    "map_cluster_bars_restore": "還原 BYD 儀表板",
+    "map_cluster_bars_restore_confirm": "要還原 BYD 儀表板嗎？這會移除完整儀表板檔案。之後請重新啟動儀表板以完成。"
   }
 }

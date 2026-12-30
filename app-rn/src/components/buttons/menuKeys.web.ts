@@ -15,7 +15,8 @@ export const menuKeys: object = {
       ...e.currentTarget.querySelectorAll<HTMLElement>('[role=menuitem]'),
     ];
     const at = rows.indexOf(document.activeElement as HTMLElement);
-    if (!step || at < 0) return;
+    // From the search field above them, only down.
+    if (!step || (at < 0 && e.key !== 'ArrowDown')) return;
     // Not also the page's own keys, or scrolling.
     e.preventDefault();
     e.stopPropagation();

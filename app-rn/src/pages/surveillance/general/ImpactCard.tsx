@@ -22,6 +22,7 @@ export function ImpactCard({ onOpen }: { onOpen: (l: GeneralLink) => void }) {
     <WCard icon={ICON.impact} title={tr('surveillance.impact_title')}>
       <SwitchRow
         last
+        mark="impactDetection"
         name={tr('surveillance.impact_enable')}
         desc={tr('surveillance.impact_enable_desc')}
         value={on}
@@ -48,6 +49,7 @@ export function ImpactCard({ onOpen }: { onOpen: (l: GeneralLink) => void }) {
       {on && (
         <>
           <SelectRow
+            mark="impactSensitivity"
             name={tr('surveillance.impact_sensitivity')}
             desc={tr('surveillance.impact_sensitivity_desc')}
             value={c.impactSensitivity || 'medium'}
@@ -69,6 +71,7 @@ export function ImpactCard({ onOpen }: { onOpen: (l: GeneralLink) => void }) {
           />
           <SelectRow
             last
+            mark="impactDeterrentAction"
             name={tr('surveillance.impact_deterrent')}
             desc={tr('surveillance.impact_deterrent_desc')}
             value={action}

@@ -22,6 +22,10 @@ export const shortWhen = (ms: number) =>
       : { ...TIME, month: 'short', day: 'numeric' },
   );
 
+/** The date and the time, whichever day it is. */
+export const shortWhenFull = (ms: number) =>
+  format(ms, { ...TIME, month: 'short', day: 'numeric' });
+
 /** With seconds, for values that change while looking. */
 export const clockTime = (ms: number) =>
   format(ms, { hour: '2-digit', minute: '2-digit', second: '2-digit' });

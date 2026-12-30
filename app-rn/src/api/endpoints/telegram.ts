@@ -6,6 +6,7 @@ export type TelegramPref =
   | 'connectivityUpdates'
   | 'motionText'
   | 'videoUploads'
+  | 'splitLargeVideos'
   | 'tyreAlerts'
   | 'loginAlerts'
   | 'parkingMessages'

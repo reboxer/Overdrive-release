@@ -97,6 +97,7 @@ export function SignalField({
   return (
     <View style={styles.stack}>
       <Select
+        search
         label={tr('automation.cond_signal_placeholder')}
         options={withCurrent(stepChoices(options), signal, gone)}
         value={signal}

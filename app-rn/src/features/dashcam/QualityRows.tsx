@@ -37,6 +37,7 @@ export default function QualityRows({
   native = tr('surveillance.native_mosaic_spec'),
   disabled,
   onChange,
+  children,
 }: {
   /** The page's own names: they say when each one counts. */
   words: { tier: string; tierDesc: string; fps: string; fpsDesc: string };
@@ -62,6 +63,8 @@ export default function QualityRows({
       | { fps: number }
       | { clip: number },
   ) => void;
+  /** More rows of the page's own, before the clip length. */
+  children?: React.ReactNode;
 }) {
   const estimate = (q: Quality) =>
     estimateOf(estimates.byFps, estimates.any, q.tier, q.fps);
@@ -82,6 +85,7 @@ export default function QualityRows({
   return (
     <>
       <ChoiceRow
+        mark="tier"
         name={words.tier}
         desc={[words.tierDesc]}
         options={TIERS.map(v => ({ value: v, label: tr(TIER_NAMES[v]) }))}
@@ -90,6 +94,7 @@ export default function QualityRows({
         onChange={tier => onChange({ tier })}
       />
       <ChoiceRow
+        mark="codec"
         name={tr('recording.codec')}
         desc={[tr('recording.codec_desc'), ...notes]}
         options={CODECS.map(v => ({ value: v, label: CODEC_NAMES[v] }))}
@@ -98,6 +103,7 @@ export default function QualityRows({
         onChange={next => onChange({ codec: next })}
       />
       <ChoiceRow
+        mark="fps"
         name={words.fps}
         desc={[words.fpsDesc]}
         options={FPS}
@@ -105,8 +111,10 @@ export default function QualityRows({
         disabled={disabled}
         onChange={fps => onChange({ fps })}
       />
+      {children}
       <ChoiceRow
         last
+        mark="clip"
         name={tr('recording.clip_duration')}
         badge={tr('recording.applies_next_rotation')}
         desc={tr('recording.clip_duration_desc')}

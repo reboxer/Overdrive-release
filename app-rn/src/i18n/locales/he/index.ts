@@ -16,6 +16,7 @@ import keyMapping from './key-mapping.json';
 import live from './live.json';
 import moduleFaults from './module-faults.json';
 import mqtt from './mqtt.json';
+import muse from './muse.json';
 import navigation from './navigation.json';
 import network from './network.json';
 import notifications from './notifications.json';
@@ -61,6 +62,7 @@ export default {
   ...live,
   ...moduleFaults,
   ...mqtt,
+  ...muse,
   ...navigation,
   ...network,
   ...notifications,

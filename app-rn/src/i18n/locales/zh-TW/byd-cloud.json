@@ -128,6 +128,10 @@
       "UZ": "烏茲別克",
       "VA": "梵蒂岡",
       "VN": "越南"
-    }
+    },
+    "signed_out_elsewhere": "已登出：BYD 應用程式已使用此帳戶登入。BYD 同一時間只允許一個登入，因此 OverDrive 已停止使用雲端。在此重新登入會使您手機上的 BYD 應用程式登出。",
+    "sign_in_again": "重新登入",
+    "sign_in_again_confirm": "BYD 每個帳戶只允許一個登入。登入 OverDrive 會使您手機上的 BYD 應用程式登出。要繼續嗎？",
+    "badge_signed_out": "已登出"
   }
 }

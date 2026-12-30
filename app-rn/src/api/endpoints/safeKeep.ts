@@ -14,6 +14,7 @@ export type StorageType =
   | 'dropbox'
   | 'webdav'
   | 'sftp'
+  | 'smb'
   | 's3';
 export type Preset =
   | 'wifi_any'
@@ -49,6 +50,7 @@ export interface Route {
   rule?: Rule;
   backfillDays?: number;
   includeSentry?: boolean;
+  includeSentryThumbnails?: boolean;
   includeProximity?: boolean;
   includeReplay?: boolean;
   includeOemDashcam?: boolean;
@@ -65,9 +67,23 @@ export interface Storage {
   params?: {
     mode?: string;
     url?: string;
+    username?: string;
+    host?: string;
+    port?: number;
+    share?: string;
+    rootPath?: string;
+    provider?: string;
     endpoint?: string;
+    region?: string;
+    bucket?: string;
+    prefix?: string;
+    pathStyle?: boolean;
     writeOnly?: boolean;
   };
+  username?: string;
+  domain?: string;
+  /** Without photos, subtitles and timelines. */
+  videosOnly?: boolean;
   retention?: {
     eventsDays?: number;
     archiveDays?: number;
@@ -106,6 +122,8 @@ export interface NotifyOn {
 }
 
 export interface SafeKeepConfig {
+  /** Switched on; the status says whether it runs. */
+  enabled?: boolean;
   destinations?: Storage[];
   routes?: Route[];
   limits?: Limits;
@@ -121,10 +139,14 @@ interface Quota {
 
 export interface StorageState {
   id: string;
+  name?: string;
   state?: string;
   quota?: Quota;
   lastOkAt?: number;
   lastError?: string;
+  /** Why it waits, and for how long still. */
+  waitReason?: string;
+  retryInSeconds?: number;
 }
 
 export interface CarNetwork {
@@ -153,7 +175,13 @@ export interface SafeKeepStatus {
   backlog?: Partial<
     Record<LaneId, { count?: number; bytes?: number; failed?: number }>
   >;
-  mobile?: { capMb?: number; usedBytes?: number; resetsOn?: string };
+  mobile?: {
+    capMb?: number;
+    usedBytes?: number;
+    resetsOn?: string;
+    /** The upload record was lost: mobile data waits for the next month. */
+    heldAfterRepair?: boolean;
+  };
   network?: CarNetwork;
 }
 
@@ -237,12 +265,20 @@ export interface DryRun {
   }[];
 }
 
+/** A server the car doesn't know, to be sent back with the change once the person trusts it. */
+export interface Trust {
+  hostKeySha256?: string;
+  certSha256?: string;
+  changed?: boolean;
+}
+
 /** `secrets` holds only what is new. */
 export interface StorageChange {
   name?: string;
   enabled?: boolean;
   proxyMode?: string;
   layout?: string;
+  videosOnly?: boolean;
   retention?: Storage['retention'];
   encryption?: Storage['encryption'];
   params?: Record<string, unknown>;
@@ -270,6 +306,9 @@ export const safeKeepApi = {
 
   addStorage: (storage: StorageChange & { type: StorageType }) =>
     post<{ id: string }>('dest/add', storage),
+  /** Another server for the same storage; tested before it is kept. */
+  reconfigure: (storage: StorageChange & { id: string; trust?: Trust }) =>
+    post<{ trust: Trust }>('dest/reconfigure', storage),
   updateStorage: (id: string, change: StorageChange) =>
     post('dest/update', { id, ...change }),
   removeStorage: (id: string) => post('dest/remove', { id }),

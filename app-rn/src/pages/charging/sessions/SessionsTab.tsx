@@ -1,10 +1,14 @@
-// Shared: the Sessions tab: filters (pinned), the charge going on, the period's totals, then the charges by day.
+// Shared: the Sessions tab: filters, the charge going on, the period's totals, then the charges by day.
 import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
 import { FlashList, type ListRenderItem } from '@shopify/flash-list';
-import type { ChargingSession, Tariff } from '@api/endpoints/charging';
+import {
+  chargingExportPath,
+  type ChargingSession,
+  type Tariff,
+} from '@api/endpoints/charging';
 import { groupByDay, shortDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
@@ -14,6 +18,7 @@ import type { Period } from '@components/calendar/period';
 import PeriodFilters from '@components/calendar/PeriodFilters';
 import SelectField from '@components/forms/SelectField';
 import { usePageColors } from '@theme/colors';
+import { saveAndTell } from '@hooks/saveAndTell';
 import WButton from '@components/buttons/WButton';
 import { liveTile, totalsText, type Totals } from '../chargingFormat';
 import { useChargingLayout } from '../chargingLayout';
@@ -38,15 +43,7 @@ export const periodOptions = () =>
 
 type Row =
   | {
-      kind:
-        | 'filters'
-        | 'range'
-        | 'live'
-        | 'summary'
-        | 'title'
-        | 'empty'
-        | 'error'
-        | 'more';
+      kind: 'range' | 'live' | 'summary' | 'title' | 'empty' | 'error' | 'more';
     }
   | { kind: 'day'; label: string; first: boolean }
   | { kind: 'session'; session: ChargingSession; afterDay: boolean }
@@ -104,7 +101,7 @@ export default function SessionsTab(props: Props) {
   const more = place === null && data.hasMore;
   const failed = status === 'error' || props.placeFailed;
   const rows = useMemo<Row[]>(() => {
-    const out: Row[] = [{ kind: 'filters' }];
+    const out: Row[] = [];
     if (custom) out.push({ kind: 'range' });
     if (showLive) out.push({ kind: 'live' });
     out.push({ kind: 'summary' }, { kind: 'title' });
@@ -154,32 +151,6 @@ export default function SessionsTab(props: Props) {
   const tariffs = data.tariffs?.tariffs ?? [];
   const draw = (item: Row): React.ReactElement => {
     switch (item.kind) {
-      case 'filters':
-        return (
-          <PeriodFilters
-            periods={periodOptions()}
-            days={!custom && 'days' in period ? period.days : null}
-            onDays={days => {
-              setCustom(false);
-              onPeriod({ days });
-            }}
-            onCustom={() => setCustom(c => !c)}
-            layout={layout}
-          >
-            {tariffs.length > 0 && (
-              <SelectField
-                chip={{ icon: ICON.pin, height: layout.chipHeight }}
-                label={tr('charge.filter_location')}
-                options={[
-                  { value: '', label: tr('charge.filter_all_locations') },
-                  ...tariffs.map(x => ({ value: x.id, label: tariffName(x) })),
-                ]}
-                value={place ?? ''}
-                onChange={id => props.onPlace(id || null)}
-              />
-            )}
-          </PeriodFilters>
-        );
       case 'range':
         return <CustomRange window={period} onApply={onPeriod} />;
       case 'live':
@@ -194,16 +165,27 @@ export default function SessionsTab(props: Props) {
           x && (x.approximate || x.liveCost > 0 || summary?.live?.isEstimated);
         return (
           <View style={[styles.block, styles.summary]}>
-            {place !== null && (
-              <View style={styles.copy}>
+            <View style={styles.copy}>
+              <WButton
+                secondary
+                label={tr('charge.export_csv')}
+                onPress={() =>
+                  saveAndTell(
+                    chargingExportPath(period, place),
+                    'charging-sessions.csv',
+                    'charge',
+                  )
+                }
+              />
+              {place !== null && (
                 <WButton
                   secondary
                   label={tr('charge.copy_summary')}
                   disabled={!x}
                   onPress={props.onCopy}
                 />
-              </View>
-            )}
+              )}
+            </View>
             <SummaryTiles texts={x && totalsText(x, units)} layout={layout} />
             {guessed && <EstimateNote />}
           </View>
@@ -307,8 +289,8 @@ export default function SessionsTab(props: Props) {
   };
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
-      // The filters and range bring their own margins.
-      const own = ['filters', 'range'].includes(item.kind);
+      // The range brings its own margins.
+      const own = item.kind === 'range';
       return (
         <View style={!own && { paddingHorizontal: padH }}>{draw(item)}</View>
       );
@@ -332,23 +314,48 @@ export default function SessionsTab(props: Props) {
   );
 
   return (
-    <FlashList
-      data={rows}
-      extraData={renderItem}
-      {...useRise(renderItem)}
-      keyExtractor={rowKey}
-      getItemType={row => row.kind}
-      stickyHeaderIndices={[0]}
-      contentContainerStyle={styles.content}
-    />
+    <View style={styles.tab}>
+      <PeriodFilters
+        periods={periodOptions()}
+        days={!custom && 'days' in period ? period.days : null}
+        onDays={days => {
+          setCustom(false);
+          onPeriod({ days });
+        }}
+        onCustom={() => setCustom(c => !c)}
+        layout={layout}
+      >
+        {tariffs.length > 0 && (
+          <SelectField
+            chip={{ icon: ICON.pin, height: layout.chipHeight }}
+            label={tr('charge.filter_location')}
+            options={[
+              { value: '', label: tr('charge.filter_all_locations') },
+              ...tariffs.map(x => ({ value: x.id, label: tariffName(x) })),
+            ]}
+            value={place ?? ''}
+            onChange={id => props.onPlace(id || null)}
+          />
+        )}
+      </PeriodFilters>
+      <FlashList
+        data={rows}
+        extraData={renderItem}
+        {...useRise(renderItem)}
+        keyExtractor={rowKey}
+        getItemType={row => row.kind}
+        contentContainerStyle={styles.content}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 12, paddingBottom: 32 },
+  tab: { flex: 1, paddingTop: 12 },
+  content: { paddingBottom: 32 },
   block: { marginBottom: 16 },
   summary: { gap: 10 },
-  copy: { alignItems: 'flex-end' },
+  copy: { flexDirection: 'row', justifyContent: 'flex-end', gap: 8 },
   title: {
     flexDirection: 'row',
     alignItems: 'center',

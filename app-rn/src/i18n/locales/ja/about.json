@@ -27,7 +27,7 @@
     "cannot_reach_headunit": "Telegramをチェックして URLを確認するか 地元のIPを使います",
     "updated_to": "{version} に更新されました",
     "reloading": "ページをリロードする...",
-    "rotation_warning": "<strong> 更新後チャットをチェックする バージョン番号の Telegram に新しい URL が送信されます.",
+    "rotation_warning": "<strong>Cloudflared のリンクが変わります。</strong>新しい URL はバージョン番号とともに Telegram に送信されます。更新後にチャットを確認してください。",
     "tunnel_stable": "あなたの<strong>{type}</strong>URLは安定しており,変化しません.",
     "lan_hint": "地元のネットワークアクセス (<code>{ips}</code>) はトンネルよりも ~{seconds}s を早く回復します",
     "recommend_inapp_default": "BYDは自動起動ホワイトリストを インストールするたびに削除します 車内アプリは提示します ウェブアプリではできません",

@@ -14,7 +14,9 @@ import diagnostics from './diagnostics.json';
 import integrations from './integrations.json';
 import keyMapping from './key-mapping.json';
 import live from './live.json';
+import moduleFaults from './module-faults.json';
 import mqtt from './mqtt.json';
+import muse from './muse.json';
 import navigation from './navigation.json';
 import network from './network.json';
 import notifications from './notifications.json';
@@ -22,18 +24,25 @@ import onboarding from './onboarding.json';
 import parking from './parking.json';
 import performance from './performance.json';
 import projection from './projection.json';
+import proximity from './proximity.json';
 import recording from './recording.json';
 import recordings from './recordings.json';
 import remoteDevView from './remote-dev-view.json';
 import roadSense from './road-sense.json';
+import safeKeep from './safe-keep.json';
+import seatPositions from './seat-positions.json';
+import serviceMode from './service-mode.json';
 import sessions from './sessions.json';
 import settings from './settings.json';
 import signIn from './sign-in.json';
+import storage from './storage.json';
 import surveillance from './surveillance.json';
 import telegram from './telegram.json';
 import trips from './trips.json';
 import vehicle from './vehicle.json';
+import widgetBuilder from './widget-builder.json';
 import widgets from './widgets.json';
+import wireguard from './wireguard.json';
 
 export default {
   ...about,
@@ -51,7 +60,9 @@ export default {
   ...integrations,
   ...keyMapping,
   ...live,
+  ...moduleFaults,
   ...mqtt,
+  ...muse,
   ...navigation,
   ...network,
   ...notifications,
@@ -59,16 +70,23 @@ export default {
   ...parking,
   ...performance,
   ...projection,
+  ...proximity,
   ...recording,
   ...recordings,
   ...remoteDevView,
   ...roadSense,
+  ...safeKeep,
+  ...seatPositions,
+  ...serviceMode,
   ...sessions,
   ...settings,
   ...signIn,
+  ...storage,
   ...surveillance,
   ...telegram,
   ...trips,
   ...vehicle,
+  ...widgetBuilder,
   ...widgets,
+  ...wireguard,
 };

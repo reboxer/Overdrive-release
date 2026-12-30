@@ -102,6 +102,8 @@
     "tz_group_mideast": "Oriente Médio / África",
     "tz_group_europe": "Europa (fora do euro)",
     "tz_group_latam": "América Latina",
+    "label_value": "{label}: {value}",
+    "money_amount": "{sym}{n}",
     "action_cancel": "Cancelar",
     "action_delete": "Excluir",
     "action_select_all": "Selecionar todos",

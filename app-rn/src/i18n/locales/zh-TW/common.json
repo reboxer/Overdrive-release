@@ -102,6 +102,8 @@
     "tz_group_mideast": "中東 / 非洲",
     "tz_group_europe": "歐洲（非歐元區）",
     "tz_group_latam": "拉丁美洲",
+    "label_value": "{label}：{value}",
+    "money_amount": "{sym}{n}",
     "action_cancel": "取消",
     "action_delete": "刪除",
     "action_select_all": "選擇所有",

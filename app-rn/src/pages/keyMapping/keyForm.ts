@@ -7,7 +7,7 @@ import type {
 } from '@api/endpoints/keymap';
 import { pickOf, type Lists } from './actionText';
 import { carAction } from './actionText';
-import { buttonOf, pressTypesOf } from './keyButtons';
+import { buttonOf, pressTypesOf } from '@features/keys/keyButtons';
 
 /** The part that makes one action. */
 export interface ActionForm {

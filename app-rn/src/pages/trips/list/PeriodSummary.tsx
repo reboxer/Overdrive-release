@@ -14,9 +14,19 @@ const GAP = 10;
 interface Props {
   tiles: SummaryTile[];
   layout: TripLayout;
+  /** Read aloud for the tiles together. */
+  label?: string;
+  head?: React.ReactNode;
+  foot?: React.ReactNode;
 }
 
-export default function PeriodSummary({ tiles, layout: L }: Props) {
+export default function PeriodSummary({
+  tiles,
+  layout: L,
+  label = tr('trip.period_summary'),
+  head,
+  foot,
+}: Props) {
   const padH = usePagePad();
   const t = usePageColors();
   const face = useTile();
@@ -35,10 +45,11 @@ export default function PeriodSummary({ tiles, layout: L }: Props) {
   }
   return (
     <View
-      accessibilityLabel={tr('trip.period_summary')}
+      accessibilityLabel={label}
       onLayout={e => setWidth(e.nativeEvent.layout.width)}
       style={[styles.card, { marginHorizontal: padH }]}
     >
+      {head}
       {rows.map((row, r) => (
         <View key={r} style={[styles.row, r > 0 && styles.rowGap]}>
           {row.map((tile, c) =>
@@ -81,6 +92,7 @@ export default function PeriodSummary({ tiles, layout: L }: Props) {
           )}
         </View>
       ))}
+      {foot}
     </View>
   );
 }

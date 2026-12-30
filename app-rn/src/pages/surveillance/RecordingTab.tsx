@@ -79,7 +79,7 @@ const qualityOf = (c: Config) => ({
   fps: Number(c.surveillanceCameraFps) || 15,
 });
 
-function SettingsCard() {
+export function SettingsCard() {
   const { c, saved, dirty, hydrated } = useSurv(
     useShallow(s => ({
       c: s.config,
@@ -107,6 +107,7 @@ function SettingsCard() {
       headerEnd={dirty ? <Unsaved /> : undefined}
     >
       <SliderRow
+        mark="preRecordSeconds"
         name={tr('recording.pre_event_buffer')}
         desc={tr('surveillance.pre_event_buffer_desc')}
         min={2}
@@ -117,6 +118,7 @@ function SettingsCard() {
         onChange={v => survRec.setPre(v)}
       />
       <SliderRow
+        mark="postRecordSeconds"
         name={tr('recording.post_event_buffer')}
         desc={tr('surveillance.post_event_buffer_desc')}
         min={5}
@@ -149,7 +151,7 @@ function SettingsCard() {
   );
 }
 
-function SentryLayout() {
+export function SentryLayout() {
   const layout = useSurvRec(s => s.layout);
   return (
     <LayoutCard
@@ -161,12 +163,13 @@ function SentryLayout() {
   );
 }
 
-function TelemetryCard() {
+export function TelemetryCard() {
   const tel = useSurvRec(s => s.tel);
   const hydrated = useSurv(s => s.hydrated);
   return (
     <WCard icon={ICONS.pen} title={tr('recording.telemetry_overlay_title')}>
       <SwitchRow
+        mark="telemetry"
         name={tr('surveillance.telemetry_show_label')}
         desc={tr('surveillance.telemetry_show_desc')}
         last={!tel.enabled}
@@ -176,6 +179,7 @@ function TelemetryCard() {
       />
       {tel.enabled && tel.catalog && (
         <SettingRow
+          mark="telemetryFields"
           name={tr('recording.telemetry_fields_label')}
           desc={tr('surveillance.telemetry_fields_desc')}
           last
@@ -192,7 +196,7 @@ function TelemetryCard() {
   );
 }
 
-function StatusOverlayCard() {
+export function StatusOverlayCard() {
   const o = useSurvRec(s => s.overlay);
   const hydrated = useSurv(s => s.hydrated);
   const off = !hydrated || o.busy || !o.s;
@@ -202,6 +206,7 @@ function StatusOverlayCard() {
     desc: string,
   ) => (
     <SwitchRow
+      mark={`overlay.${key}`}
       name={name}
       desc={desc}
       value={!!(o.s && o.s[key])}
@@ -227,6 +232,7 @@ function StatusOverlayCard() {
         tr('surveillance.status_overlay_trip_desc'),
       )}
       <SliderRow
+        mark="overlay.chipOpacity"
         name={tr('surveillance.status_overlay_chip_opacity')}
         desc={tr('surveillance.status_overlay_chip_opacity_desc')}
         min={0}
@@ -239,6 +245,7 @@ function StatusOverlayCard() {
         onRelease={v => survRec.saveSlider('chipOpacity', v)}
       />
       <SliderRow
+        mark="overlay.iconOpacity"
         name={tr('surveillance.status_overlay_icon_opacity')}
         desc={tr('surveillance.status_overlay_icon_opacity_desc')}
         min={0}
@@ -252,6 +259,7 @@ function StatusOverlayCard() {
       />
       <SliderRow
         last
+        mark="overlay.iconSizeDp"
         name={tr('surveillance.status_overlay_icon_size')}
         min={12}
         max={32}
@@ -266,7 +274,7 @@ function StatusOverlayCard() {
   );
 }
 
-function RectifyCard() {
+export function RectifyCard() {
   const { v, hydrated } = useSurv(
     useShallow(s => ({
       v: Number(s.config.rectifyStrength) || 0,

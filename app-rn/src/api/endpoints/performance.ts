@@ -66,6 +66,8 @@ export interface PerfSnapshot {
     appTotalMb?: number;
     appNativeMb?: number;
     appJavaMb?: number;
+    /** 0 or none: not measured. */
+    tempC?: number;
   };
   /** usageSource freq_ratio_hardcoded: a guess from the clock, not a measurement. */
   gpu?: {

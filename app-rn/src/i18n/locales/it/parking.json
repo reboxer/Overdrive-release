@@ -137,6 +137,11 @@
     "signage_basement": "B{n}",
     "signage_zone": "Zona {zone}",
     "signage_bay": "Stallo {bay}",
-    "trigger_disabled": "Parking Intelligence disattivato"
+    "trigger_disabled": "Parking Intelligence disattivato",
+    "energy_battery_delta": "{delta}% batteria",
+    "gps_short_fresh": "Aggiornata alla sosta",
+    "gps_short_recent": "Vecchia di pochi minuti",
+    "gps_short_stale": "Potrebbe essere vecchia — in garage?",
+    "gps_short_unknown": "Nessun segnale"
   }
 }

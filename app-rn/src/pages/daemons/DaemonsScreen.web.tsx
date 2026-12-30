@@ -1,6 +1,8 @@
 // Browser: the Daemons page (daemons.html): service status, the Wi-Fi radio, running tunnels and the
 // Cloudflared token. Start, stop and setup stay in the car's own Background services screen.
+import { useNavigation } from '@react-navigation/native';
 import Note from '@components/feedback/Note';
+import TextLink from '@components/buttons/TextLink';
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRead } from '@hooks/useRead';
@@ -236,6 +238,17 @@ function WifiCard() {
   );
 }
 
+function MuseNote({ text }: { text: string }) {
+  const navigation = useNavigation();
+  return (
+    <TextLink
+      text={`${text} {link}`}
+      link={tr('muse.set_up')}
+      onPress={() => navigation.navigate(...(['muse'] as never))}
+    />
+  );
+}
+
 function TunnelCard({ data }: { data: DaemonsReply | null }) {
   const t = usePageColors();
   const tunnels = data?.tunnels ?? [];
@@ -264,6 +277,7 @@ function TunnelCard({ data }: { data: DaemonsReply | null }) {
         ))
       )}
       <Note text={tr('daemons.service_setup_note')} />
+      <MuseNote text={tr('muse.daemons_tunnel_note')} />
     </WCard>
   );
 }
@@ -389,6 +403,7 @@ function CloudflaredCard() {
         <Note text={status.text} tone={status.error ? 'bad' : 'plain'} />
       )}
       <Note text={tr('daemons.cf_note')} />
+      <MuseNote text={tr('muse.daemons_cf_note')} />
     </WCard>
   );
 }

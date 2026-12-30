@@ -4,10 +4,12 @@ import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
+  forgetMuse,
   integrationsSetUp,
   type IntegrationId,
 } from '@api/endpoints/integrations';
 import { tr } from '@i18n/useT';
+import { useOnFocus } from '@hooks/useOnFocus';
 import { useSpot } from '@hooks/spots';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
@@ -34,6 +36,7 @@ const CARDS: {
     icon: 'backup_export',
     title: 'safekeep',
   },
+  { id: 'muse', route: 'muse', icon: 'muse', title: 'muse' },
 ];
 const GAP = 12;
 
@@ -69,6 +72,7 @@ export default function IntegrationsScreen() {
   const cloudSpot = useSpot('integrations.byd_cloud');
   const width = usePageWidth();
   const upright = useUpright();
+  useOnFocus(forgetMuse);
   const { data: setUp } = useRead(['integrations'], integrationsSetUp, {
     every: 3000,
   });

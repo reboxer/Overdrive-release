@@ -8,6 +8,7 @@ import { LOCAL_VEHICLE_INFO, readVehicleInfo } from '@platform/vehicleInfo';
 type VehicleInfoStatus = 'loading' | 'ready' | 'failed';
 
 const FIELDS = [
+  'vehicleModel',
   'firmware',
   'dsp',
   'mcu',
@@ -16,9 +17,9 @@ const FIELDS = [
   'headUnit',
 ] as const satisfies readonly (keyof VehicleInfo)[];
 
-/** The caller's text in its language: each row's label, and what an empty value shows. */
+/** The caller's text in its language: the label of each row it shows, and what an empty value says. */
 interface VehicleInfoText {
-  labels: Record<(typeof FIELDS)[number], string>;
+  labels: Partial<Record<(typeof FIELDS)[number], string>>;
   loading: string;
   unavailable: string;
 }
@@ -37,13 +38,12 @@ export function useVehicleInfo(text: VehicleInfoText) {
   const state = statusOf(!!info, reading, error);
   const status: VehicleInfoStatus = state === 'error' ? 'failed' : state;
   const empty = status === 'loading' ? text.loading : text.unavailable;
-  const rows: InfoRow[] = FIELDS.map(key => {
-    const v = info?.[key];
-    const value = v == null || String(v).trim() === '' ? empty : String(v);
-    return {
-      label: text.labels[key],
-      value: status === 'ready' ? value : empty,
-    };
+  const rows: InfoRow[] = FIELDS.flatMap(key => {
+    const label = text.labels[key];
+    const value = info?.[key]?.trim();
+    return label
+      ? { label, value: (status === 'ready' && value) || empty }
+      : [];
   });
 
   return { rows, status, retry: again };

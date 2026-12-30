@@ -16,12 +16,14 @@ import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.overdrive.app.R
+import com.overdrive.app.diagnostics.bindDebugIndicator
 import com.overdrive.app.rn.core.DaemonStartup
 import com.overdrive.app.rn.core.LinksModule
 import com.overdrive.app.rn.core.PinGate
 import com.overdrive.app.rn.core.PinLockModule
 import com.overdrive.app.rn.core.StorageAccess
 import com.overdrive.app.rn.core.background
+import com.overdrive.app.rn.core.inOrder
 import com.overdrive.app.rn.settings.AppearanceModule
 import com.overdrive.app.storage.StorageSetup
 import com.overdrive.app.ui.MainActivity
@@ -95,6 +97,7 @@ open class ReactNativeActivity : ReactActivity() {
 
         screenshotPrivacyController =
             com.overdrive.app.ui.privacy.ScreenshotPrivacyController(this).also { it.start() }
+        bindDebugIndicator(com.overdrive.app.diagnostics.DebugSessions)
 
         if (remote) {
             daemons = DaemonStartup(this)
@@ -243,6 +246,7 @@ open class ReactNativeActivity : ReactActivity() {
 
     override fun onResume() {
         super.onResume()
+        screenshotPrivacyController?.refresh()
         pinGate.resumed = true
         // Switched off from the web settings while away: go back to the classic interface.
         if (!ReactNativeUi.isEnabled()) {
@@ -295,10 +299,19 @@ open class ReactNativeActivity : ReactActivity() {
     }
 
     private fun syncRoadSenseOverlay() {
-        try {
-            com.overdrive.app.roadsense.overlay.RoadSenseOverlayService.syncWithConfig(this)
-        } catch (t: Throwable) {
-            Log.w(TAG, "syncRoadSenseOverlay failed: ${t.message}")
+        val app = applicationContext
+        // The config can be locked for seconds. Unreadable stops the overlay.
+        ROADSENSE_SYNC.execute {
+            val show = runCatching {
+                com.overdrive.app.roadsense.config.RoadSenseConfig.snapshot(forceReload = true).overlayShouldShow()
+            }.getOrDefault(false)
+            runOnUiThread {
+                try {
+                    com.overdrive.app.roadsense.overlay.RoadSenseOverlayService.syncWithConfig(app, show)
+                } catch (t: Throwable) {
+                    Log.w(TAG, "syncRoadSenseOverlay failed: ${t.message}")
+                }
+            }
         }
     }
 
@@ -329,6 +342,7 @@ open class ReactNativeActivity : ReactActivity() {
 
     companion object {
         private const val TAG = "ReactNativeActivity"
+        private val ROADSENSE_SYNC = inOrder("OverDriveRoadSenseSync")
         // MainActivity's marker for the minimized boot and update launches.
         private const val EXTRA_MINIMIZE_ON_START = "minimize_on_start"
 

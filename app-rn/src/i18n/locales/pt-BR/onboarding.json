@@ -1,4 +1,20 @@
 {
+  "launcher": {
+    "body": "O OverDrive vem com uma tela inicial desenvolvida para o seu carro. Tudo o que você mais usa, fácil de visualizar rapidamente.",
+    "done": "O OverDrive Launcher agora é a sua tela inicial.",
+    "failed": "Não foi possível ativar o OverDrive Launcher. Tente novamente em Configurações → Aparência → Lançador da tela inicial.",
+    "later": "Você pode ativar o OverDrive Launcher a qualquer momento em Configurações → Aparência → Launcher da tela inicial.",
+    "not_now": "Agora não",
+    "note": "Nada muda até que você ative essa opção. Você pode voltar à tela inicial da BYD a qualquer momento em Configurações → Aparência → Launcher da tela inicial.",
+    "on_not_home": "O OverDrive Launcher está ativado. Para defini-lo como sua tela inicial, use a opção \"Definir como tela inicial padrão\" em Configurações → Aparência → Tela inicial.",
+    "point_car": "Seu carro em 3D",
+    "point_climate": "Climatização",
+    "point_data": "Dados do carro em tempo real",
+    "point_music": "Música",
+    "title": "Experimentar o OverDrive Launcher",
+    "turn_on": "Ligar",
+    "working": "Ativando o OverDrive Launcher…"
+  },
   "onboarding": {
     "action_done": "CONCLUÍDO",
     "action_remind_me_later": "LEMBRAR-ME MAIS TARDE",
@@ -111,6 +127,9 @@
     "autostart_enabled": "Início automático ativado ✓",
     "autostart_enabling": "Ativando o início automático…",
     "autostart_failed": "Não foi possível ativar o início automático — abrindo o BYD Auto-Start para você fazer isso manualmente.",
+    "autostart_not_needed": "Não é necessário neste carro. O sistema dele não impede o OverDrive de iniciar sozinho.",
+    "autostart_reapply": "Refazer isto automaticamente após atualizações",
+    "autostart_reapply_hint": "Após cada atualização, o OverDrive verifica e desmarca a restrição da BYD se necessário, com no máximo três tentativas. Só com o carro estacionado e a tela ligada.",
     "autostart_title": "Desativar a Restrição de Inicialização Automática",
     "camera_fix_body": "Teste de Câmera, defina o ID da Câmera para 0, toque em Salvar e reinicie o daemon da câmera. Se as imagens ainda estiverem erradas, repita com o ID da Câmera 1. Deixe a seção de mapeamento intocada.",
     "camera_fix_title": "Imagens da câmera pretas ou incorretas?",

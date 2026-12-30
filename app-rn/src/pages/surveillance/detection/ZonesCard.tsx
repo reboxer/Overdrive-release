@@ -182,6 +182,7 @@ export function ZonesCard() {
         onChange={v => roi.select(v)}
       />
       <SwitchRow
+        mark="roiZones"
         last={!on}
         name={tr('surveillance.roi_enable')}
         desc={tr('surveillance.roi_enable_desc')}

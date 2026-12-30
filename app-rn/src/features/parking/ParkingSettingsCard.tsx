@@ -36,6 +36,7 @@ function NumberRow({
   return (
     <SettingRow
       last={last}
+      mark={`parking.${setting}`}
       name={name}
       control={
         <TextInputField
@@ -76,6 +77,7 @@ export default function ParkingSettingsCard({
     hint?: string,
   ) => (
     <SwitchRow
+      mark={`parking.${key}`}
       name={tr(`parking.settings_${key}`)}
       desc={[tr(`parking.settings_${key}_desc`)]}
       hint={hint}
@@ -98,6 +100,7 @@ export default function ParkingSettingsCard({
     >
       {onOpenPage && <SettingHint text={tr('parking.settings_desc')} />}
       <SwitchRow
+        mark="parking.enabled"
         name={tr('parking.settings_enabled')}
         desc={[!onOpenPage && tr('parking.settings_desc')]}
         value={on}
@@ -127,6 +130,7 @@ export default function ParkingSettingsCard({
             : tr(`parking.settings_models_${models ? 'present' : 'missing'}`),
         )}
         <SwitchRow
+          mark="parking.geo"
           name={tr('parking.settings_geocoding')}
           desc={tr('parking.settings_geocoding_desc')}
           hint={
@@ -137,6 +141,7 @@ export default function ParkingSettingsCard({
           onChange={v => saveParkingGeo('enabled', v)}
         />
         <SwitchRow
+          mark="parking.geoOnline"
           name={tr('parking.settings_geocoding_online')}
           desc={tr('parking.settings_geocoding_online_desc')}
           value={!!geo?.allowOnline}

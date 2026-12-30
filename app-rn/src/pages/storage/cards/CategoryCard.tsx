@@ -202,6 +202,7 @@ export function CategoryCard({ section }: { section: Section }) {
       headerEnd={isDirty(s, section) ? <Unsaved /> : undefined}
     >
       <ChoiceRow
+        mark={`${section}Type`}
         name={tr('trip.settings.storage_location')}
         desc={tr(info.locationDesc)}
         hint={unavailableHint}
@@ -248,6 +249,7 @@ export function CategoryCard({ section }: { section: Section }) {
         </Text>
       </View>
       <SettingRow
+        mark={`${section}Limit`}
         name={tr(info.limitName)}
         desc={[
           tr(

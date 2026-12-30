@@ -1,6 +1,6 @@
 // Browser: the recording player (shared/video-player.js): a window over the page with the clip, one camera or all of
-// them, what happened when, speed, sound and full screen, by touch or keyboard.
-import React, { useEffect, useRef, useState } from 'react';
+// them, what happened when, speed, sound and full screen, by touch or keyboard. An event also has its windshield video.
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -15,13 +15,16 @@ import { useNavigation } from '@react-navigation/native';
 import { useLatest } from '@hooks/useLatest';
 import {
   recordingsApi,
+  versionOf,
   type Clip,
   type Sidecar,
 } from '@api/endpoints/recordings';
 import { recordingApi } from '@api/endpoints/recordingSettings';
+import { wait } from '@api/within';
+import WButton from '@components/buttons/WButton';
 import VolumeSlider from '@components/media/VolumeSlider';
 import { tr } from '@i18n/useT';
-import { keyOf, clockAt } from '@lib/clip';
+import { keyOf, clockAt, otherCamera } from '@lib/clip';
 import { downloadMedia, mediaUrl } from '@platform/media';
 import { remember, remembered } from '@platform/storage';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
@@ -29,120 +32,115 @@ import { Portal } from 'react-native-paper';
 import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
 import { lensSpec, Straightener } from './lensDewarp';
-import ScrubBar, { type Mark } from './ScrubBar';
-import { numberFormat } from '@i18n/formats';
-import {
-  ArrowDownToLineIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  KeyboardIcon,
-  MaximizeIcon,
-  Volume2Icon,
-  VolumeXIcon,
-  XIcon,
-} from '@components/icons/lucide';
+import ScrubBar from './ScrubBar';
 import PrivateCover from '@components/privacy/PrivateCover';
+import { ClipPlayback, type ClipStatus } from './web/clipPlayback';
+import { markedRanges, nextMoment } from './web/markedMoments';
+import {
+  CAMERAS,
+  ICON,
+  KIND_COLOR,
+  legendOf,
+  TILE,
+  type Camera,
+} from './web/playerLook';
+import {
+  KeysPanel,
+  RateChip,
+  rateStep,
+  SpeedPanel,
+  StatusBox,
+} from './web/PlayerPanels';
+import { usePullDown } from './web/usePullDown';
+import { useScrubFrame } from './web/useScrubFrame';
 
-const CAMERAS = ['all', 'front', 'right', 'rear', 'left'] as const;
-type Camera = (typeof CAMERAS)[number];
-const SPEEDS = [0.1, 0.5, 1, 1.5, 2, 2.5, 3];
-const rateText = (n: number) =>
-  `${numberFormat({
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
-  }).format(n)}×`;
-/** Dragged down this far, or let go this fast (px, px/ms), it closes. */
-const DISMISS = { far: 120, fast: 0.6 };
 const HIDE_AFTER = 3000;
+const HINT_FOR = 2000;
 const WATCHED_AFTER = 2500;
 const WATCHED_RETRY = [1000, 2000, 4000];
-
-/** Where each camera is in the recorded picture, in parts of it: x, y, width, height. */
-const TILE: Record<'standard' | 'dashcam', Record<Camera, number[]>> = {
-  standard: {
-    all: [0, 0, 1, 1],
-    front: [0, 0, 0.5, 0.5],
-    right: [0.5, 0, 0.5, 0.5],
-    rear: [0, 0.5, 0.5, 0.5],
-    left: [0.5, 0.5, 0.5, 0.5],
-  },
-  dashcam: {
-    all: [0, 0, 1, 1],
-    front: [0, 0, 1, 0.7],
-    left: [0, 0.7, 1 / 3, 0.3],
-    rear: [1 / 3, 0.7, 1 / 3, 0.3],
-    right: [2 / 3, 0.7, 1 / 3, 0.3],
-  },
-};
-
-const ICON = {
-  prev: ChevronLeftIcon,
-  next: ChevronRightIcon,
-  close: XIcon,
-  play: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
-  pause:
-    '<path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none"/>',
-  sound: Volume2Icon,
-  silent: VolumeXIcon,
-  full: MaximizeIcon,
-  picture:
-    '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 9V8h2M17 9V8h-2M7 15v1h2M17 15v1h-2"/>',
-  download: ArrowDownToLineIcon,
-  keys: KeyboardIcon,
-};
-const KEYS = [
-  ['Space, K', 'play_pause'],
-  ['← →', 'seek_5'],
-  ['J L', 'seek_10'],
-  ['[ ]', 'speed'],
-  ['↑ ↓', 'volume'],
-  ['Shift P N', 'prev_next'],
-  ['0 – 4', 'cameras'],
-  ['F', 'fullscreen'],
-  ['Esc', 'close'],
-];
+/** Marked moments are waited for this long before the clip just plays. */
+const MOMENTS_WITHIN = 2000;
+const SOUND_WITHIN = 750;
+/** What an excerpt can be cut from. */
+const CUTS = ['sentry', 'proximity', 'normal'];
 
 interface PlayerProps {
   clip: Clip;
   title: string;
-  /** "Dec 7, 2026 · 14:05 · 42 MB". */
-  details: string;
+  /** "Dec 7, 2026 · 14:05 · 42 MB", of the video on screen. */
+  detailsOf: (file: Clip) => string;
   /** More settings, under the buttons. */
   settings?: React.ReactNode;
+  /** Of a Sentry clip, only the moments something happened. */
+  markedOnly?: boolean;
   onPrevious?: () => void;
   onNext?: () => void;
   onClose: () => void;
-  /** It played to its end. */
-  onEnd: () => void;
+  /** It played to its end; `saved`: its watched mark is written. */
+  onEnd?: (saved: Promise<unknown>) => void;
   /** It was watched long enough to count as seen. */
   onWatched: (clip: Clip) => void;
+  /** Asks what part of the video to save, both in ms. False: nothing, and it plays on. */
+  onExcerpt?: (file: Clip, at: number, length: number) => Promise<boolean>;
+  /** Deletes only the video of an event on screen. */
+  onDeleteOne?: (front: boolean) => Promise<void>;
+}
+
+/** What is known of the marked moments while a clip plays. */
+interface Moments {
+  sidecar: Sidecar | null;
+  ranges: ReturnType<typeof markedRanges> | null;
+  /** It came too late, or not at all. */
+  skip: boolean;
+  finished: boolean;
+  shown: boolean;
+}
+
+/** Tells the car a clip was watched, a few times if it has to. */
+async function tellWatched(clip: Clip): Promise<boolean> {
+  for (const pause of [0, ...WATCHED_RETRY]) {
+    if (pause) await wait(pause);
+    const r = await recordingsApi.watched(clip).catch(() => null);
+    if (r?.success) return true;
+  }
+  return false;
 }
 
 export default function VideoPlayer({
   clip,
   title,
-  details,
+  detailsOf,
   settings,
+  markedOnly = false,
   onPrevious,
   onNext,
   onClose,
   onEnd,
   onWatched,
+  onExcerpt,
+  onDeleteOne,
 }: PlayerProps) {
   const t = usePageColors();
   const win = useWindowDimensions();
   const navigation = useNavigation();
   const phone = win.width < 600;
   const video = useRef<HTMLVideoElement | null>(null);
+  /** The window is put over the page a moment later: there is no element to open a clip in before. */
+  const [there, setThere] = useState(false);
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const windowRef = useRef<View>(null);
   const stage = useRef<View>(null);
-  const [source, setSource] = useState<string>();
+  const showVideo = useCallback((v: HTMLVideoElement | null) => {
+    video.current = v;
+    setThere(v !== null);
+  }, []);
+  const playback = useRef<ClipPlayback>(null);
+  const [status, setStatus] = useState<ClipStatus>('opening');
+  const [poster, setPoster] = useState<string>();
   const [sidecar, setSidecar] = useState<Sidecar | null>(null);
   const [time, setTime] = useState(0);
   const [length, setLength] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
   const [straight, setStraight] = useState(false);
   const [ratio, setRatio] = useState(4 / 3);
   const [camera, setCamera] = useState<Camera>(() => {
@@ -160,34 +158,120 @@ export default function VideoPlayer({
   const [panel, setPanel] = useState<'speed' | 'keys' | null>(null);
   const [bar, setBar] = useState(true);
   const [touched, setTouched] = useState(0);
-  const key = keyOf(clip);
+  /** The windshield video is wanted, of every event that has one. */
+  const [front, setFront] = useState(false);
+  /** Seconds until the windshield video starts. */
+  const [late, setLate] = useState(0);
+  const [asking, setAsking] = useState(false);
+  const partner = clip.partners?.[0];
+  const onFront = front && !!partner;
+  const file = onFront ? partner : clip;
+  const key = keyOf(file);
+  /** Where the next video opens, in ms, and whether it plays. */
+  const start = useRef({ at: 0, play: true });
+  const moments = useRef<Moments>(null);
+  const scrub = useScrubFrame(file);
+  const held = useRef<{ resume: boolean }>(null);
+  const saved = useRef<Promise<unknown>>(Promise.resolve());
+
+  // Of a Sentry clip only what was marked: on to the next moment, or done after the last one.
+  const follow = (starting = false) => {
+    const v = video.current;
+    const m = moments.current;
+    if (!markedOnly || !v || !m?.sidecar || m.skip || m.finished) return;
+    if (held.current || v.seeking || v.ended || !(v.duration > 0)) return;
+    if (!starting && v.paused) return;
+    m.ranges ??= markedRanges(m.sidecar, v.duration);
+    if (!m.ranges.length) return;
+    const next = nextMoment(m.ranges, v.currentTime);
+    if (typeof next === 'number') v.currentTime = next;
+    else if (next === 'stay') m.shown = true;
+    else if (!starting) {
+      m.finished = true;
+      v.pause();
+      // They can all be shorter than it takes to count as seen.
+      if (m.shown) see();
+      onEnd?.(saved.current);
+    }
+  };
+  const run = useLatest(follow);
+  const wanted = useLatest(markedOnly);
 
   useEffect(() => {
+    const v = video.current;
+    if (!v) return;
     let live = true;
+    const { at, play } = start.current;
+    start.current = { at: 0, play: true };
     setSidecar(null);
-    setTime(0);
+    setTime(at);
     setLength(0);
-    setFailed(false);
-    mediaUrl(clip.videoUrl).then(url => live && setSource(url));
+    setPoster(undefined);
+    moments.current = null;
+    held.current = null;
+    if (file.thumbnailUrl)
+      mediaUrl(file.thumbnailUrl).then(url => {
+        const image = new Image();
+        image.onload = () => live && setPoster(url);
+        image.src = url;
+      });
+    const now = new ClipPlayback(v, file, at / 1000, {
+      status: setStatus,
+      silenced: () => setMuted(true),
+    });
+    playback.current = now;
+    now.open();
     const abort = new AbortController();
-    recordingsApi
-      .sidecar(clip, abort.signal)
-      .then(s => live && setSidecar(s))
+    const m: Moments | null =
+      file.type === 'sentry'
+        ? {
+            sidecar: null,
+            ranges: null,
+            skip: false,
+            finished: false,
+            shown: false,
+          }
+        : null;
+    moments.current = m;
+    const known = recordingsApi
+      .sidecar(file, abort.signal)
+      .then(s => {
+        if (!live) return;
+        setSidecar(s);
+        if (m) m.sidecar = s;
+        run.current();
+      })
       .catch(() => undefined);
+    // Nothing unmarked plays first, unless the moments don't come.
+    if (play && m && wanted.current)
+      Promise.race([known, wait(MOMENTS_WITHIN)]).then(() => {
+        if (!live) return;
+        m.skip = !m.sidecar;
+        run.current(true);
+        now.play();
+      });
+    else if (play) now.play();
     return () => {
       live = false;
       abort.abort();
+      now.close();
+      scrub.clear();
     };
     // Its watched mark changing is not another clip.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, there]);
+  useEffect(() => {
+    if (moments.current) moments.current.finished = false;
+    run.current();
+  }, [markedOnly, run]);
 
-  // Sound starts off unless clips are recorded with it, or this browser chose.
+  // Sound starts off unless clips are recorded with it, or this browser chose. A late answer doesn't turn it on.
   useEffect(() => {
     if (remembered('byd.events.unmuted') !== null) return;
+    const until = Date.now() + SOUND_WITHIN;
     recordingApi
       .audio()
-      .then(a => a?.enabled && setMuted(false))
+      .then(a => a?.enabled && Date.now() < until && setMuted(false))
       .catch(() => undefined);
   }, []);
 
@@ -197,7 +281,7 @@ export default function VideoPlayer({
     v.muted = muted;
     v.volume = volume;
     v.playbackRate = speed;
-  }, [muted, volume, speed, source]);
+  }, [muted, volume, speed, key, there]);
 
   // A clip recorded without lens correction is straightened while it plays.
   useEffect(() => {
@@ -227,31 +311,28 @@ export default function VideoPlayer({
   // Seen once it has played for a moment without a stop.
   const seen = useLatest(onWatched);
   const watched = clip.watched === true;
+  const row = keyOf(clip);
+  const see = () => {
+    if (watched || !clip.id) return;
+    saved.current = tellWatched(clip).then(ok => ok && seen.current(clip));
+  };
   useEffect(() => {
-    if (!playing || watched || !clip.id) return;
-    const timer = setTimeout(() => {
-      const tell = (attempt: number) =>
-        recordingsApi
-          .watched(clip)
-          .then(r => {
-            if (!r.success) throw new Error();
-            seen.current(clip);
-          })
-          .catch(() => {
-            if (attempt < WATCHED_RETRY.length)
-              setTimeout(() => tell(attempt + 1), WATCHED_RETRY[attempt]);
-          });
-      tell(0);
-    }, WATCHED_AFTER);
+    if (!playing || watched) return;
+    const timer = setTimeout(see, WATCHED_AFTER);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playing, watched, key]);
+  }, [playing, watched, row]);
 
   useEffect(() => {
     if (!bar || !playing) return;
     const timer = setTimeout(() => setBar(false), HIDE_AFTER);
     return () => clearTimeout(timer);
   }, [bar, playing, touched]);
+  useEffect(() => {
+    if (!late) return;
+    const timer = setTimeout(() => setLate(0), HINT_FOR);
+    return () => clearTimeout(timer);
+  }, [late]);
   const touch = () => {
     setBar(true);
     setTouched(n => n + 1);
@@ -260,7 +341,7 @@ export default function VideoPlayer({
   const toggle = () => {
     const v = video.current;
     if (!v) return;
-    if (v.paused) v.play().catch(() => undefined);
+    if (v.paused) playback.current?.play();
     else v.pause();
   };
   const seek = (ms: number) => {
@@ -268,6 +349,25 @@ export default function VideoPlayer({
     if (!v || !length) return;
     v.currentTime = clamp(ms, 0, length) / 1000;
     setTime(v.currentTime * 1000);
+  };
+  const hold = (on: boolean) => {
+    const v = video.current;
+    if (!v) return;
+    if (on) {
+      held.current = { resume: !v.paused };
+      v.pause();
+      return;
+    }
+    const resume = held.current?.resume;
+    held.current = null;
+    scrub.stop();
+    if (resume) playback.current?.play();
+  };
+  const switchSource = () => {
+    const to = otherCamera(!onFront, time, partner?.offsetMs ?? 0);
+    start.current = { at: to.at, play: playing };
+    setLate(to.late);
+    setFront(!onFront);
   };
   const pick = (next: Camera) => {
     const to = next === camera ? 'all' : next;
@@ -285,10 +385,6 @@ export default function VideoPlayer({
     setVolume(v);
     mute(v === 0);
   };
-  const faster = (by: number) => {
-    const at = SPEEDS.indexOf(speed);
-    setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, Math.max(0, at + by))]);
-  };
   const fill = (what: React.RefObject<View | null>) => {
     if (document.fullscreenElement) document.exitFullscreen();
     else {
@@ -301,8 +397,20 @@ export default function VideoPlayer({
       else ios?.webkitEnterFullscreen?.();
     }
   };
+  /** A dialog over the player has the keys. */
+  const ask = async (dialog: () => Promise<unknown>) => {
+    setAsking(true);
+    await dialog().finally(() => setAsking(false));
+  };
+  const excerpt = () =>
+    ask(async () => {
+      video.current?.pause();
+      if (!(await onExcerpt!(file, time, length)) && playing)
+        playback.current?.play();
+    });
 
   const press = (e: KeyboardEvent): boolean => {
+    if (asking) return false;
     if (e.ctrlKey || e.metaKey || e.altKey) return false;
     const target = e.target as HTMLElement | null;
     if (target?.matches?.('input, textarea, select')) return false;
@@ -332,10 +440,10 @@ export default function VideoPlayer({
         seek(time + 10000);
         return true;
       case '[':
-        faster(-1);
+        setSpeed(rateStep(speed, -1));
         return true;
       case ']':
-        faster(1);
+        setSpeed(rateStep(speed, 1));
         return true;
       case 'ArrowUp':
         louder(volume + 0.1);
@@ -363,47 +471,7 @@ export default function VideoPlayer({
         return true;
     }
   };
-  // Its header dragged down closes it.
-  const drag = useRef<{ x: number; y: number; last: number; at: number }>(null);
-  const [pulled, setPulled] = useState<number | null>(null);
-  const grab = (e: React.PointerEvent) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if ((e.target as HTMLElement).closest('[role="button"], button')) return;
-    drag.current = {
-      x: e.clientX,
-      y: e.clientY,
-      last: e.clientY,
-      at: e.timeStamp,
-    };
-  };
-  const pull = (e: React.PointerEvent) => {
-    const d = drag.current;
-    if (!d) return;
-    const dy = e.clientY - d.y;
-    const dx = Math.abs(e.clientX - d.x);
-    if (pulled === null) {
-      if (Math.abs(dy) < 10 && dx < 10) return;
-      if (dx > Math.abs(dy) * 1.4) {
-        drag.current = null;
-        return;
-      }
-      e.currentTarget.setPointerCapture(e.pointerId);
-    }
-    setPulled(dy < 0 ? -Math.sqrt(-dy * 4) : dy);
-    d.last = e.clientY;
-    d.at = e.timeStamp;
-  };
-  const letGo = (e: React.PointerEvent) => {
-    const d = drag.current;
-    drag.current = null;
-    if (!d || pulled === null) return;
-    const speedNow = (e.clientY - d.last) / Math.max(1, e.timeStamp - d.at);
-    if (e.clientY - d.y > DISMISS.far || speedNow > DISMISS.fast) {
-      if (document.fullscreenElement) document.exitFullscreen();
-      setPulled(win.height);
-      setTimeout(onClose, 280);
-    } else setPulled(null);
-  };
+  const { pulled, handlers } = usePullDown(win.height, onClose);
 
   const latest = useLatest(press);
   const close = useLatest(onClose);
@@ -419,8 +487,10 @@ export default function VideoPlayer({
     [close, navigation],
   );
 
+  /** One camera saved alone, or the windshield: always whole. */
+  const single = onFront || sidecar?.layout === 'camera';
   const layout = sidecar?.layout === 'dashcam' ? 'dashcam' : 'standard';
-  const [x, y, w, h] = TILE[layout][camera];
+  const [x, y, w, h] = TILE[layout][single ? 'all' : camera];
   const scale = Math.min(1 / w, 1 / h);
   // The chosen camera's middle goes to the middle of the picture.
   const zoom: ViewStyle = {
@@ -430,45 +500,12 @@ export default function VideoPlayer({
       { scale },
     ],
   };
-  const kinds = new Set(sidecar?.events?.map(e => e.type.toLowerCase()));
-  const legend = LEGEND.filter(l => kinds.has(l.kind)).map(l => ({
-    label: tr(l.label),
-    color: KIND_COLOR[l.kind],
-    short: false,
-  }));
-  const marks: Mark[] = [];
-  for (const type of ['cloud', 'screen'] as const) {
-    const fired = (sidecar?.deterrents ?? []).filter(
-      d => d.type === type && d.tMs >= 0 && d.tMs <= length,
-    );
-    if (!fired.length) continue;
-    const color = DETERRENT_COLOR[type];
-    marks.push(...fired.map(d => ({ at: d.tMs, color })));
-    legend.push({
-      label: tr(`events.legend_deterrent_${type}`),
-      color,
-      short: false,
-    });
-  }
-  const before = sidecar?.preRecordMs ?? -1;
-  const asked = sidecar?.requestedPreRecordMs ?? 0;
-  if (before >= 0 && asked > 0 && before <= length) {
-    const seconds = (ms: number) => `${Math.round(ms / 1000)} s`;
-    // Close enough to what was asked for counts as all of it.
-    const short = before + 2000 < asked;
-    marks.push({ at: before, color: t.onSurface });
-    legend.unshift({
-      label: tr(
-        short ? 'events.legend_trigger_short' : 'events.legend_trigger',
-        {
-          pre: seconds(before),
-          requested: seconds(asked),
-        },
-      ),
-      color: t.onSurface,
-      short,
-    });
-  }
+  const { legend, marks } = legendOf(sidecar, length, t.onSurface);
+  const cuts =
+    !!onExcerpt &&
+    !!versionOf(file) &&
+    length >= 1000 &&
+    CUTS.includes(file.type);
 
   const button = (
     icon: LineArt,
@@ -526,13 +563,7 @@ export default function VideoPlayer({
             (pulled === null || pulled === win.height) && styles.settle,
           ]}
         >
-          <View
-            onPointerDown={grab as never}
-            onPointerMove={pull as never}
-            onPointerUp={letGo as never}
-            onPointerCancel={letGo as never}
-            style={styles.head}
-          >
+          <View {...handlers} style={styles.head}>
             <Text
               accessibilityRole="header"
               numberOfLines={1}
@@ -557,9 +588,8 @@ export default function VideoPlayer({
           >
             <Animated.View style={[styles.picture, zoom, CAMERA_ZOOM]}>
               <video
-                ref={video}
-                src={source}
-                autoPlay
+                ref={showVideo}
+                poster={status === 'opening' ? poster : undefined}
                 playsInline
                 onClick={() => {
                   touch();
@@ -573,65 +603,103 @@ export default function VideoPlayer({
                   if (v.videoWidth) setRatio(v.videoWidth / v.videoHeight);
                   v.playbackRate = speed;
                 }}
-                onTimeUpdate={e => setTime(e.currentTarget.currentTime * 1000)}
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
+                onTimeUpdate={e => {
+                  if (held.current) return;
+                  setTime(e.currentTarget.currentTime * 1000);
+                  follow();
+                }}
+                onSeeking={() => {
+                  if (moments.current) moments.current.finished = false;
+                }}
+                onSeeked={() => !held.current && scrub.clear()}
+                onPlay={e => {
+                  setPlaying(true);
+                  const m = moments.current;
+                  if (!m?.finished || !m.ranges) return;
+                  m.finished = false;
+                  e.currentTarget.currentTime = m.ranges[0][0];
+                }}
+                onPause={() => !held.current && setPlaying(false)}
                 onEnded={() => {
                   setPlaying(false);
-                  onEnd();
+                  onEnd?.(saved.current);
                 }}
-                onError={() => source && setFailed(true)}
                 style={VIDEO}
               />
               <canvas
                 ref={canvas}
                 aria-hidden
-                style={{
-                  ...VIDEO,
-                  position: 'absolute',
-                  inset: 0,
-                  pointerEvents: 'none',
-                  display: straight ? 'block' : 'none',
-                }}
+                style={{ ...OVER, display: straight ? 'block' : 'none' }}
               />
+              {scrub.frame && <img src={scrub.frame} alt="" style={OVER} />}
               <PrivateCover />
             </Animated.View>
-            {failed && (
-              <View style={styles.failed}>
-                <Text style={styles.white}>
-                  {tr('events.empty_failed_title')}
+            {status && (
+              <StatusBox
+                status={status}
+                preview={!!poster}
+                onRetry={() => playback.current?.retry()}
+              />
+            )}
+            {partner && (
+              <View
+                pointerEvents={bar ? 'box-none' : 'none'}
+                style={[styles.source, !bar && styles.gone]}
+              >
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={tr('tlview.sourceSwitch')}
+                  onPress={() => {
+                    touch();
+                    switchSource();
+                  }}
+                  style={styles.sourceButton}
+                >
+                  <LineIcon icon={ICON.source} size={18} color="#FFFFFF" />
+                  <Text style={styles.white}>
+                    {tr(onFront ? 'tlview.sourceOem' : 'tlview.sourceMosaic')}
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+            {late > 0 && (
+              <View pointerEvents="none" style={styles.late}>
+                <Text accessibilityLiveRegion="polite" style={styles.white}>
+                  {tr('events.front_starts_later', { seconds: late })}
                 </Text>
               </View>
             )}
-            <View
-              accessibilityLabel={tr('events.quadrant_group')}
-              pointerEvents={bar ? 'auto' : 'none'}
-              style={[styles.cameras, !bar && styles.gone]}
-            >
-              {CAMERAS.map(c => {
-                const [cx, cy, cw, ch] = TILE[layout][c];
-                return (
-                  <Pressable
-                    key={c}
-                    accessibilityRole="button"
-                    accessibilityLabel={tr(`events.quadrant_${c}`)}
-                    accessibilityState={{ selected: c === camera }}
-                    onPress={() => pick(c)}
-                    style={[styles.camera, c === camera && styles.cameraOn]}
-                  >
-                    <LineIcon
-                      size={20}
-                      color="#FFFFFF"
-                      icon={`<rect x="3" y="3" width="18" height="18" rx="1.5" stroke-width="1.2" opacity="0.6"/><rect x="${
-                        3 + cx * 18
-                      }" y="${3 + cy * 18}" width="${cw * 18}" height="${
-                        ch * 18
-                      }" fill="currentColor" stroke="none"/>`}
-                    />
-                  </Pressable>
-                );
-              })}
-            </View>
+            {!single && (
+              <View
+                accessibilityLabel={tr('events.quadrant_group')}
+                pointerEvents={bar ? 'auto' : 'none'}
+                style={[styles.cameras, !bar && styles.gone]}
+              >
+                {CAMERAS.map(c => {
+                  const [cx, cy, cw, ch] = TILE[layout][c];
+                  return (
+                    <Pressable
+                      key={c}
+                      accessibilityRole="button"
+                      accessibilityLabel={tr(`events.quadrant_${c}`)}
+                      accessibilityState={{ selected: c === camera }}
+                      onPress={() => pick(c)}
+                      style={[styles.camera, c === camera && styles.cameraOn]}
+                    >
+                      <LineIcon
+                        size={20}
+                        color="#FFFFFF"
+                        icon={`<rect x="3" y="3" width="18" height="18" rx="1.5" stroke-width="1.2" opacity="0.6"/><rect x="${
+                          3 + cx * 18
+                        }" y="${3 + cy * 18}" width="${cw * 18}" height="${
+                          ch * 18
+                        }" fill="currentColor" stroke="none"/>`}
+                      />
+                    </Pressable>
+                  );
+                })}
+              </View>
+            )}
           </View>
           <View style={styles.scrub}>
             <ScrubBar
@@ -644,6 +712,11 @@ export default function VideoPlayer({
               height={36}
               label={tr('events.seek_aria')}
               onSeek={seek}
+              onHold={hold}
+              onMove={ms => {
+                setTime(ms);
+                scrub.show(ms);
+              }}
             />
           </View>
           {legend.length > 0 && (
@@ -673,22 +746,13 @@ export default function VideoPlayer({
             <Text style={[styles.time, text]}>
               {`${clockAt(time)} / ${clockAt(length)}`}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={tr('events.player_speed')}
-              accessibilityState={{ expanded: panel === 'speed' }}
+            <RateChip
+              rate={speed}
+              label={tr('events.player_speed')}
+              on={speed !== 1}
+              expanded={panel === 'speed'}
               onPress={() => setPanel(panel === 'speed' ? null : 'speed')}
-              style={[
-                styles.speed,
-                {
-                  backgroundColor: speed === 1 ? t.well : t.secondaryContainer,
-                },
-              ]}
-            >
-              <Text style={[styles.caption, styles.bold, text]}>
-                {rateText(speed)}
-              </Text>
-            </Pressable>
+            />
             {button(
               muted ? ICON.silent : ICON.sound,
               tr('events.player_mute'),
@@ -722,62 +786,35 @@ export default function VideoPlayer({
             )}
           </View>
           {panel === 'speed' && (
-            <View style={styles.panel}>
-              {SPEEDS.map(s => (
-                <Pressable
-                  key={s}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: s === speed }}
-                  onPress={() => {
-                    setSpeed(s);
-                    setPanel(null);
-                  }}
-                  style={[
-                    styles.speed,
-                    {
-                      backgroundColor:
-                        s === speed ? t.secondaryContainer : t.well,
-                    },
-                  ]}
-                >
-                  <Text style={[styles.caption, styles.bold, text]}>
-                    {rateText(s)}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
+            <SpeedPanel value={speed} onChange={setSpeed} />
           )}
-          {panel === 'keys' && (
-            <View style={styles.keys}>
-              {KEYS.map(([keys, name]) => (
-                <View key={name} style={styles.key}>
-                  <Text
-                    style={[styles.caption, styles.bold, styles.keyName, text]}
-                  >
-                    {keys}
-                  </Text>
-                  <Text style={[styles.caption, soft]}>
-                    {tr(`events.shortcut_${name}`)}
-                  </Text>
-                </View>
-              ))}
-            </View>
-          )}
+          {panel === 'keys' && <KeysPanel />}
           {settings && <View style={styles.settings}>{settings}</View>}
           <View style={styles.foot}>
             <Text numberOfLines={1} style={[styles.details, soft]}>
-              {details}
+              {detailsOf(file)}
             </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => downloadMedia(clip.videoUrl, clip.filename)}
-              style={[styles.download, { backgroundColor: t.wellStrong }]}
-            >
-              <LineIcon icon={ICON.download} size={18} color={t.onSurface} />
-              <Text style={[styles.caption, styles.bold, text]}>
-                {tr('common.download')}
-              </Text>
-            </Pressable>
+            {partner && onDeleteOne && (
+              <WButton
+                danger
+                label={tr('events.delete_this_video_only')}
+                onPress={() => ask(() => onDeleteOne(onFront))}
+              />
+            )}
+            {cuts && (
+              <WButton
+                secondary
+                icon={ICON.excerpt}
+                label={tr('events.clip_excerpt')}
+                onPress={excerpt}
+              />
+            )}
+            <WButton
+              quiet
+              icon={ICON.download}
+              label={tr('common.download')}
+              onPress={() => downloadMedia(file.videoUrl, file.filename)}
+            />
           </View>
         </View>
       </View>
@@ -785,26 +822,18 @@ export default function VideoPlayer({
   );
 }
 
-const LEGEND = [
-  { kind: 'motion', label: 'events.legend_motion' },
-  { kind: 'person', label: 'events.actor_person' },
-  { kind: 'car', label: 'events.actor_vehicle' },
-  { kind: 'bike', label: 'events.actor_bike' },
-  { kind: 'animal', label: 'events.actor_animal' },
-];
-const KIND_COLOR: Record<string, string> = {
-  motion: 'rgba(148, 163, 184, 0.6)',
-  person: 'rgba(239, 68, 68, 0.85)',
-  car: 'rgba(59, 130, 246, 0.85)',
-  bike: 'rgba(251, 146, 60, 0.85)',
-  animal: 'rgba(168, 85, 247, 0.85)',
-};
-const DETERRENT_COLOR = { cloud: '#14B8A6', screen: '#EAB308' };
 const VIDEO: React.CSSProperties = {
   width: '100%',
   height: '100%',
   objectFit: 'contain',
   display: 'block',
+};
+
+const OVER: React.CSSProperties = {
+  ...VIDEO,
+  position: 'absolute',
+  inset: 0,
+  pointerEvents: 'none',
 };
 
 const styles = StyleSheet.create({
@@ -850,13 +879,28 @@ const styles = StyleSheet.create({
     backgroundColor: '#000000',
     justifyContent: 'center',
   },
-  failed: {
-    ...StyleSheet.absoluteFill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-  },
   white: { color: '#FFFFFF', fontSize: 14 },
+  source: { position: 'absolute', top: 12, start: 12 },
+  sourceButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    height: 50,
+    paddingHorizontal: 16,
+    borderRadius: 25,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    backgroundColor: 'rgba(0, 0, 0, 0.65)',
+  },
+  late: {
+    position: 'absolute',
+    top: 72,
+    start: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+  },
   cameras: {
     position: 'absolute',
     top: 12,
@@ -897,34 +941,11 @@ const styles = StyleSheet.create({
   },
   time: { fontSize: 13, fontVariant: ['tabular-nums'], marginEnd: 6 },
   caption: { fontSize: 13 },
-  bold: { fontWeight: '600' },
-  speed: {
-    minWidth: 48,
-    height: 36,
-    borderRadius: 18,
-    paddingHorizontal: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   push: { flex: 1 },
-  panel: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-  },
-  keys: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 20,
-    paddingVertical: 6,
-  },
-  key: { flexDirection: 'row', width: '50%', gap: 10, paddingVertical: 3 },
-  keyName: { width: 80 },
   settings: { paddingHorizontal: 12 },
   foot: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     alignItems: 'center',
     gap: 12,
     paddingStart: 20,
@@ -932,13 +953,5 @@ const styles = StyleSheet.create({
     paddingTop: 4,
     paddingBottom: 12,
   },
-  details: { flex: 1, fontSize: 13 },
-  download: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    height: 44,
-    borderRadius: 22,
-    paddingHorizontal: 18,
-  },
+  details: { flexGrow: 1, fontSize: 13 },
 });

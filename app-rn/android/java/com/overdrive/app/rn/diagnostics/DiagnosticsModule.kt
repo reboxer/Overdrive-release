@@ -129,7 +129,7 @@ internal class DiagnosticsModule(context: ReactApplicationContext) : ReactContex
         }
 
     /**
-     * Turns it on or off and reads it back: { state, saved }. The choice is only stored (so the car service
+     * Turns it on or off and reads it back: { state, saved, blocked } (blocked: this firmware forbids it). The choice is only stored (so the car service
      * keeps it off after a firmware update) once the change is seen to have happened.
      */
     @ReactMethod
@@ -140,6 +140,7 @@ internal class DiagnosticsModule(context: ReactApplicationContext) : ReactContex
             background.answer(promise, "setTrafficMonitor") {
                 Arguments.createMap().apply {
                     putString("state", state)
+                    putBoolean("blocked", TrafficMonitorPolicy.isChangeBlocked(out))
                     putBoolean("saved", state == wanted && TrafficMonitorPolicy.setDisableRequested(!enable))
                 }
             }

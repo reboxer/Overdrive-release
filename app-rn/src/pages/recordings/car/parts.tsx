@@ -55,7 +55,7 @@ export function Segments<T extends string>({
   spot,
   fill,
 }: {
-  items: { id: T; label: string }[];
+  items: { id: T; label: string; disabled?: boolean }[];
   /** Null when none is the current one. */
   value: T | null;
   onChange: (id: T) => void;
@@ -82,9 +82,14 @@ export function Segments<T extends string>({
           <Pressable
             key={i.id}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            accessibilityState={{ selected: on, disabled: i.disabled }}
+            disabled={i.disabled}
             onPress={() => onChange(i.id)}
-            style={[styles.segment, fill && styles.fill]}
+            style={[
+              styles.segment,
+              fill && styles.fill,
+              i.disabled && styles.waits,
+            ]}
           >
             <View
               // Flattened away while not picked, it comes back without its corners.
@@ -157,11 +162,13 @@ export function Chip({
 
 export function Badge({
   text,
+  icon,
   color,
   background,
   small,
 }: {
   text: string;
+  icon?: IconName;
   color: string;
   background: string;
   small?: boolean;
@@ -174,6 +181,7 @@ export function Badge({
         { backgroundColor: background },
       ]}
     >
+      {icon && <Icon name={icon} size={14} color={color} />}
       <Text
         numberOfLines={1}
         style={[
@@ -190,7 +198,9 @@ export function Badge({
 }
 
 export interface MenuEntry extends CarMenuItem {
-  onPress: () => void;
+  onPress?: () => void;
+  /** More to choose from, in its place. */
+  items?: MenuEntry[];
 }
 
 /** The ⋮ button and its menu. */
@@ -198,7 +208,12 @@ export function MoreMenu({ entries }: { entries: MenuEntry[] }) {
   return (
     <CarMenu
       items={entries}
-      onPick={id => entries.find(e => e.id === id)?.onPress()}
+      onPick={id =>
+        entries
+          .flatMap(e => e.items ?? e)
+          .find(e => e.id === id)
+          ?.onPress?.()
+      }
       trigger={open => (
         <IconButton
           icon="more_vert"
@@ -267,6 +282,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   segment: { justifyContent: 'center' },
+  waits: { opacity: 0.38 },
   fill: { flexGrow: 1 },
   segmentFace: {
     height: 34,
@@ -279,10 +295,12 @@ const styles = StyleSheet.create({
   chip: { maxWidth: 260 },
   chipText: { marginVertical: 7 },
   badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
     height: 20,
     borderRadius: 6,
     paddingHorizontal: 7,
-    justifyContent: 'center',
   },
   badgeSmall: { height: 16, borderRadius: 4, paddingHorizontal: 5 },
   badgeText: { fontSize: 12, lineHeight: 16 },

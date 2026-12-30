@@ -24,5 +24,32 @@
     "load_failed": "无法加载列表。",
     "action_failed": "无法退出登录。请重试。",
     "refresh": "刷新"
+  },
+  "shortcuts": {
+    "title": "快捷指令令牌",
+    "subtitle": "令牌可让 iPhone 快捷指令一键启动车辆空调，无需登录。仅可用于启动和停止空调。",
+    "warning": "任何拥有此令牌的人都能启动您车辆的空调。如手机丢失请撤销令牌。如果启动车辆需要面容 ID / 指纹锁，快捷指令无法响应，因此在该锁开启时会拒绝通过快捷指令启动空调。",
+    "create": "创建令牌",
+    "shown_once": "请立即复制：令牌只显示一次。",
+    "copy": "复制令牌",
+    "done": "完成",
+    "recipe_title": "设置 iPhone 快捷指令",
+    "step1": "在“快捷指令”中新建快捷指令，并添加操作“获取 URL 内容”。",
+    "step2": "URL：",
+    "step3": "点击“显示更多”。方法：POST。添加如下请求头（键：Authorization，值：Bearer + 令牌）。",
+    "step4": "请求体：JSON，包含以下字段（temp 17-31 °C，durationMinutes 10/15/20/25/30，driverHeat keep/off/low/high）：",
+    "step4_steering": "可选：添加 steeringHeat keep/on/off，在座椅加热后切换方向盘加热，例如 driverHeat high 配合 steeringHeat off。",
+    "step5": "可选添加“显示结果”，然后将快捷指令添加到主屏幕。",
+    "empty": "无快捷指令令牌。",
+    "load_failed": "无法加载令牌。",
+    "default_label": "iPhone 快捷指令",
+    "last_used": "上次使用 {date}",
+    "expires": "{date} 过期",
+    "never": "从不",
+    "revoke": "撤销",
+    "revoked": "令牌已撤销",
+    "revoke_failed": "无法撤销令牌。",
+    "create_failed": "无法创建令牌。",
+    "copied": "已复制"
   }
 }

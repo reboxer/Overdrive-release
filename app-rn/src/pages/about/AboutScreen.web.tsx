@@ -10,6 +10,7 @@ import SectionLabel from '@components/cards/SectionLabel';
 import { backupLinks, supportLinks } from './aboutLinks';
 import { exportSettings, restoreSettings } from './backup';
 import { CONTRIBUTORS, SUPPORTERS } from './credits';
+import { LogDetail, PrivacySetting } from './settings.web';
 import SendLogs from './SendLogs.web';
 import { useVehicleInfo } from './useVehicleInfo';
 import { tr } from '@i18n/useT';
@@ -92,6 +93,7 @@ export default function AboutScreen() {
   const t = usePageColors();
   const vehicle = useVehicleInfo({
     labels: {
+      vehicleModel: tr('about.vehicle_model'),
       firmware: tr('about.vehicle_firmware'),
       dsp: tr('about.vehicle_dsp'),
       mcu: tr('about.vehicle_mcu'),
@@ -158,6 +160,8 @@ export default function AboutScreen() {
 
         <Backup />
 
+        <PrivacySetting />
+        <LogDetail />
         <SendLogs />
 
         <View style={styles.section}>

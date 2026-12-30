@@ -1,31 +1,25 @@
 // Shared: the dialogs that add a storage: which kind, then its address and sign-in.
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { type Storage, type StorageType } from '@api/endpoints/safeKeep';
+import { s3Form } from './s3Form';
 import {
-  safeKeepApi,
-  type Storage,
-  type StorageChange,
-  type StorageType,
-} from '@api/endpoints/safeKeep';
+  connectTitle,
+  EditNote,
+  isWeb,
+  portOf,
+  refuse,
+  saver,
+} from './saveServer';
 import { openUrl } from '@platform/openUrl';
-import { showToast } from '@platform/toast';
 import { formDialog } from '@components/dialog/formDialog';
 import FormField from '@components/forms/FormField';
-import InfoNote from '@components/feedback/InfoNote';
 import ModeCards from '@components/forms/ModeCards';
 import TextLink from '@components/buttons/TextLink';
-import { SelectRow, SwitchRow } from '@components/rows/controlRows';
+import { SwitchRow } from '@components/rows/controlRows';
 import Note from '@components/feedback/Note';
 import { ConnectionRow, Sub } from './parts';
-import { isNextcloud, sk } from './safeKeepText';
-import {
-  linkStorage,
-  loadSafeKeep,
-  needsOn,
-  refusal,
-  testStorage,
-  useSafeKeep,
-} from './safeKeepStore';
+import { isNextcloud, sk } from '@features/safeKeep/safeKeepText';
+import { linkStorage, needsOn, useSafeKeep } from './safeKeepStore';
 import {
   CloudIcon,
   DatabaseIcon,
@@ -44,17 +38,24 @@ const ICONS: Record<Provider, LineArt> = {
   nextcloud: ServerIcon,
   webdav: ServerIcon,
   sftp: TerminalIcon,
+  smb: ServerIcon,
   s3: DatabaseIcon,
 };
-const isWeb = (url: string) => /^https?:\/\//.test(url);
 
 export async function addStorage() {
   if (!needsOn()) return;
   // Without a sign-in app of our own, Google needs a long setup, so it is no longer the first choice.
   const google = !!useSafeKeep.getState().apps.gdrive;
-  const order: Provider[] = google
-    ? ['gdrive', 'onedrive', 'dropbox', 'nextcloud', 'webdav', 'sftp', 's3']
-    : ['onedrive', 'dropbox', 'gdrive', 'nextcloud', 'webdav', 'sftp', 's3'];
+  const order: Provider[] = [
+    ...(google
+      ? (['gdrive', 'onedrive', 'dropbox'] as const)
+      : (['onedrive', 'dropbox', 'gdrive'] as const)),
+    'nextcloud',
+    'webdav',
+    'sftp',
+    'smb',
+    's3',
+  ];
   let chosen = order[0];
   const ok = await formDialog({
     title: sk('add_storage'),
@@ -85,6 +86,8 @@ export async function addStorage() {
       return webdavForm();
     case 'sftp':
       return sftpForm();
+    case 'smb':
+      return smbForm();
     case 's3':
       return s3Form();
     default:
@@ -92,16 +95,28 @@ export async function addStorage() {
   }
 }
 
+/** A server whose address and sign-in are typed here. */
+export const hasServer = (d: Storage) =>
+  ['smb', 'sftp', 's3'].includes(d.type) ||
+  (d.type === 'webdav' && !isNextcloud(d));
+
+/** The same storage on another address, or with another sign-in. */
+export function editConnection(d: Storage) {
+  switch (d.type) {
+    case 'smb':
+      return smbForm(d);
+    case 'sftp':
+      return sftpForm(d);
+    case 's3':
+      return s3Form(d);
+    default:
+      return webdavForm(d);
+  }
+}
+
 export function reconnect(d: Storage) {
   return isNextcloud(d) ? nextcloudForm(d) : onlineForm(d.type, d.id);
 }
-
-const connectTitle = (type: string) =>
-  sk('connect_x', { name: sk(`p_${type}`) });
-const refuse = (key: string) => {
-  showToast(sk(key), 'warn');
-  return false;
-};
 
 /** Google, Microsoft and Dropbox: signed in on a phone. */
 async function onlineForm(type: StorageType, relinkId?: string) {
@@ -224,35 +239,21 @@ async function nextcloudForm(d?: Storage) {
   if (ok) linkStorage('nextcloud', params);
 }
 
-/** Stores it, then tests it. The form stays open when the car refuses. */
-function saver() {
-  let id = '';
-  return {
-    async send(storage: StorageChange & { type: StorageType }) {
-      const r = await safeKeepApi.addStorage(storage);
-      if (!r.success) {
-        showToast(refusal(r), 'error');
-        return false;
-      }
-      id = r.id ?? '';
-      return true;
-    },
-    async test(saved: boolean) {
-      if (!saved) return;
-      await loadSafeKeep();
-      if (id) testStorage(id);
-    },
-  };
-}
-
-async function webdavForm() {
-  const save = saver();
+async function webdavForm(d?: Storage) {
+  const p = d?.params ?? {};
+  const save = saver(d);
   const ok = await formDialog({
-    title: connectTitle('webdav'),
-    initial: { url: '', username: '', password: '', proxyMode: 'auto' },
+    title: connectTitle('webdav', d),
+    initial: {
+      url: p.url ?? '',
+      username: d?.username || p.username || '',
+      password: '',
+      proxyMode: d?.proxyMode || 'auto',
+    },
     confirmLabel: sk('save_test'),
     render: (v, change) => (
       <>
+        <EditNote d={d} />
         <FormField
           inside
           label={sk('webdav_url')}
@@ -296,22 +297,24 @@ async function webdavForm() {
   return save.test(ok);
 }
 
-async function sftpForm() {
-  const save = saver();
+async function sftpForm(d?: Storage) {
+  const p = d?.params ?? {};
+  const save = saver(d);
   const ok = await formDialog({
-    title: connectTitle('sftp'),
+    title: connectTitle('sftp', d),
     initial: {
-      host: '',
-      port: '22',
-      username: '',
+      host: p.host ?? '',
+      port: String(p.port || 22),
+      username: d?.username ?? '',
       password: '',
       privateKey: '',
       passphrase: '',
-      rootPath: '',
+      rootPath: p.rootPath ?? '',
     },
     confirmLabel: sk('save_test'),
     render: (v, change) => (
       <>
+        <EditNote d={d} />
         <FormField
           inside
           label={sk('host')}
@@ -368,12 +371,15 @@ async function sftpForm() {
     ),
     submit: v => {
       const key = v.privateKey.trim();
+      const port = d ? portOf(v.port) : parseInt(v.port, 10) || 22;
       if (!v.host.trim()) return refuse('err_host');
+      if (!port) return refuse('invalid_port');
       return save.send({
         type: 'sftp',
+        proxyMode: d?.proxyMode || 'auto',
         params: {
           host: v.host.trim(),
-          port: parseInt(v.port, 10) || 22,
+          port,
           rootPath: v.rootPath.trim(),
         },
         secrets: {
@@ -387,167 +393,64 @@ async function sftpForm() {
   return save.test(ok);
 }
 
-/** Capitals in an address stand for what the person fills in. */
-const S3_SERVICES: {
-  id: string;
-  name: string;
-  endpoint: string;
-  region: string;
-  pathStyle: boolean;
-}[] = [
-  [
-    'r2',
-    'Cloudflare R2',
-    'https://ACCOUNT_ID.r2.cloudflarestorage.com',
-    'auto',
-  ],
-  ['b2', 'Backblaze B2', 'https://s3.REGION.backblazeb2.com', 'us-west-004'],
-  ['aws', 'Amazon S3', 'https://s3.REGION.amazonaws.com', 'eu-central-1'],
-  ['wasabi', 'Wasabi', 'https://s3.REGION.wasabisys.com', 'eu-central-1'],
-  ['idrive', 'IDrive e2', 'https://ENDPOINT.idrivee2.com', 'us-east-1'],
-  [
-    'hetzner',
-    'Hetzner Object Storage',
-    'https://fsn1.your-objectstorage.com',
-    'fsn1',
-  ],
-  ['synology', 'Synology C2', 'https://eu-002.s3.synologyc2.net', 'eu-002'],
-  [
-    'minio',
-    'MinIO / Garage (self-hosted)',
-    'https://192.168.1.20:9000',
-    'us-east-1',
-  ],
-  ['custom', '', '', 'us-east-1'],
-].map(([id, name, endpoint, region]) => ({
-  id,
-  name,
-  endpoint,
-  region,
-  pathStyle: id !== 'aws',
-}));
+const SMB_FIELDS = [
+  ['host', 'host'],
+  ['port', 'port'],
+  ['share', 'smb_share'],
+  ['rootPath', 'smb_root'],
+  ['domain', 'smb_domain'],
+  ['username', 'username'],
+  ['password', 'smb_password'],
+] as const;
 
-async function s3Form() {
-  const save = saver();
-  const [first] = S3_SERVICES;
+/** A Windows or Samba share. */
+async function smbForm(d?: Storage) {
+  const p = d?.params ?? {};
+  const save = saver(d);
   const ok = await formDialog({
-    title: connectTitle('s3'),
+    title: connectTitle('smb', d),
     initial: {
-      provider: first.id,
-      endpoint: first.endpoint,
-      region: first.region,
-      pathStyle: first.pathStyle,
-      bucket: '',
-      prefix: '',
-      key: '',
-      secret: '',
-      writeOnly: false,
-      proxyMode: 'auto',
+      host: p.host ?? '',
+      port: String(p.port || 445),
+      share: p.share ?? '',
+      rootPath: p.rootPath ?? '',
+      domain: d?.domain ?? '',
+      username: d?.username ?? '',
+      password: '',
     },
     confirmLabel: sk('save_test'),
     render: (v, change) => (
       <>
-        <SelectRow
-          last
-          name={sk('s3_provider')}
-          options={S3_SERVICES.map(s => ({
-            value: s.id,
-            label: s.name || sk('s3_custom'),
-          }))}
-          value={v.provider}
-          onChange={id => {
-            const s = S3_SERVICES.find(x => x.id === id) ?? first;
-            change({
-              provider: id,
-              endpoint: s.endpoint,
-              region: s.region,
-              pathStyle: s.pathStyle,
-            });
-          }}
-        />
-        <FormField
-          inside
-          label={sk('s3_endpoint')}
-          keyboardType="url"
-          value={v.endpoint}
-          onChangeText={endpoint => change({ endpoint })}
-        />
-        <FormField
-          inside
-          label={sk('s3_region')}
-          value={v.region}
-          onChangeText={region => change({ region })}
-        />
-        <FormField
-          inside
-          label={sk('s3_bucket')}
-          value={v.bucket}
-          onChangeText={bucket => change({ bucket })}
-        />
-        <FormField
-          inside
-          label={sk('s3_prefix')}
-          value={v.prefix}
-          onChangeText={prefix => change({ prefix })}
-        />
-        <FormField
-          inside
-          label={sk('s3_key')}
-          autoComplete="off"
-          value={v.key}
-          onChangeText={key => change({ key })}
-        />
-        <FormField
-          inside
-          secret
-          label={sk('s3_secret')}
-          autoComplete="off"
-          value={v.secret}
-          onChangeText={secret => change({ secret })}
-        />
-        <View style={styles.rows}>
-          <SwitchRow
-            name={sk('s3_path')}
-            value={v.pathStyle}
-            onChange={pathStyle => change({ pathStyle })}
+        <EditNote d={d} />
+        {SMB_FIELDS.map(([key, label]) => (
+          <FormField
+            key={key}
+            inside
+            secret={key === 'password'}
+            label={sk(label)}
+            keyboardType={
+              key === 'port' ? 'numeric' : key === 'host' ? 'url' : undefined
+            }
+            autoComplete="off"
+            value={v[key]}
+            onChangeText={text => change({ [key]: text })}
           />
-          <SwitchRow
-            last
-            name={sk('s3_writeonly')}
-            desc={sk('s3_writeonly_desc')}
-            value={v.writeOnly}
-            onChange={writeOnly => change({ writeOnly })}
-          />
-        </View>
-        <InfoNote text={sk('s3_least_priv')} />
-        <ConnectionRow
-          value={v.proxyMode}
-          onChange={proxyMode => change({ proxyMode })}
-        />
+        ))}
       </>
     ),
-    submit: v => {
-      const endpoint = v.endpoint.trim();
-      if (!isWeb(endpoint) || /ACCOUNT_ID|REGION|ENDPOINT/.test(endpoint))
-        return refuse('err_endpoint');
-      if (!v.bucket.trim()) return refuse('err_bucket');
+    submit: ({ password, ...v }) => {
+      const [host, share, username] = [v.host, v.share, v.username].map(x =>
+        x.trim(),
+      );
+      const port = portOf(v.port);
+      if (!host || !share || !username || !port) return refuse('smb_required');
       return save.send({
-        type: 's3',
-        proxyMode: v.proxyMode,
-        params: {
-          endpoint,
-          region: v.region.trim() || 'us-east-1',
-          bucket: v.bucket.trim(),
-          prefix: v.prefix.trim(),
-          pathStyle: v.pathStyle,
-          writeOnly: v.writeOnly,
-          provider: v.provider,
-        },
-        secrets: { accessKeyId: v.key.trim(), secretAccessKey: v.secret },
+        type: 'smb',
+        proxyMode: 'direct',
+        params: { host, port, share, rootPath: v.rootPath.trim() },
+        secrets: { username, domain: v.domain.trim(), password },
       });
     },
   });
   return save.test(ok);
 }
-
-const styles = StyleSheet.create({ rows: { marginTop: 12 } });

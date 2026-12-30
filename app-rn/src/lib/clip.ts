@@ -41,3 +41,12 @@ export const inTransit = (s?: SafeKeepState) =>
 /** A parking session id that is safe to send on. */
 export const sessionId = (raw: unknown): string | null =>
   typeof raw === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(raw) ? raw : null;
+
+/** The same moment on the other camera; `late`: whole seconds until the windshield video starts. */
+export function otherCamera(toFront: boolean, at: number, offset: number) {
+  const late = toFront ? Math.round((offset - at) / 1000) : 0;
+  return {
+    at: Math.max(0, toFront ? at - offset : at + offset),
+    late: Math.max(0, late),
+  };
+}

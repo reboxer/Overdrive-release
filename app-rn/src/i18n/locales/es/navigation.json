@@ -3,7 +3,7 @@
     "dashboard": "Panel",
     "live_view": "Vista en directo",
     "events": "Eventos",
-    "surveillance": "Vigilancia",
+    "surveillance": "Centinela",
     "recordings": "Grabaciones",
     "performance": "Rendimiento",
     "abrp": "ABRP",
@@ -35,7 +35,15 @@
     "parking": "Estacionamiento",
     "safekeep": "SafeKeep",
     "remote_access": "Proximidad",
-    "remote_dev_view": "Vista remota de desarrollo"
+    "remote_dev_view": "Vista remota de desarrollo",
+    "sessions": "Navegadores con sesión iniciada",
+    "service_mode": "Modo de servicio",
+    "daemons": "Servicios en segundo plano",
+    "module_faults": "Fallas de módulos",
+    "close_menu": "Cerrar menú"
+  },
+  "dashboardBuilder": {
+    "nav": "Editor de paneles"
   },
   "rail": {
     "assistant": "Asistente",
@@ -49,10 +57,11 @@
     "key_mapping": "Asignación de teclas",
     "live": "En directo",
     "network": "Red",
+    "notifications": "Notificaciones",
     "parking": "Estacionamiento",
     "projection": "Proyección",
     "recordings": "Grabaciones",
-    "remote_details": "Código QR y de acceso",
+    "remote_details": "Código QR y código de acceso",
     "roadsense": "RoadSense",
     "seat_positions": "Posiciones del asiento",
     "section_automation": "Automatización",

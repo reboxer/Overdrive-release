@@ -98,6 +98,7 @@ export function gateLine(
   g: Gate,
   modelId: string | null,
   modelConfirmed: boolean,
+  seatRead: boolean,
 ): { state: 'ok' | 'info' | 'warn' | 'off'; text: string } {
   if (g.geometryReadOnly && g.acc)
     return { state: 'info', text: tr('seatpos.gate_geometry_read_only') };
@@ -108,9 +109,14 @@ export function gateLine(
       text: tr(
         g.movementBlockReason === 'not_park'
           ? 'seatpos.gate_moving'
+          : g.movementBlockReason === 'moving'
+          ? 'seatpos.gate_car_moving'
           : 'seatpos.gate_state_unavailable',
       ),
     };
+  // Apply needs a live reading, so it isn't promised without one.
+  if (!seatRead)
+    return { state: 'info', text: tr('seatpos.gate_parked_powered') };
   if (!modelConfirmed)
     return {
       state: 'info',
@@ -124,8 +130,8 @@ export function gateLine(
 const applyUnavailable = (p: SeatPosition, g: Gate) =>
   hasAxes(p) && (g.geometryReadOnly || !!p.geometryReadOnly);
 
-export const canApply = (p: SeatPosition, g: Gate) =>
-  g.acc && !g.positioningBlocked && !applyUnavailable(p, g);
+export const canApply = (p: SeatPosition, g: Gate, seatRead: boolean) =>
+  seatRead && g.acc && !g.positioningBlocked && !applyUnavailable(p, g);
 
 export const canAutomate = (p: SeatPosition, g: Gate) =>
   !applyUnavailable(p, g);

@@ -31,6 +31,8 @@ interface PushState {
   muted: string[] | null;
   minSeverity: Severity;
   busy: boolean;
+  /** The car was asked whether it knows this browser. */
+  loaded: boolean;
 }
 
 export const usePush = create<PushState>(() => ({
@@ -41,6 +43,7 @@ export const usePush = create<PushState>(() => ({
   muted: null,
   minSeverity: 'info',
   busy: false,
+  loaded: false,
 }));
 const { getState: get, setState: set } = usePush;
 
@@ -79,7 +82,9 @@ async function loadDevices() {
   }
 }
 
-export async function loadPush() {
+export const loadPush = () => readPush().finally(() => set({ loaded: true }));
+
+async function readPush() {
   set({ permission: await pushPermission() });
   try {
     const { ok, status, data } = await getPushMeta();

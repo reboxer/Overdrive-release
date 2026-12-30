@@ -6,6 +6,7 @@ export type Section =
   | 'blindspot'
   | 'navMap'
   | 'projection'
+  | 'reverseView'
   | 'surveillance';
 export type Raw = Record<string, unknown>;
 
@@ -15,9 +16,11 @@ const send = (path: string) =>
 
 export const roadSenseApi = {
   settings: () =>
-    apiGet<{ success?: boolean; config?: Partial<Record<Section, Raw>> }>(
-      '/api/settings/unified',
-    ),
+    apiGet<{
+      success?: boolean;
+      config?: Partial<Record<Section, Raw>>;
+      rearViewSupported?: boolean;
+    }>('/api/settings/unified'),
   save: (section: Section, data: Raw) =>
     apiChange('POST', '/api/settings/unified', { section, data }),
   testChime: (channel: string, volumePercent: number) =>

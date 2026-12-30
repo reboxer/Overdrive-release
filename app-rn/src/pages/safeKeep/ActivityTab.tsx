@@ -1,4 +1,5 @@
 // Shared: the uploads one by one, what would upload now, and getting trips and settings back.
+import { useCardFold, type Fold } from '@components/cards/fold';
 import ActionRow from '@components/buttons/ActionRow';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -25,7 +26,12 @@ import { SelectRow } from '@components/rows/controlRows';
 import Note from '@components/feedback/Note';
 import { laneName } from './lanes';
 import { RoundButton, Sub, Waiting } from './parts';
-import { networkText, queueError, reasonText, sk } from './safeKeepText';
+import {
+  networkText,
+  queueError,
+  reasonText,
+  sk,
+} from '@features/safeKeep/safeKeepText';
 import {
   needsOn,
   refusal,
@@ -98,13 +104,13 @@ function Item({ item: q }: { item: QueueItem }) {
   );
 }
 
-/** The uploads: the start of their card, then one row each. */
-export function useQueue(): LongList {
+/** Which uploads to list, and why there are none. */
+function QueueHead() {
   const { filter, queue, status } = useSafeKeep(
     useShallow(s => ({ filter: s.filter, queue: s.queue, status: s.status })),
   );
-  const before = (
-    <WCard part="top" fold="never" icon={ListIcon} title={sk('queue_title')}>
+  return (
+    <>
       <View style={[styles.row, styles.apart]}>
         <BtnGroup
           options={[
@@ -127,16 +133,44 @@ export function useQueue(): LongList {
       ) : (
         queue?.length === 0 && <Note text={sk('queue_empty')} />
       )}
-    </WCard>
+    </>
   );
-  const rows = ((status.enabled && queue) || []).map(q => ({
-    key: String(q.id),
-    draw: () => <Item item={q} />,
-  }));
-  return { before, rows, inCard: true };
 }
 
-function CheckCard() {
+const listed = (s: ReturnType<typeof useSafeKeep.getState>) =>
+  s.status.enabled ? s.queue : null;
+
+/** The uploads: the start of their card, then one row each. */
+export function useQueue(): LongList {
+  const items = useSafeKeep(listed) ?? [];
+  return {
+    before: (
+      <WCard part="top" fold="never" icon={ListIcon} title={sk('queue_title')}>
+        <QueueHead />
+      </WCard>
+    ),
+    rows: items.map(q => ({
+      key: String(q.id),
+      draw: () => <Item item={q} />,
+    })),
+    inCard: true,
+  };
+}
+
+/** The same in one card that folds (the new interface's one page). */
+export function QueueCard({ fold }: { fold: Fold }) {
+  const items = useSafeKeep(listed) ?? [];
+  return (
+    <WCard fold={fold} icon={ListIcon} title={sk('queue_title')}>
+      <QueueHead />
+      {items.map(q => (
+        <Item key={q.id} item={q} />
+      ))}
+    </WCard>
+  );
+}
+
+export function CheckCard() {
   const [result, setResult] = useState<
     'running' | (Reply & Partial<DryRun>) | null
   >(null);
@@ -186,7 +220,11 @@ function CheckCard() {
     );
   };
   return (
-    <WCard icon={CircleCheckBigIcon} title={sk('check_title')}>
+    <WCard
+      icon={CircleCheckBigIcon}
+      fold={useCardFold()}
+      title={sk('check_title')}
+    >
       <Note text={sk('check_desc')} />
       <ActionRow style={styles.actions}>
         <WButton
@@ -202,7 +240,7 @@ function CheckCard() {
   );
 }
 
-function RestoreCard() {
+export function RestoreCard() {
   const all = useSafeKeep(s => s.config.destinations);
   const from = all?.filter(d => !d.params?.writeOnly) ?? [];
   const [picked, setPicked] = useState('');

@@ -1,7 +1,7 @@
 {
   "login": {
     "subtitle": "输入你的设备令牌以访问",
-    "device_id": "设备识别",
+    "device_id": "设备 ID",
     "find_hint": "可在 OverDrive 应用 → 仪表板 → 访问码 中找到",
     "login_btn": "登录",
     "privacy": "你的数据保留在你的设备上。",
@@ -61,6 +61,7 @@
     "confirm_powerOn": "要打开车辆电源吗？",
     "confirm_run": "要运行此操作吗？",
     "confirm_config": "要保存此更改吗？",
+    "confirm_backup": "要导出备份吗？",
     "confirm_settings": "要更改保护设置吗？",
     "confirm_screenControl": "要控制车机屏幕吗？",
     "confirm_keyInject": "要向车机屏幕发送按键吗？",
@@ -80,14 +81,14 @@
     "link_checking": "正在检查安全链接。请几秒后重试。"
   },
   "pin_lock": {
-    "backspace_cd": "背空格",
-    "dot_a11y_other": "输入的 {count} 数字",
+    "backspace_cd": "退格",
+    "dot_a11y_other": "已输入 {count} 位数字",
     "lockout_minutes": "{minutes}：{seconds}",
-    "lockout_seconds": "{n}秒",
+    "lockout_seconds": "{n} 秒",
     "recovery_hint_prefix": "忘记 PIN 码？请在已连接的电脑上运行：\n{recoveryCommand}",
-    "subtitle_default": "解锁OverDrive以继续。",
-    "subtitle_locked_out_countdown": "锁定。请在 {time} 中再试一次。",
-    "subtitle_wrong": "错误的 PIN，请重试。",
+    "subtitle_default": "解锁 OverDrive 以继续。",
+    "subtitle_locked_out_countdown": "已锁定。请在 {time} 后重试。",
+    "subtitle_wrong": "PIN 码错误，请重试。",
     "title": "输入 PIN 码",
     "title_unlocked": "已解锁"
   }

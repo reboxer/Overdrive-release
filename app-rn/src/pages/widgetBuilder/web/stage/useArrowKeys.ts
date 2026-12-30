@@ -22,6 +22,8 @@ export function useArrowKeys(): void {
   useEffect(() => {
     if (!focused) return;
     const press = (e: KeyboardEvent) => {
+      // Tabs move between themselves with the arrows.
+      if (e.defaultPrevented) return;
       const { doc, selected } = useBuilder.getState();
       const layer = doc.layers[selected];
       const arrow = ARROWS[e.key];

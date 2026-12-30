@@ -6,7 +6,7 @@ import { tr } from '@i18n/useT';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import Toggle from '@components/forms/Toggle';
 import type { NavLook } from './NavList';
-import { setUiMode, useUiMode } from './uiMode';
+import { setUiMode, useUiMode } from '@hooks/uiMode';
 import { EyeIcon, SparkleIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
 

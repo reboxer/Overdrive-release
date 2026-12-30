@@ -129,6 +129,15 @@
     "end_trigger_drive_away": "当我驶离时",
     "trigger_drive_away": "已驶离",
     "energy_used": "消耗电量",
-    "soc_charged": "停车期间已充电"
+    "soc_charged": "停车期间已充电",
+    "live_tag": "直播",
+    "signage_level": "{n} 层",
+    "signage_roof": "楼顶",
+    "signage_ground": "G",
+    "signage_basement": "B{n}",
+    "signage_zone": "{zone} 区",
+    "signage_bay": "{bay} 号车位",
+    "trigger_disabled": "停车智能已关闭",
+    "energy_battery_delta": "电量 {delta}%"
   }
 }

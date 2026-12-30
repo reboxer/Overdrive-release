@@ -258,10 +258,10 @@ internal class DaemonsModule(context: ReactApplicationContext) : ReactContextBas
     private fun setWifiThroughDaemon(enabled: Boolean): Boolean {
         var connection: java.net.HttpURLConnection? = null
         return try {
-            connection = DaemonHttpClient.open("/api/keymap/fire", "POST", 2000, 7000)
+            connection = DaemonHttpClient.open("/api/network/wifi", "POST", 2000, 7000)
             connection.doOutput = true
             connection.setRequestProperty("Content-Type", "application/json")
-            val payload = JSONObject().put("kind", "radio").put("radio", "wifi").put("enable", enabled)
+            val payload = JSONObject().put("enabled", enabled)
             connection.outputStream.use { it.write(payload.toString().toByteArray(Charsets.UTF_8)) }
             if (connection.responseCode !in 200..299) return false
             JSONObject(connection.inputStream.bufferedReader().use { it.readText() }).optBoolean("success", false)

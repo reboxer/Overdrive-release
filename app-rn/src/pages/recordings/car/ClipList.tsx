@@ -9,6 +9,7 @@ import { fullDay } from '@i18n/dateText';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import { keyOf } from '@lib/clip';
+import { keptState } from '../events';
 import type { SafeKeep } from '../useClipSafeKeep';
 import ClipRow from './ClipRow';
 import { EmptyPane, Pill, type MenuEntry } from './parts';
@@ -105,7 +106,7 @@ export default function ClipList({
           selected={selected?.has(item.key) ?? false}
           duration={durations[item.key]}
           safeKeep={
-            safeKeep.on ? safeKeep.states[item.clip.filename] : undefined
+            safeKeep.on ? keptState(item.clip, safeKeep.states) : undefined
           }
           onPress={onPress}
           onHold={onHold}

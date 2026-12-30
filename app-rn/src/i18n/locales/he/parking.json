@@ -32,6 +32,10 @@
     "gps_recent": "GPS מהזמן האחרון",
     "gps_stale": "GPS לא מעודכן · חניון מקורה?",
     "gps_unknown": "אין קליטת GPS",
+    "gps_short_fresh": "עדכני למועד החניה",
+    "gps_short_recent": "מלפני כמה דקות",
+    "gps_short_stale": "ייתכן שמיושן, חניון?",
+    "gps_short_unknown": "אין אות",
     "sentry_armed": "מצב שומר דרוך",
     "sentry_lock_wait": "ממתין לנעילה",
     "sentry_pipeline_down": "מצלמה כבויה",
@@ -137,6 +141,7 @@
     "end_trigger_drive_away": "כשאני נוסע",
     "trigger_drive_away": "הרכב יצא לנסיעה",
     "energy_used": "אנרגיה שנצרכה",
+    "energy_battery_delta": "{delta}% סוללה",
     "soc_charged": "נטען בזמן החניה"
   }
 }

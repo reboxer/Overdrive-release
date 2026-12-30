@@ -45,6 +45,7 @@ export function draftOf(c?: MqttConnection): Draft {
     discoveryPrefix: c?.discoveryPrefix || 'homeassistant',
     heartbeatSendAll: !!c?.heartbeatSendAll,
     flushOnStateChange: c?.flushOnStateChange !== false,
+    homeAssistantEvents: !!c?.homeAssistantEvents,
     allowControl: !!c?.allowControl,
     retainMessages: !!c?.retainMessages,
     enabled: c ? !!c.enabled : true,
@@ -235,6 +236,7 @@ export default function ConnectionForm({
               'flush_on_state_change',
               'flush_on_state_change_desc',
             )}
+            {flag('homeAssistantEvents', 'ha_events', 'ha_events_desc')}
             {flag('allowControl', 'allow_control', 'allow_control_desc')}
           </>
         )}

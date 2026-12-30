@@ -17,6 +17,14 @@ import { ChartCard } from '../parts';
 import { num, say, useSohColor } from '../perfText';
 import { readHealth, useHealth } from '../reportStore';
 import { InfoIcon } from '@components/icons/lucide';
+/** Where the battery's size comes from, by the end of its text. */
+const SOURCES: Record<string, string> = {
+  user: 'user',
+  auto: 'auto',
+  user_model: 'model',
+  user_model_variant: 'car',
+};
+
 const soh = (key: string, args: Record<string, unknown> = {}) =>
   tr(`soh.${key}`, args);
 
@@ -123,8 +131,8 @@ export default function HealthCard({ onShown }: { onShown?: () => void }) {
     </View>
   );
   const origin =
-    h?.nominalSource === 'user' || h?.nominalSource === 'auto'
-      ? `(${soh(`nominal_source_${h.nominalSource}`)})`
+    h?.nominalSource && h.nominalSource in SOURCES
+      ? `(${soh(`nominal_source_${SOURCES[h.nominalSource]}`)})`
       : null;
 
   return (

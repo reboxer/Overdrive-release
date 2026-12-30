@@ -10,11 +10,14 @@ export default function ClipPicture({
   clip,
   style,
   onMissing,
+  onShown,
 }: {
   clip: Pick<Clip, 'thumbnailUrl' | 'heroThumbnailUrl'>;
   style: StyleProp<ImageStyle>;
   /** There is none to show. */
   onMissing?: () => void;
+  /** It is there (only the browser is told). */
+  onShown?: () => void;
 }) {
   const path = clip.heroThumbnailUrl ?? clip.thumbnailUrl;
   // Reused rows: another clip starts over in the same render.
@@ -40,6 +43,7 @@ export default function ClipPicture({
       key={`${path}#${shown.tries}`}
       path={path}
       resizeMode="cover"
+      onShown={onShown}
       style={style}
       onError={failed}
     />

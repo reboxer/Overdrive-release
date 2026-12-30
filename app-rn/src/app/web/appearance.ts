@@ -8,7 +8,7 @@ import { setLanguage } from '@i18n';
 import { browserLanguage, keepLanguage, resolveLang } from '@i18n/locale.web';
 import type { ThemeChoice } from '@platform/appearanceTypes';
 import { isThemeChoice, setThemeChoice } from '@theme/scheme.web';
-import { followUiMode } from './uiMode';
+import { followUiMode } from '@hooks/uiMode';
 
 /** Picked on this page: a late answer from the car must not undo it. */
 const picked = { theme: false, locale: false };

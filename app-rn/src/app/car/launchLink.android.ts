@@ -20,6 +20,11 @@ const PAGES: Record<string, [route: string, params?: object]> = {
   seats: ['seatPositions'],
   // Trip Briefing's "Name this place".
   assistant_briefing: ['assistant', { tab: 'briefing' }],
+  // The home's MIC chip while only the voice assistant has the microphone.
+  assistant_voice: ['assistant', { tab: 'voice' }],
+  // The same chip while the website listens to the cabin.
+  remote_communication: ['settings', { section: 'overlay' }],
+  maintenance: ['maintenance'],
   // The launcher's Departure card: the climate schedule.
   departure: ['vehicle', { tab: 'schedule' }],
   // The launcher's Units: the tyre pressure unit is on this tab.

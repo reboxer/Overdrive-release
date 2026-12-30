@@ -25,7 +25,7 @@ import { recordingApi } from '@api/endpoints/recordingSettings';
 import { BASE_URL } from '@api/transport';
 import { tr } from '@i18n/useT';
 import { clipSize } from '@i18n/bytes';
-import { clockAt } from '@lib/clip';
+import { clockAt, keyOf } from '@lib/clip';
 import { openWith } from '@platform/recordingsNative';
 import { remember, remembered } from '@platform/storage';
 import { showToast } from '@platform/toast';
@@ -44,6 +44,7 @@ export const MUTED = 'video_player.muted';
 const QUADRANT = 'video_player.quadrant';
 const HIDE_AFTER = 3000;
 const FADE = 250;
+const LATE_MS = 2000;
 
 const INK = '#FFFFFF';
 const INK_SOFT = 'rgba(255, 255, 255, 0.7)';
@@ -64,7 +65,7 @@ async function openElsewhere(path: string) {
 }
 
 export default function VideoPlayer({
-  clip,
+  clip: whole,
   title,
   full,
   onFull,
@@ -73,6 +74,8 @@ export default function VideoPlayer({
   onDuration,
   external = false,
   playhead,
+  front,
+  showName = false,
   style,
 }: {
   clip: Clip;
@@ -87,6 +90,10 @@ export default function VideoPlayer({
   external?: boolean;
   /** Kept at the position in ms while it plays, else null. */
   playhead?: React.RefObject<number | null>;
+  /** The windshield video of the same moment. */
+  front?: Clip;
+  /** Full screen, the file is named. */
+  showName?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const t = useTheme();
@@ -106,6 +113,22 @@ export default function VideoPlayer({
   const fade = useFade(shown, FADE);
   /** Counts touches, so each one starts the hiding time again. */
   const [touched, setTouched] = useState(0);
+  /** Stays chosen for the clips before and after. */
+  const [wantFront, setWantFront] = useState(false);
+  const clip = (wantFront && front) || whole;
+  const onFront = clip !== whole;
+  const offset = front?.offsetMs ?? 0;
+  /** Where the other camera goes on, and whether it plays. */
+  const [start, setStart] = useState<{ at: number; play: boolean } | null>(
+    null,
+  );
+  /** The windshield video starts this many seconds later. */
+  const [late, setLate] = useState(0);
+  useEffect(() => {
+    if (!late) return;
+    const timer = setTimeout(() => setLate(0), LATE_MS);
+    return () => clearTimeout(timer);
+  }, [late]);
   const file = external
     ? decodeURI(clip.videoUrl.replace('file://', ''))
     : clip.path;
@@ -118,9 +141,17 @@ export default function VideoPlayer({
 
   // Another clip starts from nothing, in the same render, so the last one's bar never shows over it.
   const [playing, setPlaying] = useState(source);
+  const [of, setOf] = useState(keyOf(whole));
   if (playing !== source) {
     setPlaying(source);
-    setProgress(STILL);
+    // A new clip starts at its beginning; the other camera of the same one where this one was.
+    const same = keyOf(whole) === of;
+    setOf(keyOf(whole));
+    if (!same) {
+      setStart(null);
+      setLate(0);
+    }
+    setProgress(same && start ? { ...STILL, position: start.at } : STILL);
     setStatus('loading');
     setSidecar(null);
     setShown(true);
@@ -163,12 +194,25 @@ export default function VideoPlayer({
     setQuadrant(next);
     touch();
   };
+  /** The same moment on the other camera. */
+  const switchCamera = () => {
+    const { position, playing: play } = progress;
+    const at = Math.max(0, position + (onFront ? offset : -offset));
+    // Paused, the player only draws a picture after a seek, and 0 is none.
+    setStart({ at: play ? at : Math.max(1, at), play });
+    setLate(onFront ? 0 : Math.max(0, Math.round((offset - position) / 1000)));
+    setWantFront(!onFront);
+    touch();
+  };
   const retry = () => {
     setStatus('loading');
     send('retry');
   };
   const moved = (p: Progress) => {
-    if (playhead) playhead.current = p.playing ? p.position : null;
+    if (playhead)
+      playhead.current = p.playing
+        ? Math.max(0, p.position + (onFront ? offset : 0))
+        : null;
     setProgress(old =>
       old.position === p.position &&
       old.duration === p.duration &&
@@ -220,19 +264,22 @@ export default function VideoPlayer({
         style={StyleSheet.absoluteFill}
         source={source}
         sidecar={sidecar ? JSON.stringify(sidecar) : null}
-        quadrant={external ? 'ALL' : quadrant}
+        start={start}
+        quadrant={external || onFront ? 'ALL' : quadrant}
         muted={muted}
         active={active}
         onReady={e => {
           setStatus('ready');
           moved(e.nativeEvent);
-          onDuration?.(e.nativeEvent.duration);
+          if (!onFront) onDuration?.(e.nativeEvent.duration);
         }}
         onTime={e => status !== 'loading' && moved(e.nativeEvent)}
         onEnd={() => (onNext ? onNext() : setShown(true))}
         onFail={() => setStatus('failed')}
         onPress={() => (shown ? setShown(false) : touch())}
-        onPick={e => !external && pick(e.nativeEvent.quadrant as Quadrant)}
+        onPick={e =>
+          !external && !onFront && pick(e.nativeEvent.quadrant as Quadrant)
+        }
       />
       <PrivateCover />
       {status === 'failed' && (
@@ -248,7 +295,7 @@ export default function VideoPlayer({
       >
         <View pointerEvents="box-none" style={styles.top}>
           {full && button('back', tr('common.cd_back'), () => onFull(false))}
-          {!external && (
+          {!external && !onFront && (
             <View style={[styles.glass, styles.quadrants]}>
               {QUADRANTS.map(q => (
                 <Pressable
@@ -280,10 +327,32 @@ export default function VideoPlayer({
                 </Text>
                 <Text numberOfLines={1} style={styles.small}>
                   {clipSize(clip.size)}
+                  {showName && ` · ${clip.filename}`}
                 </Text>
               </>
             )}
           </View>
+          {front && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={tr('recordings.timeline_source_switch')}
+              accessibilityValue={{
+                text: tr(onFront ? 'tlview.sourceOem' : 'tlview.sourceMosaic'),
+              }}
+              disabled={status === 'loading'}
+              onPress={switchCamera}
+              style={({ pressed }) => [
+                styles.glass,
+                styles.source,
+                pressed && styles.pressed,
+              ]}
+            >
+              <Icon name="swap_horiz" size={24} color={INK} />
+              <Text style={styles.sourceText}>
+                {tr(onFront ? 'tlview.sourceOem' : 'tlview.sourceMosaic')}
+              </Text>
+            </Pressable>
+          )}
           {button(
             muted ? 'volume_off' : 'volume_on',
             tr(muted ? 'player.unmute' : 'player.mute_audio'),
@@ -347,6 +416,15 @@ export default function VideoPlayer({
           </View>
         </View>
       </Animated.View>
+      {late > 0 && (
+        <View pointerEvents="none" style={styles.late}>
+          <View style={[styles.glass, styles.lateFace]}>
+            <Text accessibilityLiveRegion="polite" style={styles.sourceText}>
+              {tr('events.front_starts_later', { seconds: late })}
+            </Text>
+          </View>
+        </View>
+      )}
       {status === 'loading' && (
         // Black, so the last clip's picture isn't behind it.
         <View pointerEvents="none" style={[styles.middle, styles.cover]}>
@@ -433,6 +511,29 @@ const styles = StyleSheet.create({
   },
   quadrantOn: { backgroundColor: 'rgba(255, 255, 255, 0.25)' },
   quadrantOff: { opacity: 0.55 },
+  source: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    height: 48,
+    marginEnd: 6,
+    borderRadius: 24,
+    paddingHorizontal: 12,
+  },
+  sourceText: { color: INK, fontSize: 14 },
+  late: {
+    position: 'absolute',
+    top: 72,
+    start: 0,
+    end: 0,
+    alignItems: 'center',
+  },
+  lateFace: {
+    height: 48,
+    justifyContent: 'center',
+    borderRadius: 24,
+    paddingHorizontal: 16,
+  },
   titles: { flex: 1, marginStart: 12, marginEnd: 4 },
   title: { color: INK, fontSize: 15 },
   small: { color: INK_SOFT, fontSize: 12 },

@@ -1,11 +1,12 @@
 // Shared: the Cost per km gauge, from the listed trips' energy and the electricity rate.
 import React from 'react';
 import { StyleSheet, Text } from 'react-native';
-import type { Trip } from '@api/endpoints/trip';
+import type { Trip, TripPeriod } from '@api/endpoints/trip';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { usePageColors } from '@theme/colors';
 import {
+  averageBasis,
   distUnit,
   hasSocPair,
   nominalKwh,
@@ -39,17 +40,25 @@ function averageUse(trips: Trip[], u: Units): number {
 
 export default function CostCard({
   trips,
+  period,
   units,
   width,
 }: {
   trips: Trip[];
+  period: TripPeriod | null;
   units: Units;
   width: number;
 }) {
   const t = usePageColors();
   const fs = sizes.fs;
   const unit = distUnit(units);
-  const use = averageUse(trips, units);
+  // The same trips as the period's average, so the two agree.
+  const known = averageBasis(period);
+  const use = known
+    ? known.km > 0
+      ? known.kwh / known.km
+      : 0
+    : averageUse(trips, units);
   const perKm = use * units.rate;
   const has = perKm > 0;
   return (

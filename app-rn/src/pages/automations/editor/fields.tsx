@@ -1,10 +1,11 @@
 // Shared: one field of a step, as the car describes it.
 import React, { useEffect } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { FieldSpec, StepOption, Value } from '@api/endpoints/automation';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import InfoNote from '@components/feedback/InfoNote';
+import SmallChips from '@components/forms/SmallChips';
 import SelectField from '@components/forms/SelectField';
 import TextInputField from '@components/forms/TextInputField';
 import TimePicker from '@components/forms/TimePicker';
@@ -17,10 +18,15 @@ import {
 import {
   enumChoices,
   missing,
+  optionLabel,
   withCurrent,
   type Choice,
 } from '@features/automations/rules/schema';
-import { fieldWrong } from '@features/automations/rules/steps';
+import {
+  accentValue,
+  fieldWrong,
+  isHex,
+} from '@features/automations/rules/steps';
 
 export interface FieldProps {
   spec: FieldSpec;
@@ -45,9 +51,12 @@ export function Select({
   value,
   onChange,
   invalid,
+  search,
 }: {
   label: string;
   options: Choice[];
+  /** A long one can be searched. */
+  search?: boolean;
   value: Value;
   onChange: (value: string) => void;
   invalid?: boolean;
@@ -60,6 +69,7 @@ export function Select({
       options={options}
       value={String(value ?? '')}
       invalid={invalid}
+      search={search}
       onChange={onChange}
     />
   );
@@ -81,7 +91,16 @@ function FromList({ spec, value, onChange }: FieldProps) {
   return (
     <Select
       label={spec.label}
-      options={withCurrent(list ?? [], value, gone)}
+      options={withCurrent(
+        spec.any
+          ? [
+              { value: 'any', label: tr('automation.position_any') },
+              ...(list ?? []),
+            ]
+          : list ?? [],
+        value,
+        gone,
+      )}
       value={value}
       invalid={!value}
       onChange={onChange}
@@ -93,33 +112,104 @@ function FromList({ spec, value, onChange }: FieldProps) {
 const typed = (text: string): Value =>
   /^-?\d+$/.test(text.trim()) ? parseInt(text, 10) : text;
 
-function Colours({ spec, value, onChange }: FieldProps) {
+function Swatch({
+  colour,
+  label = colour,
+  on,
+  onPress,
+}: {
+  colour: string;
+  label?: string;
+  on: boolean;
+  onPress: () => void;
+}) {
   const t = usePageColors();
   const size = sizes.button.height > 48 ? 40 : 28;
   return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={label}
+      aria-checked={on}
+      onPress={onPress}
+      style={[
+        {
+          width: size,
+          height: size,
+          borderRadius: size / 2,
+          backgroundColor: colour,
+          borderColor: on ? t.onSurface : 'transparent',
+        },
+        styles.colour,
+      ]}
+    />
+  );
+}
+
+function Colours({ spec, value, onChange }: FieldProps) {
+  return (
     <View accessibilityRole="radiogroup" style={styles.colours}>
-      {(spec.colourCodes ?? []).map((colour, i) => {
-        const on = Number(value) === i + 1;
-        return (
-          <Pressable
-            key={i}
-            accessibilityRole="radio"
-            accessibilityLabel={colour}
-            aria-checked={on}
-            onPress={() => onChange(i + 1)}
-            style={[
-              {
-                width: size,
-                height: size,
-                borderRadius: size / 2,
-                backgroundColor: colour,
-                borderColor: on ? t.onSurface : 'transparent',
-              },
-              styles.colour,
-            ]}
-          />
-        );
-      })}
+      {(spec.colourCodes ?? []).map((colour, i) => (
+        <Swatch
+          key={i}
+          colour={colour}
+          on={Number(value) === i + 1}
+          onPress={() => onChange(i + 1)}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** The launcher's accent: what it follows, the launcher's own colours, then the car's. */
+function Accent({ spec, value, onChange }: FieldProps) {
+  const t = usePageColors();
+  const options = spec.options ?? [];
+  const now = accentValue(spec, value);
+  const codes = (spec.colourCodes ?? []).map(c => c.toUpperCase());
+  // A saved colour this car doesn't have stays in sight.
+  if (isHex(now) && !codes.includes(now)) codes.push(now);
+  return (
+    <View accessibilityRole="radiogroup">
+      <SmallChips
+        options={options
+          .filter(o => !o.swatch)
+          .map(o => ({ key: o.id, label: optionLabel(o) }))}
+        selected={[now]}
+        onToggle={onChange}
+      />
+      <View style={styles.colours}>
+        {options.map(
+          o =>
+            o.swatch && (
+              <Swatch
+                key={o.id}
+                colour={o.swatch}
+                label={optionLabel(o)}
+                on={now === o.id}
+                onPress={() => onChange(o.id)}
+              />
+            ),
+        )}
+      </View>
+      {codes.length > 0 && (
+        <>
+          <Text
+            style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.caption }}
+          >
+            {spec.coloursLabel}
+          </Text>
+          <View style={styles.colours}>
+            {codes.map(c => (
+              <Swatch
+                key={c}
+                colour={c}
+                on={now === c}
+                onPress={() => onChange(c)}
+              />
+            ))}
+          </View>
+        </>
+      )}
     </View>
   );
 }
@@ -169,6 +259,8 @@ export default function Field({ spec, value, onChange }: FieldProps) {
       );
     case 'colour':
       return <Colours spec={spec} value={value} onChange={onChange} />;
+    case 'accent':
+      return <Accent spec={spec} value={value} onChange={onChange} />;
     case 'time': {
       const minutes = typeof value === 'number' ? value : -60;
       return (
@@ -203,7 +295,8 @@ export default function Field({ spec, value, onChange }: FieldProps) {
 /** Takes the whole row. */
 export const isWide = (spec: FieldSpec) =>
   (spec.type === 'string' && (spec.maxLength ?? Infinity) > 64) ||
-  spec.type === 'colour';
+  spec.type === 'colour' ||
+  spec.type === 'accent';
 
 const styles = StyleSheet.create({
   cell: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0 },

@@ -1,5 +1,11 @@
 // Shared: the rules as set, in words.
-import { d50fOffered, say, supports } from '../proximityDraft';
+import {
+  awayFirstOffered,
+  d50fOffered,
+  di5ProbeOffered,
+  say,
+  supports,
+} from '../proximityDraft';
 import type { Live } from './common';
 import { anyPhone } from './phones';
 
@@ -26,8 +32,11 @@ export function ruleTexts({ status, draft: d }: Live) {
           : 'lock_keyfob_priority_detail',
       )
     : phones
-    ? say('lock_active_phone_disconnection_detail') +
-      (fob ? ` ${say('lock_keyfob_near_veto_detail')}` : '')
+    ? say(
+        awayFirstOffered(status) && d.awayFirst
+          ? 'sealion7_walk_away_lock_detail'
+          : 'lock_active_phone_disconnection_detail',
+      ) + (fob ? ` ${say('lock_keyfob_near_veto_detail')}` : '')
     : say('lock_no_active_sources');
 
   let summary: string;
@@ -70,5 +79,7 @@ export function ruleTexts({ status, draft: d }: Live) {
           )}`,
     summary,
     d50f: d50fOffered(status),
+    di5Probe: di5ProbeOffered(status),
+    awayFirst: awayFirstOffered(status),
   };
 }

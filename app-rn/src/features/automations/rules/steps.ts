@@ -32,6 +32,15 @@ export function edit(step: Step, change: Partial<Step>): Step {
 export const setVariable = (step: Step, id: string, value: Value) =>
   edit(step, { variables: { ...step.variables, [id]: value } });
 
+export const isHex = (value: Value): boolean =>
+  typeof value === 'string' && /^#[0-9A-F]{6}$/i.test(value);
+
+/** One of the named accents or a colour; else the first one. */
+export function accentValue({ options }: FieldSpec, value: Value): string {
+  if (isHex(value)) return String(value).toUpperCase();
+  return (options?.find(o => o.id === value) ?? options?.[0])?.id ?? 'ambient';
+}
+
 /** Fields that always hold something: text may be empty, a colour is the first one. */
 function initial(spec: FieldSpec, value: Value): Value {
   if (spec.type === 'string') return value ?? '';
@@ -39,6 +48,7 @@ function initial(spec: FieldSpec, value: Value): Value {
     const n = Number(value);
     return n >= 1 && n <= (spec.colourCodes?.length ?? 1) ? n : 1;
   }
+  if (spec.type === 'accent') return accentValue(spec, value);
   return value;
 }
 

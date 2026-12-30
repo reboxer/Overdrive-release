@@ -9,10 +9,13 @@ import { ConfirmHost } from '@components/dialog/ConfirmDialog';
 import LoadFailed from '@components/feedback/LoadFailed';
 import { usePageColors } from '@theme/colors';
 import RecHero from '@features/dashcam/RecHero';
-import type { GeneralLink } from './general/parts';
+import type { SurvLink } from './general/parts';
 import DashcamTab from './DashcamTab';
 import DetectionTab from './detection/DetectionTab';
 import GeneralTab from './GeneralTab';
+import OnePageSurveillance from './OnePageSurveillance';
+import InfoNote from '@components/feedback/InfoNote';
+import { useUiMode } from '@hooks/uiMode';
 import RecordingTab from './RecordingTab';
 import { tr } from '@i18n/useT';
 import { saveTab, useLinkedTab } from '@hooks/savedTab';
@@ -32,7 +35,7 @@ const tabs = (): { id: TabId; label: string }[] => [
 
 const TAB_IDS: TabId[] = ['general', 'detection', 'recording', 'oem'];
 
-type SurvLink = 'storage' | 'events' | GeneralLink;
+const NO_TABS: TabId[] = [];
 
 interface Props {
   /** Opens another page; defaults to the navigator. */
@@ -55,14 +58,17 @@ export default function SurveillanceScreen({ onOpen }: Props) {
     off,
   });
   useRead(['surveillance', 'safe'], refreshSafe, { every: 5000, off });
-  useLinkedTab(TAB_IDS, surv.setTab);
+  const onePage = useUiMode(u => u.newInterface);
+  // The one page scrolls to a linked tab itself.
+  useLinkedTab(onePage ? NO_TABS : TAB_IDS, surv.setTab);
   const {
     enabled,
     inert,
     hydrated,
     failed,
     pending,
-    todayText,
+    today,
+    camerasOff,
     stateText,
     stateSafe,
     tab,
@@ -75,7 +81,10 @@ export default function SurveillanceScreen({ onOpen }: Props) {
       hydrated: s.hydrated,
       failed: s.failed,
       pending: s.pending.enabled,
-      todayText: s.todayText,
+      today: s.today,
+      camerasOff:
+        s.config.byd100fParkedSentrySupported === true &&
+        s.config.byd100fParkedSentry !== true,
       stateText: s.stateText,
       stateSafe: s.stateSafe,
       tab: s.activeTab,
@@ -91,6 +100,14 @@ export default function SurveillanceScreen({ onOpen }: Props) {
       : navigation.navigate(
           (route === 'events' ? 'recordings' : route) as never,
         );
+
+  if (onePage)
+    return (
+      <View style={styles.flex}>
+        <OnePageSurveillance onOpen={open} />
+        <ConfirmHost />
+      </View>
+    );
 
   return (
     <View style={styles.flex}>
@@ -109,7 +126,14 @@ export default function SurveillanceScreen({ onOpen }: Props) {
                 : { state: 'inactive', text: tr('surveillance.badge_off') },
               state: stateText,
             }}
-            today={todayText}
+            notice={
+              camerasOff && (
+                <InfoNote
+                  text={tr('surveillance.byd100f_parked_sentry_off_note')}
+                />
+              )
+            }
+            today={today === null ? '--' : `${today} →`}
             onToday={() => open('events')}
             control={
               <Toggle

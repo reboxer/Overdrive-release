@@ -2,6 +2,7 @@
 import { dashboardApi, type AiInsightReply } from '@api/endpoints/dashboard';
 import { getParkingNow } from '@api/endpoints/browserDashboard.web';
 import { getModuleFaults, type FaultModule } from '@api/endpoints/moduleFaults';
+import { safeKeepApi, type SafeKeepStatus } from '@api/endpoints/safeKeep';
 import { within } from '@api/within';
 import { finite } from '@lib/values';
 
@@ -65,6 +66,14 @@ export async function readInsight(lang: string): Promise<Insight | null> {
   return item && text && createdAt > 0 && Date.now() - createdAt <= 30 * DAY
     ? { ...item, text, createdAt }
     : null;
+}
+
+/** null once it stops answering: whether it is on is still known from before. */
+export async function readSafeKeep(): Promise<SafeKeepStatus> {
+  const s = await within(15000, () => safeKeepApi.status());
+  if (!s.success || typeof s.enabled !== 'boolean')
+    throw new Error('no SafeKeep status');
+  return s;
 }
 
 export async function readFaults(): Promise<FaultModule[]> {

@@ -1,5 +1,6 @@
 // Shared: Advanced mode: the last 90 seconds, capturing a phone's signal, and the limits and times.
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useContext, useMemo } from 'react';
+import { PageLookContext } from '@components/cards/changed';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Line, Path } from 'react-native-svg';
 import { useShallow } from 'zustand/react/shallow';
@@ -195,6 +196,7 @@ export function ChartCard() {
 }
 
 function CalibrationCard({ live }: { live: Live }) {
+  const { onePage: own } = useContext(PageLookContext);
   const t = usePageColors();
   const { saving, capturing, captured, captures } = useProximity(
     useShallow(s => ({
@@ -254,7 +256,9 @@ function CalibrationCard({ live }: { live: Live }) {
       <Hint
         text={say(
           !live.status.config?.advancedMode
-            ? 'calibration_save_advanced'
+            ? own
+              ? 'calibration_save_own'
+              : 'calibration_save_advanced'
             : captured
             ? `capture_added_${captured}`
             : 'calibration_detail',

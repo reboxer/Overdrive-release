@@ -18,6 +18,7 @@ export type RowAction =
   | 'uses'
   | 'automate'
   | 'colour'
+  | 'account'
   | 'rename'
   | 'delete'
   | 'alias'
@@ -62,7 +63,8 @@ export default function PositionRow({
   ) => menu.push({ id, label: tr(label), icon, onPress: act(id), ...more });
   if (canAutomate) add('automate', 'seatpos.use_in_automation', ICON.link);
   if (p.ambient) add('colour', 'seatpos.change_colour', ICON.pencil);
-  const divider = menu.length > 0;
+  add('account', 'seatpos.google_account', ICON.pencil);
+  const divider = true;
   if (mine) {
     add('rename', 'seatpos.rename', ICON.pencil, { divider });
     add('delete', 'seatpos.delete', ICON.trash, { danger: true });
@@ -132,6 +134,7 @@ export default function PositionRow({
             {[
               hasAxes(p) && tr('seatpos.parts_geometry'),
               p.ambient && tr('seatpos.parts_ambient'),
+              p.googleAccount,
             ]
               .filter(Boolean)
               .join('  ·  ')}

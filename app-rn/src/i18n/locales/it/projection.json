@@ -127,6 +127,8 @@
     "density_not_applied": "L'ultima proiezione non ha potuto applicare questa densità: {reason}",
     "density_range": "Inserisci 0 o un numero intero da 96 a 480.",
     "density_saved": "Salvato. Arresta e proietta di nuovo l'app per applicare la sua densità.",
+    "di5_hdmi_experiment_description": "Prova la proiezione HDMI completa sul quadro strumenti e i Layout personalizzati su questa unità principale. Non ancora testato su questa auto. Consenti a OverDrive di visualizzare sopra altre app, imposta la navigazione sul quadro strumenti su Off, Semplice o Completa e prova a veicolo fermo. Disattiva per tornare al cast standard; la modalità di navigazione sul quadro strumenti viene ripristinata.",
+    "di5_hdmi_experiment_title": "Sperimentale: proiezione HDMI completa sul quadro strumenti",
     "dilink5_mode_required": "Imposta Modalità veicolo su DiLink 5 in Diagnostica, poi riavvia il servizio della telecamera.",
     "direct_scale": "Scala app diretta",
     "done_adjusting": "Fatto",

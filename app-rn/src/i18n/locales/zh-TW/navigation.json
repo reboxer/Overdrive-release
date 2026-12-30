@@ -38,7 +38,12 @@
     "parking": "停車",
     "safekeep": "SafeKeep",
     "remote_access": "近距離",
-    "remote_dev_view": "遠端開發檢視"
+    "remote_dev_view": "遠端開發檢視",
+    "service_mode": "服務模式",
+    "close_menu": "關閉選單"
+  },
+  "dashboardBuilder": {
+    "nav": "儀表設計器"
   },
   "rail": {
     "assistant": "助手",
@@ -52,6 +57,7 @@
     "key_mapping": "按鍵映射",
     "live": "活下去",
     "network": "網路",
+    "notifications": "通知",
     "parking": "停車",
     "projection": "投影",
     "recordings": "錄影",

@@ -13,6 +13,7 @@ import { sizes } from '@theme/sizes';
 import SettingRow from '@components/rows/SettingRow';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
+import { useCardFold } from '@components/cards/fold';
 import WCard from '@components/cards/WCard';
 import { ChoiceRow } from '@components/rows/controlRows';
 import {
@@ -74,6 +75,7 @@ interface Form {
 }
 
 export default function TyreLimitsCard() {
+  const fold = useCardFold('never');
   const t = usePageColors();
   const { data, error } = useRead(['tyreLimits'], getTyreLimits);
   /** Null: as the car has them. */
@@ -166,7 +168,7 @@ export default function TyreLimitsCard() {
   return (
     <WCard
       icon={GaugeIcon}
-      fold="never"
+      fold={fold}
       title={tr('notif.tyre_limits')}
       desc={tr('notif.tyre_limits_sub')}
     >

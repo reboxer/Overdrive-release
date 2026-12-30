@@ -892,6 +892,7 @@ export const CAR_ACTIONS: CarAction[] = [
       ['play_pause', 'media_play_pause'],
       ['next', 'media_next'],
       ['previous', 'media_previous'],
+      ['source_next', 'media_source_next'],
     ],
   },
   {

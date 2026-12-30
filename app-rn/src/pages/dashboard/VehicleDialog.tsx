@@ -6,6 +6,7 @@ import { useStateFor } from '@hooks/useStateFor';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   dashboardApi,
+  hasPackChoice,
   postVehicle,
   type SohStatus,
 } from '@api/endpoints/dashboard';
@@ -25,6 +26,7 @@ interface Entry {
   id: string;
   title: string;
   nominalKwh: number;
+  packChoice: boolean;
 }
 
 interface Loaded {
@@ -75,7 +77,14 @@ async function readSetup(): Promise<Loaded> {
       id.toLowerCase() === 'seagull'
         ? tr('dashboard.vehicle_model_seagull')
         : m.name || m.title || id;
-    return [{ id, title, nominalKwh: m.nominalKwh ?? 0 }];
+    return [
+      {
+        id,
+        title,
+        nominalKwh: m.nominalKwh ?? 0,
+        packChoice: hasPackChoice(m),
+      },
+    ];
   });
   return {
     soh,
@@ -103,13 +112,14 @@ export default function VehicleDialog({
   // Every time it opens it waits for the car and starts over.
   const loaded = reading ? null : data;
   const [typed, setKwhText] = useStateFor<string | null>(visible, () => null);
+  /** A model's own size, filled in when it was picked. */
+  const [picked, setPicked] = useStateFor<number | null>(visible, () => null);
   const [chosen, setModel] = useStateFor<string | null>(visible, () => null);
   const [error, setError] = useStateFor<string | null>(visible, () => null);
   const [saving, setSaving] = useStateFor(visible, () => false);
   const modelChanged = chosen !== null;
-  const kwhText =
-    typed ??
-    (loaded && loaded.initialKwh > 0 ? loaded.initialKwh.toFixed(1) : '');
+  const filled = picked ?? loaded?.initialKwh ?? 0;
+  const kwhText = typed ?? (filled > 0 ? filled.toFixed(1) : '');
   const model =
     chosen ?? loaded?.models.find(m => m.id === loaded.selected)?.id ?? null;
 
@@ -129,18 +139,26 @@ export default function VehicleDialog({
   const modelTitle = models.find(m => m.id === model)?.title ?? '';
 
   const save = async () => {
-    const kwh = parseKwh(kwhText);
+    // Untouched, it saves the exact size it shows rounded.
+    const kwh = typed === null && filled > 0 ? filled : parseKwh(kwhText);
     if (kwh == null || kwh < 5 || kwh > 120) {
       setError(tr('dashboard.vehicle_dialog_invalid_capacity'));
       return;
     }
+    // The untouched size of a model with several isn't the owner's word: the car picks its own.
+    const entry = models.find(m => m.id === model);
+    const carPicks =
+      typed === null &&
+      !!entry?.packChoice &&
+      kwhText === entry.nominalKwh.toFixed(1);
+    if (carPicks && !modelChanged) return onClose();
     setSaving(true);
     const network = tr('common.errors_network');
     const err =
       modelChanged && model
         ? await postVehicle(
             '/api/models/selected',
-            { modelId: model, nominalKwh: kwh },
+            { modelId: model, nominalKwh: carPicks ? null : kwh },
             'ok',
             network,
           )
@@ -283,7 +301,10 @@ export default function VehicleDialog({
           onPick={id => {
             const kwh = models.find(m => m.id === id)?.nominalKwh ?? 0;
             setModel(id);
-            if (kwh > 0) setKwhText(kwh.toFixed(1));
+            if (kwh > 0) {
+              setPicked(kwh);
+              setKwhText(null);
+            }
           }}
           trigger={(open, isOpen) => (
             <OutlinedField

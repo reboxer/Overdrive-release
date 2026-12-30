@@ -97,6 +97,14 @@ export const ROUTES: RouteDef[] = [
     body: lazyPage(() => import('@pages/charging/ChargingScreen')),
   },
   {
+    id: 'maintenance',
+    webPath: 'maintenance',
+    webTitle: 'maintenance.page_title',
+    navLabel: 'nav.maintenance',
+    carWeb: true,
+    body: lazyPage(() => import('@pages/maintenance/MaintenanceScreen')),
+  },
+  {
     id: 'trips',
     webPath: 'trips',
     webTitle: 'trip.page_title_short',
@@ -257,6 +265,15 @@ export const ROUTES: RouteDef[] = [
     carWeb: true,
     body: lazyPage(() => import('@pages/safeKeep/SafeKeepScreen')),
     webBadges: () => <SafeKeepBadge />,
+  },
+  {
+    id: 'muse',
+    webPath: 'muse',
+    webTitle: 'muse.page_title',
+    navLabel: 'muse.nav',
+    carTitle: 'integrations.nav_page_muse',
+    carWeb: true,
+    body: lazyPage(() => import('@pages/muse/MuseScreen')),
   },
   {
     id: 'performance',

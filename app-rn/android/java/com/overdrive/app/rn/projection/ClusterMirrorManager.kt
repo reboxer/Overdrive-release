@@ -35,7 +35,7 @@ class ClusterMirrorManager : SimpleViewManager<ClusterMirror>() {
         view.casting = on
     }
 
-    /** The fixed map area: shown whole, and it takes no touches or keys. */
+    /** The fixed map area: shown whole, and it takes no keys. */
     @ReactProp(name = "hosted")
     fun setHosted(view: ClusterMirror, on: Boolean) {
         view.hosted = on

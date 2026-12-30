@@ -4,6 +4,7 @@ import {
   type SettingsStorageReply,
   type TripStorage,
 } from '@api/endpoints/externalStorage';
+import { useUiMode } from '@hooks/uiMode';
 import { formatSize } from '@lib/storageFormat';
 import {
   rt,
@@ -49,7 +50,12 @@ function canAdopt(section: Section, version: number) {
 }
 
 function applySettings(data: SettingsStorageReply, version: number) {
-  if (!data.success) return false;
+  if (!data.success) {
+    set({
+      settingsError: (data.code !== 'car_unreachable' && data.error) || '',
+    });
+    return false;
+  }
   for (const section of ['surveillance', 'recordings'] as Section[]) {
     if (!canAdopt(section, version)) continue;
     const [typeKey, limitKey] = FIELDS[section];
@@ -95,6 +101,11 @@ function applySettings(data: SettingsStorageReply, version: number) {
       maxLimitMbUsb: data.maxLimitMbUsb || 100000,
     },
     budget: data.storageBudget || [],
+    sdRestart: {
+      ...s.sdRestart,
+      supported: !!data.sdStuckRestartSupported,
+      ...(!s.sdRestart.pending && { on: !!data.sdStuckRestart }),
+    },
   }));
   afterVolumes();
   return true;
@@ -137,67 +148,87 @@ function applyTrips(data: { storage?: TripStorage }, version: number) {
   return true;
 }
 
-export const loadSettings = () => read('settings', api.settings, applySettings);
+export async function loadSettings() {
+  const ok = await read('settings', api.settings, applySettings);
+  if (!ok && rt.alive && !get().loaded.settings) set({ settingsFailed: true });
+  return ok;
+}
 
 export const loadTrips = () => read('trips', api.trips, applyTrips);
 
 export function loadKeepUsbPower() {
   return read('survConfig', api.survConfig, data => {
     if (!data.success || !data.config) return false;
-    set({ keepUsbPowerOnAccOff: data.config.keepUsbPowerOnAccOff !== false });
+    const c = data.config;
+    set({
+      keepUsbPowerOnAccOff: c.keepUsbPowerOnAccOff !== false,
+      usbPowerKnown: true,
+      sentryParks: c.enabled !== false && c.operatingMode !== 'onOnly',
+      wakeOnly: c.keepUsbPowerControl === 'android_wake_only',
+    });
     return true;
   });
 }
 
 export function loadStats(): Promise<boolean> {
-  return read('stats', api.stats, data => {
-    if (data.indexUnavailable) {
-      rt.indexDown = true;
+  // Sizes per place only for the bar of the new interface.
+  const volumes = useUiMode.getState().newInterface;
+  return read(
+    'stats',
+    () => api.stats(volumes),
+    data => {
+      if (data.indexUnavailable) {
+        rt.indexDown = true;
+        if (rt.warmingTimer) clearTimeout(rt.warmingTimer);
+        rt.warmingTimer = null;
+        rt.warmingAttempt = 0;
+        set({ stats: null });
+        return true;
+      }
+      if (!data.success) return false;
+      rt.indexDown = false;
+      const t = data.byType;
+      const sentry = t
+        ? t.sentry ?? {}
+        : { bytes: data.sentrySize, bytesFormatted: data.sentrySizeFormatted };
+      const bytes = (x?: { bytes?: number }) => x?.bytes || 0;
+      const sentryBytes = bytes(sentry);
+      const ws = data.indexState;
+      set({
+        stats: {
+          sentryBytes,
+          sentryFormatted:
+            sentry.bytes != null
+              ? formatSize(sentryBytes)
+              : sentry.bytesFormatted || formatSize(0),
+          // The recordings quota holds cam_*/dvr_* + replay_* + proximity_*.
+          recBytes: t
+            ? bytes(t.normal) + bytes(t.replay) + bytes(t.proximity)
+            : (data.normalSize || 0) +
+              (data.replaySize || 0) +
+              (data.proximitySize || 0),
+          byVolume: data.byVolume ?? null,
+          warming: ws?.warming
+            ? { done: ws.done || 0, total: ws.total || 0 }
+            : null,
+        },
+      });
       if (rt.warmingTimer) clearTimeout(rt.warmingTimer);
       rt.warmingTimer = null;
-      rt.warmingAttempt = 0;
-      set({ stats: null });
+      if (ws?.warming) {
+        const delay = Math.min(
+          2000 * 2 ** Math.min(rt.warmingAttempt, 8),
+          10000,
+        );
+        rt.warmingAttempt++;
+        rt.warmingTimer = setTimeout(() => {
+          rt.warmingTimer = null;
+          loadStats().catch(() => {});
+        }, delay);
+      } else rt.warmingAttempt = 0;
       return true;
-    }
-    if (!data.success) return false;
-    rt.indexDown = false;
-    const t = data.byType;
-    const sentry = t
-      ? t.sentry ?? {}
-      : { bytes: data.sentrySize, bytesFormatted: data.sentrySizeFormatted };
-    const bytes = (x?: { bytes?: number }) => x?.bytes || 0;
-    const sentryBytes = bytes(sentry);
-    const ws = data.indexState;
-    set({
-      stats: {
-        sentryBytes,
-        sentryFormatted:
-          sentry.bytes != null
-            ? formatSize(sentryBytes)
-            : sentry.bytesFormatted || formatSize(0),
-        // The recordings quota holds cam_*/dvr_* + replay_* + proximity_*.
-        recBytes: t
-          ? bytes(t.normal) + bytes(t.replay) + bytes(t.proximity)
-          : (data.normalSize || 0) +
-            (data.replaySize || 0) +
-            (data.proximitySize || 0),
-        warming: ws?.warming
-          ? { done: ws.done || 0, total: ws.total || 0 }
-          : null,
-      },
-    });
-    if (rt.warmingTimer) clearTimeout(rt.warmingTimer);
-    rt.warmingTimer = null;
-    if (ws?.warming) {
-      const delay = Math.min(2000 * 2 ** Math.min(rt.warmingAttempt, 8), 10000);
-      rt.warmingAttempt++;
-      rt.warmingTimer = setTimeout(() => {
-        rt.warmingTimer = null;
-        loadStats().catch(() => {});
-      }, delay);
-    } else rt.warmingAttempt = 0;
-    return true;
-  });
+    },
+  );
 }
 
 export function tick() {
@@ -207,6 +238,8 @@ export function tick() {
   rt.statsSkip++;
   if (!rt.indexDown || rt.statsSkip % 3 === 0) loadStats().catch(quiet);
   if (cdrWanted(get())) loadCdr(true).catch(quiet);
+  // The new interface says where a parked Sentry saves.
+  if (useUiMode.getState().newInterface) loadKeepUsbPower().catch(quiet);
 }
 
 /** After a volume read: SD eligibility for a new card, and the dashcam card's first read. */

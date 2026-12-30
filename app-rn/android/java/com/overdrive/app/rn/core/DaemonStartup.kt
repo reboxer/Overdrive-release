@@ -61,13 +61,13 @@ internal class DaemonStartup(private val activity: ReactNativeActivity) {
     }
 
     fun run(intent: Intent?, fromOnCreate: Boolean) {
-        val isPostUpdate = UpdateLifecycle.isPostUpdateLaunch(activity, intent)
+        val marked = UpdateLifecycle.isPostUpdateLaunch(activity, intent)
         if (intent?.getBooleanExtra(UpdateLifecycle.EXTRA_POST_UPDATE, false) == true) {
             intent.removeExtra(UpdateLifecycle.EXTRA_POST_UPDATE)
             activity.intent = intent
         }
         // Daemons are already up from onCreate; only a post-update launch restarts them.
-        if (!fromOnCreate && !isPostUpdate) return
+        if (!fromOnCreate && !marked) return
 
         synchronized(lock) {
             if (inFlight) {
@@ -94,7 +94,8 @@ internal class DaemonStartup(private val activity: ReactNativeActivity) {
                             }, 3000)
                         }
                     }
-                    if (isPostUpdate) {
+                    // Also an app installed by hand, which leaves the previous version's daemons running.
+                    if (marked || UpdateLifecycle.claimManualInstall(activity)) {
                         // If the hard reset never calls back, start the daemons anyway after 30 s.
                         val callbackFired = AtomicBoolean(false)
                         val mainHandler = Handler(Looper.getMainLooper())

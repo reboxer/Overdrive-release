@@ -5,12 +5,14 @@ import {
   recordingsApi,
   type Clip,
   type ClipPage,
+  type Group,
   type Place,
 } from '@api/endpoints/recordings';
 import { dropReads, queries } from '@api/queries';
 import { editPages, usePages } from '@hooks/usePages';
+import { useRead } from '@hooks/useRead';
 import { keyOf } from '@lib/clip';
-import { uniqueBy } from '@lib/values';
+import { two, uniqueBy } from '@lib/values';
 import { readLibrary, useLibraryInfo } from '../useLibraryInfo';
 import { queryOf, type Filters } from './filters';
 
@@ -62,8 +64,32 @@ async function drop(keys: string[]) {
   readLibrary();
 }
 
-export function useLibrary(filters: Filters) {
-  const query = useMemo(() => queryOf(filters), [filters]);
+/** How many moments there are, and today: only the listing itself tells. */
+async function countEvents(signal: AbortSignal) {
+  const now = new Date();
+  const today = [
+    now.getFullYear(),
+    two(now.getMonth() + 1),
+    two(now.getDate()),
+  ].join('-');
+  const [all, some] = await Promise.all(
+    [undefined, today].map(date =>
+      recordingsApi.page(
+        { group: 'event', date, page: 1, pageSize: 1 },
+        signal,
+      ),
+    ),
+  );
+  return all.group === 'event' && some.group === 'event'
+    ? { total: all.totalCount, today: some.totalCount }
+    : null;
+}
+
+export function useLibrary(filters: Filters, group: Group) {
+  const query = useMemo(
+    () => ({ ...queryOf(filters), group }),
+    [filters, group],
+  );
   const key = useMemo(() => [...LISTS, query], [query]);
   const list = usePages(
     key,
@@ -76,6 +102,11 @@ export function useLibrary(filters: Filters) {
       const had = queries.getQueryData<InfiniteData<ClipPage>>(key)?.pages[0];
       if ((p.indexUnavailable || p.warming) && (page || had?.recordings.length))
         throw new IndexBusy(p.retryAfterMs);
+      // Rows of both kinds don't mix: from the start again.
+      if (page && had && !p.reconciling && p.group !== had.group) {
+        setTimeout(() => queries.resetQueries({ queryKey: key }));
+        throw new Error('listed another way');
+      }
       return p;
     },
     (last, all) => {
@@ -110,6 +141,13 @@ export function useLibrary(filters: Filters) {
   const { stats, places = NO_PLACES } = useLibraryInfo(
     useMemo(() => queryOf(filters, false), [filters]),
     !!wait,
+  );
+  // A list still being read doesn't say.
+  const grouped = group === 'event' && (first?.group ?? group) === 'event';
+  const { data: events } = useRead(
+    ['recordings', 'library', 'events'],
+    countEvents,
+    { off: !grouped || !first, keep: true },
   );
   const status: LibraryStatus = !pages
     ? list.status === 'loading'
@@ -164,6 +202,11 @@ export function useLibrary(filters: Filters) {
       : ('idle' as const),
     progress: first?.progress,
     stats,
+    /** Counts of moments, while they are listed. */
+    events: grouped ? events : undefined,
+    /** The rows are moments. */
+    grouped,
+    hasDashcam: stats?.hasDashcamClips ?? first?.hasDashcamClips,
     places,
     loadMore,
     loadAll,

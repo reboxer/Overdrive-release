@@ -30,6 +30,12 @@
     "toast_saved": "WireGuard 設定已儲存",
     "toast_deleted": "WireGuard 設定已刪除",
     "confirm_delete": "刪除 WireGuard 設定？私鑰將被移除，隧道將停止。",
-    "network_error": "網路錯誤：{message}"
+    "network_error": "網路錯誤：{message}",
+    "detail_dashboard": "儀表：{value}",
+    "expose_label": "可透過 WireGuard 連線至儀表",
+    "expose_warning": "所有能連到車輛通道位址的節點都能開啟登入頁面。請在 WireGuard 伺服器上限制存取。",
+    "expose_restart": "這是已儲存的偏好設定，並非即時連線狀態。請在車上重新啟動 WireGuard 以套用變更。",
+    "expose_saved": "偏好設定已儲存。請在車上重新啟動 WireGuard 以套用。",
+    "detail_proxy_off": "應用程式流量未經由通道路由（代理旗標關閉）"
   }
 }

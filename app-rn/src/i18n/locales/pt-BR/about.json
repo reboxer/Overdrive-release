@@ -58,7 +58,12 @@
     "switched_to_braveheart_warn": "Alterado para Braveheart. As versões podem ser instáveis — se algo quebrar, envie um log do daemon em Sobre → Diagnóstico e relate no Discord/GitHub.",
     "switch_channel_failed": "Não foi possível mudar o canal: {error}",
     "notify_available": "Atualização disponível: {version}. Abra Verificar Atualizações para instalar.",
-    "badge_new": "NOVO"
+    "badge_new": "NOVO",
+    "release_63_4_1": "Use o app web do OverDrive para montar e compartilhar painéis a partir de 13 predefinições.\nEscolha a leitura, o medidor, a barra ou a tendência de cada instrumento, e mude o fundo.\nPosicione cada visão de câmera de ponto cego e depois selecione seu painel salvo em Layouts personalizados no carro.",
+    "release_64_0": "Veja todos os 87 layouts do display do motorista de dia e de noite, incluindo 13 OverDrive Originals.\nMonte um painel no app web, compartilhe ou avalie designs da comunidade, e selecione um painel salvo no carro.\nTambém novo: gravação em cartão SD e USB no DiLink 100, além de proximidade de telefone confiável em Automações.",
+    "auto_install_title": "Instalar atualizações automaticamente",
+    "auto_install_desc": "Desligado por padrão; só no Braveheart. Verifica na inicialização e depois cerca de a cada 6 horas (30 minutos enquanto há atualização pendente) enquanto o daemon roda. Exige Wi-Fi confirmado como não limitado pelo Android (incluindo sua configuração de rede limitada; recusa se essa configuração não puder ser lida), ACC desligado por 30 minutos, Vigilância desligada e nenhuma gravação. O modo Somente com o veículo LIGADO não instala automaticamente porque o daemon dele para no ACC desligado. Exige um rótulo de release e versionCode mais novos, com a mesma chave de assinatura do APK; builds personalizados com rótulos mais antigos ainda podem ser substituídos. O OverDrive reinicia após a instalação.",
+    "auto_install_failed": "Não foi possível salvar a preferência de atualização automática"
   },
   "logs": {
     "section_title": "Diagnóstico",
@@ -73,7 +78,54 @@
     "section_hint": "Escolha o log que mais combina com o problema. Se não tiver certeza, envie primeiro o da Câmera; para problemas de acesso remoto, envie também o do túnel que você usa.",
     "when_to_send": "Envie este log quando:",
     "component_unavailable": "Os detalhes do componente não estão disponíveis nesta versão do aplicativo.",
-    "send_when_unavailable": "Envie este log quando o problema envolver este serviço."
+    "send_when_unavailable": "Envie este log quando o problema envolver este serviço.",
+    "desc": {
+      "camera": {
+        "name": "Câmera",
+        "component": "Serviço principal do OverDrive — WebUI, HTTP/API, feeds e streaming de câmera, além de integrações compartilhadas do veículo/app.",
+        "sendWhen": "a WebUI ou a API falha, os feeds de câmera/vídeo falham, faltam dados do veículo, ou nenhum outro daemon corresponde claramente."
+      },
+      "accsentry": {
+        "name": "Vigilância ACC",
+        "component": "Monitor de ACC e estado de energia do veículo — transições de ignição, estado estacionado, coordenação do modo Vigilância, tela/backlight e despertar do MCU.",
+        "sendWhen": "a detecção de ACC/ignição, as transições de estacionamento/despertar, o controle de tela/backlight ou a ativação do modo Vigilância se comportam incorretamente."
+      },
+      "sentry": {
+        "name": "Vigilância",
+        "component": "Serviço de manutenção do sistema acordado — trava de ACC, wake lock e lista de permissão de apps/rede.",
+        "sendWhen": "a central dorme inesperadamente, o OverDrive é suspenso com o carro estacionado, ou o acesso em segundo plano/rede se perde."
+      },
+      "telegram": {
+        "name": "Bot do Telegram",
+        "component": "Serviço do bot do Telegram — consulta de comandos, execução de comandos e respostas/notificações do bot.",
+        "sendWhen": "o bot não responde, os comandos falham, ou faltam notificações do Telegram."
+      },
+      "cloudflared": {
+        "name": "Túnel Cloudflared",
+        "component": "Túnel de acesso remoto da Cloudflare.",
+        "sendWhen": "o túnel da Cloudflare não inicia, a URL dele está indisponível, ou o acesso remoto pela Cloudflare falha."
+      },
+      "zrok": {
+        "name": "Túnel Zrok",
+        "component": "Túnel de compartilhamento remoto do zrok — compartilhamento reservado/público e inicialização do proxy.",
+        "sendWhen": "um compartilhamento ou URL do zrok falha ao iniciar, não é alcançável, ou desconecta."
+      },
+      "tailscale": {
+        "name": "Tailscale",
+        "component": "Serviço de VPN/tailnet do Tailscale — conectividade do dispositivo, túnel e endpoints opcionais de proxy/ADB.",
+        "sendWhen": "o veículo some do seu tailnet, a conectividade do Tailscale falha, ou o endpoint/proxy configurado não é alcançável."
+      },
+      "wireguard": {
+        "name": "WireGuard",
+        "component": "Túnel WireGuard (wgproxy) — interface WireGuard e tráfego do túnel.",
+        "sendWhen": "o túnel WireGuard não inicia, o handshake/conectividade falha, ou o tráfego não passa por ele."
+      },
+      "singbox": {
+        "name": "Proxy Sing-box",
+        "component": "Serviço de proxy sing-box — processo do proxy local e roteamento de saída configurado.",
+        "sendWhen": "o proxy não inicia, o roteamento está incorreto, ou os apps não alcançam a rede pelo proxy."
+      }
+    }
   },
   "backup": {
     "section_title": "Backup e Restauração",
@@ -145,6 +197,7 @@
     "tier_platinum": "Platina",
     "tier_silver": "Prata",
     "tiers_explainer": "Diamante, platina, ouro, prata e bronze indicam quanto a pessoa contribuiu no total; ×N mostra quantas vezes diferentes ela contribuiu.",
+    "tier_halloffame": "Hall da Fama",
     "check_update_value": "Verificar a última versão no GitHub e instalar se for mais recente.",
     "license_title": "Licença",
     "license_value": "MIT — código aberto. Toque para ver o texto completo.",
@@ -159,6 +212,9 @@
     "settings_about_vehicle_title": "Veículo e central multimídia",
     "settings_about_vehicle_unavailable": "Indisponível",
     "settings_action_check_update": "Verificar atualizações",
+    "settings_auto_update_desc": "Desativado por padrão; somente no Braveheart. Verifica na inicialização e, depois, aproximadamente a cada 6 horas (a cada 30 minutos enquanto houver uma atualização pendente), enquanto o daemon estiver em execução. Requer Wi-Fi que o Android confirme como não limitado (incluindo a configuração de rede como limitada; a instalação é recusada se essa configuração não puder ser consultada), ACC desligado por 30 minutos, Modo Sentinela desativado e nenhuma gravação em andamento. O modo somente com o veículo ligado não permite instalações automáticas, pois o daemon é interrompido quando o ACC é desligado. Requer um rótulo de versão e um versionCode mais recentes, além da mesma chave de assinatura do APK. Versões personalizadas com rótulos mais antigos ainda podem ser substituídas. O OverDrive será reiniciado após a instalação.",
+    "settings_auto_update_save_failed": "Não foi possível salvar a preferência de atualização automática",
+    "settings_auto_update_title": "Instalar atualizações automaticamente",
     "settings_backup_daemon_down": "O serviço de câmera deve estar em execução para fazer backup ou restaurar. Inicie-o a partir de Daemons e tente novamente.",
     "settings_backup_export_failed": "Falha na exportação do backup",
     "settings_backup_export_title": "Exportar configurações",

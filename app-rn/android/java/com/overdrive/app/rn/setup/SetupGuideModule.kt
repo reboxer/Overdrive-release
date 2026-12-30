@@ -31,9 +31,15 @@ internal class SetupGuideModule(private val context: ReactApplicationContext) : 
     // The classic guide's own: AutoStartReapply clears it to bring the guide back.
     private val prefs = context.getSharedPreferences("overdrive_setup", Context.MODE_PRIVATE)
 
+    /** Since when the automatic re-apply's service isn't connected; 0: it is, or isn't needed. */
+    @Volatile private var waitingSince = 0L
+
     override fun getName() = "OverDriveSetupGuide"
 
-    /** What to show for this install; null when the guide was finished or has nothing to say. */
+    /**
+     * What to show for this install; null when the guide was finished or has nothing to say. {waiting: true} while the
+     * automatic re-apply may still do the auto-start step instead (SetupGuidePolicy): ask again later.
+     */
     @ReactMethod
     fun due(promise: Promise) {
         val installed = installTime()
@@ -42,9 +48,13 @@ internal class SetupGuideModule(private val context: ReactApplicationContext) : 
         val update = seen > 0L
         val needed = autoStartNeeded()
         val overlay = OverlayPermissionChecker.isGranted(context)
-        if (update && overlay && (!needed || AutoStartReapply.willHandleCurrentInstall(context))) {
-            markSeen()
-            return promise.resolve(null)
+        val done = AutoStartReapply.isDoneForCurrentInstall(context)
+        if (update && overlay) {
+            if (!needed || (done && reappliesItself(done))) {
+                markSeen()
+                return promise.resolve(null)
+            }
+            if (reapplyOnIt(done)) return promise.resolve(Arguments.createMap().apply { putBoolean("waiting", true) })
         }
         promise.resolve(Arguments.createMap().apply {
             putString("updatedTo", if (update) AppUpdater.getInstalledVersion() else null)
@@ -52,20 +62,44 @@ internal class SetupGuideModule(private val context: ReactApplicationContext) : 
                 "autoStart",
                 when {
                     !needed -> "notNeeded"
-                    AutoStartReapply.isDoneForCurrentInstall(context) -> "done"
+                    done -> "done"
                     else -> "open"
                 },
             )
             if (needed && AutoStartReapply.isAvailable(context)) putBoolean("reapply", AutoStartReapply.isEnabled(context))
             else putNull("reapply")
             putBoolean("overlay", overlay)
+            putBoolean("diLink5", DiLink5Platform.isSelected())
         })
+    }
+
+    /** DiLink 5: the start of the app does it once an earlier install had it. Elsewhere it is opted into. */
+    private fun reappliesItself(done: Boolean) =
+        if (DiLink5Platform.isSelected()) done || AutoStartReapply.wasDoneOnEarlierInstall(context)
+        else AutoStartReapply.isEnabled(context) && AutoStartReapply.isAvailable(context)
+
+    private fun reapplyOnIt(done: Boolean): Boolean {
+        val di5 = DiLink5Platform.isSelected()
+        val running = AutoStartReapply.isDiLink5ApplyRunning()
+        val canAct = if (di5) running || !AutoStartReapply.didDiLink5ApplyFail() else AutoStartReapply.hasAttemptsLeft(context)
+        if (done || !reappliesItself(done) || !canAct) return false
+        if (if (di5) running else KeepAliveAccessibilityService.isRunning()) {
+            waitingSince = 0L
+            if (!di5) main.post { AutoStartReapply.ensureScheduled() }
+            return true
+        }
+        val now = SystemClock.elapsedRealtime()
+        if (waitingSince == 0L) waitingSince = now
+        return now - waitingSince < REAPPLY_WAIT_MS
     }
 
     @ReactMethod
     fun overlayAllowed(promise: Promise) = promise.resolve(OverlayPermissionChecker.isGranted(context))
 
-    /** Lifts BYD's restriction. When that fails its settings open, to do it by hand, and this resolves false. */
+    /**
+     * Lifts BYD's restriction and resolves {ok}. When that fails its settings open, to do it by hand; DiLink 5 has
+     * none that open and says {reason} instead.
+     */
     @ReactMethod
     fun enableAutoStart(promise: Promise) {
         PinSession.expectReturn(RETURN_GRACE_MS)
@@ -73,7 +107,11 @@ internal class SetupGuideModule(private val context: ReactApplicationContext) : 
         if (DiLink5Platform.isSelected()) {
             background.execute {
                 val ok = runCatching { BydDataCacheWhitelist.applyViaDaemonWhenReady() }.getOrDefault(false)
-                main.post { finishAutoStart(ok, promise) }
+                val reason = if (ok) null else BydDataCacheWhitelist.getLastApplyFailure()
+                main.post {
+                    if (ok) AutoStartReapply.markDoneForCurrentInstall(context)
+                    promise.resolve(outcome(ok, reason))
+                }
             }
         } else {
             main.post { flipWhenBound(SystemClock.elapsedRealtime() + SERVICE_WAIT_MS, promise) }
@@ -103,7 +141,12 @@ internal class SetupGuideModule(private val context: ReactApplicationContext) : 
                 Intent(Settings.ACTION_SETTINGS),
             )
         }
-        promise.resolve(ok)
+        promise.resolve(outcome(ok))
+    }
+
+    private fun outcome(ok: Boolean, reason: String? = null) = Arguments.createMap().apply {
+        putBoolean("ok", ok)
+        putString("reason", reason?.takeIf { it.isNotEmpty() })
     }
 
     @ReactMethod
@@ -163,5 +206,7 @@ internal class SetupGuideModule(private val context: ReactApplicationContext) : 
         const val RETURN_GRACE_MS = 3 * 60_000L
         const val SERVICE_WAIT_MS = 5000L
         const val SERVICE_POLL_MS = 200L
+        /** How long a fresh start may take to connect the service before the guide shows instead. */
+        const val REAPPLY_WAIT_MS = 60_000L
     }
 }

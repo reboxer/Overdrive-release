@@ -58,7 +58,11 @@
     "switched_to_braveheart_warn": "已切換至 Braveheart。版本可能不穩定 — 若發生問題，請從 About → Diagnostics 傳送 daemon 記錄並在 Discord/GitHub 回報。",
     "switch_channel_failed": "無法切換頻道：{error}",
     "notify_available": "有可用的更新：{version}。開啟「檢查更新」以安裝。",
-    "badge_new": "新功能"
+    "badge_new": "新功能",
+    "release_63_4_1": "使用 OverDrive 網頁應用程式，從 13 種預設建立並分享儀表。\n為每個儀表選擇讀數、錶盤、水平條或趨勢，並變更背景。\n調整每個盲點攝影機畫面的位置，然後在車上的「自訂版面」中選擇您已儲存的儀表。",
+    "release_64_0": "依日間與夜間預覽全部 87 種駕駛顯示版面，包括 13 款 OverDrive 原創設計。\n在網頁應用程式中建立儀表，分享或評分社群設計，並在車上選擇已儲存的儀表。\n另有新功能：DiLink 100 支援 SD 卡與 USB 錄影，以及自動化中的受信任手機近距離偵測。",
+    "auto_install_title": "自動安裝更新",
+    "auto_install_failed": "無法儲存自動更新偏好設定"
   },
   "logs": {
     "section_title": "診斷",
@@ -73,7 +77,44 @@
     "section_hint": "請選擇最符合問題的日誌。如果不確定，請先發送鏡頭日誌；如果是遠端存取問題，還請發送你所用隧道的日誌。",
     "when_to_send": "以下情況請發送此日誌：",
     "component_unavailable": "此應用版本無法提供組件詳情。",
-    "send_when_unavailable": "當問題涉及此服務時，請發送此日誌。"
+    "send_when_unavailable": "當問題涉及此服務時，請發送此日誌。",
+    "desc": {
+      "camera": {
+        "name": "相機"
+      },
+      "sentry": {
+        "name": "哨兵模式"
+      },
+      "telegram": {
+        "name": "Telegram 機器人",
+        "sendWhen": "機器人沒有回應、指令失敗，或缺少 Telegram 通知。"
+      },
+      "cloudflared": {
+        "name": "Cloudflared 通道",
+        "component": "Cloudflare 遠端存取通道。",
+        "sendWhen": "Cloudflare 通道無法啟動、無法取得其網址，或透過 Cloudflare 的遠端存取失敗。"
+      },
+      "zrok": {
+        "name": "Zrok 通道",
+        "component": "zrok 遠端分享通道 — 保留／公開分享及代理啟動。",
+        "sendWhen": "zrok 分享或網址無法啟動、無法連線或中斷連線。"
+      },
+      "tailscale": {
+        "name": "Tailscale",
+        "component": "Tailscale VPN／tailnet 服務 — 裝置連線、通道及選用的代理／ADB 端點。",
+        "sendWhen": "車輛從您的 tailnet 消失、Tailscale 連線失敗，或其設定的端點／代理無法連線。"
+      },
+      "wireguard": {
+        "name": "WireGuard",
+        "component": "WireGuard 通道（wgproxy）— WireGuard 介面與通道流量。",
+        "sendWhen": "WireGuard 通道無法啟動、交握／連線失敗，或流量無法通過。"
+      },
+      "singbox": {
+        "name": "Sing-box 代理",
+        "component": "sing-box 代理服務 — 本機代理程序及設定的對外路由。",
+        "sendWhen": "代理無法啟動、代理路由不正確，或應用程式無法透過代理連上網路。"
+      }
+    }
   },
   "about": {
     "page_title": "關於 — OverDrive",
@@ -121,6 +162,7 @@
     "tier_platinum": "鉑金",
     "tier_silver": "白銀",
     "tiers_explainer": "鑽石、鉑金、黃金、白銀和青銅表示某人累計支援的多少；×N 表示其支援的次數。",
+    "tier_halloffame": "名人堂",
     "check_update_value": "檢查最新的GitHub版本，如果較新，請安裝。",
     "license_title": "授權使用",
     "license_value": "開源. 按下來查看全文.",
@@ -135,6 +177,8 @@
     "settings_about_vehicle_title": "車輛與車機",
     "settings_about_vehicle_unavailable": "不可用",
     "settings_action_check_update": "查看是否有更新",
+    "settings_auto_update_save_failed": "無法儲存自動更新偏好設定",
+    "settings_auto_update_title": "自動安裝更新",
     "settings_backup_daemon_down": "相機服務必須正在運作才能備份或還原。請從服務中啟動它，然後再試一次。",
     "settings_backup_export_failed": "備份匯出失敗",
     "settings_backup_export_title": "匯出設定",

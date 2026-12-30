@@ -63,7 +63,8 @@ export type GoogleSettings = Partial<Record<GoogleFeature, boolean>> & {
   monthlyBudgetCents?: number;
 };
 
-type Projecting = { projecting: boolean };
+/** `clusterSize`: the one it uses, saved or the car's own (29, 30 or 31). */
+type Projecting = { projecting: boolean; clusterSize?: number };
 
 export const navMapApi = {
   routing: () => apiGet<RoutingStatus>('/api/navmap/routing/status'),

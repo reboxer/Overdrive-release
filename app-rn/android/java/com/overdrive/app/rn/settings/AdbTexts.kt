@@ -1,6 +1,7 @@
 package com.overdrive.app.rn.settings
 
 import com.overdrive.app.launcher.adb.AdbRecoveryManager
+import com.overdrive.app.launcher.adb.AdbTlsShell
 import com.overdrive.app.launcher.adb.DiLink5AdbRecoveryCoordinator
 import com.overdrive.app.launcher.adb.DiLink5ClassicAdbRestart
 import com.overdrive.app.launcher.dilink5.enable.DiLink5AdbEnableCoordinator
@@ -20,7 +21,7 @@ internal object AdbTexts {
             if (result.wirelessResult?.rollbackPartial == true) {
                 "settings.dilink5_adb_recovery_rollback_partial"
             } else "settings.dilink5_adb_recovery_cancelled"
-        } else result.wirelessResult?.let { recovery(it) } ?: when (result.outcome) {
+        } else result.wirelessResult?.let { recoveryKey(it) } ?: when (result.outcome) {
             AdbRecoveryManager.Outcome.AUTHENTICATED -> "settings.dilink5_adb_status_authorized"
             AdbRecoveryManager.Outcome.SETTING_ENABLED -> "settings.adb_recovery_setting_enabled"
             AdbRecoveryManager.Outcome.MISSING_PERMISSION -> "settings.adb_recovery_permission_missing"
@@ -36,15 +37,19 @@ internal object AdbTexts {
         } else verdict
     }
 
-    private fun recovery(result: DiLink5AdbRecoveryCoordinator.Result): String {
+    fun recovery(result: DiLink5AdbRecoveryCoordinator.Result) = AppText(recoveryKey(result))
+
+    private fun recoveryKey(result: DiLink5AdbRecoveryCoordinator.Result): String {
         if (result.rollbackPartial) return "settings.dilink5_adb_recovery_rollback_partial"
         return when (result.outcome) {
             DiLink5AdbRecoveryCoordinator.Outcome.CLASSIC_USABLE ->
                 if (result.helperHealthy) "settings.dilink5_adb_recovery_not_needed"
                 else "settings.dilink5_adb_recovery_helper_unhealthy"
-            DiLink5AdbRecoveryCoordinator.Outcome.RESTORED ->
-                if (result.helperHealthy) "settings.dilink5_adb_recovery_restored"
-                else "settings.dilink5_adb_recovery_helper_unhealthy"
+            DiLink5AdbRecoveryCoordinator.Outcome.RESTORED -> when {
+                AdbTlsShell.isAnswering() -> "settings.adb_wireless_note"
+                result.helperHealthy -> "settings.dilink5_adb_recovery_restored"
+                else -> "settings.dilink5_adb_recovery_helper_unhealthy"
+            }
             DiLink5AdbRecoveryCoordinator.Outcome.NEEDS_DIALOG ->
                 "settings.dilink5_adb_recovery_needs_dialog"
             DiLink5AdbRecoveryCoordinator.Outcome.MISSING_PERMISSION ->

@@ -9,6 +9,8 @@ export interface Carrier {
     | 'pendingRestart'
     | 'active'
     | 'error';
+  /** foreign_carrier: another app's layout is selected; no_cluster_link: the head unit can't reach the cluster. */
+  reason?: string;
   busy?: boolean;
   restartRecommended?: boolean;
   config?: { removeOemBars?: boolean; hideVehicleIcons?: boolean };

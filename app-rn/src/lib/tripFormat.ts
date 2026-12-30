@@ -147,6 +147,18 @@ export function costSplit(t: Trip, u: Units): CostSplit | null {
   return null;
 }
 
+export const volumeText = (litres: number, u: Units) =>
+  u.gal ? `${num(litres / LITRES_PER_GAL, 1)} gal` : `${num(litres, 1)} L`;
+
+/** The kWh and km a period's average is taken over: only the trips whose energy is known, when the car says which. */
+export const averageBasis = (p: TripPeriod | null) =>
+  p?.consumptionKm != null
+    ? {
+        km: Number(p.consumptionKm) || 0,
+        kwh: Number(p.consumptionKwh) || 0,
+      }
+    : null;
+
 export interface SummaryTile {
   key: string;
   value: string;
@@ -162,12 +174,12 @@ export function summaryTiles(p: TripPeriod | null, u: Units): SummaryTile[] {
   const soc = Number(p?.totalSocDelta) || 0;
   const cost = Number(p?.totalCost) || 0;
   const litres = Number(p?.totalLitres) || 0;
-  const per100 = (perKm: number) => (u.mi ? perKm / KM_TO_MI : perKm);
+  const known = averageBasis(p);
+  const { km, kwh } = known ?? { km: distKm, kwh: energy };
   let consumption = dash;
-  if (distKm > 0.5 && energy > 0)
-    consumption = num(per100((energy / distKm) * 100), 1);
-  else if (distKm > 0.5 && soc > 0)
-    consumption = num(per100((soc / distKm) * 100), 1) + '%';
+  if (km > 0.5 && kwh > 0) consumption = num(perUnit((kwh / km) * 100, u), 1);
+  else if (!known && distKm > 0.5 && soc > 0)
+    consumption = num(perUnit((soc / distKm) * 100, u), 1) + '%';
   let costText = dash;
   if (cost > 0) costText = money(cost, u.currency, 1);
   else if (energy > 0 && u.rate > 0)
@@ -197,19 +209,14 @@ export function summaryTiles(p: TripPeriod | null, u: Units): SummaryTile[] {
     { key: 'consumption', value: consumption, label: `kWh/100${unit}` },
     {
       key: 'efficiency',
-      value:
-        distKm > 0.5 && energy > 0
-          ? num(u.mi ? (distKm / energy) * KM_TO_MI : distKm / energy, 1)
-          : dash,
+      value: km > 0.5 && kwh > 0 ? num(inUnit(km / kwh, u), 1) : dash,
       label: `${unit}/kWh`,
     },
   ];
   if (p?.anyPhev && litres > 0) {
     tiles.push({
       key: 'fuel',
-      value: u.gal
-        ? `${num(litres / LITRES_PER_GAL, 1)} gal`
-        : `${num(litres, 1)} L`,
+      value: volumeText(litres, u),
       label: tr('trip.summary.litres'),
     });
   }

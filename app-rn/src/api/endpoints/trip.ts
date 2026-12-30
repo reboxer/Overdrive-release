@@ -48,6 +48,10 @@ export interface Trip {
   fuelPricePerL?: number;
   iceDistanceKm?: number;
   iceSeconds?: number;
+  /** Left out when the car can't tell. */
+  engineRan?: boolean;
+  fuelConStart?: number;
+  fuelConEnd?: number;
   microMomentsJson?: string;
 }
 
@@ -72,6 +76,49 @@ export interface TripPeriod {
   totalCost?: number;
   totalLitres?: number;
   anyPhev?: boolean;
+  totalFuelCost?: number;
+  /** The part whose energy is known and only the battery drove; not from an older car app. */
+  consumptionKm?: number;
+  consumptionKwh?: number;
+  fuelKm?: number;
+  pricedTrips?: number;
+  partlyPricedTrips?: number;
+  mixedCurrencies?: boolean;
+  costCurrency?: string;
+}
+
+/** The trip under way (GET /api/trips/current). */
+export interface LiveTrip {
+  startTime?: number;
+  /** In P, about to end. */
+  parked?: boolean;
+  durationSeconds?: number;
+  distanceKm?: number;
+  energyKwh?: number;
+  whPerKm?: number;
+  litres?: number;
+  electricCost?: number;
+  fuelCost?: number;
+  cost?: number;
+  costPerKm?: number;
+  currency?: string;
+  electricityRate?: number;
+  fuelPricePerL?: number;
+  isPhev?: boolean;
+  engineRan?: boolean;
+  socStart?: number;
+  socNow?: number;
+}
+
+export interface FuelFill {
+  id: number;
+  filledAt: number;
+  litres: number;
+  totalCost: number;
+  pricePerL: number;
+  currency?: string;
+  odometerKm?: number;
+  fullTank?: boolean;
 }
 
 export interface TripConfig {
@@ -236,13 +283,16 @@ export async function getTripTelemetry(
   return (r.ok && r.data?.telemetry) || [];
 }
 
+/** `points`: about that many, evenly along the way; all without it. */
 export async function getTripGps(
   id: Trip['id'],
   signal?: AbortSignal,
+  points = 0,
 ): Promise<[number, number][]> {
-  const r = await apiRaw<{ gps?: [number, number][] }>(`/api/trips/${id}/gps`, {
-    signal,
-  });
+  const r = await apiRaw<{ gps?: [number, number][] }>(
+    `/api/trips/${id}/gps${points ? `?points=${points}` : ''}`,
+    { signal },
+  );
   return (r.ok && r.data?.gps) || [];
 }
 
@@ -289,6 +339,48 @@ export function removeRangeCalibration() {
     method: 'DELETE',
   });
 }
+
+/** null when parked; also from an older car app, which has no such call. */
+export async function getLiveTrip(
+  signal?: AbortSignal,
+): Promise<LiveTrip | null> {
+  const r = await apiRaw<{ active?: boolean; trip?: LiveTrip }>(
+    '/api/trips/current',
+    { signal },
+  );
+  if (r.status === 404) return null;
+  // What shows now stays.
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return (r.data?.active && r.data.trip) || null;
+}
+
+/** The newest ten. */
+export const getFuelFills = (signal?: AbortSignal) =>
+  apiGet<{ fills?: FuelFill[]; currency?: string }>(
+    '/api/trips/fuel-fills?limit=10',
+    signal,
+  );
+
+export async function addFuelFill(
+  fill: Pick<FuelFill, 'litres' | 'totalCost' | 'odometerKm' | 'fullTank'>,
+): Promise<boolean> {
+  const r = await apiRaw<{ success?: boolean }>('/api/trips/fuel-fills', {
+    method: 'POST',
+    body: fill,
+  }).catch(() => null);
+  return !!r?.ok && r.data?.success === true;
+}
+
+export async function deleteFuelFill(id: number): Promise<boolean> {
+  const r = await apiRaw<{ success?: boolean }>(`/api/trips/fuel-fills/${id}`, {
+    method: 'DELETE',
+  }).catch(() => null);
+  return !!r?.ok && r.data?.success === true;
+}
+
+/** Every trip of the window as a CSV file. */
+export const tripsExportPath = (w: TripWindow) =>
+  `/api/safekeep/export/trips.csv?${windowQuery(w)}`;
 
 export type ExportFormat = 'gpx' | 'kml' | 'csv';
 

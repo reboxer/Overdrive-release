@@ -13,7 +13,12 @@ interface Entry {
   tabKey?: string;
   key: string;
   setting?: true;
+  adv?: true;
+  ui?: 'new' | 'classic';
 }
+/** Elements without an end tag. */
+const VOID =
+  /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
 const out: Entry[] = [];
 for (const href of pages) {
   const file = path.join(process.argv[2]!, 'main/assets/web/local', href);
@@ -45,7 +50,27 @@ for (const href of pages) {
   let tab = first;
   const settings: Entry[] = [];
   // The cards carry their tab, so the last one named is the one a setting is in.
-  for (const [tag] of body.matchAll(/<[a-z][^>]*>/gi)) {
+  // What a row is inside of decides which interface shows it.
+  const open: { name: string; adv?: true; ui?: Entry['ui'] }[] = [];
+  for (const [tag, end, element = ''] of body.matchAll(
+    /<(\/?)([a-z][\w-]*)[^>]*>/gi,
+  )) {
+    const name = element.toLowerCase();
+    if (end) {
+      const at = open.findLastIndex(o => o.name === name);
+      if (at >= 0) open.length = at;
+      continue;
+    }
+    const around = open.at(-1);
+    const own = /\brec-(new|classic)\b/.exec(
+      /\bclass="([^"]*)"/.exec(tag)?.[1] ?? '',
+    )?.[1] as Entry['ui'];
+    const here = {
+      name,
+      adv: /\sdata-advanced\b/.test(tag) ? (true as const) : around?.adv,
+      ui: own ?? around?.ui,
+    };
+    if (!VOID.test(name) && !tag.endsWith('/>')) open.push(here);
     const named = /\bdata-tab="([^"]+)"/.exec(tag)?.[1];
     if (named) {
       tab = named;
@@ -61,6 +86,8 @@ for (const href of pages) {
         tabKey: tab && labels[tab],
         key,
         setting: true,
+        adv: here.adv,
+        ui: here.ui,
       });
   }
   settings.forEach(add);

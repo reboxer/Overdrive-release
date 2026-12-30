@@ -81,6 +81,8 @@
     "blind_spot_desc": "当车辆雷达检测到车辆时，动力小组件会点亮对应的一侧。需要车辆支持报告盲区警报。",
     "enabled_toast": "小组件已开启",
     "disabled_toast": "小组件已关闭",
-    "save_failed": "保存失败"
+    "save_failed": "保存失败",
+    "move_up": "上移",
+    "move_down": "下移"
   }
 }

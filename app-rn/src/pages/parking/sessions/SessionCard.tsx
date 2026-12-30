@@ -12,7 +12,7 @@ import {
   energyLabel,
   energyText,
   gpsQuality,
-  gpsTextLong,
+  gpsShortRadius,
   levelOf,
   parkedFor,
   placeOf,
@@ -69,7 +69,7 @@ function metrics(s: ParkingSession): Metric[] {
     });
   out.push({
     icon: 'satellite',
-    value: gpsTextLong(s),
+    value: gpsShortRadius(s),
     label: tr('parking.gps_label'),
     tone: gps === 'STALE' ? 'warn' : gps === 'UNKNOWN' ? 'muted' : undefined,
   });

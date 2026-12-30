@@ -16,21 +16,15 @@ import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
 import { tr } from '@i18n/useT';
 import { gt, reasonOf } from './assistantText';
+import {
+  configOf,
+  formOf,
+  readHeaders,
+  type ProviderForm,
+} from './provider/providerForm';
 import { DEFAULT_URLS, TEXT_MODELS } from './provider/providerModels';
 
 export type AssistantTab = 'assistant' | 'briefing' | 'provider' | 'privacy';
-
-interface ProviderForm {
-  enabled: boolean;
-  provider: Provider;
-  baseUrl: string;
-  model: string;
-  realtimeModel: string;
-  maxTokens: string;
-  key: string;
-  /** Another provider was chosen: it needs its own key. */
-  switched: boolean;
-}
 
 interface InsightForm extends InsightSettings {
   nowMode: InsightMode;
@@ -59,16 +53,7 @@ interface GenAiState {
 export const useGenAi = create<GenAiState>(() => ({
   status: null,
   error: null,
-  form: {
-    enabled: false,
-    provider: 'openai',
-    baseUrl: '',
-    model: '',
-    realtimeModel: '',
-    maxTokens: '1200',
-    key: '',
-    switched: false,
-  },
+  form: formOf({}),
   insight: {
     insightSchedule: 'off',
     insightHour: 20,
@@ -106,21 +91,11 @@ export const editInsight = (patch: Partial<InsightForm>) =>
   set(s => ({ insight: { ...s.insight, ...patch } }));
 
 function show(status: GenAiStatus) {
-  const provider = status.provider || 'openai';
   set(s => ({
     status,
     error: null,
     learnRoutines: !!status.routineLearningEnabled,
-    form: {
-      enabled: status.enabled,
-      provider,
-      baseUrl: status.baseUrl || DEFAULT_URLS[provider],
-      model: status.model || TEXT_MODELS[provider][0] || '',
-      realtimeModel: status.realtimeModel || '',
-      maxTokens: String(status.maxOutputTokens || 1200),
-      key: '',
-      switched: false,
-    },
+    form: formOf(status),
     insight: {
       ...s.insight,
       insightSchedule: status.insightSchedule || 'off',
@@ -187,6 +162,7 @@ export function pickProvider(provider: Provider) {
     baseUrl: DEFAULT_URLS[provider],
     model: TEXT_MODELS[provider][0] ?? '',
     realtimeModel: '',
+    realtimeVoice: '',
     key: '',
     switched: provider !== get().status?.provider,
   });
@@ -194,18 +170,11 @@ export function pickProvider(provider: Provider) {
 
 export async function saveProvider() {
   const { form, status } = get();
+  const headers = readHeaders(form.headers);
+  if (!headers) return showToast(gt('custom_headers_invalid'), 'error');
   stopTalking();
   const ok = await save(
-    () =>
-      genAi.save({
-        enabled: form.enabled,
-        provider: form.provider,
-        baseUrl: form.baseUrl.trim(),
-        model: form.model.trim(),
-        realtimeModel: form.realtimeModel.trim(),
-        maxOutputTokens: Number(form.maxTokens) || 1200,
-        ...(form.key.trim() && { apiKey: form.key.trim() }),
-      }),
+    () => genAi.save(configOf(form, headers)),
     'saved_toast',
   );
   if (!ok) editForm({ enabled: !!status?.enabled });

@@ -89,6 +89,20 @@ export const SEARCH_INDEX: SearchEntry[] = [
     href: 'assistant.html',
     tab: 'provider',
     tabKey: 'genai.tab_provider',
+    key: 'genai.gemini_grounding_title',
+    setting: true,
+  },
+  {
+    href: 'assistant.html',
+    tab: 'provider',
+    tabKey: 'genai.tab_provider',
+    key: 'genai.voice_title',
+    setting: true,
+  },
+  {
+    href: 'assistant.html',
+    tab: 'provider',
+    tabKey: 'genai.tab_provider',
     key: 'voice_assistant.enable_title',
     setting: true,
   },
@@ -229,6 +243,30 @@ export const SEARCH_INDEX: SearchEntry[] = [
     setting: true,
   },
   {
+    href: 'remote-access.html',
+    key: 'remote_access.simple_title',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'remote-access.html',
+    key: 'remote_access.simple_key',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'remote-access.html',
+    key: 'remote_access.simple_unlock',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'remote-access.html',
+    key: 'remote_access.simple_lock',
+    setting: true,
+    ui: 'new',
+  },
+  {
     href: 'trips.html',
     tab: 'stats',
     key: 'trip.tab_stats',
@@ -249,6 +287,15 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'common.settings',
     key: 'trip.settings.title',
     setting: true,
+    ui: 'classic',
+  },
+  {
+    href: 'trips.html',
+    tab: 'storage',
+    tabKey: 'common.settings',
+    key: 'trip.simple.record',
+    setting: true,
+    ui: 'new',
   },
   {
     href: 'trips.html',
@@ -270,6 +317,14 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'common.settings',
     key: 'trip.settings.fuel_price_label',
     setting: true,
+  },
+  {
+    href: 'trips.html',
+    tab: 'storage',
+    tabKey: 'common.settings',
+    key: 'trip.settings.fuel_fills_label',
+    setting: true,
+    adv: true,
   },
   {
     href: 'trips.html',
@@ -463,6 +518,13 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tab: 'safety',
     tabKey: 'automation.tab_safety',
     key: 'automation.safety_screen_media',
+    setting: true,
+  },
+  {
+    href: 'automations.html',
+    tab: 'safety',
+    tabKey: 'automation.tab_safety',
+    key: 'automation.safety_cluster_app_window',
     setting: true,
   },
   {
@@ -751,8 +813,33 @@ export const SEARCH_INDEX: SearchEntry[] = [
     href: 'safekeep.html',
     tab: 'overview',
     tabKey: 'safekeep.tab_overview',
+    key: 'safekeep.master_title',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'safekeep.html',
+    tab: 'overview',
+    tabKey: 'safekeep.tab_overview',
+    key: 'safekeep.simple_mobile',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'safekeep.html',
+    tab: 'overview',
+    tabKey: 'safekeep.tab_overview',
+    key: 'safekeep.simple_dashcam',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'safekeep.html',
+    tab: 'overview',
+    tabKey: 'safekeep.tab_overview',
     key: 'safekeep.master_toggle',
     setting: true,
+    ui: 'classic',
   },
   {
     href: 'safekeep.html',
@@ -760,6 +847,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.mobile_cap',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -767,6 +855,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.reset_day',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -774,6 +863,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.driving_mbps',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -781,6 +871,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.mobile_mbps',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -788,6 +879,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.wifi_mbps',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -795,6 +887,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.pause_live',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -802,6 +895,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.concurrency',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -809,6 +903,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.parked_minutes',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -816,6 +911,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.min_12v',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -823,6 +919,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.vehicle_name',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -830,6 +927,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.pin_cap',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -837,6 +935,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.lock_cap',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -844,6 +943,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.notify_auth',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -851,6 +951,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.notify_quota',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -858,6 +959,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.notify_mobile',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
@@ -865,12 +967,59 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'safekeep.tab_limits',
     key: 'safekeep.notify_saved',
     setting: true,
+    adv: true,
   },
   {
     href: 'safekeep.html',
     tab: 'activity',
     tabKey: 'safekeep.tab_activity',
     key: 'safekeep.restore_from',
+    setting: true,
+    adv: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.enabled_name',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.control_name',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.create_title',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.scope_label',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.expiry_name',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.token_title',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.setup_title',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.tokens_list_title',
+    setting: true,
+  },
+  {
+    href: 'muse.html',
+    key: 'muse.revoke_all_name',
     setting: true,
   },
   {
@@ -1040,10 +1189,27 @@ export const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     href: 'surveillance.html',
-    tab: 'general',
-    tabKey: 'surveillance.tab_general',
+    tab: 'detection',
+    tabKey: 'surveillance.tab_detection',
     key: 'surveillance.enable',
     setting: true,
+    ui: 'classic',
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'detection',
+    tabKey: 'surveillance.tab_detection',
+    key: 'surveillance.mode',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'detection',
+    tabKey: 'surveillance.tab_detection',
+    key: 'surveillance.simple_safe',
+    setting: true,
+    ui: 'new',
   },
   {
     href: 'surveillance.html',
@@ -1051,6 +1217,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.operating_mode',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1058,6 +1225,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.arm_mode',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1065,6 +1233,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.accoff_mode',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1072,6 +1241,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.keep_usb_power',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1079,6 +1249,15 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.mobile_data_keepalive',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.parked_wifi_rejoin',
+    setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1086,6 +1265,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.bluetooth_keepalive',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1093,6 +1273,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.di5_cloud_keepalive',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1100,6 +1281,15 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.di5_parked_keepalive',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.byd100f_parked_sentry',
+    setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1107,6 +1297,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.assist_off_cpd',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1114,6 +1305,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.assist_off_lda',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1121,6 +1313,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.assist_off_elka',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1128,6 +1321,15 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.assist_off_dms',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.assist_off_dms_mode',
+    setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1135,6 +1337,15 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.assist_off_slw',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.assist_off_chime',
+    setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1142,6 +1353,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.assist_off_while_driving',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1149,6 +1361,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.low_power_mode',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1156,6 +1369,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.low_soc_cutoff',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1163,6 +1377,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.safe_disable',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1170,6 +1385,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.env_preset',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1177,6 +1393,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.sensitivity',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1184,6 +1401,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.det_zone',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1191,6 +1409,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.loitering_time',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1198,6 +1417,15 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.approach_trigger',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'detection',
+    tabKey: 'surveillance.tab_detection',
+    key: 'surveillance.critical_dwell',
+    setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1205,6 +1433,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.shadow_filter',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1212,6 +1441,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.motion_salience',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1219,6 +1449,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.discard_empty_motion',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1226,6 +1457,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.discard_empty_motion_night',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1233,6 +1465,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.camera_controls',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1240,6 +1473,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.camera_front',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1247,6 +1481,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.camera_right',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1254,6 +1489,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.camera_left',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1261,6 +1497,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.camera_rear',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1268,6 +1505,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.sidecam_boost',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1275,6 +1513,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.sidecam_sens',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1282,6 +1521,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.sidecam_zone',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1289,6 +1529,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.detect_objects',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1296,6 +1537,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.motion_heatmap',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1303,6 +1545,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.filter_debug_log',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1310,6 +1553,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_detection',
     key: 'surveillance.roi_enable',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1317,6 +1561,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.schedule_enable',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1324,6 +1569,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_enabled',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1331,6 +1577,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_snapshots',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1338,6 +1585,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_neighbours',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1345,6 +1593,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_signage',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1352,6 +1601,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_geocoding',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1359,6 +1609,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_geocoding_online',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1366,6 +1617,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_retention',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1373,6 +1625,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'parking.settings_cap',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1380,6 +1633,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.screen_deterrent_enable',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1387,6 +1641,39 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.screen_deterrent_duration',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.screen_deterrent_trigger',
+    setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.screen_deterrent_zone',
+    setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.screen_deterrent_max_session',
+    setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.screen_deterrent_cooldown',
+    setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1394,6 +1681,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.screen_deterrent_message',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1401,6 +1689,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.screen_deterrent_image',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1408,6 +1697,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.deterrent_on_motion',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1415,6 +1705,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.deterrent_trigger',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1422,6 +1713,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.deterrent_zone',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1429,6 +1721,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.deterrent_schedule',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1436,6 +1729,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.deterrent_schedule_hours',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1443,6 +1737,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.impact_enable',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1450,6 +1745,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.impact_sensor_status',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1457,6 +1753,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.impact_sensitivity',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1464,6 +1761,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.impact_deterrent',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1471,6 +1769,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.geocoding_enabled_name',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1478,6 +1777,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.geocoding_online_name',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1485,6 +1785,15 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_general',
     key: 'surveillance.geocoding_custom_url_name',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'surveillance.html',
+    tab: 'general',
+    tabKey: 'surveillance.tab_general',
+    key: 'surveillance.geocoding_embed_location_name',
+    setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1492,6 +1801,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'recording.pre_event_buffer',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1499,6 +1809,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'recording.post_event_buffer',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1506,6 +1817,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'recording.layout_use_windshield_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1513,6 +1825,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'surveillance.telemetry_show_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1520,6 +1833,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'recording.telemetry_fields_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1527,6 +1841,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'surveillance.status_overlay_camera',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1534,6 +1849,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'surveillance.status_overlay_replay',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1541,6 +1857,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'surveillance.status_overlay_trip',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1548,6 +1865,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'surveillance.status_overlay_chip_opacity',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1555,6 +1873,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'surveillance.status_overlay_icon_opacity',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1562,6 +1881,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'surveillance.status_overlay_icon_size',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1569,6 +1889,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_recording',
     key: 'recording.rectify_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1576,6 +1897,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_oem',
     key: 'oem_dashcam.id_unset_title',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1583,6 +1905,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_oem',
     key: 'oem_dashcam.surveillance_mode_title',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1590,6 +1913,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_oem',
     key: 'oem_dashcam.status_idle',
     setting: true,
+    adv: true,
   },
   {
     href: 'surveillance.html',
@@ -1597,6 +1921,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'surveillance.tab_oem',
     key: 'oem_dashcam.native_dvr_status_enabled',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1615,10 +1940,27 @@ export const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     href: 'recording.html',
+    tab: 'quality',
+    tabKey: 'recording.tab_quality',
+    key: 'recording.tab_oem',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'recording.html',
+    tab: 'quality',
+    tabKey: 'recording.tab_quality',
+    key: 'recording.simple_sound',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'recording.html',
     tab: 'capture',
     tabKey: 'recording.tab_capture',
     key: 'recording.select_mode',
     setting: true,
+    ui: 'classic',
   },
   {
     href: 'recording.html',
@@ -1626,6 +1968,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.trigger_sensitivity',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1633,6 +1976,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.trigger_blind_spot',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1640,6 +1984,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.pre_event_buffer',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1647,6 +1992,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.post_event_buffer',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1654,6 +2000,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.layout_use_windshield_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1661,6 +2008,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.geocoding_enabled_name',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1668,6 +2016,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.geocoding_online_name',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1675,6 +2024,23 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_capture',
     key: 'recording.geocoding_custom_url_name',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'recording.html',
+    tab: 'capture',
+    tabKey: 'recording.tab_capture',
+    key: 'recording.geocoding_embed_location_name',
+    setting: true,
+    adv: true,
+  },
+  {
+    href: 'recording.html',
+    tab: 'capture',
+    tabKey: 'recording.tab_capture',
+    key: 'recording.list_advanced',
+    setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1682,6 +2048,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'oem_dashcam.id_unset_title',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1689,6 +2056,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'oem_dashcam.recording_mode_title',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1696,6 +2064,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'oem_dashcam.fps_title',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1703,6 +2072,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'oem_dashcam.proximity_idle_title',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1710,6 +2080,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'oem_dashcam.telemetry_overlay',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1717,6 +2088,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'recording.telemetry_fields_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1724,6 +2096,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'oem_dashcam.status_idle',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1731,6 +2104,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_oem',
     key: 'oem_dashcam.native_dvr_status_enabled',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1738,6 +2112,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_quality',
     key: 'recording.rectify_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1745,6 +2120,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_quality',
     key: 'recording.telemetry_show_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1752,6 +2128,7 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_quality',
     key: 'recording.telemetry_fields_label',
     setting: true,
+    adv: true,
   },
   {
     href: 'recording.html',
@@ -1759,61 +2136,107 @@ export const SEARCH_INDEX: SearchEntry[] = [
     tabKey: 'recording.tab_quality',
     key: 'recording.audio_label',
     setting: true,
+    adv: true,
+    ui: 'classic',
+  },
+  {
+    href: 'recording.html',
+    tab: 'quality',
+    tabKey: 'recording.tab_quality',
+    key: 'recording.audio_hold_label',
+    setting: true,
+    adv: true,
+  },
+  {
+    href: 'storage.html',
+    key: 'storage.simple_place',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'storage.html',
+    key: 'storage.simple_size',
+    setting: true,
+    ui: 'new',
+  },
+  {
+    href: 'storage.html',
+    key: 'storage.simple_cam',
+    setting: true,
+    ui: 'new',
   },
   {
     href: 'storage.html',
     key: 'trip.settings.storage_location',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'surveillance.storage_usage',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'recording.storage_limit',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'trip.settings.storage_usage',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'trip.settings.storage_limit',
     setting: true,
+    adv: true,
+  },
+  {
+    href: 'storage.html',
+    key: 'storage.sd_restart_name',
+    setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'storage.sd_format_name',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'recording.cdr_auto_delete',
     setting: true,
+    adv: true,
+    ui: 'classic',
   },
   {
     href: 'storage.html',
     key: 'recording.cdr_reserved',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'recording.cdr_protect_recent',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'recording.cdr_min_keep',
     setting: true,
+    adv: true,
   },
   {
     href: 'storage.html',
     key: 'trip.recover.action',
     setting: true,
+    adv: true,
   },
   {
     href: 'road-sense.html',
@@ -2387,6 +2810,27 @@ export const SEARCH_INDEX: SearchEntry[] = [
     setting: true,
   },
   {
+    href: 'road-sense.html',
+    tab: 'blindspot',
+    tabKey: 'road_sense.tab_blindspot',
+    key: 'road_sense.rear_view_enable',
+    setting: true,
+  },
+  {
+    href: 'road-sense.html',
+    tab: 'blindspot',
+    tabKey: 'road_sense.tab_blindspot',
+    key: 'road_sense.rear_view_size',
+    setting: true,
+  },
+  {
+    href: 'road-sense.html',
+    tab: 'blindspot',
+    tabKey: 'road_sense.tab_blindspot',
+    key: 'road_sense.rear_view_position',
+    setting: true,
+  },
+  {
     href: 'widgets.html',
     key: 'widgets.master_enable',
     setting: true,
@@ -2522,6 +2966,31 @@ export const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     href: 'service-mode.html',
+    key: 'service_mode.hide_toggle',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.hide_keep_dashcam',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.hide_keep_cabin_audio',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.hide_keep_alerts',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.hide_combo',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
     key: 'service_mode.end_date',
     setting: true,
   },
@@ -2547,12 +3016,57 @@ export const SEARCH_INDEX: SearchEntry[] = [
   },
   {
     href: 'service-mode.html',
+    key: 'service_mode.rear_view',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
     key: 'service_mode.widgets',
     setting: true,
   },
   {
     href: 'service-mode.html',
     key: 'service_mode.seat_positions',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.dashcam',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.vehicle_assistance',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.deterrence',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.remote_communication',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.voice_assistant',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.navigation',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.updates',
+    setting: true,
+  },
+  {
+    href: 'service-mode.html',
+    key: 'service_mode.hotspot_autostart',
     setting: true,
   },
   {

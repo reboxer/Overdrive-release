@@ -3,6 +3,7 @@
 import { apiPost } from '@api/client';
 import { showToast } from '@platform/toast';
 import { confirmDialog } from '@components/dialog/ConfirmDialog';
+import { useUiMode } from '@hooks/uiMode';
 import { tr } from '@i18n/useT';
 import { same } from '@lib/values';
 import {
@@ -61,14 +62,20 @@ export function registerApply(tab: TabId, fn: (tab: TabId) => Promise<void>) {
   handlers[tab] = fn;
 }
 
+/** Dashcam and recording first, as the page does. */
+const ORDER: TabId[] = ['oem', 'recording', 'general', 'detection'];
+
+/** The open tab; every one with changes where they are all on one page. */
 export async function apply() {
-  const s = get();
-  const tab = s.activeTab;
-  const run = handlers[tab];
-  if (s.saving || !s.dirty[tab] || !run) return;
+  const { saving, dirty, activeTab } = get();
+  const onePage = useUiMode.getState().newInterface;
+  const tabs = ORDER.filter(
+    tab => dirty[tab] && (onePage || tab === activeTab),
+  );
+  if (saving || !tabs.length) return;
   set({ saving: true });
   try {
-    await enqueue(() => run(tab));
+    for (const tab of tabs) await enqueue(async () => handlers[tab]?.(tab));
     showToast(tr('surveillance.settings_applied'), 'success');
   } catch (e) {
     const msg = (e instanceof Error && e.message) || tr('errors.generic');

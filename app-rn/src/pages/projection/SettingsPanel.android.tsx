@@ -49,13 +49,12 @@ function Line() {
 
 function Hdmi() {
   const { hdmi, casting, layoutBusy, castInFlight } = useCluster();
-  if (!hdmi.supported) return null;
-  const name = hdmi.experiment ? 'di5_hdmi_experiment' : 'sealion7_hdmi';
+  if (!hdmi.kind) return null;
   return (
     <Card style={styles.card}>
       <SwitchLine
-        title={say(`${name}_title`)}
-        desc={say(`${name}_description`)}
+        title={say(`${hdmi.kind}_title`)}
+        desc={say(`${hdmi.kind}_description`)}
         value={hdmi.enabled}
         onChange={on => cluster.setHdmi(on)}
         disabled={casting || layoutBusy || castInFlight || hdmi.saving}

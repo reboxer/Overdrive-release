@@ -281,7 +281,11 @@ const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
 export async function switchV2l() {
   if (get().v2lBusy) return;
-  const start = get().v2l.state === 'off';
+  await sendV2l(get().v2l.state === 'off');
+}
+
+/** For the switch and for camp mode. */
+export async function sendV2l(start: boolean) {
   set({ v2lBusy: true });
   const r = await command<{ v2l: V2l }>('v2l', {
     action: start ? 'start' : 'stop',
@@ -289,8 +293,10 @@ export async function switchV2l() {
   set({ v2lBusy: false });
   if (r.v2l) showV2l(r.v2l);
   tell(r);
-  if (!r.success) return;
-  const want = start ? 'running' : 'off';
+  if (r.success) followV2l(start ? 'running' : 'off');
+}
+
+async function followV2l(want: string) {
   for (let i = 0; i < 5 && get().v2l.state !== want; i++) {
     await wait(2000);
     await readV2l();

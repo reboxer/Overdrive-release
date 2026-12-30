@@ -38,6 +38,12 @@
     "keyboard_input_aria": "遠端鍵盤輸入",
     "connecting_stream": "正在連接即時畫面流...",
     "waiting_render": "正在等待 Overdrive 渲染...",
-    "holding_last_frame": "已連接 - 保持最後一幀"
+    "holding_last_frame": "已連接 - 保持最後一幀",
+    "compat_unavailable": "無法使用即時串流；改用相容模式。",
+    "compat_start_failed": "即時串流無法啟動；改用相容模式。",
+    "compat_disconnected": "即時串流已中斷；改用相容模式。",
+    "compat_display": "此 Android 版本封鎖了遠端開發檢視的私人顯示器。請在車機上開啟並解鎖 OverDrive，然後重試。",
+    "no_activity": "沒有可用的 OverDrive 活動。",
+    "bridge_unavailable": "無法使用應用程式程序橋接。"
   }
 }

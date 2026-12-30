@@ -38,6 +38,12 @@
     "keyboard_input_aria": "远程键盘输入",
     "connecting_stream": "正在连接实时画面流...",
     "waiting_render": "正在等待 Overdrive 渲染...",
-    "holding_last_frame": "已连接 - 保持最后一帧"
+    "holding_last_frame": "已连接 - 保持最后一帧",
+    "compat_unavailable": "实时流不可用；正在使用兼容模式。",
+    "compat_start_failed": "实时流无法启动；正在使用兼容模式。",
+    "compat_disconnected": "实时流已断开；正在使用兼容模式。",
+    "compat_display": "此 Android 版本阻止了远程开发视图的私有显示。请在车机上打开并解锁 Overdrive，然后重试。",
+    "no_activity": "没有可用的 Overdrive 活动。",
+    "bridge_unavailable": "应用进程桥接不可用。"
   }
 }

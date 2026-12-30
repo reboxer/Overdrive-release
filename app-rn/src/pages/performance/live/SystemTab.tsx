@@ -64,7 +64,10 @@ function CpuCard() {
               ...(c.maxFreqMhz ? [one(c.maxFreqMhz)] : []),
             ].join(' / ')} MHz`,
           },
-          { label: say('card_temperature'), value: one(c.tempC, '°C') },
+          {
+            label: say('card_temperature'),
+            value: one(c.tempC || undefined, '°C'),
+          },
         ]}
       />
     </MetricCard>
@@ -97,6 +100,14 @@ function RamCard() {
       </Subtitle>
       <Subtitle>{say('system_ram_basis')}</Subtitle>
       <Bar percent={m.usagePercent ?? 0} level={level} />
+      <Details
+        stats={[
+          {
+            label: say('card_temperature'),
+            value: one(m.tempC || undefined, '°C'),
+          },
+        ]}
+      />
       <View style={[styles.parts, compact && styles.partsStacked]}>
         {parts.map(([key, mb]) => (
           <View

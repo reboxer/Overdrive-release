@@ -24,10 +24,7 @@ export function useRise<T extends { kind: string }>(
   return useMemo(
     () => ({
       renderItem: info => {
-        const row = render(info);
-        // The filters stick to the top.
-        if (info.item.kind === 'filters') return row;
-        return <Rise opening={!drawn.current}>{row}</Rise>;
+        return <Rise opening={!drawn.current}>{render(info)}</Rise>;
       },
       onLoad: () => {
         drawn.current = true;

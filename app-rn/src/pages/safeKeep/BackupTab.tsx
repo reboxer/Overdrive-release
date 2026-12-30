@@ -2,13 +2,14 @@
 import SmallChips from '@components/forms/SmallChips';
 import ActionRow from '@components/buttons/ActionRow';
 import React from 'react';
-import { useShallow } from 'zustand/react/shallow';
-import type { Route } from '@api/endpoints/safeKeep';
+import type { LaneId, Route } from '@api/endpoints/safeKeep';
 import InfoNote from '@components/feedback/InfoNote';
 import ModeCards from '@components/forms/ModeCards';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
+import Divider from '@components/rows/Divider';
+import { SquarePlayIcon } from '@components/icons/lucide';
 import Note from '@components/feedback/Note';
 import CustomRule from './CustomRule';
 import {
@@ -20,10 +21,11 @@ import {
   withPreset,
 } from './lanes';
 import { Sub } from './parts';
-import { signsInOnline, sk } from './safeKeepText';
+import { signsInOnline, sk } from '@features/safeKeep/safeKeepText';
 import { saveLanes, setLane, switchLane, useSafeKeep } from './safeKeepStore';
 const INCLUDES = [
   ['includeSentry', 'inc_sentry'],
+  ['includeSentryThumbnails', 'inc_sentry_thumbnails'],
   ['includeProximity', 'inc_proximity'],
   ['includeReplay', 'inc_replay'],
 ] as const;
@@ -63,6 +65,11 @@ function RouteFields({ route: r }: { route: Route }) {
               key={key}
               last={i === INCLUDES.length - 1}
               name={sk(name)}
+              desc={
+                key === 'includeSentryThumbnails'
+                  ? sk(`${name}_desc`)
+                  : undefined
+              }
               value={r[key] !== false}
               onChange={on => change({ [key]: on })}
             />
@@ -92,7 +99,7 @@ function RouteFields({ route: r }: { route: Route }) {
         <SwitchRow
           last
           name={sk('snapshots_mobile')}
-          desc={sk('snapshots_mobile_desc')}
+          desc={sk('snapshots_mobile_selected_desc')}
           value={r.rule?.network?.mobile === 'snapshots'}
           onChange={on =>
             change({
@@ -132,36 +139,59 @@ function RouteFields({ route: r }: { route: Route }) {
   );
 }
 
-export default function BackupTab() {
-  const { lanes, busy } = useSafeKeep(
-    useShallow(s => ({
-      lanes: s.lanes,
-      busy: s.busy,
-    })),
+/** One kind of file: the switch, and its rules while it is on. */
+function Lane({ id }: { id: LaneId }) {
+  const route = useSafeKeep(s => s.lanes[id]);
+  return (
+    <>
+      <SwitchRow
+        last
+        name={laneName(id)}
+        desc={sk(
+          id === 'evidence' ? 'lane_evidence_selected_desc' : `lane_${id}_desc`,
+        )}
+        value={!!route}
+        onChange={on => switchLane(id, on)}
+      />
+      {route && <RouteFields route={route} />}
+    </>
   );
+}
+
+function Save() {
+  const busy = useSafeKeep(s => s.busy);
+  return (
+    <ActionRow>
+      <WButton full label={sk('save')} disabled={busy} onPress={saveLanes} />
+    </ActionRow>
+  );
+}
+
+/** All of it in one card (the new interface's one page). */
+export function BackupCard() {
+  return (
+    <WCard icon={SquarePlayIcon} fold="closed" title={sk('simple_lanes_title')}>
+      {LANES.map(({ id }) => (
+        <React.Fragment key={id}>
+          <Lane id={id} />
+          <Divider />
+        </React.Fragment>
+      ))}
+      <Save />
+    </WCard>
+  );
+}
+
+export default function BackupTab() {
   return (
     <>
       {LANES.map(({ id }) => (
         <WCard key={id}>
-          <SwitchRow
-            last
-            name={laneName(id)}
-            desc={sk(`lane_${id}_desc`)}
-            value={!!lanes[id]}
-            onChange={on => switchLane(id, on)}
-          />
-          {lanes[id] && <RouteFields route={lanes[id]} />}
+          <Lane id={id} />
         </WCard>
       ))}
       <WCard>
-        <ActionRow>
-          <WButton
-            full
-            label={sk('save')}
-            disabled={busy}
-            onPress={saveLanes}
-          />
-        </ActionRow>
+        <Save />
       </WCard>
     </>
   );

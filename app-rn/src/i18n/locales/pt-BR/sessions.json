@@ -24,5 +24,32 @@
     "load_failed": "Não foi possível carregar a lista.",
     "action_failed": "Não foi possível desconectar. Tente novamente.",
     "refresh": "Atualizar"
+  },
+  "shortcuts": {
+    "title": "Tokens de Atalho",
+    "subtitle": "Um token permite que um Atalho do iPhone inicie o clima do seu carro em um toque, sem login. Funciona só para iniciar e parar o clima.",
+    "warning": "Qualquer pessoa com este token pode iniciar o clima do seu carro. Revogue-o se perder o telefone. Se o bloqueio por Face ID / impressão digital estiver ativo para ligar o carro, um Atalho não consegue respondê-lo, então o início do clima por Atalho é recusado enquanto esse bloqueio estiver ativo.",
+    "create": "Criar token",
+    "shown_once": "Copie agora: o token é mostrado só uma vez.",
+    "copy": "Copiar token",
+    "done": "Concluído",
+    "recipe_title": "Configurar o Atalho do iPhone",
+    "step1": "Em Atalhos, crie um atalho novo e adicione a ação \"Obter conteúdo da URL\".",
+    "step2": "URL:",
+    "step3": "Toque em Mostrar mais. Método: POST. Adicione um cabeçalho com a linha abaixo (Chave: Authorization, Valor: Bearer + token).",
+    "step4": "Corpo do pedido: JSON, com estes campos (temp 17-31 °C, durationMinutes 10/15/20/25/30, driverHeat keep/off/low/high):",
+    "step4_steering": "Opcional: adicione steeringHeat keep/on/off para ligar o aquecimento do volante depois do banco, ex.: driverHeat high com steeringHeat off.",
+    "step5": "Opcionalmente adicione \"Mostrar resultado\" e depois coloque o atalho na Tela de Início.",
+    "empty": "Nenhum token de Atalho.",
+    "load_failed": "Não foi possível carregar os tokens.",
+    "default_label": "Atalho do iPhone",
+    "last_used": "Usado por último {date}",
+    "expires": "Expira {date}",
+    "never": "nunca",
+    "revoke": "Revogar",
+    "revoked": "Token revogado",
+    "revoke_failed": "Não foi possível revogar o token.",
+    "create_failed": "Não foi possível criar o token.",
+    "copied": "Copiado"
   }
 }

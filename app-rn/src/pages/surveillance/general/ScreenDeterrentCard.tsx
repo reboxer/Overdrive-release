@@ -14,10 +14,18 @@ import WCard from '@components/cards/WCard';
 import { usePageColors } from '@theme/colors';
 import SettingHint from '@components/rows/SettingHint';
 import { tr } from '@i18n/useT';
-import { SliderRow, SwitchRow } from '@components/rows/controlRows';
-import { deterrent, uploadBlob } from '../survGeneral';
+import { SelectRow, SliderRow, SwitchRow } from '@components/rows/controlRows';
+import { secs } from '../detection/parts';
+import { deterrent, uploadBlob, type ScreenLimit } from '../survGeneral';
 import { useSurv } from '../survStore';
-import { Caption, ICON, THEMES, THEME_BASE } from './parts';
+import {
+  Caption,
+  deterrentZones,
+  ICON,
+  THEMES,
+  THEME_BASE,
+  triggers,
+} from './parts';
 
 function AssetPreview() {
   const t = usePageColors();
@@ -58,6 +66,27 @@ export function ScreenDeterrentCard() {
   const on = !!c.screenDeterrentEnabled;
   const hasImage = !!c.screenDeterrentHasImage;
   const dur = Number(c.screenDeterrentDurationSeconds) || 8;
+  const limit = (key: ScreenLimit, text: string, max: number) => {
+    const seconds = Number(c[key]) || 0;
+    return (
+      <SliderRow
+        mark={key}
+        name={tr(`surveillance.screen_deterrent_${text}`)}
+        desc={tr(`surveillance.screen_deterrent_${text}_desc`)}
+        min={0}
+        max={max}
+        step={10}
+        value={seconds}
+        label={
+          seconds
+            ? secs(seconds)
+            : tr('surveillance.screen_deterrent_limit_off')
+        }
+        onChange={v => deterrent.previewLimit(key, v)}
+        onRelease={v => deterrent.saveLimit(key, v)}
+      />
+    );
+  };
   const upload = async () => {
     const file = await pickFile(
       'image/png,image/jpeg,image/webp,image/gif,video/mp4',
@@ -90,12 +119,14 @@ export function ScreenDeterrentCard() {
       }
     >
       <SwitchRow
+        mark="screenDeterrentEnabled"
         name={tr('surveillance.screen_deterrent_enable')}
         desc={tr('surveillance.screen_deterrent_enable_desc')}
         value={on}
         onChange={v => deterrent.setScreenEnabled(v)}
       />
       <SliderRow
+        mark="screenDeterrentDurationSeconds"
         name={tr('surveillance.screen_deterrent_duration')}
         desc={tr('surveillance.screen_deterrent_duration_desc')}
         min={3}
@@ -105,6 +136,24 @@ export function ScreenDeterrentCard() {
         onChange={v => deterrent.previewDuration(v)}
         onRelease={v => deterrent.saveDuration(v)}
       />
+      <SelectRow
+        mark="screenDeterrentTrigger"
+        name={tr('surveillance.screen_deterrent_trigger')}
+        desc={tr('surveillance.screen_deterrent_trigger_desc')}
+        value={c.screenDeterrentTrigger}
+        onChange={deterrent.setScreenTrigger}
+        options={triggers()}
+      />
+      <SelectRow
+        mark="screenDeterrentZone"
+        name={tr('surveillance.screen_deterrent_zone')}
+        desc={tr('surveillance.screen_deterrent_zone_desc')}
+        value={c.screenDeterrentZone}
+        onChange={deterrent.setScreenZone}
+        options={deterrentZones()}
+      />
+      {limit('screenDeterrentMaxSessionSeconds', 'max_session', 60)}
+      {limit('screenDeterrentCooldownSeconds', 'cooldown', 300)}
       <View style={[styles.panel, { backgroundColor: t.well }]}>
         <Text
           style={[
@@ -124,6 +173,7 @@ export function ScreenDeterrentCard() {
         <SettingRow
           last
           stack
+          mark="screenDeterrentMessage"
           name={tr('surveillance.screen_deterrent_message')}
           desc={tr('surveillance.screen_deterrent_message_desc')}
           control={
@@ -158,6 +208,7 @@ export function ScreenDeterrentCard() {
         <SettingRow
           last
           stack
+          mark="screenDeterrentImage"
           name={tr('surveillance.screen_deterrent_image')}
           desc={tr('surveillance.screen_deterrent_image_desc')}
         >

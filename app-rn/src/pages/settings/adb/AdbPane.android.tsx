@@ -161,6 +161,7 @@ export default function AdbPane() {
                   />
                 </View>
                 {body('settings.adb_automatic_description', styles.mt4)}
+                {s.keysKept && body('settings.adb_keys_kept', styles.mt8)}
                 <View style={styles.mt12}>
                   <Button
                     label={tr('settings.adb_recover')}

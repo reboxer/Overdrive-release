@@ -151,6 +151,8 @@ export function completionOf(
     return { value: tr('charge.completion_waiting'), at: '' };
   if (!live.charging || !((live.timeToFullMin ?? 0) > 0)) return null;
   const minutes = Math.max(1, Math.round(live.timeToFullMin!));
+  // A clock time says nothing when it is another day.
+  if (minutes >= 1440) return { value: minutesText(minutes), at: '' };
   return {
     value: minutesText(minutes),
     at: `${tr('charge.completion_full_at')} ${timeOfDay(

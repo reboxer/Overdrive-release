@@ -18,7 +18,8 @@ import {
   useGenAi,
 } from '../genAiStore';
 import { AiButton, Actions } from '../parts';
-import { PROVIDERS, TEXT_MODELS, VOICE_MODELS } from './providerModels';
+import { PROVIDERS, TEXT_MODELS, VOICE_MODELS, VOICES } from './providerModels';
+import SpeechFields from './SpeechFields';
 import { CloudIcon } from '@components/icons/lucide';
 const CUSTOM = '__custom__';
 
@@ -83,6 +84,7 @@ export default function ProviderCard() {
   const { provider } = form;
   const models = TEXT_MODELS[provider];
   const voices = VOICE_MODELS[provider];
+  const speakers = VOICES[provider];
   const keySaved = !!status?.apiKeyConfigured && !form.switched;
   const keyHint = !form.switched
     ? gt(keySaved ? 'key_protected' : 'key_encrypted')
@@ -98,6 +100,15 @@ export default function ProviderCard() {
         disabled={!status || saving}
         onChange={switchEnabled}
       />
+      {provider === 'gemini' && (
+        <SwitchRow
+          name={gt('gemini_grounding_title')}
+          desc={gt('gemini_grounding_desc')}
+          value={form.searchWithGoogle}
+          disabled={!status || saving}
+          onChange={searchWithGoogle => editForm({ searchWithGoogle })}
+        />
+      )}
       <AutoGrid min={300} gap={16}>
         <FormSelect
           label={gt('provider')}
@@ -127,6 +138,15 @@ export default function ProviderCard() {
         maxLength={2048}
         hint={gt('base_url_hint')}
         onChangeText={baseUrl => editForm({ baseUrl })}
+      />
+      <FormField
+        inside
+        label={gt('custom_headers')}
+        value={form.headers}
+        lines={3}
+        maxLength={8192}
+        hint={gt('custom_headers_hint')}
+        onChangeText={headers => editForm({ headers })}
       />
       <AutoGrid min={300} gap={16}>
         <FormField
@@ -161,6 +181,24 @@ export default function ProviderCard() {
           onChange={realtimeModel => editForm({ realtimeModel })}
         />
       )}
+      {speakers && (
+        <FormSelect
+          label={gt('realtime_voice')}
+          hint={gt('realtime_voice_hint')}
+          options={[
+            {
+              value: '',
+              label: gt('realtime_voice_default', { voice: speakers[0] }),
+            },
+            ...speakers.map(v => ({ value: v, label: v })),
+          ]}
+          value={
+            speakers.includes(form.realtimeVoice) ? form.realtimeVoice : ''
+          }
+          onChange={realtimeVoice => editForm({ realtimeVoice })}
+        />
+      )}
+      {provider === 'openai_compatible' && <SpeechFields />}
       <View style={styles.buttons}>
         <Actions>
           <AiButton

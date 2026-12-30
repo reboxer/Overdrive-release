@@ -108,6 +108,7 @@ const REASON: Record<string, string> = {
   confirmed_disconnection: 'phone_disconnection_confirmed_detail',
   confirming_disconnection: 'phone_disconnection_pending',
   connection_proof_unavailable: 'phone_connection_unconfirmed_detail',
+  disconnected_without_recent_away_signal: 'phone_disconnection_without_away',
   disconnected_without_connection_history:
     'phone_disconnection_waiting_history',
   missing_signal: 'phone_connected_waiting_signal',
@@ -160,6 +161,19 @@ export function phoneLine(
     stateWord(s.state) +
     (draft.advanced ? ` · ${signalText(s.filteredRssi)} RSSI` : '')
   );
+}
+
+/** When its wake-up signal was last heard, for a phone the car looks for that way. */
+export function beaconLine(
+  { status }: Live,
+  phone: { address: string; enabled: boolean },
+): string {
+  const beacon = signalFor(status, phone.address).reconnect;
+  if (!phone.enabled || !status.runtime?.active || !beacon?.beaconRegistered)
+    return '';
+  return finite(beacon.beaconAgeMs)
+    ? say('beacon_seen', { seconds: secs(beacon.beaconAgeMs) })
+    : say('beacon_registered');
 }
 
 /** Phones drawn around the car: saved, on, and surely near. The place is the phone's own, so it stays put. */

@@ -1,8 +1,8 @@
 package com.overdrive.app.rn.settings
 
+import com.overdrive.app.launcher.adb.AdbRecoveryAuthority
 import com.overdrive.app.launcher.adb.AdbRecoveryManager
 import com.overdrive.app.launcher.adb.DiLink5AdbRecoveryCoordinator
-import com.overdrive.app.launcher.dilink5.enable.BydManualAdbModeAuthority
 import com.overdrive.app.rn.core.inOrder
 import com.overdrive.app.rn.settings.AdbPane.Companion.SCHEDULER
 import com.overdrive.app.rn.settings.AdbPane.Companion.lastClassic
@@ -16,16 +16,12 @@ internal class AdbRecovery(private val pane: AdbPane, private val questions: Adb
     fun setAutomatic(enabled: Boolean) {
         val client = pane.recovery
         if (!enabled) {
-            pane.io().execute {
-                val saved = client.setAutomaticRestore(false)
-                pane.main.post {
-                    pane.refresh()
-                    if (!saved) pane.show("settings.adb_recovery_save_failed")
-                }
-            }
+            // Off also lets Android forget this app's key where port 5555 stays closed: asked first.
+            if (pane.keysKept) questions.ask("settings.adb_off_title", "settings.adb_off_body", "common.dialog_ok") { switchOff() }
+            else switchOff()
             return
         }
-        val authority = pane.authority ?: return
+        val authority = pane.recoveryAuthority ?: return
         pane.autoRestore = false
         pane.send()
         questions.ask(
@@ -34,7 +30,7 @@ internal class AdbRecovery(private val pane: AdbPane, private val questions: Adb
             "settings.adb_automatic_restore",
         ) {
             pane.io().execute {
-                val saved = BydManualAdbModeAuthority.isCurrent(authority) &&
+                val saved = AdbRecoveryAuthority.isCurrent(authority) &&
                     client.setAutomaticRestore(true)
                 pane.main.post {
                     pane.autoRestore = saved
@@ -45,8 +41,19 @@ internal class AdbRecovery(private val pane: AdbPane, private val questions: Adb
         }
     }
 
+    private fun switchOff() {
+        val client = pane.recovery
+        pane.io().execute {
+            val saved = client.setAutomaticRestore(false)
+            pane.main.post {
+                pane.refresh()
+                if (!saved) pane.show("settings.adb_recovery_save_failed")
+            }
+        }
+    }
+
     fun recover() {
-        val authority = pane.authority ?: return
+        val authority = pane.recoveryAuthority ?: return
         val client = pane.recovery
         questions.ask(
             "settings.dilink5_adb_recover_confirm_title",

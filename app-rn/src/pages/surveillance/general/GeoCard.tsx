@@ -18,6 +18,7 @@ export function GeoCard() {
   return (
     <WCard icon={ICON.pin} title={tr('surveillance.geocoding_title')}>
       <SwitchRow
+        mark="geo.enabled"
         name={tr('surveillance.geocoding_enabled_name')}
         desc={tr('surveillance.geocoding_enabled_desc')}
         value={geo.enabled}
@@ -25,6 +26,7 @@ export function GeoCard() {
         onChange={v => geocoding.toggleEnabled(v)}
       />
       <SwitchRow
+        mark="geo.online"
         name={tr('surveillance.geocoding_online_name')}
         desc={tr('surveillance.geocoding_online_desc')}
         value={geo.allowOnline}
@@ -32,8 +34,8 @@ export function GeoCard() {
         onChange={v => geocoding.toggleOnline(v)}
       />
       <SettingRow
-        last
         stack
+        mark="geo.url"
         name={tr('surveillance.geocoding_custom_url_name')}
         desc={tr('surveillance.geocoding_custom_url_desc')}
         control={
@@ -48,6 +50,15 @@ export function GeoCard() {
             }}
           />
         }
+      />
+      <SwitchRow
+        last
+        mark="geo.embed"
+        name={tr('surveillance.geocoding_embed_location_name')}
+        desc={tr('surveillance.geocoding_embed_location_desc')}
+        value={geo.embedLocation}
+        disabled={locked}
+        onChange={geocoding.toggleEmbed}
       />
     </WCard>
   );

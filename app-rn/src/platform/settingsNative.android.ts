@@ -34,7 +34,8 @@ export const settingsNative = {
   /** Null while the recordings index is down. */
   privacyStorage: (): Promise<ClipStorage | null> => native.privacyStorage(),
   logLevel: (): Promise<LogLevel> => native.logLevel(),
-  setLogLevel: (level: LogLevel): void => native.setLogLevel(level),
+  /** Resolves false when it could not be saved. */
+  setLogLevel: (level: LogLevel): Promise<boolean> => native.setLogLevel(level),
   screenshotPrivacy: (): Promise<boolean> => native.screenshotPrivacy(),
   /** Resolves the state the switch should show (the old one if saving failed). */
   setScreenshotPrivacy: (enabled: boolean): Promise<boolean> =>

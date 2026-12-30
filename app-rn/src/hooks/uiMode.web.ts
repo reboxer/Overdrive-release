@@ -5,8 +5,6 @@ import {
   getWebAppearance,
   saveWebAppearance,
 } from '@api/endpoints/webAppearance.web';
-import { routeForHref } from '@app/navigation/routes';
-import type { WebNavEntry } from '@app/navigation/types';
 import { forget, remember, remembered } from '@platform/storage';
 
 const KEY = 'overdrive.uiMode';
@@ -39,8 +37,11 @@ export function followUiMode({ newInterface, advanced }: Partial<UiMode>) {
     show({ newInterface: newInterface === true, advanced: advanced === true });
 }
 
+let changes = 0;
+
 export async function setUiMode(change: Partial<UiMode>) {
   picked = true;
+  const mine = ++changes;
   show(change);
   const saved = await saveWebAppearance(change).catch(() => null);
   // Offline keeps the choice here; an answer without it means the car didn't take it.
@@ -48,14 +49,7 @@ export async function setUiMode(change: Partial<UiMode>) {
   const taken = Object.entries(change).every(
     ([key, value]) => saved[key as keyof UiMode] === value,
   );
-  if (taken) return;
+  if (taken || mine !== changes) return;
   picked = false;
   getWebAppearance().then(followUiMode, () => undefined);
 }
-
-/** The menu's entries; the page that is open stays listed. */
-export const hiddenIn =
-  (simple: boolean, current?: string) => (e: WebNavEntry) =>
-    simple &&
-    !!e.advanced &&
-    (!current || !e.href || routeForHref(e.href)?.id !== current);

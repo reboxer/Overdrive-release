@@ -17,7 +17,9 @@
     "use_observed_value": "使用觀測值",
     "use_observed_value_pending": "儲存中…",
     "observed_value_saved": "包裝容量更新至{kwh} kWh.",
-    "observed_value_failed": "沒有更新包裝容量 ({error})."
+    "observed_value_failed": "沒有更新包裝容量 ({error}).",
+    "nominal_source_user": "使用者設定",
+    "nominal_source_auto": "自動偵測"
   },
   "performance": {
     "tab_battery": "電池",
@@ -218,6 +220,21 @@
     "process_scope_hint": "這些行是按處理程序統計的，不是裝置總計。CPU 按單核計算（100% = 一個核心滿載；多核處理程序可能超過 100%）。記憶體 % 是每個處理程序佔總記憶體的比例；常駐記憶體是其常駐記憶體大小。",
     "col_cpu_per_core": "CPU / 核心",
     "col_ram_percent": "記憶體 %",
-    "system_cpu_basis": "整台裝置 · 所有核心合計（0–100%）。"
+    "system_cpu_basis": "整台裝置 · 所有核心合計（0–100%）。",
+    "reset_partial": "重設完成，但發生錯誤",
+    "thermal_normal": "正常",
+    "thermal_warning": "警告",
+    "thermal_critical": "重大",
+    "data_usage_other": "其他",
+    "tasks_sleeping": "{n} 個休眠中",
+    "tasks_zombie_other": "{count} 個殭屍程序",
+    "swap_total": "總計 {size}",
+    "unit_threads": "執行緒",
+    "soc_stale_suffix": "過期",
+    "cpu_scope_device": "裝置",
+    "cpu_per_core_app": "應用程式",
+    "cpu_per_core_system": "系統",
+    "cpu_cores": "核心",
+    "cpu_max": "最大"
   }
 }

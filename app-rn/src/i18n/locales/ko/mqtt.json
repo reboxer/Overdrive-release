@@ -76,6 +76,9 @@
     "interval_off": "끔",
     "label_state_interval": "상태별",
     "state_parked_short": "주차됨",
-    "state_charging_short": "충전 중"
+    "state_charging_short": "충전 중",
+    "wireguard_hint": "일반 WireGuard 터널을 사용하여 홈 네트워크에 연결하는 것을 선호하시나요? WireGuard 페이지에서 설정하세요.",
+    "wireguard_link": "또는 WireGuard를 사용하세요.",
+    "live_preview_title": "실시간 원격 측정 미리보기"
   }
 }

@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import type { LibraryStats } from '@api/endpoints/recordings';
+import type { Group } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
 import { carFileSize } from '@i18n/carFormat';
 import { useTheme } from '@theme/colors';
@@ -12,41 +12,78 @@ import Icon from '@components/icons/Icon';
 import { Pill, Segments } from './parts';
 import { DayPill, LivePill } from '../timeline/Pills';
 import type { Session } from '../timeline/session';
+import type { ListGroup } from '../useListGroup';
+import type { Library } from './useLibrary';
 import { useUpright } from '@components/layout/pageSize';
 import Skeleton from '@components/feedback/Skeleton';
 import IconButton from '@components/buttons/IconButton';
 
 export type RecordingsView = 'list' | 'timeline';
 
-/** List | Timeline, on both of them. */
+/** Videos | Events | Timeline with windshield clips, else List | Timeline; on every one of them. */
 export function ViewSwitch({
   value,
+  group,
   onChange,
 }: {
   value: RecordingsView;
+  group: ListGroup;
   onChange: (view: RecordingsView) => void;
 }) {
+  const { hasDashcam, saved, ready, asked } = group;
+  const timeline = value === 'timeline';
+  // Back from the timeline to the saved list needs nothing written.
+  const waits = (g: Group) => !ready && !(timeline && saved === g);
   return (
-    <Segments
+    <Segments<Group | 'timeline'>
       items={[
-        { id: 'list', label: tr('recordings.timeline_tab_list') },
+        ...(hasDashcam
+          ? [
+              {
+                id: 'video' as const,
+                label: tr('events.view_videos'),
+                disabled: waits('video'),
+              },
+              {
+                id: 'event' as const,
+                label: tr('events.view_events'),
+                disabled: waits('event'),
+              },
+            ]
+          : [
+              {
+                id: 'video' as const,
+                label: tr('recordings.timeline_tab_list'),
+              },
+            ]),
         { id: 'timeline', label: tr('recordings.timeline_tab_timeline') },
       ]}
-      value={value}
-      onChange={onChange}
+      value={timeline ? 'timeline' : asked}
+      onChange={to => {
+        onChange(to === 'timeline' ? to : 'list');
+        if (to !== 'timeline' && hasDashcam) group.choose(to);
+      }}
       spot="recordings.view"
     />
   );
 }
 
-/** How many clips there are, and how much they take. */
-function Summary({ stats }: { stats: LibraryStats | null | undefined }) {
+type Counts = Pick<Library, 'stats' | 'events'>;
+
+/** How many clips or events there are, and how much they take. */
+function Summary({ stats, events }: Counts) {
   const t = useTheme();
   const summary =
     stats === undefined
       ? null
       : stats === null
       ? tr('recordings.recordings_summary_index_down')
+      : events
+      ? tr('recordings.recordings_summary_events', {
+          today: events.today,
+          count: events.total,
+          size: carFileSize(stats.totalSize ?? 0),
+        })
       : tr('recordings.recordings_summary_format', {
           today: stats.totalTodayCount ?? 0,
           total: stats.totalCount ?? 0,
@@ -88,12 +125,12 @@ const FactoryDvrButton = () => {
 
 /** The timeline's row: the day it is at, and Live. */
 export function TimelineHeader({
-  stats,
+  counts,
   session,
   onLive,
   children,
 }: {
-  stats: LibraryStats | null | undefined;
+  counts: Counts;
   session: Session;
   onLive: () => void;
   children: React.ReactNode;
@@ -124,7 +161,7 @@ export function TimelineHeader({
   return (
     <>
       <View style={styles.row}>
-        <Summary stats={stats} />
+        <Summary {...counts} />
         {upright ? <View style={styles.push} /> : view}
         {buttons}
       </View>
@@ -134,15 +171,14 @@ export function TimelineHeader({
 }
 
 export function Header({
-  stats,
+  counts,
   search,
   onSearch,
   onSelect,
   watching,
   children,
 }: {
-  /** undefined while it loads, null when the index is down. */
-  stats: LibraryStats | null | undefined;
+  counts: Counts;
   search: string;
   onSearch: (text: string) => void;
   onSelect: () => void;
@@ -183,7 +219,7 @@ export function Header({
   return (
     <>
       <View style={styles.row}>
-        <Summary stats={stats} />
+        <Summary {...counts} />
         {upright ? (
           <>
             <View style={styles.push} />

@@ -128,6 +128,10 @@
       "UZ": "Uzbequistão",
       "VA": "Vaticano",
       "VN": "Vietnã"
-    }
+    },
+    "signed_out_elsewhere": "Desconectado: o app da BYD entrou com esta conta. A BYD permite um login por vez, então o OverDrive parou de usar a nuvem. Entrar de novo aqui desconecta o app da BYD no seu celular.",
+    "sign_in_again": "Entrar de novo",
+    "sign_in_again_confirm": "A BYD permite um login por conta. Entrar no OverDrive desconecta o app da BYD no seu celular. Continuar?",
+    "badge_signed_out": "DESCONECTADO"
   }
 }

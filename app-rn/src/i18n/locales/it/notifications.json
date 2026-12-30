@@ -116,7 +116,10 @@
       "storage_write_error": "Errore scheda SD / unità USB",
       "surveillance_recording_finalized": "Registrazione pronta",
       "vehicle_security_login_success": "Nuovo accesso",
-      "vehicle_security_login_failed": "Accesso non riuscito"
+      "vehicle_security_login_failed": "Accesso non riuscito",
+      "driving_alerts": "Avviso di guida",
+      "driving_alerts_critical": "Avviso di guida (urgente)",
+      "service_visit": "Visita in officina"
     },
     "category_notes": {
       "surveillance_motion": "Categoria legacy a flusso singolo, mantenuta per retrocompatibilità. Preferisci i tre livelli Avviso / Allarme / Critico qui sotto.",
@@ -143,7 +146,10 @@
       "network_hotspot_limit": "Scatta quando l'hotspot supera il limite totale di dati configurato; l'hotspot viene spento nello stesso momento. Aumenta o azzera il limite per riutilizzarlo.",
       "storage_write_error": "La scheda SD o l'unità USB continua a rifiutare il salvataggio dei file (guasta o corrotta). Registrazioni, clip sentry e viaggi destinati a essa vengono salvati nella memoria interna finché non torna a funzionare. Al massimo una volta all'ora.",
       "vehicle_security_login_success": "Mostra il browser e l'indirizzo da cui proviene.",
-      "vehicle_security_login_failed": "L'indirizzo può essere falsificato tramite alcuni tunnel, quindi viene mostrato anche l'indirizzo di connessione."
+      "vehicle_security_login_failed": "L'indirizzo può essere falsificato tramite alcuni tunnel, quindi viene mostrato anche l'indirizzo di connessione.",
+      "driving_alerts": "Inviato da una funzione che controlla come viene guidata l'auto, come l'eccesso di velocità o le frenate brusche. Segue le tue ore di silenzio.",
+      "driving_alerts_critical": "Gli avvisi di guida urgenti, come l'abitacolo troppo caldo o lo spegnimento dell'auto. Consegnati anche durante le ore di silenzio.",
+      "service_visit": "Mentre OverDrive è nascosto per una visita in officina: quando la visita inizia e termina, quando l'auto viene accesa o guidata e qualsiasi problema nel ripristino. Consegnate anche durante le ore di silenzio."
     },
     "category_descriptions": {
       "surveillance_motion": "Scatta quando il motore di sorveglianza rileva movimento vicino all'auto parcheggiata. La gravità aumenta con l'affidabilità del rilevamento.",
@@ -166,7 +172,8 @@
       "parking": "Parcheggio",
       "network": "Rete",
       "storage": "Archiviazione",
-      "other": "Altro"
+      "other": "Altro",
+      "driving": "Guida"
     },
     "severity_names": {
       "info": "info",

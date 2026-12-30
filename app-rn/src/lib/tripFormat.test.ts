@@ -94,5 +94,16 @@ test('the summary', () => {
     cost: '€3.2',
   });
   expect(values(mi)).toMatchObject({ consumption: '25.7', efficiency: '3.9' });
+  // Trips without an energy figure don't lower the average.
+  const known = summaryTiles(
+    {
+      totalDistanceKm: 100,
+      totalEnergyKwh: 16,
+      consumptionKm: 80,
+      consumptionKwh: 16,
+    },
+    km,
+  );
+  expect(known.find(t => t.key === 'consumption')?.value).toBe('20.0');
   expect(summaryTiles(null, km).every(t => t.value === '--')).toBe(true);
 });

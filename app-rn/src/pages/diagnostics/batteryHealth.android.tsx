@@ -33,6 +33,13 @@ const dayAndMinute = (ms: number) => {
 };
 const kwh = (n: number) => `${n.toFixed(1)} kWh`;
 
+/** Where the battery's size comes from, by the end of its text. */
+const PACK_SOURCES: Record<string, string> = {
+  user: 'user',
+  auto: 'auto',
+  user_model: 'model',
+  user_model_variant: 'car',
+};
 const SOURCES = ['oem', 'frame_anchor', 'calibration', 'live'];
 
 /** One report's texts; null hides its row. */
@@ -86,8 +93,10 @@ function describe(b: BatteryHealth | null, file: BatteryFile | null) {
         ? kwh(nominal)
         : tr('diagnostics.soh_dialog_capacity_not_detected'),
     packSource:
-      nominal > 0 && (nominalSource === 'user' || nominalSource === 'auto')
-        ? `(${tr(`diagnostics.soh_dialog_source_${nominalSource}`)})`
+      nominal > 0 && nominalSource && nominalSource in PACK_SOURCES
+        ? `(${tr(
+            `diagnostics.soh_dialog_source_${PACK_SOURCES[nominalSource]}`,
+          )})`
         : null,
     estimated: estimated > 0 ? kwh(estimated) : null,
     calibrated:

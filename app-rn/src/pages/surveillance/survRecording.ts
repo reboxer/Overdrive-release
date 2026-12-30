@@ -13,7 +13,7 @@ import {
 } from '@api/endpoints/recordingSettings';
 import { showToast } from '@platform/toast';
 import { tr } from '@i18n/useT';
-import { clamp } from '@lib/values';
+import { clamp, same } from '@lib/values';
 import { clipMinutes, codecNotes } from '@features/dashcam/quality';
 import {
   followOem,
@@ -51,7 +51,7 @@ interface OverlaySettings {
   iconSizeDp: number;
 }
 
-interface RecState {
+export interface RecState {
   opts: Record<string, TierEstimate>;
   byFps: Record<string, Record<string, TierEstimate>> | null;
   fpsActual: number | null;
@@ -73,7 +73,7 @@ interface RecState {
   };
   tel: {
     enabled: boolean;
-    catalog: { key: string }[] | null;
+    catalog: { key: string; legacyDefault?: boolean }[] | null;
     fields: string[];
     busy: boolean;
   };
@@ -328,7 +328,7 @@ async function loadTelemetry() {
   const d = await apiTry<{
     success?: boolean;
     surveillanceEnabled?: boolean;
-    fieldCatalog?: { key: string }[] | null;
+    fieldCatalog?: RecState['tel']['catalog'];
     fields?: Record<string, string[]>;
   }>(TEL_PATH);
   if (!d || !d.success || local.telInFlight > 0 || v !== local.telVersion)
@@ -420,55 +420,55 @@ const qualityLabels = (): Record<string, string> => ({
   segmentDurationMinutes: tr('recording.clip_duration'),
 });
 
-/** Three writes, each committed on its own, so a failed half stays dirty. */
+/** Up to three writes, each committed on its own, so a failed half stays dirty. */
 async function applyRecording() {
-  const c = get().config;
+  const { config, saved } = get();
+  // Only what changed: the dashcam page has some of these too, and could have changed them since.
+  const pick = (keys: readonly (keyof Config)[]) =>
+    Object.fromEntries(
+      keys
+        .filter(k => !saved || !same(config[k], saved[k]))
+        .map(k => [k, config[k]]),
+    ) as Partial<Config>;
   let firstError: unknown = null;
-  const sent: Partial<Config> = {};
-  QUALITY_KEYS.forEach(k => ((sent as Record<string, unknown>)[k] = c[k]));
-  try {
+  const attempt = async (
+    fields: Partial<Config>,
+    save: () => Promise<void>,
+  ) => {
+    if (!Object.keys(fields).length) return;
+    await save().catch(e => (firstError ??= e));
+  };
+  const quality = pick(QUALITY_KEYS);
+  await attempt(quality, async () => {
     const q = await apiPost<{
       success?: boolean;
       error?: string;
       rejected?: { field: string }[];
-    }>('/api/settings/quality', sent);
+    }>('/api/settings/quality', quality);
     if (!q || q.success === false)
       throw new Error((q && q.error) || tr('surveillance.request_rejected'));
     const rejected = (q.rejected || []).map(r => r.field);
-    const ok: Partial<Config> = {};
-    QUALITY_KEYS.forEach(k => {
-      if (!rejected.includes(k))
-        (ok as Record<string, unknown>)[k] = (sent as Record<string, unknown>)[
-          k
-        ];
-    });
-    setSaved(ok);
-    if (Object.keys(ok).length) refetchQualityOptions();
+    const taken = Object.fromEntries(
+      Object.entries(quality).filter(([k]) => !rejected.includes(k)),
+    ) as Partial<Config>;
+    setSaved(taken);
+    if (Object.keys(taken).length) refetchQualityOptions();
     if (rejected.length)
       throw new Error(rejected.map(f => qualityLabels()[f] || f).join(', '));
-  } catch (e) {
-    firstError = e;
-  }
-  try {
-    const pp = {
-      preRecordSeconds: c.preRecordSeconds,
-      postRecordSeconds: c.postRecordSeconds,
-    };
-    await write('/api/surveillance/config', pp);
-    setSaved(pp);
-  } catch (e) {
-    if (firstError == null) firstError = e;
-  }
-  try {
-    const rs = clampRect(c.rectifyStrength);
+  });
+  const around = pick(['preRecordSeconds', 'postRecordSeconds']);
+  await attempt(around, async () => {
+    await write('/api/surveillance/config', around);
+    setSaved(around);
+  });
+  const fisheye = pick(['rectifyStrength']);
+  await attempt(fisheye, async () => {
     await write('/api/settings/unified', {
       section: 'recording',
-      data: { rectifyStrength: rs },
+      data: { rectifyStrength: clampRect(fisheye.rectifyStrength) },
     });
-    setSaved({ rectifyStrength: c.rectifyStrength });
-  } catch (e) {
-    if (firstError == null) firstError = e;
-  }
+    setSaved(fisheye);
+  });
   if (firstError) throw firstError;
 }
 

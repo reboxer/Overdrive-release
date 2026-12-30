@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { remember, remembered } from '@platform/storage.web';
 
-const CARDS = ['commands', 'charging', 'location', 'info'] as const;
+const CARDS = ['commands', 'charging', 'location', 'info', 'safekeep'] as const;
 export type CardId = (typeof CARDS)[number];
 
 /** The classic page's key, so an order made there stays. */

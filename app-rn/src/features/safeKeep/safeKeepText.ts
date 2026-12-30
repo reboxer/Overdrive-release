@@ -1,11 +1,13 @@
 // Shared: SafeKeep's words for what the car reports.
 import type {
   CarNetwork,
+  SafeKeepStatus,
   Storage,
   StorageState,
 } from '@api/endpoints/safeKeep';
 import i18next from '@i18n';
 import { sizeText } from '@i18n/bytes';
+import { num } from '@i18n/number';
 import { tr } from '@i18n/useT';
 import { monthDay } from '@i18n/dateText';
 
@@ -39,6 +41,7 @@ const REASONS: Record<string, string> = {
   event_recording: 'r_event',
   paused_by_user: 'r_paused',
   dest_needs_auth: 'r_needs_auth',
+  dest_auth_retry: 'r_auth_retry',
   dest_quota_full: 'r_quota_full',
   LOCAL_IO: 'r_local_io',
   paused: 'r_paused_generic',
@@ -60,6 +63,41 @@ function knownReason(code: string): string | undefined {
 }
 export const reasonText = (code = '') =>
   code && (knownReason(code) ?? code.replace(/_/g, ' '));
+
+/** "Next try in 40 s", counted by the car. */
+export function retryText(s?: StorageState): string {
+  const seconds = s?.retryInSeconds ?? 0;
+  if (!(seconds > 0)) return '';
+  return seconds < 90
+    ? sk('retry_in_seconds', { n: num(Math.ceil(seconds), 0) })
+    : sk('retry_in_minutes', { n: num(Math.ceil(seconds / 60), 0) });
+}
+
+/** Why it waits, with the next try of the storage that comes first. */
+export function statusReason(
+  s: SafeKeepStatus,
+  code?: string,
+  storage?: StorageState,
+): string {
+  const waits =
+    storage ??
+    s.destinations
+      ?.filter(d => d.waitReason === code && (d.retryInSeconds ?? 0) > 0)
+      .sort((a, b) => a.retryInSeconds! - b.retryInSeconds!)[0];
+  const text = reasonText(code);
+  return text && [text, retryText(waits)].filter(Boolean).join(' · ');
+}
+
+export const speedText = (kbps: number) =>
+  kbps < 1000
+    ? sk('speed_kbps', { n: num(kbps, 0) })
+    : sk('speed_mbps', { n: num(kbps / 1000, 1) });
+
+export const needsLook = (s: StorageState) =>
+  s.state === 'needs_auth' ||
+  s.state === 'quota_full' ||
+  s.state === 'auth_retry';
+
 export const queueError = (code = '', error = '') =>
   (code && knownReason(code)) || error;
 

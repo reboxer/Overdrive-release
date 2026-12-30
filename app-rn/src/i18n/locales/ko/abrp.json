@@ -45,6 +45,12 @@
     "app_mode_foreground": "ABRP가 화면에 표시됨 (권장)",
     "app_mode_running": "ABRP 실행 중 (백그라운드 포함)",
     "app_grace": "유예 기간",
-    "app_status": "ABRP 앱"
+    "app_status": "ABRP 앱",
+    "app_state_foreground": "전경",
+    "app_state_background": "배경",
+    "app_state_not_running": "실행 중이 아님",
+    "card_token": "ABRP 토큰",
+    "temp_ext": "외부",
+    "temp_battery": "배터리"
   }
 }

@@ -379,7 +379,7 @@ class ClusterMirror(private val context: ThemedReactContext) : FrameLayout(conte
         }
         frame.onTouchFrame = stream@{ event ->
             val down = event.actionMasked == MotionEvent.ACTION_DOWN
-            if (hosted || (down && !ClusterViewMirrorClient.supportsTouchStream(session))) return@stream false
+            if (down && !ClusterViewMirrorClient.supportsTouchStream(session)) return@stream false
             // A refused press stays claimed: it must not be sent again as a tap.
             ClusterViewMirrorClient.touch(session, event, frame.width, frame.height, 0, 0, width, height) || down
         }

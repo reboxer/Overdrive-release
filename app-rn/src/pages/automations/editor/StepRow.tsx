@@ -177,6 +177,7 @@ export default function StepRow({
               <View style={styles.type}>
                 <View style={styles.grow}>
                   <Select
+                    search
                     label={tr('automation.select')}
                     options={withCurrent(
                       stepChoices(options),

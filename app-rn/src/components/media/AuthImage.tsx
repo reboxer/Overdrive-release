@@ -21,12 +21,15 @@ export default function AuthImage({
   path,
   style,
   onError,
+  onShown,
   resizeMode = 'contain',
 }: {
   path: string;
   style?: StyleProp<ImageStyle>;
   /** gone: the car has no such picture, so asking again is no use (only the browser is told). */
   onError?: (gone?: boolean) => void;
+  /** It is fetched (only the browser is told). */
+  onShown?: () => void;
   resizeMode?: 'contain' | 'cover';
 }) {
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
@@ -36,6 +39,7 @@ export default function AuthImage({
   const hidden = useCarSettings(s => s.privacy);
   // A new onError must not fetch the picture again.
   const failed = useLatest(onError);
+  const shown = useLatest(onShown);
   useEffect(() => {
     let live = true;
     getSession()
@@ -63,13 +67,14 @@ export default function AuthImage({
         if (!b || b.size === 0) throw new Error('empty');
         url = URL.createObjectURL(b);
         setBlobUrl(url);
+        shown.current?.();
       })
       .catch(e => live && failed.current?.(e instanceof Gone));
     return () => {
       live = false;
       if (url) URL.revokeObjectURL(url);
     };
-  }, [path, web, jwt, failed]);
+  }, [path, web, jwt, failed, shown]);
   if (hidden) return <View style={[style as ViewStyle, PRIVATE]} />;
   if (web)
     return blobUrl ? (

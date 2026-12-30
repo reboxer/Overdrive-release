@@ -55,6 +55,11 @@ function context(s: ChargingSession, cost: string, units: Units): Reading {
   };
 }
 
+const sinceCharge = ({ kmSinceLastCharge: km }: ChargingSession, u: Units) =>
+  km != null && km >= 0
+    ? tr('charge.since_last_charge', { distance: dist(km, u) })
+    : undefined;
+
 export function LiveBadge() {
   const t = usePageColors();
   return (
@@ -114,7 +119,7 @@ function SessionCard({
       value: (s.rangeGained ?? 0) > 0 ? dist(s.rangeGained!, units) : '--',
       label: tr('charge.summary_range_gained'),
     },
-    context(s, cost, units),
+    { ...context(s, cost, units), note: sinceCharge(s, units) },
   ];
   const chip = { fontSize: L.smallFs, lineHeight: L.smallFs * 1.3 };
   const note = (text: string, ink?: string, back?: string) => (

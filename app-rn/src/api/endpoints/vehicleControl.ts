@@ -76,6 +76,8 @@ export interface VehicleState {
     heat?: number[];
     cool?: number[];
     coolTopLevel?: number;
+    /** 3 on a seat whose heater has a third level. */
+    heatTopLevel?: number;
     ventilatedSupported?: boolean;
     ventilatedSupportedBySeat?: boolean[];
     heatSupportedBySeat?: boolean[];
@@ -147,6 +149,29 @@ export interface V2l {
   remainingMinutes?: number;
 }
 export const getV2l = () => apiGet<V2l>('/api/vehicle/v2l');
+
+export interface Camp {
+  success?: boolean;
+  camp: {
+    enabled: boolean;
+    source?: 'v2l' | 'socket' | 'both';
+    lightsOff?: boolean;
+    interiorOff?: boolean;
+    welcomeOff?: boolean;
+    screenOff?: boolean;
+    climateOff?: boolean;
+    keepV2lOn?: boolean;
+    minSocPercent: number;
+    active?: boolean;
+    /** What it switched off and still has to put back. */
+    applied?: unknown[];
+    note?: string;
+  };
+  v2l: V2l & { socPercent?: number | null };
+  socket?: { parked?: boolean; parkReason?: string | null };
+}
+
+export const getCamp = () => apiGet<Camp>('/api/vehicle/camp');
 
 export interface ClimateBookings {
   success?: boolean;

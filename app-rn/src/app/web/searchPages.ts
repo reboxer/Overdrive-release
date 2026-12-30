@@ -1,11 +1,13 @@
 // Browser: finding a page, a tab or a setting by its name (search.js), in the current language or in English.
+import { plain } from '@lib/search';
 import i18n from '@i18n';
 import { tr } from '@i18n/useT';
 import { navText } from '@app/navigation/navText';
 import { routeForHref } from '@app/navigation/routes';
 import { SEARCH_INDEX } from '@generated/searchIndex';
 import { WEB_NAV } from '@generated/webNav';
-import { hiddenIn, isSimple, useUiMode } from './uiMode';
+import { isSimple, useUiMode } from '@hooks/uiMode';
+import { hiddenIn } from './hiddenPages';
 import type { LineArt } from '@components/icons/LineIcon';
 
 export interface Found {
@@ -27,18 +29,12 @@ interface Entry extends Found {
 
 const MOST = 30;
 
-/** Without capitals and accents: "bat" finds "Bật". */
-const plain = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/g, 'd');
-
 function entries(): Entry[] {
   const english = i18n.getFixedT('en');
   const keyName = (key: string) => key.split('.').pop()!.replace(/_/g, ' ');
-  const hidden = hiddenIn(isSimple(useUiMode.getState()));
+  const mode = useUiMode.getState();
+  const simple = isSimple(mode);
+  const hidden = hiddenIn(simple);
   const pages = new Map(
     WEB_NAV.filter(e => !hidden(e)).flatMap(e => {
       const route = e.href && routeForHref(e.href);
@@ -58,9 +54,11 @@ function entries(): Entry[] {
     ],
     bonus: 10,
   }));
-  for (const { href, tab, key, tabKey, setting = false } of SEARCH_INDEX) {
+  for (const entry of SEARCH_INDEX) {
+    const { href, tab, key, tabKey, setting = false, adv, ui } = entry;
     const page = pages.get(href);
-    if (!page) continue;
+    if (!page || (adv && simple)) continue;
+    if (ui && (ui === 'new') !== mode.newInterface) continue;
     const { e, route } = page;
     const label = tr(key);
     const crumb = [navText(e), tabKey && tr(tabKey)]

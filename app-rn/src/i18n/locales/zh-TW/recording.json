@@ -198,7 +198,28 @@
     "trigger_blind_spot": "盲區警報",
     "trigger_blind_spot_desc": "當車輛盲區雷達偵測到你旁邊有車輛時也進行錄製。錄製會持續到雷達和盲區都清空為止。需要開啟車輛的盲區偵測。",
     "values_rejected_all": "未應用任何更改——數值被拒絕：{fields}",
-    "kept_old_values": "{applied}——但以下項保留了舊值：{fields}"
+    "kept_old_values": "{applied}——但以下項保留了舊值：{fields}",
+    "driving_resolution": "行車解析度",
+    "driving_resolution_native": "原生",
+    "recording_engine": "錄影引擎",
+    "recording_engine_desc": "車輛啟動時負責產生錄影的元件。車輛熄火時，哨兵模式一律使用 GPU 錄影。套用變更會重新啟動相機服務：約一分鐘無法錄影。",
+    "recording_engine_in_use": "目前使用：{engine}",
+    "recording_engine_restarting": "相機服務重新啟動中（約一分鐘）",
+    "codec_capability_scope": "已儲存的行車及駐車 GPU 錄影設定（並非錄影測試）：",
+    "codec_capability_stale": "最後已知的 GPU 錄影能力（待重新整理；並非錄影測試）：",
+    "codec_capability_advertised": "宣告支援硬體加速",
+    "codec_capability_missing": "首選編碼器未宣告支援硬體加速",
+    "codec_runtime_output": "目前編碼器輸出：",
+    "codec_runtime_fallback": "目前編碼器輸出：H.264（由 H.265 工作階段降級）。",
+    "codec_capability_unknown": "支援狀態不明",
+    "fps_clamp_note": "約 {actual} fps（要求 {requested}）",
+    "unit_fps": "{n} fps",
+    "layout_dashcam_hint": "若要更輕量的選項，請開啟 OverDrive 行車記錄器並錄製 2x2 格狀畫面。播放時顯示相同的行車記錄器畫面，且車輛 CPU 使用量大幅降低、不會掉格。",
+    "size_b": "{n} B",
+    "size_gb": "{n} GB",
+    "size_kb": "{n} KB",
+    "size_mb": "{n} MB",
+    "size_tb": "{n} TB"
   },
   "oem_dashcam": {
     "title": "原廠行車記錄器",
@@ -259,6 +280,10 @@
     "native_dvr_disable_toast": "內建行車記錄器已停用。OverDrive 現在已獨佔攝影機。",
     "native_dvr_enable_toast": "內建行車記錄器已重新啟用。",
     "start_timeout": "管線啟動逾時 — 請檢查幕後程式 (Daemon) 日誌",
-    "telemetry_fields_desc": "選擇疊加層要在原廠行車記錄器片段上顯示的內容。"
+    "telemetry_fields_desc": "選擇疊加層要在原廠行車記錄器片段上顯示的內容。",
+    "write_error_disk": "無法寫入儲存空間。請確認已掛載且有可用空間。",
+    "fps_follow": "跟隨",
+    "fps_follow_note": "跟隨錄影影格率（目前 {n} fps）",
+    "fps_follow_note_split": "跟隨錄影影格率（目前行車 {n} fps，駐車 {p} fps）"
   }
 }

@@ -16,7 +16,7 @@
     "charging": "กำลังชาร์จไฟ",
     "parked": "จอดรถอยู่",
     "driving": "กำลังขับขี่",
-    "dc_fast_charging": "ชาร์จด่วน DC Fast Charge",
+    "dc_fast_charging": "ชาร์จเร็ว DC",
     "page_title": "ส่งข้อมูลลิงก์ ABRP",
     "vehicle": "ยานพาหนะ",
     "state_of_charge": "ระดับแบตเตอรี่ (SOC)",
@@ -45,6 +45,12 @@
     "app_mode_foreground": "ABRP อยู่บนหน้าจอ (แนะนำ)",
     "app_mode_running": "ABRP กำลังทำงาน (รวมพื้นหลัง)",
     "app_grace": "ระยะผ่อนผัน",
-    "app_status": "แอป ABRP"
+    "app_status": "แอป ABRP",
+    "app_state_foreground": "เบื้องหน้า",
+    "app_state_background": "เบื้องหลัง",
+    "app_state_not_running": "ไม่ได้ทำงาน",
+    "card_token": "Token ABRP",
+    "temp_ext": "ภายนอก",
+    "temp_battery": "แบตเตอรี่"
   }
 }

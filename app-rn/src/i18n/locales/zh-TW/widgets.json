@@ -81,6 +81,8 @@
     "blind_spot_desc": "當車輛雷達偵測到車輛時，動力小工具會點亮對應的一側。需要車輛支援報告盲區警報。",
     "enabled_toast": "小工具已開啟",
     "disabled_toast": "小工具已關閉",
-    "save_failed": "儲存失敗"
+    "save_failed": "儲存失敗",
+    "move_up": "上移",
+    "move_down": "下移"
   }
 }

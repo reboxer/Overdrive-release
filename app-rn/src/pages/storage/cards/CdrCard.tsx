@@ -7,6 +7,7 @@ import InfoNote from '@components/feedback/InfoNote';
 import StatusBadge from '@components/feedback/StatusBadge';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
+import { useUiMode } from '@hooks/uiMode';
 import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { fmtMb, relativeTime } from '@lib/storageFormat';
@@ -57,6 +58,7 @@ export function CdrCard() {
     <SliderRow
       name={tr(name)}
       desc={tr(desc)}
+      mark={key}
       last={last}
       value={c[key]}
       min={min}
@@ -67,6 +69,7 @@ export function CdrCard() {
       onChange={x => storage.setCdrLimit(key, x)}
     />
   );
+  const onePage = useUiMode(s => s.newInterface);
   return (
     <WCard
       icon={ICON.trash}
@@ -78,14 +81,17 @@ export function CdrCard() {
         />
       }
     >
-      <SwitchRow
-        name={tr('recording.cdr_auto_delete')}
-        desc={tr('recording.cdr_auto_delete_desc')}
-        value={c.enabled}
-        disabled={toggleLocked}
-        onChange={on => storage.toggleCdr(on)}
-      />
-      {i?.recommendAutoCleanup && (
+      {/* The new interface has it at the top. */}
+      {!onePage && (
+        <SwitchRow
+          name={tr('recording.cdr_auto_delete')}
+          desc={tr('recording.cdr_auto_delete_desc')}
+          value={c.enabled}
+          disabled={toggleLocked}
+          onChange={on => storage.toggleCdr(on)}
+        />
+      )}
+      {!onePage && i?.recommendAutoCleanup && (
         <InfoNote
           warning
           text={`${tr('recording.cdr_recommend_label_v2')}: ${tr(

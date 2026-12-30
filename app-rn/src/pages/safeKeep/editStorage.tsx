@@ -15,8 +15,9 @@ import WButton from '@components/buttons/WButton';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
 import Note from '@components/feedback/Note';
 import { Code, ConnectionRow, Sub } from './parts';
-import { isNextcloud, sk } from './safeKeepText';
+import { isNextcloud, sk } from '@features/safeKeep/safeKeepText';
 import { loadSafeKeep, refusal } from './safeKeepStore';
+import { editConnection, hasServer } from './storageForms';
 
 const days = (n: number) => ({
   value: n,
@@ -113,153 +114,186 @@ export async function editStorage(d: Storage) {
   const { retention: r = {}, encryption: e } = d;
   const [recipient = ''] = (e?.mode === 'age' && e.recipients) || [];
   const hasPassword =
-    (d.type === 'webdav' && !isNextcloud(d)) || d.type === 'sftp';
+    (d.type === 'webdav' && !isNextcloud(d)) ||
+    d.type === 'sftp' ||
+    d.type === 'smb';
+  const smb = d.type === 'smb';
+  const values = {
+    name: d.name,
+    enabled: d.enabled !== false,
+    proxyMode: d.proxyMode || 'auto',
+    layout: d.layout || (d.type === 's3' ? 'machine' : 'human'),
+    eventsDays: r.eventsDays ?? 90,
+    archiveDays: r.archiveDays ?? 14,
+    maxQuotaPct: r.maxQuotaPct || 85,
+    encrypt: !!recipient,
+    recipient,
+    password: '',
+    privateKey: '',
+    accessKeyId: '',
+    secretAccessKey: '',
+    videosOnly: d.videosOnly === true,
+  };
+  let server = false;
+  let edited = false;
   const ok = await formDialog({
     title: sk('edit_x', { name: d.name }),
-    initial: {
-      name: d.name,
-      enabled: d.enabled !== false,
-      proxyMode: d.proxyMode || 'auto',
-      layout: d.layout || (d.type === 's3' ? 'machine' : 'human'),
-      eventsDays: r.eventsDays ?? 90,
-      archiveDays: r.archiveDays ?? 14,
-      maxQuotaPct: r.maxQuotaPct || 85,
-      encrypt: !!recipient,
-      recipient,
-      password: '',
-      privateKey: '',
-      accessKeyId: '',
-      secretAccessKey: '',
-    },
+    initial: values,
+    extra: hasServer(d)
+      ? {
+          id: 'server',
+          label: sk('edit_connection'),
+          onPress: () => {
+            // It is another dialog: edits here would be lost.
+            if (edited) {
+              showToast(sk('edit_connection_save_first'), 'warn');
+              return false;
+            }
+            server = true;
+          },
+        }
+      : undefined,
     confirmLabel: sk('save'),
-    render: (v, change) => (
-      <>
-        <FormField
-          inside
-          label={sk('name')}
-          value={v.name}
-          onChangeText={name => change({ name })}
-        />
-        <View style={styles.rows}>
-          <SwitchRow
-            name={sk('enabled')}
-            value={v.enabled}
-            onChange={enabled => change({ enabled })}
+    render: (v, change) => {
+      edited = JSON.stringify(v) !== JSON.stringify(values);
+      return (
+        <>
+          <FormField
+            inside
+            label={sk('name')}
+            value={v.name}
+            onChangeText={name => change({ name })}
           />
-          <ConnectionRow
-            value={v.proxyMode}
-            onChange={proxyMode => change({ proxyMode })}
+          <View style={styles.rows}>
+            <SwitchRow
+              name={sk('enabled')}
+              value={v.enabled}
+              onChange={enabled => change({ enabled })}
+            />
+            {!smb && (
+              <ConnectionRow
+                value={v.proxyMode}
+                onChange={proxyMode => change({ proxyMode })}
+              />
+            )}
+            <SelectRow
+              last
+              name={sk('layout')}
+              desc={sk('layout_choices_desc')}
+              options={['human', 'flat', 'machine'].map(value => ({
+                value,
+                label: sk(`layout_${value}`),
+              }))}
+              value={v.layout}
+              onChange={layout => change({ layout })}
+            />
+          </View>
+          <Sub text={sk('retention')} />
+          <SelectRow
+            name={sk('keep_events')}
+            options={EVENT_DAYS()}
+            value={v.eventsDays}
+            onChange={eventsDays => change({ eventsDays })}
           />
           <SelectRow
-            last
-            name={sk('layout')}
-            desc={sk('layout_desc')}
-            options={['human', 'machine'].map(value => ({
-              value,
-              label: sk(`layout_${value}`),
-            }))}
-            value={v.layout}
-            onChange={layout => change({ layout })}
+            name={sk('keep_loop')}
+            options={[7, 14, 30, 90, 0].map(days)}
+            value={v.archiveDays}
+            onChange={archiveDays => change({ archiveDays })}
           />
-        </View>
-        <Sub text={sk('retention')} />
-        <SelectRow
-          name={sk('keep_events')}
-          options={EVENT_DAYS()}
-          value={v.eventsDays}
-          onChange={eventsDays => change({ eventsDays })}
-        />
-        <SelectRow
-          name={sk('keep_loop')}
-          options={[7, 14, 30, 90, 0].map(days)}
-          value={v.archiveDays}
-          onChange={archiveDays => change({ archiveDays })}
-        />
-        <SelectRow
-          last
-          name={sk('max_quota')}
-          desc={sk('max_quota_desc')}
-          options={[70, 80, 85, 90, 95].map(value => ({
-            value,
-            label: sk('quota_pct', { n: value }),
-          }))}
-          value={v.maxQuotaPct}
-          onChange={maxQuotaPct => change({ maxQuotaPct })}
-        />
-        <Sub text={sk('encryption')} />
-        <SwitchRow
-          last
-          name={sk('encrypt_uploads')}
-          desc={sk('encrypt_desc')}
-          value={v.encrypt}
-          onChange={encrypt => change({ encrypt })}
-        />
-        {v.encrypt && (
-          <>
-            <FormField
-              inside
-              mono
-              label={sk('recipient')}
-              value={v.recipient}
-              onChangeText={text => change({ recipient: text })}
-            />
-            <ActionRow style={styles.buttons}>
-              <WButton
-                full
-                secondary
-                label={sk('generate_key')}
-                onPress={async () => {
-                  const key = await newKey();
-                  if (key) change({ recipient: key });
-                }}
+          <SelectRow
+            name={sk('max_quota')}
+            desc={sk('max_quota_desc')}
+            options={[70, 80, 85, 90, 95].map(value => ({
+              value,
+              label: sk('quota_pct', { n: value }),
+            }))}
+            value={v.maxQuotaPct}
+            onChange={maxQuotaPct => change({ maxQuotaPct })}
+          />
+          <SwitchRow
+            last
+            name={sk('videos_only')}
+            desc={sk('videos_only_desc')}
+            value={v.videosOnly}
+            onChange={videosOnly => change({ videosOnly })}
+          />
+          <Sub text={sk('encryption')} />
+          <SwitchRow
+            last
+            name={sk('encrypt_uploads')}
+            desc={sk('encrypt_desc')}
+            value={v.encrypt}
+            onChange={encrypt => change({ encrypt })}
+          />
+          {v.encrypt && (
+            <>
+              <FormField
+                inside
+                mono
+                label={sk('recipient')}
+                value={v.recipient}
+                onChangeText={text => change({ recipient: text })}
               />
-            </ActionRow>
-          </>
-        )}
-        {(hasPassword || d.type === 's3') && <Sub text={sk('credentials')} />}
-        {d.type === 's3' && (
-          <>
-            <FormField
-              inside
-              label={
-                sk('s3_key') + (d.accessKeyHint ? ` (${d.accessKeyHint})` : '')
-              }
-              autoComplete="off"
-              value={v.accessKeyId}
-              onChangeText={accessKeyId => change({ accessKeyId })}
-            />
+              <ActionRow style={styles.buttons}>
+                <WButton
+                  full
+                  secondary
+                  label={sk('generate_key')}
+                  onPress={async () => {
+                    const key = await newKey();
+                    if (key) change({ recipient: key });
+                  }}
+                />
+              </ActionRow>
+            </>
+          )}
+          {(hasPassword || d.type === 's3') && <Sub text={sk('credentials')} />}
+          {d.type === 's3' && (
+            <>
+              <FormField
+                inside
+                label={
+                  sk('s3_key') +
+                  (d.accessKeyHint ? ` (${d.accessKeyHint})` : '')
+                }
+                autoComplete="off"
+                value={v.accessKeyId}
+                onChangeText={accessKeyId => change({ accessKeyId })}
+              />
+              <FormField
+                inside
+                secret
+                label={sk('s3_secret_keep')}
+                autoComplete="off"
+                value={v.secretAccessKey}
+                onChangeText={secretAccessKey => change({ secretAccessKey })}
+              />
+            </>
+          )}
+          {hasPassword && (
             <FormField
               inside
               secret
-              label={sk('s3_secret_keep')}
+              label={sk('password_keep')}
               autoComplete="off"
-              value={v.secretAccessKey}
-              onChangeText={secretAccessKey => change({ secretAccessKey })}
+              value={v.password}
+              onChangeText={password => change({ password })}
             />
-          </>
-        )}
-        {hasPassword && (
-          <FormField
-            inside
-            secret
-            label={sk('password_keep')}
-            autoComplete="off"
-            value={v.password}
-            onChangeText={password => change({ password })}
-          />
-        )}
-        {d.type === 'sftp' && (
-          <FormField
-            inside
-            mono
-            lines={4}
-            label={sk('private_key_keep')}
-            value={v.privateKey}
-            onChangeText={privateKey => change({ privateKey })}
-          />
-        )}
-      </>
-    ),
+          )}
+          {d.type === 'sftp' && (
+            <FormField
+              inside
+              mono
+              lines={4}
+              label={sk('private_key_keep')}
+              value={v.privateKey}
+              onChangeText={privateKey => change({ privateKey })}
+            />
+          )}
+        </>
+      );
+    },
     submit: async v => {
       const key = v.recipient.trim();
       if (v.encrypt && !key.startsWith('age1')) {
@@ -277,8 +311,9 @@ export async function editStorage(d: Storage) {
       const reply = await safeKeepApi.updateStorage(d.id, {
         name: v.name.trim() || d.name,
         enabled: v.enabled,
-        proxyMode: v.proxyMode,
+        proxyMode: smb ? 'direct' : v.proxyMode,
         layout: v.layout,
+        videosOnly: v.videosOnly,
         retention: {
           eventsDays: v.eventsDays,
           archiveDays: v.archiveDays,
@@ -294,6 +329,7 @@ export async function editStorage(d: Storage) {
       return reply.success;
     },
   });
+  if (server) return editConnection(d);
   if (!ok) return;
   showToast(sk('saved'), 'success');
   await loadSafeKeep();

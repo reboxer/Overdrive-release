@@ -20,7 +20,15 @@
     "private": "ส่วนตัว",
     "public": "สาธารณะ",
     "url_label": "URL:",
-    "charging": "กำลังชาร์จ"
+    "charging": "กำลังชาร์จ",
+    "bluetooth_turning_on": "กำลังเปิดใช้งาน",
+    "bluetooth_turning_off": "กำลังปิดใช้งาน",
+    "unknown": "ไม่ทราบ",
+    "unavailable": "ไม่พร้อมใช้งาน",
+    "bluetooth_last_reported": "สถานะที่รายงานล่าสุด: {state}",
+    "bluetooth_waiting": "กำลังรอสถานะบลูทูธของรถ",
+    "bluetooth_unavailable": "ระบบบลูทูธไม่พร้อมใช้งาน",
+    "bluetooth_radio": "ตัวรับส่งสัญญาณบลูทูธของรถ"
   },
   "common": {
     "nav_previous": "ก่อนหน้า",
@@ -80,6 +88,22 @@
     "access_code": "รหัสเข้าถึง",
     "access_mode": "โหมดการเข้าถึง",
     "saving": "กำลังบันทึก…",
+    "settings_saved": "บันทึกการตั้งค่าแล้ว",
+    "settings_save_failed": "ไม่สามารถบันทึกการตั้งค่าได้",
+    "quality_settings_saved": "บันทึกการตั้งค่าคุณภาพแล้ว",
+    "surveillance_enabled": "เปิดใช้งานระบบเฝ้าระวังแล้ว",
+    "surveillance_disabled": "ปิดใช้งานระบบเฝ้าระวังแล้ว",
+    "surveillance_update_failed": "ไม่สามารถอัปเดตระบบเฝ้าระวังได้",
+    "duration": "ระยะเวลา",
+    "label_value": "{label}: {value}",
+    "money_amount": "{sym}{n}",
+    "copied": "คัดลอกแล้ว",
+    "saved": "บันทึกแล้ว",
+    "tz_group_common": "ที่ใช้บ่อย",
+    "tz_group_asia": "เอเชีย / แปซิฟิก",
+    "tz_group_mideast": "ตะวันออกกลาง / แอฟริกา",
+    "tz_group_europe": "ยุโรป (นอกกลุ่ม EUR)",
+    "tz_group_latam": "ลาตินอเมริกา",
     "action_cancel": "ยกเลิก",
     "action_delete": "ลบ",
     "action_select_all": "เลือกทั้งหมด",
@@ -90,6 +114,7 @@
     "dialog_enable": "เปิดใช้งาน",
     "dialog_ok": "ตกลง",
     "dialog_reset": "รีเซ็ต",
+    "error_unknown": "ข้อผิดพลาดที่ไม่ทราบสาเหตุ",
     "errors_network": "ข้อผิดพลาดเครือข่าย",
     "toast_failed_to_save_short": "บันทึกไม่สำเร็จ",
     "toast_url_copied_short": "คัดลอก URL เรียบร้อยแล้ว"
@@ -106,9 +131,9 @@
     "server_error": "เซิร์ฟเวอร์ผิดพลาด"
   },
   "confirm": {
-    "delete": "ลบหรือไม่?",
+    "delete": "ลบหรือไม่",
     "delete_irreversible": "การดำเนินการนี้ไม่สามารถกู้คืนได้",
-    "are_you_sure": "คุณแน่ใจหรือไม่?"
+    "are_you_sure": "คุณแน่ใจหรือไม่"
   },
   "toast": {
     "saved": "บันทึกแล้ว",

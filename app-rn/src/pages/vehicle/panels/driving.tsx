@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useShallow } from 'zustand/react/shallow';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import { sizes } from '@theme/sizes';
 import SliderTrack from '@components/forms/SliderTrack';
 import { usePageColors } from '@theme/colors';
@@ -27,6 +28,7 @@ export function Lights() {
   );
   const { ambientOptions: options, ambient } = v;
   const off = !options.length;
+  const simple = useUiMode(isSimple);
   return (
     <>
       <Tiles>
@@ -45,54 +47,60 @@ export function Lights() {
           onPress={() => switchAid('cabin')}
         />
       </Tiles>
-      <View style={[styles.ambient, { backgroundColor: t.well }]}>
-        <View style={styles.between}>
-          <Text style={[styles.strong, { color: t.onSurface }]}>
-            {say('ambient_lights')}
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={say('ambient_any_colour')}
+      {!simple && (
+        <View style={[styles.ambient, { backgroundColor: t.well }]}>
+          <View style={styles.between}>
+            <Text style={[styles.strong, { color: t.onSurface }]}>
+              {say('ambient_lights')}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={say('ambient_any_colour')}
+              disabled={off}
+              hitSlop={12}
+              onPress={async () => {
+                const rgb = await askColor(
+                  say('ambient_any_colour'),
+                  options[ambient - 1] ?? '#FFFFFF',
+                );
+                if (rgb) pickAmbientRgb(rgb.toLowerCase());
+              }}
+              style={[styles.rainbow, off && styles.off]}
+            >
+              <Svg width={44} height={24}>
+                <Defs>
+                  <LinearGradient id="any" x1="0" y1="0" x2="1" y2="0">
+                    {RAINBOW.map((c, i) => (
+                      <Stop key={i} offset={i / 6} stopColor={c} />
+                    ))}
+                  </LinearGradient>
+                </Defs>
+                <Rect width={44} height={24} fill="url(#any)" />
+              </Svg>
+            </Pressable>
+          </View>
+          <SliderTrack
+            label={say('ambient_colour_slider')}
+            min={1}
+            max={options.length || 31}
+            value={ambient}
             disabled={off}
-            hitSlop={12}
-            onPress={async () => {
-              const rgb = await askColor(
-                say('ambient_any_colour'),
-                options[ambient - 1] ?? '#FFFFFF',
-              );
-              if (rgb) pickAmbientRgb(rgb.toLowerCase());
-            }}
-            style={[styles.rainbow, off && styles.off]}
-          >
-            <Svg width={44} height={24}>
-              <Defs>
-                <LinearGradient id="any" x1="0" y1="0" x2="1" y2="0">
-                  {RAINBOW.map((c, i) => (
-                    <Stop key={i} offset={i / 6} stopColor={c} />
-                  ))}
-                </LinearGradient>
-              </Defs>
-              <Rect width={44} height={24} fill="url(#any)" />
-            </Svg>
-          </Pressable>
+            ramp={off ? undefined : options}
+            onChange={pickAmbient}
+          />
         </View>
-        <SliderTrack
-          label={say('ambient_colour_slider')}
-          min={1}
-          max={options.length || 31}
-          value={ambient}
-          disabled={off}
-          ramp={off ? undefined : options}
-          onChange={pickAmbient}
-        />
-      </View>
+      )}
     </>
   );
 }
 
 export function Adas() {
-  const { slw, cpd } = useVehicle(
-    useShallow(s => ({ slw: s.slw, cpd: s.cpd })),
+  const { slw, slwUnknown, cpd } = useVehicle(
+    useShallow(s => ({
+      slw: s.slw,
+      slwUnknown: s.slwUnknown,
+      cpd: s.cpd,
+    })),
   );
   return (
     <Tiles>
@@ -101,6 +109,7 @@ export function Adas() {
         label={say('btn_slw')}
         title={say('btn_slw_title')}
         on={slw}
+        unread={slwUnknown}
         onPress={() => switchAid('slw')}
       />
       <Tile

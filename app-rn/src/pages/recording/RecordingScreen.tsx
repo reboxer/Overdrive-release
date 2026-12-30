@@ -4,6 +4,8 @@ import React, { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { CLIP_NAMES, CODEC_NAMES, TIER_NAMES } from '@features/dashcam/quality';
 import CaptureTab from './CaptureTab';
+import OnePageRecording from './OnePageRecording';
+import { useUiMode } from '@hooks/uiMode';
 import OemTab from './OemTab';
 import QualityTab from './QualityTab';
 import { usePageColors } from '@theme/colors';
@@ -24,6 +26,7 @@ const tabs = (): { id: TabId; label: string }[] => [
 ];
 
 const TAB_IDS: TabId[] = ['capture', 'quality', 'oem'];
+const NO_TABS: TabId[] = [];
 
 interface Props {
   /** Opens another page (storage, recordings); defaults to the navigator. */
@@ -42,11 +45,15 @@ export default function RecordingScreen({ onOpen }: Props) {
     off,
   });
   useRead(['recording', 'status'], recording.pollStatus, { every: 3000, off });
-  useLinkedTab(TAB_IDS, recording.setTab);
+  // The one page scrolls to a linked tab itself.
+  useLinkedTab(
+    useUiMode(u => u.newInterface) ? NO_TABS : TAB_IDS,
+    recording.setTab,
+  );
   const {
     saved: c,
     hero,
-    todayText,
+    today,
     tab,
     dirty,
     saving,
@@ -54,7 +61,7 @@ export default function RecordingScreen({ onOpen }: Props) {
     useShallow(s => ({
       saved: s.saved,
       hero: s.hero,
-      todayText: s.todayText,
+      today: s.today,
       tab: s.activeTab,
       dirty: s.dirty[s.activeTab],
       saving: s.saving,
@@ -63,6 +70,9 @@ export default function RecordingScreen({ onOpen }: Props) {
   const navigation = useNavigation();
   const open = (route: 'storage' | 'recordings') =>
     onOpen ? onOpen(route) : navigation.navigate(route as never);
+
+  const onePage = useUiMode(u => u.newInterface);
+  if (onePage) return <OnePageRecording onOpen={open} />;
 
   const summary = !c
     ? ''
@@ -83,7 +93,7 @@ export default function RecordingScreen({ onOpen }: Props) {
         <RecHero
           hero={hero}
           summary={summary}
-          today={todayText}
+          today={today === null ? '--' : `${today} →`}
           onToday={() => open('recordings')}
           todayColor={primary}
         />

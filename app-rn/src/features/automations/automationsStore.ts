@@ -24,6 +24,7 @@ import {
   type AutomationSettings,
   type BackupOf,
   type Guard,
+  type LastRun,
   type RunMode,
   type Section,
   type Step,
@@ -89,6 +90,7 @@ interface AutomationsState {
   tab: AutomationsTabId;
   /** Null until the car answers; `failed` when its last answer was no use. */
   automations: Record<string, Automation> | null;
+  runs: Record<string, LastRun>;
   schema: Section[] | null;
   groups: ActionGroup[] | null;
   settings: AutomationSettings | null;
@@ -120,6 +122,7 @@ export const useAutomations = create<AutomationsState>(() => ({
     'community',
   ]),
   automations: null,
+  runs: {},
   schema: null,
   groups: null,
   settings: null,
@@ -161,7 +164,20 @@ async function load<K extends Loaded>(
   }
 }
 
-export const loadAutomations = () => load('automations', getAutomations);
+/** How each last ran is kept apart, so a copy or an edit never carries it. */
+async function readAutomations() {
+  const runs: AutomationsState['runs'] = {};
+  const list: Record<string, Automation> = {};
+  for (const [id, a] of Object.entries(await getAutomations())) {
+    const { lastRun, lastCheck, ...rest } = a;
+    if (lastRun || lastCheck) runs[id] = { lastRun, lastCheck };
+    list[id] = rest;
+  }
+  set({ runs });
+  return list;
+}
+
+export const loadAutomations = () => load('automations', readAutomations);
 const loadGroups = () => load('groups', getActionGroups);
 
 /** The guards are only shown while their state is certain. */
@@ -374,8 +390,22 @@ async function run(
   else showToast(r?.error || tr('errors.generic'), 'error');
   return !!r?.success;
 }
-export const runOne = (id: string) =>
-  run(() => runAutomation(id), 'toast_triggered');
+export async function runOne(id: string): Promise<boolean> {
+  const ok = await run(() => runAutomation(id), 'toast_triggered');
+  if (ok) followRun(id);
+  return ok;
+}
+
+/** The car answers before the actions are done: its card shows how it ended. */
+async function followRun(id: string) {
+  for (const ms of [2000, 5000, 12000]) {
+    await new Promise<void>(done => setTimeout(done, ms));
+    await loadAutomations();
+    const { status } = get().runs[id]?.lastRun ?? {};
+    if (status !== 'running' && status !== 'deferred') return;
+  }
+}
+
 export const runGroup = (id: string) =>
   run(() => runActionGroup(id), 'toast_group_ran');
 

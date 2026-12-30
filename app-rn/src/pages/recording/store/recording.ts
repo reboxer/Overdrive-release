@@ -27,6 +27,7 @@ import {
   reloadConfig,
   refreshCodecAvailability,
   pollStatus,
+  loadEngine,
 } from './load';
 import {
   loadTelemetry,
@@ -37,7 +38,7 @@ import {
   liveActions,
 } from './live';
 import { loadOem, dashcam } from './oem';
-import { applyNow } from './apply';
+import { applyNow, saveMode, setDashcam } from './apply';
 
 export const recording = {
   /** Called by each screen that shows the page; the first one loads and starts polling. */
@@ -55,6 +56,7 @@ export const recording = {
       loadNativeDvr(),
       loadOem(),
       loadLayout(),
+      loadEngine(),
     ]);
     if (!rt.alive) return;
     set(s => ({ saved: clone(s.config), hydrated: true }));
@@ -93,6 +95,8 @@ export const recording = {
     setConfig({ recordingMode });
     markChanged();
   },
+  saveMode,
+  setDashcam,
   setGuard(p: Partial<ProximityGuard>) {
     setConfig({ proximityGuard: { ...get().config.proximityGuard, ...p } });
     markChanged();
@@ -104,11 +108,15 @@ export const recording = {
       | { tier: Tier }
       | { codec: Codec }
       | { fps: number }
-      | { clip: number },
+      | { clip: number }
+      | { width: number }
+      | { engine: 'gpu' | 'cpu' },
   ) {
     if ('tier' in change) setConfig({ recordingQuality: change.tier });
     else if ('codec' in change) setConfig({ recordingCodec: change.codec });
     else if ('fps' in change) setConfig({ cameraFps: change.fps });
+    else if ('width' in change) setConfig({ outputWidth: change.width });
+    else if ('engine' in change) setConfig({ recordingEngine: change.engine });
     else setConfig({ segmentDurationMinutes: clipMinutes(change.clip) });
     markChanged();
   },

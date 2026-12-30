@@ -1,16 +1,23 @@
 // Car: what can be done with a clip: share, evidence pack, SafeKeep, delete.
-import { recordingsApi, type Clip } from '@api/endpoints/recordings';
+import {
+  recordingsApi,
+  type Clip,
+  type SafeKeepState,
+} from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
 import { openUrl } from '@platform/openUrl';
 import { deleteFile, shareClips, sharePack } from '@platform/recordingsNative';
 import { showToast } from '@platform/toast';
 import { showDialog } from '@components/dialog/dialog';
 import { keyOf } from '@lib/clip';
+import { alone, isEvent, keptState, partnersOf, videosOf } from '../events';
+import { expectAll, lockEvent, type Answer } from '../lockEvent';
 import type { SafeKeep } from '../useClipSafeKeep';
+import type { MenuEntry } from './parts';
 
-/** True when the share sheet opened. */
+/** Every video of theirs; true when the share sheet opened. */
 export async function share(clips: Clip[]): Promise<boolean> {
-  const paths = clips.flatMap(c => (c.path ? [c.path] : []));
+  const paths = clips.flatMap(videosOf).flatMap(c => (c.path ? [c.path] : []));
   try {
     await shareClips(paths, tr('recordings.action_share'));
     if (clips.length > 1)
@@ -126,50 +133,61 @@ const REASON: Record<string, string> = {
   save_failed: 'recordings.safekeep_error_save_failed',
 };
 
-async function change(
-  safeKeep: SafeKeep,
-  clip: Clip,
-  expected: { state?: string; locked?: boolean },
-  ask: () => Promise<{ success: boolean; error?: string }>,
-  done: string,
-) {
-  const undo = safeKeep.expect(clip.filename, expected);
-  const r = await ask().catch(() => ({ success: false, error: 'unreachable' }));
-  if (r.success) {
-    showToast(tr(done), 'success');
-    setTimeout(() => safeKeep.read().catch(() => undefined), 800);
-    return;
-  }
-  undo();
+function failed(r: Answer) {
   const why = r.error ?? '';
-  if (why === 'no_destination')
-    showToast(tr('recordings.toast_safekeep_no_storage'), 'error');
-  else if (why === 'lock_quota' || why === 'lock_full')
-    showToast(tr('recordings.toast_safekeep_lock_full'), 'error');
-  else
-    showToast(
-      tr('recordings.toast_safekeep_action_failed', {
-        reason: REASON[why] ? tr(REASON[why]) : why,
-      }),
-      'error',
-    );
+  const text =
+    why === 'no_destination'
+      ? tr('recordings.toast_safekeep_no_storage')
+      : why === 'lock_quota' || why === 'lock_full'
+      ? tr('recordings.toast_safekeep_lock_full')
+      : tr('recordings.toast_safekeep_action_failed', {
+          reason: REASON[why] ? tr(REASON[why]) : why,
+        });
+  showToast(text, 'error');
 }
 
+async function change(
+  safeKeep: SafeKeep,
+  clips: Clip[],
+  expected: SafeKeepState,
+  ask: (clip: Clip) => Promise<Answer>,
+  done: string,
+) {
+  const undo = expectAll(safeKeep, clips, expected);
+  const all = await Promise.all(
+    clips.map(c => ask(c).catch((): Answer => ({ error: 'unreachable' }))),
+  );
+  const bad = all.find(r => !r.success);
+  if (bad) {
+    undo();
+    failed(bad);
+    // Some of them may have gone through.
+    if (clips.length === 1) return;
+  } else showToast(tr(done), 'success');
+  setTimeout(() => safeKeep.read().catch(() => undefined), 800);
+}
+
+/** The videos SafeKeep neither has nor sends yet. */
 const uploadNow = (safeKeep: SafeKeep, clip: Clip) =>
   change(
     safeKeep,
-    clip,
+    videosOf(clip).filter(
+      v =>
+        !['saved', 'uploading', 'queued'].includes(
+          safeKeep.states[v.filename]?.state ?? '',
+        ),
+    ),
     { state: 'queued' },
-    () => recordingsApi.safeKeepUpload(clip.filename),
+    v => recordingsApi.safeKeepUpload(v.filename),
     'recordings.toast_safekeep_upload_queued',
   );
 
-const setLocked = (safeKeep: SafeKeep, clip: Clip, locked: boolean) =>
+const lockOne = (safeKeep: SafeKeep, clip: Clip, locked: boolean) =>
   change(
     safeKeep,
-    clip,
+    [clip],
     { locked },
-    () => recordingsApi.safeKeepLock(clip.filename, locked),
+    v => recordingsApi.safeKeepLock(v.filename, locked),
     locked
       ? 'recordings.toast_safekeep_locked'
       : 'recordings.toast_safekeep_unlocked',
@@ -178,56 +196,108 @@ const setLocked = (safeKeep: SafeKeep, clip: Clip, locked: boolean) =>
 /** The ⋮ menu, in the classic order. */
 export function menuFor(
   clip: Clip,
-  safeKeep: SafeKeep,
-  onDelete: () => void,
-): { id: string; label: string; onPress: () => void }[] {
-  const s = safeKeep.states[clip.filename];
+  {
+    safeKeep,
+    advanced,
+    onDelete,
+    onDeleteOne,
+  }: {
+    safeKeep: SafeKeep;
+    /** What can be done with one video of an event. */
+    advanced: boolean;
+    onDelete: (clip: Clip) => void;
+    onDeleteOne: (event: Clip, front: boolean) => void;
+  },
+): MenuEntry[] {
+  const { states } = safeKeep;
+  const s = keptState(clip, states);
+  const event = isEvent(clip);
   const link = s?.link?.startsWith('https://') ? s.link : null;
   const kept = s?.state === 'saved' || s?.state === 'uploading';
+  const locked = s?.locked === true || s?.partly === true;
+  const lock = (on: boolean) =>
+    event
+      ? lockEvent(safeKeep, clip, on, advanced, {
+          failed,
+          lockOne: () => lockOne(safeKeep, clip, true),
+        })
+      : lockOne(safeKeep, clip, on);
+  const item = (id: string, label: string, onPress: () => void) => ({
+    id,
+    label: tr(label),
+    onPress,
+  });
   return [
-    {
-      id: 'share',
-      label: 'recordings.action_share',
-      onPress: () => share([clip]),
-    },
+    item('share', 'recordings.action_share', () => share([clip])),
     ...(clip.id
       ? [
-          {
-            id: 'pack',
-            label: 'recordings.action_create_evidence_pack',
-            onPress: () => evidencePack(clip),
-          },
+          item('pack', 'recordings.action_create_evidence_pack', () =>
+            evidencePack(clip),
+          ),
         ]
       : []),
     ...(safeKeep.on && link
       ? [
-          {
-            id: 'cloud',
-            label: 'recordings.action_safekeep_open_cloud',
-            onPress: () => openUrl(link),
-          },
+          item('cloud', 'recordings.action_safekeep_open_cloud', () =>
+            openUrl(link),
+          ),
         ]
       : []),
     ...(safeKeep.on && !kept
       ? [
-          {
-            id: 'upload',
-            label: 'recordings.action_safekeep_upload_now',
-            onPress: () => uploadNow(safeKeep, clip),
-          },
+          item('upload', 'recordings.action_safekeep_upload_now', () =>
+            uploadNow(safeKeep, clip),
+          ),
+        ]
+      : []),
+    ...(safeKeep.on && s?.partly
+      ? [
+          item(
+            'rest',
+            states[clip.filename]?.locked
+              ? 'safekeep.lock_front_too'
+              : 'safekeep.lock_360_too',
+            () => lock(true),
+          ),
         ]
       : []),
     ...(safeKeep.on
       ? [
+          item(
+            'lock',
+            event
+              ? `safekeep.${locked ? 'unlock' : 'lock'}_event`
+              : `recordings.action_safekeep_${locked ? 'unlock' : 'lock'}`,
+            () => lock(!locked),
+          ),
+        ]
+      : []),
+    ...(event && advanced
+      ? [
           {
-            id: 'lock',
-            label: s?.locked
-              ? 'recordings.action_safekeep_unlock'
-              : 'recordings.action_safekeep_lock',
-            onPress: () => setLocked(safeKeep, clip, !s?.locked),
+            id: 'one',
+            label: tr('recordings.action_event_one_video'),
+            items: [
+              item('share360', 'recordings.action_event_share_360', () =>
+                share([alone(clip)]),
+              ),
+              item('shareFront', 'recordings.action_event_share_front', () =>
+                share(partnersOf(clip)),
+              ),
+              item('delete360', 'recordings.action_event_delete_360', () =>
+                onDeleteOne(clip, false),
+              ),
+              item('deleteFront', 'recordings.action_event_delete_front', () =>
+                onDeleteOne(clip, true),
+              ),
+            ],
           },
         ]
       : []),
-    { id: 'delete', label: 'common.action_delete', onPress: onDelete },
-  ].map(i => ({ ...i, label: tr(i.label) }));
+    item(
+      'delete',
+      event ? 'events.delete_event_confirm' : 'common.action_delete',
+      () => onDelete(clip),
+    ),
+  ];
 }

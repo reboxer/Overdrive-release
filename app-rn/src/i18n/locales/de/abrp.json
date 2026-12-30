@@ -45,6 +45,12 @@
     "app_mode_foreground": "ABRP ist auf dem Bildschirm (empfohlen)",
     "app_mode_running": "ABRP läuft (inkl. Hintergrund)",
     "app_grace": "Gnadenfrist",
-    "app_status": "ABRP-App"
+    "app_status": "ABRP-App",
+    "app_state_foreground": "Vordergrund",
+    "app_state_background": "Hintergrund",
+    "app_state_not_running": "Läuft nicht",
+    "card_token": "ABRP-Token",
+    "temp_ext": "Außen",
+    "temp_battery": "Batterie"
   }
 }

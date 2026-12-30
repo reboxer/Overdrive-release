@@ -38,6 +38,7 @@ export interface ChargingSession extends EnergyTrust {
   lng?: number | null;
   placeLabel?: string | null;
   startOdometerKm?: number | null;
+  kmSinceLastCharge?: number | null;
   tariffId?: string | null;
   tariffLabel?: string | null;
   /** 'poisoned': its stored power contradicts the plug, so power and energy are hidden. */
@@ -170,6 +171,12 @@ const periodQuery = (p: Period) =>
   'days' in p
     ? `days=${p.days}`
     : `from=${p.from}${p.to === null ? '' : `&to=${p.to}`}`;
+
+/** The finished charges of that time (and place), as a table. */
+export const chargingExportPath = (p: Period, tariff: string | null) =>
+  `/api/charging/export/sessions.csv?${periodQuery(p)}${
+    tariff ? `&tariff=${encodeURIComponent(tariff)}` : ''
+  }`;
 
 type TariffsReply = { tariffs?: Tariff[]; meta?: Partial<TariffList> };
 

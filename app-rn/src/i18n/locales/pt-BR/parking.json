@@ -129,6 +129,14 @@
     "end_trigger_drive_away": "Quando eu sair dirigindo",
     "trigger_drive_away": "saiu dirigindo",
     "energy_used": "Energia consumida",
-    "soc_charged": "Carregado enquanto estacionado"
+    "soc_charged": "Carregado enquanto estacionado",
+    "live_tag": "AO VIVO",
+    "signage_level": "Nível {n}",
+    "signage_roof": "Teto",
+    "signage_ground": "G",
+    "signage_basement": "B{n}",
+    "signage_zone": "Zona {zone}",
+    "signage_bay": "Vaga {bay}",
+    "trigger_disabled": "Inteligência de estacionamento desligada"
   }
 }

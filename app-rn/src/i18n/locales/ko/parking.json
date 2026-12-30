@@ -19,7 +19,7 @@
     "stat_parked_for": "주차 시간",
     "away": "{d} 동안 부재",
     "gps_label": "GPS",
-    "sentry_label": "Sentry",
+    "sentry_label": "보초",
     "no_sessions_title": "주차 세션이 아직 없습니다",
     "no_sessions": "다음에 차량 시동을 끌 때 첫 번째 세션이 생성됩니다.",
     "no_sessions_range": "이 기간 동안의 주차 세션이 없습니다.",
@@ -129,6 +129,20 @@
     "end_trigger_drive_away": "차량을 몰고 출발할 때",
     "trigger_drive_away": "주행 출발함",
     "energy_used": "소모 전력량",
-    "soc_charged": "주차 중 충전량"
+    "soc_charged": "주차 중 충전량",
+    "live_tag": "살다",
+    "signage_level": "레벨 {n}",
+    "signage_roof": "지붕",
+    "signage_ground": "G",
+    "signage_basement": "비{n}",
+    "signage_zone": "구역 {zone}",
+    "trigger_disabled": "주차 인텔리전스 기능이 꺼졌습니다",
+    "gps_short_fresh": "주차 시 현재 상태",
+    "gps_short_recent": "몇 분 전",
+    "gps_short_stale": "오래된 정보일 수 있음 — 차고?",
+    "gps_short_unknown": "신호 없음",
+    "signage_bay": "구역 {bay}",
+    "energy_battery_delta": "배터리 {delta}%",
+    "battery_rise": "배터리 잔량"
   }
 }

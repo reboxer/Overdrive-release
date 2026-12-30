@@ -116,7 +116,9 @@
       "storage_write_error": "SD 卡 / 隨身碟錯誤",
       "surveillance_recording_finalized": "錄影已就緒",
       "vehicle_security_login_success": "新的登入",
-      "vehicle_security_login_failed": "登入失敗"
+      "vehicle_security_login_failed": "登入失敗",
+      "driving_alerts": "行車警示",
+      "driving_alerts_critical": "行車警示（緊急）"
     },
     "category_notes": {
       "surveillance_motion": "舊版單一類別，為向後相容而保留。建議使用下方的「提醒 / 警報 / 嚴重」三個等級。",
@@ -143,7 +145,9 @@
       "network_hotspot_limit": "當熱點超過所設定的總流量上限時觸發；熱點會同時關閉。提高或重置上限後即可再次使用。",
       "storage_write_error": "SD 卡或 隨身碟持續拒絕儲存檔案（故障或損壞）。原本要儲存到其中的錄影、哨兵片段和行程會儲存到內部儲存，直到其恢復正常。每小時最多一次。",
       "vehicle_security_login_success": "顯示瀏覽器及其來源地址。",
-      "vehicle_security_login_failed": "透過某些隧道時地址可能被偽造，因此也會顯示連接地址。"
+      "vehicle_security_login_failed": "透過某些隧道時地址可能被偽造，因此也會顯示連接地址。",
+      "driving_alerts": "由監看駕駛行為的功能發送，例如超速或急煞車。遵循您的勿擾時段。",
+      "driving_alerts_critical": "緊急行車警示，例如車內過熱或車輛熄火。勿擾時段也會傳送。"
     },
     "category_descriptions": {
       "surveillance_motion": "當監控引擎偵測到停放車輛附近有移動時觸發。嚴重程度隨偵測置信度而變化。",
@@ -166,14 +170,25 @@
       "parking": "停車",
       "network": "網路",
       "storage": "儲存",
-      "other": "其他"
+      "other": "其他",
+      "driving": "行駛中"
     },
     "severity_names": {
       "info": "資訊",
       "warn": "警告",
       "critical": "嚴重",
       "auto": "自動"
-    }
+    },
+    "tab_vehicle": "車輛設定",
+    "device_browser": "瀏覽器",
+    "register_failed": "無法為此裝置註冊推播通知，請再試一次。",
+    "tyre_err_range_unit": "請輸入介於 {min} 與 {max} {unit} 之間的值。",
+    "tyre_unit_limits_note": "胎壓讀數在儀表板、警示及下方限值中的顯示方式。",
+    "tyre_front_low_limit_aria": "前輪最低胎壓",
+    "tyre_front_high_limit_aria": "前輪最高胎壓",
+    "tyre_rear_low_limit_aria": "後輪最低胎壓",
+    "tyre_rear_high_limit_aria": "後輪最高胎壓",
+    "tyre_critical_low_limit_aria": "胎壓嚴重過低"
   },
   "notiflog": {
     "load_failed": "無法載入通知",

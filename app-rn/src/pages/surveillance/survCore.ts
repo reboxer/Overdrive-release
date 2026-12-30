@@ -18,7 +18,9 @@ export type TabId = 'general' | 'detection' | 'recording' | 'oem';
 export type OperatingMode = 'onAndOff' | 'onOnly';
 export type ArmMode = 'lock' | 'power';
 export type AccOffMode = 'smart' | 'continuous';
-type AssistOff = Record<AssistControl, boolean>;
+export type AssistOff = Record<AssistControl, boolean> & {
+  dmsMode: 'all' | 'distraction';
+};
 
 export interface Config extends SurvConfigReply {
   enabled: boolean;
@@ -38,6 +40,10 @@ export interface Config extends SurvConfigReply {
   screenDeterrentEnabled: boolean;
   screenDeterrentDurationSeconds: number;
   screenDeterrentMessage: string;
+  screenDeterrentTrigger: 'any' | 'person' | 'person_or_vehicle';
+  screenDeterrentZone: 'follow' | DetectionZone;
+  screenDeterrentMaxSessionSeconds: number;
+  screenDeterrentCooldownSeconds: number;
   screenDeterrentHasImage: boolean;
   screenDeterrentImagePath: string;
   screenDeterrentAssetType: string;
@@ -55,6 +61,7 @@ export interface Config extends SurvConfigReply {
   detectionZone: DetectionZone;
   loiteringTime: number;
   approachTrigger: number;
+  criticalDwell: number;
   shadowFilter: number;
   cameraFront: boolean;
   cameraRight: boolean;
@@ -107,7 +114,17 @@ export interface SurvState {
   failed: boolean;
   /** camera.cameraMode from the unified settings (dilink4 / dilink5 / ...). */
   cameraMode: string | null;
-  todayText: string;
+  /** Events today; null when the car can't count them. */
+  today: number | null;
+  /** What Sentry is doing, from /status. */
+  live: { watching: boolean; paused: boolean; zone?: string };
+  /** The driving settings that Sentry's own follow until they are set. */
+  driving: {
+    quality?: string;
+    fps: number;
+    layout: string;
+    windshield: boolean;
+  } | null;
   /** Hero "Status" line from /status; `safe` paints it in the secondary colour. */
   stateText: string;
   stateSafe: boolean;
@@ -127,6 +144,8 @@ export interface SurvState {
   geo: {
     enabled: boolean;
     allowOnline: boolean;
+    /** Where an event starts goes into the video file. */
+    embedLocation: boolean;
     url: string;
     busy: boolean;
     loaded: boolean;
@@ -137,15 +156,6 @@ export interface SurvState {
   /** Theme download buttons: label state per file. */
   themes: Record<string, 'busy' | 'ok' | 'fail'>;
 }
-
-export const ASSIST_CONTROLS: AssistControl[] = [
-  'cpd',
-  'lda',
-  'elka',
-  'dms',
-  'slw',
-  'whileDriving',
-];
 
 export const TAB_FIELDS: Record<TabId, string[]> = {
   general: [
@@ -161,6 +171,7 @@ export const TAB_FIELDS: Record<TabId, string[]> = {
     'detectionZone',
     'loiteringTime',
     'approachTrigger',
+    'criticalDwell',
     'shadowFilter',
     'cameraFront',
     'cameraRight',
@@ -214,7 +225,9 @@ function initial(): SurvState {
         elka: false,
         dms: false,
         slw: false,
+        chime: false,
         whileDriving: false,
+        dmsMode: 'all',
       },
       assistOffAvailable: false,
       assistOffDmsAvailable: false,
@@ -224,6 +237,10 @@ function initial(): SurvState {
       screenDeterrentEnabled: false,
       screenDeterrentDurationSeconds: 8,
       screenDeterrentMessage: '',
+      screenDeterrentTrigger: 'any',
+      screenDeterrentZone: 'follow',
+      screenDeterrentMaxSessionSeconds: 0,
+      screenDeterrentCooldownSeconds: 0,
       screenDeterrentHasImage: false,
       screenDeterrentImagePath: '',
       screenDeterrentAssetType: '',
@@ -241,6 +258,7 @@ function initial(): SurvState {
       detectionZone: 'normal',
       loiteringTime: 3,
       approachTrigger: 2,
+      criticalDwell: 0,
       shadowFilter: 2,
       cameraFront: true,
       cameraRight: true,
@@ -272,7 +290,9 @@ function initial(): SurvState {
     hydrated: false,
     failed: false,
     cameraMode: null,
-    todayText: '0 →',
+    today: 0,
+    live: { watching: false, paused: false },
+    driving: null,
     stateText: tr('common.idle'),
     stateSafe: false,
     pending: { enabled: false, bluetooth: false },
@@ -287,6 +307,7 @@ function initial(): SurvState {
     geo: {
       enabled: false,
       allowOnline: false,
+      embedLocation: false,
       url: '',
       busy: false,
       loaded: false,

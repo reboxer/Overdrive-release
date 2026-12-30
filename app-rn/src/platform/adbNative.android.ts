@@ -29,6 +29,8 @@ export interface AdbState {
   manualVisible: boolean;
   /** tvAdbRecoveryAvailability: shown while the settings permission is missing. */
   permissionNoteVisible: boolean;
+  /** OverDrive stopped Android from forgetting ADB keys. */
+  keysKept: boolean;
   autoRestore: boolean;
   autoRestoreEnabled: boolean;
   dialogConfirm: boolean;

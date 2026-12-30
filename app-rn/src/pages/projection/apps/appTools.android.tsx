@@ -161,23 +161,27 @@ async function openDensity(pkg: string) {
 interface GuidanceDraft {
   hud: boolean;
   strip: boolean;
+  di5Hud: boolean;
 }
 
 function Guidance({
   draft,
   hudSupported,
   stripSupported,
+  di5HudSupported,
 }: {
   draft: GuidanceDraft;
   hudSupported: boolean;
   stripSupported: boolean;
+  di5HudSupported: boolean;
 }) {
   const [hud, setHud] = useState(draft.hud);
   const [strip, setStrip] = useState(draft.strip);
+  const [di5Hud, setDi5Hud] = useState(draft.di5Hud);
   const { close } = useDialogControl();
-  Object.assign(draft, { hud, strip });
+  Object.assign(draft, { hud, strip, di5Hud });
   const card = (
-    name: 'di3' | 'di5',
+    name: 'di3' | 'di5' | 'di5_hud',
     value: boolean,
     onChange: (on: boolean) => void,
     supported: boolean,
@@ -187,7 +191,9 @@ function Guidance({
         title={say(`tools_${name}_title`)}
         desc={
           say(`tools_${name}_description`) +
-          (supported ? '' : `\n${say(`tools_${name}_only`)}`)
+          (supported
+            ? ''
+            : `\n${say(`tools_${name === 'di3' ? 'di3' : 'di5'}_only`)}`)
         }
         value={value}
         onChange={onChange}
@@ -199,11 +205,12 @@ function Guidance({
     <View style={styles.list}>
       {card('di3', hud, setHud, hudSupported)}
       {card('di5', strip, setStrip, stripSupported)}
+      {card('di5_hud', di5Hud, setDi5Hud, di5HudSupported)}
       <ToolCard>
         <Title>{say('tools_setup')}</Title>
         <Body>
           {say(
-            !hudSupported && stripSupported
+            !hudSupported && (stripSupported || di5HudSupported)
               ? 'guidance_setup_di5'
               : 'guidance_setup',
           )}
@@ -211,13 +218,42 @@ function Guidance({
       </ToolCard>
       <Btn
         label={say('guidance_notifications')}
-        onPress={() => {
-          close(null);
-          app.openNotificationAccess();
+        onPress={async () => {
+          if (await app.openNotificationAccess()) close(null);
+          else await askNotificationAccess();
         }}
       />
     </View>
   );
+}
+
+/** No Android screen for it on this car: the car service switches it. */
+async function askNotificationAccess() {
+  const on = await app.hasNotificationAccess();
+  await showDialog({
+    title: say('guidance_notifications'),
+    message: say(`notification_access_${on ? 'on' : 'off'}`),
+    actions: [
+      cancel(),
+      {
+        id: 'change',
+        label: say(`notification_access_${on ? 'turn_off' : 'allow'}`),
+        primary: true,
+        onPress: async () => {
+          const ok = await api.setNotificationAccess(!on);
+          showToast(
+            say(
+              `notification_access_${
+                ok ? (on ? 'stopped' : 'allowed') : 'failed'
+              }`,
+            ),
+            ok ? 'success' : 'error',
+          );
+          return ok;
+        },
+      },
+    ],
+  });
 }
 
 async function openGuidance() {
@@ -226,6 +262,7 @@ async function openGuidance() {
   const draft: GuidanceDraft = {
     hud: !!now.enabled,
     strip: !!now.di5StripEnabled,
+    di5Hud: !!now.di5HudEnabled,
   };
   showDialog({
     title: say('tools_navigation'),
@@ -235,6 +272,7 @@ async function openGuidance() {
         draft={draft}
         hudSupported={!!now.windshieldHudSupported}
         stripSupported={!!now.di5StripExperimental}
+        di5HudSupported={!!now.di5HudSupported}
       />
     ),
     actions: [
@@ -244,7 +282,11 @@ async function openGuidance() {
         label: say('tools_save'),
         primary: true,
         onPress: async () => {
-          const ok = await api.saveGuidance(draft.hud, draft.strip);
+          const ok = await api.saveGuidance({
+            enabled: draft.hud,
+            di5StripEnabled: draft.strip,
+            di5HudEnabled: draft.di5Hud,
+          });
           showToast(
             say(ok ? 'guidance_saved' : 'tools_save_failed'),
             ok ? 'success' : 'error',

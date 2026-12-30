@@ -19,6 +19,7 @@ import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import type { CarRange, LearnedRange } from './range';
 import { useWifi } from './wifi';
+import WifiPicker from './WifiPicker';
 import {
   BatteryIcon,
   BluetoothIcon,
@@ -162,6 +163,7 @@ function Network() {
       {has && note && (
         <Text style={noteText}>{tr('dashboard.wifi_cloud_note')}</Text>
       )}
+      {wifi.on === true && wifi.joins && <WifiPicker busy={wifi.busy} />}
     </Metric>
   );
 }
@@ -305,7 +307,7 @@ export default function Info({
         )}
         <Metric
           icon={ICONS.plug}
-          label="12V"
+          label={tr('dashboard.metric_12v_battery')}
           text={voltsKnown ? `${num(volts, 1)}V` : '--'}
         />
         <Metric

@@ -5,11 +5,13 @@ import { create } from 'zustand';
 import { dropReads, readAgain } from '@api/queries';
 import { useInFront } from '@hooks/useInFront';
 import { useRead } from '@hooks/useRead';
+import { useUiMode } from '@hooks/uiMode';
 import {
   captureSignal,
   getPairedDevices,
   getProximity,
   getSafeZones,
+  ProximityError,
   saveProximity,
   serverText,
   type PairedDevice,
@@ -39,6 +41,7 @@ import {
   type Draft,
   type DraftPhone,
 } from './proximityDraft';
+import { isBroken } from './simple/facts';
 import { signalFor, signalProof } from './view/phones';
 
 export interface Sample {
@@ -78,6 +81,20 @@ export interface ProximityState {
   captured: Side | null;
   samples: Sample[];
   refreshing: boolean;
+  /** The paired phones couldn't be read. */
+  devicesError: string;
+  /** The last refresh failed. */
+  offline: boolean;
+  /** Why the car can't be read, when it said so itself. */
+  reason: string;
+  /** Saving, but only reading so far. */
+  reading: boolean;
+  /** It went off by itself: when it was turned on, or later. */
+  stopped: '' | 'start' | 'stop';
+  /** Since when it is on without anything listening; 0 while something does. */
+  staleSince: number;
+  /** The error by Save rules is only that it couldn't start. */
+  startFailed: boolean;
 }
 
 export const useProximity = create<ProximityState>(() => ({
@@ -103,10 +120,23 @@ export const useProximity = create<ProximityState>(() => ({
   captured: null,
   samples: [],
   refreshing: false,
+  devicesError: '',
+  offline: false,
+  reason: '',
+  reading: false,
+  stopped: '',
+  staleSince: 0,
+  startFailed: false,
 }));
 const { getState: get, setState: set } = useProximity;
 
-const text = (e: unknown) => (e instanceof Error ? e.message : String(e));
+export const errorText = (e: unknown) =>
+  e instanceof Error ? e.message : String(e);
+
+const newInterface = () => useUiMode.getState().newInterface;
+
+const carReason = (e: unknown) =>
+  e instanceof ProximityError && e.status ? e.message : '';
 
 // ---- Status ----
 
@@ -140,8 +170,25 @@ function withSample(s: ProximityState, status: ProximityStatus): Sample[] {
     .slice(-180);
 }
 
+/** Someone in the car hears the phones, or the key when that is all there is. */
+const listening = (status: ProximityStatus) =>
+  !isBroken(
+    status,
+    supports(status, 'bluetooth') &&
+      phonesOf(status.savedConfig ?? status.config).some(p => p.enabled),
+  );
+
+/** The car's own reason when it didn't apply something. */
+export const failureText = ({ events }: ProximityStatus) =>
+  serverText(
+    events?.find(
+      e => e.type === 'error' || e.type === 'failed' || e.result === 'failed',
+    ),
+    'message',
+  );
+
 /** force: the rules on screen become the car's, also when they were being edited. */
-function accept(status: ProximityStatus, force: boolean) {
+export function accept(status: ProximityStatus, force: boolean) {
   const { config, sessionId, sequence } = status;
   if (!config) throw new Error(say('status_incomplete'));
   const s = get();
@@ -161,6 +208,11 @@ function accept(status: ProximityStatus, force: boolean) {
     status,
     receivedAt: Date.now(),
     failures: 0,
+    offline: false,
+    reason: '',
+    stopped: config.enabled ? '' : s.stopped,
+    staleSince:
+      config.enabled && !listening(status) ? s.staleSince || Date.now() : 0,
   };
   if (force || !s.dirty || !s.draft) {
     const phones = phonesOf(config);
@@ -203,9 +255,10 @@ async function readLive(signal: AbortSignal) {
     if (signal.aborted || seen !== mutation) return;
     set(s => ({
       failures: s.failures + 1,
+      reason: carReason(e),
       page: s.status ? s.page : 'error',
       stream: s.status?.config?.enabled ? 'reconnecting' : 'unavailable',
-      error: s.status ? s.error : text(e),
+      error: s.status ? s.error : errorText(e),
     }));
   } finally {
     clearTimeout(limit);
@@ -224,7 +277,7 @@ export function useProximityLive() {
   const front = useInFront();
   useRead(LIVE, readLive, { every: nextRead, off: !front });
   useRead(['proximity', 'zones'], loadZones);
-  useRead(['proximity', 'devices'], loadDevices);
+  useRead(['proximity', 'devices'], readDevices);
   useEffect(() => {
     if (!front) return;
     return () => {
@@ -238,11 +291,16 @@ export function retryProximity() {
   readAgain(['proximity']);
 }
 
-function loadDevices(): Promise<void> {
+export function readDevices(): Promise<void> {
   return getPairedDevices().then(
-    devices => set({ devices }),
+    devices => set({ devices, devicesError: '' }),
     e => {
-      set(s => ({ devices: s.devices ?? [], error: text(e) }));
+      set(s => ({
+        devices: s.devices ?? [],
+        devicesError: errorText(e),
+        // "Add a phone" says it there.
+        error: newInterface() ? s.error : errorText(e),
+      }));
     },
   );
 }
@@ -257,20 +315,27 @@ function loadZones(): Promise<void> {
   );
 }
 
+/** One status now; the new interface says on its own line that it failed. */
+export async function readStatus(): Promise<void> {
+  const seen = mutation;
+  try {
+    const status = await getProximity();
+    if (seen === mutation) accept(status, false);
+  } catch (e) {
+    if (seen !== mutation) return;
+    set(s => ({
+      error: newInterface() ? s.error : errorText(e),
+      stream: 'unavailable',
+      offline: true,
+      reason: carReason(e),
+    }));
+  }
+}
+
 export async function refreshProximity(): Promise<void> {
   if (get().refreshing) return;
   set({ refreshing: true, error: '' });
-  const seen = mutation;
-  await Promise.all([
-    getProximity().then(
-      status => seen === mutation && accept(status, false),
-      e => {
-        if (seen === mutation) set({ error: text(e), stream: 'unavailable' });
-      },
-    ),
-    loadDevices(),
-    loadZones(),
-  ]);
+  await Promise.all([readStatus(), readDevices(), loadZones()]);
   set({ refreshing: false });
 }
 
@@ -370,7 +435,7 @@ export function toggleZone(id: string) {
 // ---- Saving ----
 
 /** Sends one change; the waiting status request is dropped, so an older answer can't undo it. */
-async function send(
+export async function send(
   config: ProximityConfig,
   force: boolean,
 ): Promise<ProximityStatus> {
@@ -392,17 +457,22 @@ async function send(
 export async function saveRules(): Promise<'zones' | void> {
   const s = get();
   if (!s.draft || !s.status || s.saving) return;
-  set({ saveError: '', error: '' });
+  set({ saveError: '', error: '', startFailed: false });
   try {
-    await send(configOf(s.draft, s.status, keptNow(s), s.viewAddress), true);
+    const rules = configOf(s.draft, s.status, keptNow(s), s.viewAddress);
+    const status = await send(rules, true);
     set({ dirty: false, kept: null, saveNote: 'saved', zonesMissing: false });
-    showToast(say('rules_saved'), 'success');
+    if (rules.enabled && !status.config?.enabled) {
+      // Save is far below the top of the page: the reason goes beside it too.
+      const why = failureText(status) || say('master_start_failed');
+      set({ error: why, saveError: why, startFailed: true });
+    } else showToast(say('rules_saved'), 'success');
   } catch (e) {
     const zones = e instanceof DraftError && e.zones;
     set({
       dirty: true,
       saveNote: 'failed',
-      saveError: text(e),
+      saveError: errorText(e),
       zonesMissing: zones,
     });
     if (zones) return 'zones';
@@ -425,7 +495,7 @@ export async function setKeepBluetooth(on: boolean) {
     set({
       error: tr('common.label_value', {
         label: say('bluetooth_save_failed'),
-        value: text(e),
+        value: errorText(e),
       }),
     });
   }
@@ -461,14 +531,19 @@ export async function setMaster(on: boolean): Promise<'zones' | void> {
       };
     } catch (e) {
       const zones = e instanceof DraftError && e.zones;
-      set({ error: text(e), zonesMissing: zones });
+      set({ error: errorText(e), zonesMissing: zones });
       return zones ? 'zones' : undefined;
     }
   }
   try {
-    const { config, events, runtime } = await send(change, false);
+    const status = await send(change, false);
+    const { config, runtime } = status;
     if (!!config?.enabled === on) {
-      set({ stream: on ? 'live' : 'off' });
+      set(x => ({
+        stream: on ? 'live' : 'off',
+        // Only that reason is out of date now; a failed save keeps its own.
+        ...(on && x.startFailed && { saveError: '', startFailed: false }),
+      }));
       showToast(
         say(
           on
@@ -481,18 +556,15 @@ export async function setMaster(on: boolean): Promise<'zones' | void> {
       );
       return;
     }
-    const failed = events?.find(
-      e => e.type === 'error' || e.type === 'failed' || e.result === 'failed',
-    );
     set({
       error:
-        serverText(failed, 'message') ||
+        failureText(status) ||
         say(on ? 'master_start_failed' : 'master_stop_failed'),
     });
   } catch (e) {
     set({
       error: say(on ? 'master_enable_error' : 'master_disable_error', {
-        error: text(e),
+        error: errorText(e),
       }),
     });
   }
@@ -517,7 +589,7 @@ export async function capture(side: Side) {
     }));
     editPhone(address, { [side]: String(Math.round(value)) });
   } catch (e) {
-    set({ error: text(e) });
+    set({ error: errorText(e) });
   } finally {
     set({ capturing: null });
   }

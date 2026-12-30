@@ -24,7 +24,7 @@ import { colourOf, usesLabel, type AutomationUse } from './seatModel';
 const NAME_MAX = 60;
 
 /** Tells a failure in the car's words, or `failed`. */
-async function tried(
+export async function tried(
   call: Promise<string | null>,
   failed: string,
   good?: string,
@@ -36,7 +36,7 @@ async function tried(
 }
 
 /** The dialog stays open when `run` fails. */
-async function ask(opts: {
+export async function ask(opts: {
   title: string;
   message?: string;
   content?: React.ReactNode;

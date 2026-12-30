@@ -185,6 +185,9 @@ function Properties() {
   );
 }
 
+/** Where the open tab starts. */
+export const PROPS = 'widget-props';
+
 export default function EditCard() {
   const tab = useBuilder(s => s.editTab);
   const { checks, issues } = useChecks();
@@ -200,13 +203,15 @@ export default function EditCard() {
         value={tab}
         onChange={openEditTab}
       />
-      {tab === 'props' ? (
-        <Properties />
-      ) : tab === 'file' ? (
-        <FilePane />
-      ) : (
-        <ChecksPane checks={checks} />
-      )}
+      <View nativeID={PROPS}>
+        {tab === 'props' ? (
+          <Properties />
+        ) : tab === 'file' ? (
+          <FilePane />
+        ) : (
+          <ChecksPane checks={checks} />
+        )}
+      </View>
     </WCard>
   );
 }

@@ -6,6 +6,7 @@ import React, {
   useLayoutEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -22,6 +23,7 @@ import Svg, { Path } from 'react-native-svg';
 import { tr } from '@i18n/useT';
 import { useLatest } from '@hooks/useLatest';
 import { openUrl } from '@platform/openUrl';
+import { PHONE_TOUCH, useHeldTouch } from '@platform/phoneTouch';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { useColorScheme } from '@theme/scheme';
@@ -70,6 +72,8 @@ interface Props {
   onTake?: () => void;
   /** Without zoom buttons: a small preview. */
   bare?: boolean;
+  /** It has the screen to itself: on a phone too, one finger moves it. */
+  whole?: boolean;
   /** Above the zoom buttons, which are then in the lower corner. */
   corner?: React.ReactNode;
 }
@@ -278,7 +282,15 @@ const Lines = memo(function LineLayer({
   );
 });
 
-const spread = (t: { pageX: number; pageY: number }[]) =>
+type Touches = { pageX: number; pageY: number }[];
+const middle = (t: Touches) => ({
+  x: (t[0].pageX + t[1].pageX) / 2,
+  y: (t[0].pageY + t[1].pageY) / 2,
+});
+const isTwo = (e: { touches: ArrayLike<unknown> }) => e.touches.length > 1;
+const HINT_MS = 1500;
+
+const spread = (t: Touches) =>
   Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
 
 export default function MapView({
@@ -290,6 +302,7 @@ export default function MapView({
   aim,
   onTake,
   bare = false,
+  whole = false,
   corner,
 }: Props) {
   const t = usePageColors();
@@ -320,7 +333,26 @@ export default function MapView({
   // The drag or pinch under the fingers, applied to the drawn layers until it is committed.
   const [shift] = useState(() => new Animated.ValueXY());
   const [scale] = useState(() => new Animated.Value(1));
-  const live = useLatest({ camera, height, width, onPress, onTake });
+  // On a phone one finger scrolls the page, as anywhere else on it.
+  const twoFingers = PHONE_TOUCH && !whole;
+  const [hint, setHint] = useState(false);
+  const hintTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(hintTimer.current), []);
+  const box = useRef<View>(null);
+  useHeldTouch(box, isTwo, twoFingers);
+  const live = useLatest({
+    camera,
+    height,
+    width,
+    onPress,
+    onTake,
+    twoFingers,
+    tellHint: (on: boolean) => {
+      clearTimeout(hintTimer.current);
+      setHint(on);
+      if (on) hintTimer.current = setTimeout(() => setHint(false), HINT_MS);
+    },
+  });
   useLayoutEffect(() => {
     shift.setValue({ x: 0, y: 0 });
     scale.setValue(1);
@@ -352,6 +384,8 @@ export default function MapView({
     };
     // Gesture distance already committed while the finger is still down.
     let base = { x: 0, y: 0 };
+    /** The middle of two fingers, less what they had already moved. */
+    let mid = { x: 0, y: 0 };
     return PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: () => true,
@@ -368,10 +402,17 @@ export default function MapView({
           const d = spread(touches);
           if (!g.pinch) {
             g.pinch = d / g.ratio;
+            const m = middle(touches);
+            mid = { x: m.x - g.dx, y: m.y - g.dy };
+            live.current.tellHint(false);
             take();
           }
           g.ratio = clamp(d / g.pinch, 1 / 8, 8);
           scale.setValue(g.ratio);
+          const m = middle(touches);
+          g.dx = m.x - mid.x;
+          g.dy = m.y - mid.y;
+          shift.setValue({ x: g.dx, y: g.dy });
           return;
         }
         if (g.pinch) {
@@ -379,6 +420,13 @@ export default function MapView({
           g.pinch = 0;
           commit();
           base = { x: s.dx, y: s.dy };
+          return;
+        }
+        if (live.current.twoFingers) {
+          if (Math.hypot(s.dx, s.dy) > 6) {
+            g.far = true;
+            live.current.tellHint(true);
+          }
           return;
         }
         g.dx = s.dx - base.x;
@@ -422,7 +470,11 @@ export default function MapView({
       style={[styles.box, { height, backgroundColor: t.well }]}
     >
       {camera && (
-        <View {...pan.panHandlers} style={[StyleSheet.absoluteFill, PLACED]}>
+        <View
+          ref={box}
+          {...pan.panHandlers}
+          style={[StyleSheet.absoluteFill, PLACED, twoFingers && SCROLLS]}
+        >
           <Animated.View
             pointerEvents="none"
             style={[
@@ -503,6 +555,13 @@ export default function MapView({
           </Text>
         </View>
       )}
+      {hint && (
+        <View pointerEvents="none" style={styles.offline}>
+          <Text style={[styles.offlineText, { fontSize: sizes.fs.caption }]}>
+            {tr('map.two_finger_hint')}
+          </Text>
+        </View>
+      )}
       {!bare && (
         <View style={[styles.zoom, corner ? styles.low : styles.high]}>
           {corner}
@@ -538,6 +597,8 @@ export default function MapView({
     </View>
   );
 }
+
+const SCROLLS: object = { touchAction: 'pan-x pan-y' };
 
 const styles = StyleSheet.create({
   box: { overflow: 'hidden', width: '100%' },

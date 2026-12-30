@@ -86,10 +86,10 @@ export const diagnosticsNative = {
   hasTrafficMonitor: (): Promise<boolean> => native.hasTrafficMonitor(),
   trafficMonitorState: (): Promise<TrafficState> =>
     native.trafficMonitorState(),
-  /** The state afterwards, and whether the choice was stored so it outlasts a firmware update. */
+  /** The state afterwards, whether the choice was stored so it outlasts a firmware update, and whether this firmware forbids it. */
   setTrafficMonitor: (
     enable: boolean,
-  ): Promise<{ state: TrafficState; saved: boolean }> =>
+  ): Promise<{ state: TrafficState; saved: boolean; blocked: boolean }> =>
     native.setTrafficMonitor(enable),
   /** Its output; rejects with the reason. */
   runCommand: (command: string): Promise<string> => native.runCommand(command),

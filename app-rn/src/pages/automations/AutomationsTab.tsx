@@ -35,6 +35,7 @@ import {
   runsText,
   shownName,
 } from '@features/automations/rules/recipe';
+import { LastRun } from './LastRun';
 import RuleCard from './RuleCard';
 import { Head, useNames, Waiting } from '@features/automations/shared';
 import { SwitchRow } from '@components/rows/controlRows';
@@ -143,6 +144,7 @@ function List() {
             onEdit={() => openForm(id, a)}
             onDelete={() => removeAutomation(id)}
           >
+            <LastRun id={id} name={shownName(a.name)} />
             <View style={[styles.mode, compact && styles.modeNarrow]}>
               <View style={styles.state}>
                 <Dot

@@ -26,6 +26,8 @@ export interface SeatPosition {
   axes?: Axes;
   ambient?: Ambient;
   geometryReadOnly?: boolean;
+  /** The driver's: automations pass it on when the position is applied. */
+  googleAccount?: string;
 }
 
 /** Whether the seat may move now. A flag the car leaves out counts as blocked. */
@@ -104,3 +106,11 @@ export const deletePosition = (id: string) =>
   change('/api/positions/delete', { id });
 export const setPositionColour = (id: string, colour: number) =>
   change('/api/positions/ambient-colour', { id, colour: String(colour) });
+/** An empty account takes it off. */
+export const setPositionAccount = (id: string, account: string) =>
+  change('/api/positions/google-account', { id, account });
+/** The accounts on the head unit. */
+export const getGoogleAccounts = () =>
+  apiGet<{ accounts?: string[] }>('/api/positions/google-accounts').then(
+    r => r.accounts ?? [],
+  );

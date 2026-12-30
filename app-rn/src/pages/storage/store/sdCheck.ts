@@ -4,12 +4,21 @@ import { tr } from '@i18n/useT';
 import { trOr } from '@lib/storageFormat';
 import { get, rt, patchSd } from './state';
 
-export const sdReason = (d: { reasonCode?: string } | null) =>
-  trOr(
-    `storage.sd_format_reason_${d?.reasonCode || 'generic'}`,
-    null,
-    tr('storage.sd_format_failed'),
-  );
+interface Refusal {
+  reasonCode?: string;
+  code?: string;
+  error?: string;
+}
+
+/** What the car says is for its log; a refused Face ID or fingerprint check comes in the app's language. */
+export const sdReason = (d: Refusal | null) =>
+  d?.error && d.code?.startsWith('step_up_')
+    ? d.error
+    : trOr(
+        `storage.sd_format_reason_${d?.reasonCode || 'generic'}`,
+        null,
+        tr('storage.sd_format_failed'),
+      );
 
 /** A read-only identity check before the format control becomes usable. */
 export async function checkSdFormat() {

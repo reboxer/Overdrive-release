@@ -159,13 +159,13 @@ const seatSonar = (seat: number, color: string, higher = 0) =>
 
 const LEVELS = ['', 'level_low', 'level_high', 'level_max'];
 const GLOW = {
-  heat: ['', '#FF8C00', '#FF4500'],
+  heat: ['', '#FF8C00', '#FF4500', '#FF4500'],
   cool: ['', '#87CEEB', '#00BFFF', '#87CEEB'],
 };
 
 export function stepSeat(kind: 'heat' | 'cool', seat: number) {
   const s = get();
-  const top = kind === 'heat' ? 2 : s.coolTop;
+  const top = kind === 'heat' ? s.heatTop : s.coolTop;
   const now = s[kind][seat] || 0;
   const level = now >= top ? 0 : now + 1;
   const put = (list: number[], v: number) =>
@@ -213,13 +213,28 @@ export function switchWheelHeat() {
   );
 }
 
-export function seatMemory(pos: number, save: boolean) {
+/** Held back on purpose: nothing was sent, so it's no error. */
+const HELD = /^seat_memory_(moving|just_sent|unreadable|busy)$/;
+
+export async function seatMemory(pos: number, save: boolean) {
   seatSonar(0, save ? '#00D4AA' : '#00BFFF');
-  showToast(
-    say(save ? 'seat_memory_saved' : 'seat_memory_position', { pos }),
-    'success',
+  const r = await command<{ reason: string }>('seat', {
+    action: save ? 'save' : 'position',
+    position: pos,
+  });
+  const held = !r.success && HELD.exec(r.reason ?? '');
+  if (held) return showToast(say(`seat_memory_held_${held[1]}`), 'info');
+  const done = say(save ? 'seat_memory_saved' : 'seat_memory_position', {
+    pos,
+  });
+  tell(
+    // The car's own words only say "sent".
+    r.success ? { ...r, message: done } : r,
+    done,
+    say(save ? 'seat_memory_save_failed' : 'seat_memory_recall_failed', {
+      pos,
+    }),
   );
-  command('seat', { action: save ? 'save' : 'position', position: pos });
 }
 
 // ---- Lights and driver aids

@@ -1,4 +1,5 @@
 // What a clip's header says: whether this browser can play it, and whether it has sound.
+import { mediaSource } from '@lib/hls';
 
 /** A full name for each kind of video a clip may be, to ask the browser with. */
 const NAMES: Record<string, string> = {
@@ -11,10 +12,6 @@ const NAMES: Record<string, string> = {
 };
 
 /** An iPhone has only the managed one. */
-export const mediaSource = (): typeof MediaSource | undefined =>
-  window.MediaSource ??
-  (window as { ManagedMediaSource?: typeof MediaSource }).ManagedMediaSource;
-
 export function canPlay(codec: string, container = 'video/mp4'): boolean {
   const name = NAMES[codec] ?? codec;
   return (

@@ -21,6 +21,8 @@ export interface MqttSettings {
   discoveryPrefix: string;
   heartbeatSendAll: boolean;
   flushOnStateChange: boolean;
+  /** The car's alerts, as Home Assistant events. */
+  homeAssistantEvents: boolean;
   allowControl: boolean;
   retainMessages: boolean;
   enabled: boolean;

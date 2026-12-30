@@ -12,7 +12,7 @@ import {
 
 interface Props<V extends string | number> {
   /** `title` is read aloud when the label is short. */
-  options: { value: V; label: string; title?: string }[];
+  options: { value: V; label: string; title?: string; disabled?: boolean }[];
   /** Matching none leaves every pill unchosen. */
   value: V | null;
   onChange: (value: V) => void;
@@ -69,8 +69,11 @@ export default function PillTabs<V extends string | number>({
             key={String(o.value)}
             accessibilityRole="button"
             accessibilityLabel={o.title}
-            accessibilityState={{ selected: active, disabled }}
-            disabled={disabled}
+            accessibilityState={{
+              selected: active,
+              disabled: disabled || o.disabled,
+            }}
+            disabled={disabled || o.disabled}
             onPress={() => onChange(o.value)}
             style={[
               styles.tab,
@@ -86,6 +89,7 @@ export default function PillTabs<V extends string | number>({
                 backgroundColor: active ? t.secondaryContainer : 'transparent',
               },
               PICK_FACE,
+              o.disabled && !disabled && styles.off,
             ]}
           >
             {active && !plain && (

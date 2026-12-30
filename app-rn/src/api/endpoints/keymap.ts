@@ -1,5 +1,6 @@
 // Shared: /api calls for Key Mapping: the bindings, the dashboard's quick controls, and what they can start.
 import { apiGet, apiPost, apiRaw } from '@api/client';
+import { navMapApi } from './navMap';
 
 /** What a press does. Which fields it has depends on kind. */
 export interface KeyAction {
@@ -48,6 +49,8 @@ export interface KeyBinding {
 export interface KeymapConfig {
   enabled: boolean;
   allowAdvanced: boolean;
+  /** The wheel's keys come here first, so a mapped one doesn't do its own thing too. */
+  exclusiveCapture: boolean;
   doubleTapWindowMs: number;
   bindings: KeyBinding[];
 }
@@ -60,6 +63,14 @@ export interface KeymapReply extends Partial<KeymapConfig> {
   a11yEnabled?: boolean;
   /** It is running: keys arrive. An older car leaves it out. */
   a11yBound?: boolean;
+  /** The wheel's keys are taken now. */
+  exclusiveCaptureActive?: boolean;
+  exclusiveSupported?: boolean;
+  /** The model this car is set up as, whether it was tried on it, and whether the owner was asked. */
+  modelId?: string;
+  modelConfirmed?: boolean;
+  modelAcknowledged?: boolean;
+  dilink5?: boolean;
   /** Left out until the car knows. */
   fuelCapableHybrid?: boolean;
   /** Instant replay needs the camera service restarted. */
@@ -74,9 +85,17 @@ export async function getKeymap(): Promise<KeymapReply> {
 }
 
 /** The whole config each time; the reply also comes back when it is refused. */
-export const saveKeymap = async (c: KeymapConfig): Promise<KeymapReply> =>
-  (await apiRaw<KeymapReply>('/api/keymap/config', { method: 'POST', body: c }))
-    .data ?? {};
+export const saveKeymap = async (
+  c: KeymapConfig,
+  /** The owner said yes to a car it wasn't tried on. */
+  ack: boolean,
+): Promise<KeymapReply> =>
+  (
+    await apiRaw<KeymapReply>('/api/keymap/config', {
+      method: 'POST',
+      body: { ...c, ack },
+    })
+  ).data ?? {};
 
 export interface QuickControl {
   id: string;
@@ -156,7 +175,12 @@ export async function getClusterSize(): Promise<number> {
   }>('/api/settings/unified');
   if (r?.success === false || !r?.config) throw new Error();
   const size = Number(r.config.blindspot?.clusterSizeProfile);
-  return CLUSTER_SIZES.includes(size) ? size : 31;
+  if (CLUSTER_SIZES.includes(size)) return size;
+  // None saved: the one the car reports.
+  const used = await navMapApi.cluster().catch(() => null);
+  return CLUSTER_SIZES.includes(used?.clusterSize ?? 0)
+    ? used!.clusterSize!
+    : 31;
 }
 
 export async function saveClusterSize(size: number): Promise<void> {

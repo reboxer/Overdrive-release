@@ -76,6 +76,16 @@
     "mic_unavailable": "麥克風不可用",
     "reason_touch_cancelled": "觸控已取消",
     "reason_page_hidden": "頁面已隱藏",
-    "reason_navigation": "導航"
+    "reason_navigation": "導航",
+    "listener_start_failed": "無法啟動車廂音訊",
+    "listener_browser_unsupported": "此瀏覽器無法播放即時音訊",
+    "listener_waiting_car_on": "車輛啟動後開始監聽",
+    "listener_car_not_on": "車輛未啟動，已取消監聽",
+    "listener_connection_failed": "車廂音訊連線失敗",
+    "listener_connection_lost": "車廂音訊連線中斷",
+    "listener_ptt_active": "按鍵通話中",
+    "listener_audio_unavailable": "無法使用車廂音訊",
+    "listener_stopped": "車廂音訊已停止",
+    "listener_playback_failed": "車廂音訊播放失敗"
   }
 }

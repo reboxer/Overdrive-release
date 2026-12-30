@@ -21,7 +21,8 @@ import Info from './web/Info';
 import Location, { MAP_ROOM } from './web/Location';
 import { FaultsCard, InsightCard } from './web/Notices';
 import { carRange, learnedRange } from './web/range';
-import { readDrain, readFaults, readInsight } from './web/reads';
+import { readDrain, readFaults, readInsight, readSafeKeep } from './web/reads';
+import SafeKeep from './web/SafeKeep';
 import { useCardOrder, type CardId } from './web/useCardOrder';
 import { useDashSize } from './web/look';
 import type { Cell } from './web/pack';
@@ -31,9 +32,11 @@ const SPANS: Record<CardId, number> = {
   charging: 1,
   location: 2,
   info: 2,
+  // The whole row.
+  safekeep: 4,
 };
 
-type Id = CardId | 'hero' | 'insight' | 'faults';
+type Id = CardId | 'hero' | 'insight';
 
 function useSlowReads() {
   const { i18n } = useTranslation();
@@ -47,7 +50,24 @@ function useSlowReads() {
   const { data: drain } = useRead(['drain'], readDrain, { every: 60000 });
   // Faults stay as they were while the car doesn't answer.
   const { data: faults } = useRead(['faults'], readFaults, { every: 60000 });
-  return { insight: ai ? insight : null, drain, faults: faults ?? [] };
+  const { data: safeKeep, failed } = useRead(
+    ['dashboard', 'safeKeep'],
+    readSafeKeep,
+    {
+      every: (now, s) =>
+        s.failed || !now
+          ? 60000
+          : now.enabled && now.state === 'uploading'
+          ? 3000
+          : 15000,
+    },
+  );
+  return {
+    insight: ai ? insight : null,
+    drain,
+    faults: faults ?? [],
+    safeKeep: safeKeep?.enabled ? { status: failed ? null : safeKeep } : null,
+  };
 }
 
 function Cards() {
@@ -61,7 +81,7 @@ function Cards() {
   );
   useCarStatus();
   useCarState();
-  const { insight, drain, faults } = useSlowReads();
+  const { insight, drain, faults, safeKeep } = useSlowReads();
   const [order, setOrder] = useCardOrder();
   const { phone, cols, gap } = useDashSize();
   const compact = useCompact();
@@ -83,8 +103,8 @@ function Cards() {
       span: 1,
       at: { col: cols - 1, row: phone ? 3 : cols === 2 ? 2 : 0 },
     });
-  if (faults.length) fixed.push({ id: 'faults', span: 1 });
-  const cards = order.map(id => ({
+  const shown = order.filter(id => id !== 'safekeep' || safeKeep);
+  const cards = shown.map(id => ({
     id,
     // Without the summary beside it, it takes that room too.
     span: Math.min(cols, id === 'charging' && !insight ? 2 : SPANS[id]),
@@ -103,8 +123,6 @@ function Cards() {
             />
           )
         );
-      case 'faults':
-        return <FaultsCard faults={faults} />;
       case 'commands':
         return <Commands />;
       case 'charging':
@@ -113,6 +131,8 @@ function Cards() {
         return <Location />;
       case 'info':
         return <Info units={units} own={own} learned={learned} />;
+      case 'safekeep':
+        return safeKeep && <SafeKeep {...safeKeep} />;
     }
   };
 
@@ -151,12 +171,23 @@ function Cards() {
         </View>
         {!compact && <ThemeButton />}
       </View>
+      {faults.length > 0 && (
+        <View style={{ marginBottom: phone ? 12 : 16 }}>
+          <FaultsCard faults={faults} />
+        </View>
+      )}
       <CardGrid<Id>
         cols={cols}
         gap={gap}
         fixed={fixed}
         cards={cards}
-        onOrder={next => setOrder(next as CardId[])}
+        // A card that isn't shown keeps the end.
+        onOrder={next =>
+          setOrder([
+            ...(next as CardId[]),
+            ...order.filter(id => !shown.includes(id)),
+          ])
+        }
         render={card}
       />
     </View>

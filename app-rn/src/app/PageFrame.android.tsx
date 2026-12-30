@@ -15,7 +15,9 @@ import { tr } from '@i18n/useT';
 import { railDims } from './car/railDims';
 import ServiceGate from './car/ServiceGate';
 
-const ON_RAIL = new Set(CAR_RAIL.flatMap(e => ('route' in e ? e.route : [])));
+const ON_RAIL = new Set(
+  CAR_RAIL.flatMap(e => ('route' in e && !e.simpleOnly ? e.route : [])),
+);
 
 /** The way back and the page's name, on pages opened from another one (MainActivity's toolbar). */
 function BackBar({ title }: { title: string }) {

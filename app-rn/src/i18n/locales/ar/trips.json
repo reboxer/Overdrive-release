@@ -286,7 +286,7 @@
     "sd_card_not_detected": "بطاقة SD: لم يتم اكتشاف",
     "apply_changes": "تطبيق التغييرات",
     "applying": "تطبيق...",
-    "applied_check": "○ تطبيق",
+    "applied_check": "✓ تم التطبيق",
     "select_date": "حدد التاريخ",
     "loading_routes": "جاري تحميل المسار...",
     "no_gps_data": "لا تتوفر بيانات GPS",

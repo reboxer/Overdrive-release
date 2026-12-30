@@ -5,6 +5,7 @@ import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
+import { zones } from '../detection/parts';
 import type { DeterrentAction } from '../survStore';
 import {
   ClockIcon,
@@ -14,6 +15,8 @@ import {
   SirenIcon,
   TriangleExclamationPointIcon,
 } from '@components/icons/lucide';
+
+export type SurvLink = 'storage' | 'events' | GeneralLink;
 
 export type GeneralLink =
   | 'parking'
@@ -41,6 +44,23 @@ export const actions = (): { value: DeterrentAction; label: string }[] => [
   { value: 'silent', label: tr('surveillance.deterrent_silent_option') },
   { value: 'flash_lights', label: tr('surveillance.deterrent_flash_option') },
   { value: 'find_car', label: tr('surveillance.deterrent_horn_option') },
+];
+
+export const triggers = () => [
+  { value: 'any' as const, label: tr('surveillance.deterrent_trigger_any') },
+  {
+    value: 'person' as const,
+    label: tr('surveillance.deterrent_trigger_person'),
+  },
+  {
+    value: 'person_or_vehicle' as const,
+    label: tr('surveillance.deterrent_trigger_person_vehicle'),
+  },
+];
+
+export const deterrentZones = () => [
+  { value: 'follow' as const, label: tr('surveillance.deterrent_zone_follow') },
+  ...zones(),
 ];
 
 export const actionBadge = (): Record<DeterrentAction, string> => ({

@@ -12,6 +12,7 @@ export interface LivePlayer {
 }
 
 const DEFAULT_RATE = 48000;
+const PRESSES = ['touchend', 'pointerup', 'click'];
 
 /** Must be called straight from a press. Undefined where the browser can't play live sound. */
 export async function openLivePlayer(): Promise<LivePlayer | undefined> {
@@ -72,6 +73,12 @@ export async function openLivePlayer(): Promise<LivePlayer | undefined> {
     source.start(nextAt);
     nextAt += pcm.length / rate;
   };
+  // iOS stops the sound again once the press is over: the next one starts it.
+  const wake = () => {
+    if (context.state === 'suspended') context.resume().catch(() => undefined);
+    else calm();
+  };
+  const calm = () => PRESSES.forEach(e => removeEventListener(e, wake));
   return {
     play: pcm => {
       if (context.state === 'closed') return;
@@ -87,10 +94,12 @@ export async function openLivePlayer(): Promise<LivePlayer | undefined> {
       rate = r;
     },
     resume: () => {
+      wake();
       if (context.state === 'suspended')
-        context.resume().catch(() => undefined);
+        PRESSES.forEach(e => addEventListener(e, wake));
     },
     close: () => {
+      calm();
       reset();
       context.close().catch(() => undefined);
     },

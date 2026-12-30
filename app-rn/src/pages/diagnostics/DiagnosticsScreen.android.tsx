@@ -2,6 +2,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { dashboardApi } from '@api/endpoints/dashboard';
 import { performanceApi } from '@api/endpoints/performance';
 import { tr } from '@i18n/useT';
 import { diagnosticsNative } from '@platform/diagnosticsNative';
@@ -35,6 +36,11 @@ export default function DiagnosticsScreen() {
     () => performanceApi.batteryHealth().catch(() => null),
     { every: EVERY_MS },
   );
+  const { data: status } = useRead(
+    ['status', 'volts'],
+    () => dashboardApi.status(),
+    { every: EVERY_MS },
+  );
   // Walks the clips on disk, so only when the page is opened.
   const { data: storage } = useRead(['clipStorage'], diagnosticsNative.storage);
 
@@ -60,7 +66,13 @@ export default function DiagnosticsScreen() {
             health={health}
             storage={storage}
             battery={battery}
+            volts={status?.battery ?? null}
             onCamera={() => openCameraMapping()}
+            onVolts={() =>
+              navigation.navigate(
+                ...(['performance', { tab: 'batt12v' }] as never),
+              )
+            }
             onBattery={openBattery}
             onBatteryHold={replayFirstRun}
           />

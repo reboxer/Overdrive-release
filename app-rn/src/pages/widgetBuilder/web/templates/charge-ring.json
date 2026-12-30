@@ -50,7 +50,7 @@
       "align": "center",
       "size": 13,
       "weight": 600,
-      "text": "=is_charging && known(is_dcfc) ? (is_dcfc ? 'DC' : 'AC') : 'SoC'",
+      "text": "=is_charging && known(is_dcfc) ? (is_dcfc ? 'DC' : 'AC') : 'Battery'",
       "color": "text3"
     },
     {

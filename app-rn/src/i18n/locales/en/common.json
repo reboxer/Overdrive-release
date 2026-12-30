@@ -1,9 +1,9 @@
 {
   "status": {
     "device": "Device",
-    "acc": "ACC",
+    "acc": "Car power",
     "battery_12v": "12V",
-    "sentry": "Surveillance",
+    "sentry": "Sentry",
     "network": "Net",
     "vehicle_status": "Vehicle Status",
     "on": "ON",
@@ -51,9 +51,9 @@
     "settings_saved": "Settings saved",
     "settings_save_failed": "Failed to save settings",
     "quality_settings_saved": "Quality settings saved",
-    "surveillance_enabled": "Surveillance enabled",
-    "surveillance_disabled": "Surveillance disabled",
-    "surveillance_update_failed": "Failed to update surveillance",
+    "surveillance_enabled": "Sentry enabled",
+    "surveillance_disabled": "Sentry disabled",
+    "surveillance_update_failed": "Failed to update Sentry",
     "loading_more": "Loading more...",
     "refresh": "Refresh",
     "retry": "Retry",
@@ -155,7 +155,7 @@
     "retry_in": "Retrying automatically · next try in {n} s",
     "retry_now": "Retry now",
     "retrying": "Retrying automatically · trying now…",
-    "service_down": "Camera Daemon Not Running",
-    "service_start": "Start the Camera Daemon from the Daemons screen to access this page."
+    "service_down": "Camera service not running",
+    "service_start": "Start the camera service from the Background services screen to open this page."
   }
 }

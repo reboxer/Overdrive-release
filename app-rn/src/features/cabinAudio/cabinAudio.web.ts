@@ -1,7 +1,10 @@
 // Browser: listening to the cabin. One listen at a time, for every page that offers it.
 import { create } from 'zustand';
 import { dropSocket, openCarSocket } from '@api/carSocket';
-import { getCommunicateStatus } from '@api/endpoints/remoteCommunication';
+import {
+  getCommunicateStatus,
+  getListenTicket,
+} from '@api/endpoints/remoteCommunication';
 import { tr } from '@i18n/useT';
 import { openLivePlayer, type LivePlayer } from '@platform/audioPlayback';
 import { showToast } from '@platform/toast';
@@ -86,9 +89,15 @@ function onControl(raw: string) {
 async function connect(mine: number) {
   setState('connecting');
   player?.resume();
-  const opened = await openCarSocket('/ws/cabin-audio');
+  const { ticket, error } = await getListenTicket();
+  if (mine !== turn) return;
+  if (!ticket) return fail(error || say('start_failed'));
+  const opened = await openCarSocket(
+    `/ws/cabin-audio?ticket=${encodeURIComponent(ticket)}`,
+  );
   if (mine !== turn) return dropSocket(opened);
   socket = opened;
+  player?.resume();
   opened.onmessage = ({ data }) => {
     if (typeof data === 'string') onControl(data);
     else if (!talking && !carPaused) player?.play(data);

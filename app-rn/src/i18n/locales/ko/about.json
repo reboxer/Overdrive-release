@@ -41,9 +41,9 @@
     "channel_alpha_desc": "안정적인 릴리스입니다. 모든 게시된 버전이 여기에 보관됩니다 — 설치할 버전을 선택하세요 (다운그레이드 허용). 일상적인 사용에 권장됩니다.",
     "channel_braveheart_desc": "게시되는 즉시 제공되는 최첨단 빌드입니다. 새 기능을 가장 먼저 사용할 수 있지만 불안정하거나 버그가 있을 수 있습니다. 문제가 생기면 About → Diagnostics에서 데몬 로그를 보내 신고하세요(아래 참조).",
     "report_how": "Braveheart에서 버그를 발견하셨나요? About → Diagnostics에서 데몬 로그를 보낸 후 코드를 공유해 주세요:",
-    "report_discord": "Discord",
-    "report_github": "GitHub Issues",
-    "report_whatsapp": "WhatsApp",
+    "report_discord": "불화",
+    "report_github": "GitHub 이슈",
+    "report_whatsapp": "왓츠앱",
     "report_discord_url": "https://discord.gg/PZutk9fg4h",
     "report_github_url": "https://github.com/yash-srivastava/Overdrive-release/issues",
     "report_whatsapp_url": "https://chat.whatsapp.com/HChmriCWgr9KwAtE6OEkiM",
@@ -58,7 +58,12 @@
     "switched_to_braveheart_warn": "Braveheart로 전환했습니다. 빌드가 불안정할 수 있습니다 — 문제가 생기면 About → Diagnostics에서 데몬 로그를 보내 Discord/GitHub에 신고하세요.",
     "switch_channel_failed": "채널 전환 실패: {error}",
     "notify_available": "업데이트 사용 가능: {version}. 업데이트 확인을 열어 설치하세요.",
-    "badge_new": "새"
+    "badge_new": "새",
+    "release_63_4_1": "OverDrive 웹 앱을 사용하여 13가지 사전 설정으로 대시보드를 구성하고 공유하세요.\n각 계기의 표시 방식(게이지, 막대 또는 추세)을 선택하고 배경을 변경할 수 있습니다.\n사각지대 카메라 뷰의 위치를 ​​조정한 다음, 차량의 사용자 지정 레이아웃에서 저장된 대시보드를 선택하세요.",
+    "release_64_0": "87가지 운전석 디스플레이 레이아웃을 주간 및 야간 모두 미리 보기로 확인하세요. 여기에는 OverDrive 오리지널 레이아웃 13가지가 포함됩니다.\n웹 앱에서 대시보드를 구성하고, 커뮤니티에서 만든 디자인을 공유하거나 평가하고, 차량에서 저장된 대시보드를 선택할 수 있습니다.\n또한 DiLink 100의 SD 카드 및 USB 녹화 기능과 자동화 기능의 신뢰할 수 있는 휴대폰 근접 인식 기능이 새롭게 추가되었습니다.",
+    "auto_install_title": "업데이트를 자동으로 설치합니다",
+    "auto_install_desc": "기본적으로 비활성화되어 있으며, Braveheart만 지원합니다. 시작 시 확인하고, 데몬이 실행되는 동안 약 6시간마다(업데이트 대기 중에는 30분마다) 확인합니다. Android에서 무제한 Wi-Fi 연결(네트워크의 사용량 제한 설정 포함, 해당 설정을 읽을 수 없는 경우 설치 거부)이 확인되어야 하며, ACC가 30분 동안 꺼져 있어야 하고, Sentry가 꺼져 있어야 하며, 녹화가 중지되어 있어야 합니다. 차량 시동 시에만 작동하는 모드는 ACC가 꺼지면 데몬이 중지되므로 자동으로 설치할 수 없습니다. 동일한 APK 서명 키를 사용하면서 최신 릴리스 레이블과 버전 코드가 필요합니다. 이전 레이블을 사용하는 사용자 지정 빌드는 교체될 수 있습니다. OverDrive는 설치 후 다시 시작됩니다.",
+    "auto_install_failed": "자동 업데이트 설정을 저장할 수 없습니다."
   },
   "logs": {
     "section_title": "진단",
@@ -69,7 +74,63 @@
     "uploaded_title": "로그 업로드됨",
     "uploaded_body": "이 코드를 관리자와 공유하세요. 문제가 발생했을 때 무엇을 하고 있었는지와 함께:",
     "uploaded_where": "Discord, GitHub Issues 또는 WhatsApp에 게시하세요:",
-    "copy_code": "코드 복사"
+    "copy_code": "코드 복사",
+    "section_hint": "문제 상황과 가장 일치하는 로그를 선택하세요. 확실하지 않은 경우 카메라 로그를 먼저 보내주세요. 원격 접속 문제의 경우 사용 중인 터널 로그도 함께 보내주세요.",
+    "when_to_send": "다음과 같은 경우에 이 로그를 전송하십시오:",
+    "component_unavailable": "이 앱 버전에서는 구성 요소 세부 정보를 사용할 수 없습니다.",
+    "send_when_unavailable": "이 서비스와 관련된 문제가 발생할 경우 이 로그를 보내주세요.",
+    "desc": {
+      "camera": {
+        "name": "카메라",
+        "component": "OverDrive 핵심 서비스 - 웹 UI, HTTP/API, 카메라 피드 및 스트리밍, 그리고 차량/앱 통합 기능 공유.",
+        "sendWhen": "웹 UI 또는 API가 작동하지 않거나, 카메라/비디오 피드가 작동하지 않거나, 차량 데이터가 누락되었거나, 또는 다른 데몬이 명확하게 일치하지 않는 경우입니다."
+      },
+      "accsentry": {
+        "name": "ACC 센트리",
+        "component": "차량 ACC 및 전력 상태 모니터링 - 시동 전환, 주차 상태, 센트리 모드 연동, 화면/백라이트 및 MCU 웨이크업.",
+        "sendWhen": "ACC/점화 감지, 주차/비상등 전환, 화면/백라이트 제어 또는 센트리 모드 활성화가 제대로 작동하지 않습니다."
+      },
+      "sentry": {
+        "name": "보초",
+        "component": "시스템 절전 방지 서비스 - ACC 잠금, 절전 모드 해제 잠금 및 앱/네트워크 허용 목록.",
+        "sendWhen": "헤드 유닛이 예기치 않게 절전 모드로 전환되거나, 주차 중에 OverDrive가 일시 중단되거나, 백그라운드/네트워크 액세스가 끊어지는 경우."
+      },
+      "cloudflared": {
+        "component": "클라우드플레어 원격 접속 터널.",
+        "sendWhen": "Cloudflare 터널이 시작되지 않거나, 해당 URL을 사용할 수 없거나, Cloudflare를 통한 원격 액세스가 실패합니다.",
+        "name": "Cloudflared 터널"
+      },
+      "zrok": {
+        "component": "zrok 원격 공유 터널 — 예약/공용 공유 및 프록시 시작.",
+        "sendWhen": "zrok 공유 또는 URL이 시작되지 않거나, 연결할 수 없거나, 연결이 끊어집니다.",
+        "name": "Zrok 터널"
+      },
+      "tailscale": {
+        "component": "Tailscale VPN/Tailnet 서비스 - 장치 연결, 터널링 및 선택적 프록시/ADB 엔드포인트.",
+        "name": "Tailscale",
+        "sendWhen": "차량이 tailnet에서 사라지거나 Tailscale 연결이 실패하거나 설정된 엔드포인트/프록시에 연결할 수 없는 경우."
+      },
+      "wireguard": {
+        "component": "WireGuard 터널(wgproxy) — WireGuard 인터페이스 및 터널 트래픽.",
+        "sendWhen": "WireGuard 터널이 시작되지 않거나, 핸드셰이크/연결에 실패하거나, 트래픽이 터널을 통과하지 못합니다.",
+        "name": "WireGuard"
+      },
+      "singbox": {
+        "component": "싱글박스 프록시 서비스 — 로컬 프록시 프로세스 및 구성된 아웃바운드 라우팅.",
+        "sendWhen": "프록시가 시작되지 않거나, 프록시 라우팅이 잘못되었거나, 앱이 프록시를 통해 네트워크에 연결할 수 없습니다.",
+        "name": "Sing-box 프록시"
+      },
+      "telegram": {
+        "name": "Telegram 봇",
+        "component": "Telegram 봇 — 명령을 수신하고 실행하며 답장과 알림을 보냅니다.",
+        "sendWhen": "봇이 응답하지 않거나 명령이 실패하거나 Telegram 알림이 누락된 경우."
+      }
+    },
+    "download": "다운로드",
+    "download_all": "모두 다운로드",
+    "downloading": "다운로드 중…",
+    "download_started": "다운로드가 시작되었습니다",
+    "download_failed": "다운로드 실패"
   },
   "about": {
     "page_title": "정보 — OverDrive",
@@ -97,6 +158,27 @@
       "kofi_url": "https://ko-fi.com/E1E71XALHX"
     },
     "thanks_subtitle": "기여자와 후원자의 도움으로 만들어졌습니다.",
+    "vehicle_title": "차량 및 헤드 유닛",
+    "vehicle_sub": "이 차량에서 보고된 버전 정보입니다.",
+    "vehicle_firmware": "펌웨어",
+    "vehicle_dsp": "DSP",
+    "vehicle_mcu": "MCU",
+    "vehicle_android": "기계적 인조 인간",
+    "vehicle_security_patch": "보안 패치",
+    "vehicle_head_unit": "헤드 유닛",
+    "vehicle_loading": "차량 정보를 불러오는 중…",
+    "vehicle_unavailable": "없는",
+    "vehicle_load_failed": "현재 차량 정보를 확인할 수 없습니다.",
+    "vehicle_vin_private": "개인 정보 보호를 위해 차량 식별 번호(VIN)는 차량 내 정보 화면에서만 확인할 수 있으며 브라우저로 전송되지 않습니다.",
+    "legend_count": "한 번 이상 지지됨",
+    "support_count": "{n}번 지원됨",
+    "tier_bronze": "브론즈",
+    "tier_diamond": "다이아몬드",
+    "tier_gold": "골드",
+    "tier_halloffame": "명예의 전당",
+    "tier_platinum": "플레티넘",
+    "tier_silver": "은",
+    "tiers_explainer": "다이아몬드, 플래티넘, 골드, 실버, 브론즈는 각 개인이 기부한 총액을 나타내며, ×N은 기부 횟수를 보여줍니다.",
     "check_update_value": "최신 GitHub 릴리스를 확인하고 최신 버전인 경우 설치하십시오.",
     "license_title": "라이센스",
     "license_value": "MIT 오픈소스. 전체 텍스트를 보기 위해 누르십시오.",
@@ -111,6 +193,9 @@
     "settings_about_vehicle_title": "차량 및 헤드 유닛",
     "settings_about_vehicle_unavailable": "사용할 수 없음",
     "settings_action_check_update": "업데이트 확인",
+    "settings_auto_update_desc": "기본적으로 비활성화되어 있으며, Braveheart만 지원합니다. 시작 시 확인하고, 데몬이 실행되는 동안 약 6시간마다(업데이트 대기 중에는 30분마다) 확인합니다. Android에서 무제한 Wi-Fi 연결(네트워크의 사용량 제한 설정 포함, 해당 설정을 읽을 수 없는 경우 설치 거부)이 확인되어야 하며, ACC가 30분 동안 꺼져 있어야 하고, Sentry가 꺼져 있어야 하며, 녹화가 중지되어 있어야 합니다. 차량 시동 시에만 작동하는 모드는 ACC가 꺼지면 데몬이 중지되므로 자동으로 설치할 수 없습니다. 동일한 APK 서명 키를 사용하면서 최신 릴리스 레이블과 버전 코드가 필요합니다. 이전 레이블을 사용하는 사용자 지정 빌드는 교체될 수 있습니다. OverDrive는 설치 후 다시 시작됩니다.",
+    "settings_auto_update_save_failed": "자동 업데이트 설정을 저장할 수 없습니다.",
+    "settings_auto_update_title": "업데이트를 자동으로 설치합니다",
     "settings_backup_daemon_down": "백업 또는 복원을 하려면 카메라 서비스가 실행 중이어야 합니다. 데몬에서 시작한 후 다시 시도하세요.",
     "settings_backup_export_failed": "백업 내보내기에 실패했습니다",
     "settings_backup_export_title": "설정 내보내기",
@@ -178,7 +263,7 @@
     "update_step_queued": "업데이트 시작 중…",
     "update_step_stopping": "데몬 중지 중…",
     "update_step_verifying": "다운로드 확인 중…",
-    "vehicle_android_label": "Android",
+    "vehicle_android_label": "기계적 인조 인간",
     "vehicle_dsp_label": "DSP",
     "vehicle_firmware_label": "펌웨어",
     "vehicle_head_unit_label": "헤드 유닛",

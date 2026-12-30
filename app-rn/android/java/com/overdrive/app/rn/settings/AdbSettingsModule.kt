@@ -10,7 +10,7 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.overdrive.app.R
 import com.overdrive.app.launcher.adb.DiLink5AdbRecoveryCoordinator
-import com.overdrive.app.launcher.dilink5.enable.BydManualAdbModeAuthority
+import com.overdrive.app.launcher.adb.WirelessAdbHeadUnit
 import com.overdrive.app.rn.ReactNativeActivity
 import com.overdrive.app.rn.core.AppText
 import com.overdrive.app.rn.core.onMain
@@ -47,7 +47,7 @@ internal class AdbSettingsModule(context: ReactApplicationContext) : ReactContex
         if (!pane.tlsRecoveryAvailable) return@onMain
         val client = DiLink5AdbRecoveryCoordinator.get(pane.app)
         pane.io().execute {
-            val saved = BydManualAdbModeAuthority.committedDiLink5RecoveryAvailable() && client.setDialogAutoConfirm(enabled)
+            val saved = WirelessAdbHeadUnit.recoveryAvailable() && client.setDialogAutoConfirm(enabled)
             val enabledHere = saved && client.isDialogAutoConfirmEnabledForCurrentNetwork()
             pane.main.post {
                 pane.dialogConfirm = enabledHere

@@ -15,6 +15,8 @@ import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import { useRead } from '@hooks/useRead';
+import { isSimple, useUiMode } from '@hooks/uiMode';
+import CustomNote from '@components/feedback/CustomNote';
 import {
   loadSettings,
   useAutomations,
@@ -25,6 +27,8 @@ import {
   readSchedule,
   readV2l,
 } from './stores/chargingStore';
+import { followCamp, readCamp } from './stores/campStore';
+import { HOLDER, useCustoms, useRevealed } from './stores/customStore';
 import { readBooking } from './stores/climateStore';
 import { readSound } from './stores/commands';
 import { readDiag, useDiag } from './stores/diagStore';
@@ -44,9 +48,16 @@ import { useTile } from '@theme/surface';
 const car = sizes.button.height > 48;
 
 const CURRENT_MS = 15000;
+const CAMP_MS = 10000;
 function ChargingTab() {
   useRead(['vehicle', 'current'], readCurrent, { every: CURRENT_MS });
+  useRead(['vehicle', 'camp'], followCamp, { every: CAMP_MS });
   return <Charging />;
+}
+
+/** Simple hides these; its note must know when one isn't as delivered. */
+async function readHidden() {
+  await Promise.all([readCurrent(), readSound()]);
 }
 
 interface TabDef {
@@ -55,6 +66,8 @@ interface TabDef {
   label: string;
   body: React.ComponentType;
   tall?: boolean;
+  /** Not in the Simple interface. */
+  advanced?: boolean;
   /** Read when it opens. */
   read?: () => unknown;
 }
@@ -93,20 +106,27 @@ const TABS: TabDef[] = [
     label: 'vehicle.tab_lights',
     body: Lights,
   },
-  { id: 'adas', icon: ICON.adas, label: 'vehicle.tab_adas', body: Adas },
+  {
+    id: 'adas',
+    icon: ICON.adas,
+    label: 'vehicle.tab_adas',
+    body: Adas,
+    advanced: true,
+  },
   {
     id: 'charging',
     icon: ICON.charging,
     label: 'vehicle_control.charging_tab',
     body: ChargingTab,
     tall: true,
-    read: () => Promise.all([readSchedule(), readCap(), readV2l()]),
+    read: () => Promise.all([readSchedule(), readCap(), readV2l(), readCamp()]),
   },
   {
     id: 'sound',
     icon: ICON.sound,
     label: 'vehicle.tab_sound',
     body: Sound,
+    advanced: true,
     read: readSound,
   },
   {
@@ -114,6 +134,7 @@ const TABS: TabDef[] = [
     icon: ICON.reboot,
     label: 'vehicle.tab_system',
     body: System,
+    advanced: true,
   },
   {
     id: 'safety',
@@ -128,6 +149,7 @@ const TABS: TabDef[] = [
     icon: ICON.diag,
     label: 'vehicle.tab_remote_key_diag',
     body: Diagnostics,
+    advanced: true,
     tall: true,
     read: readDiag,
   },
@@ -168,11 +190,19 @@ export default function Dock({
   const tile = useTile();
   const { width, height } = usePageSize();
   const system = useVehicle(s => s.system);
+  const simple = useUiMode(isSimple);
+  const newInterface = useUiMode(s => s.newInterface);
+  const customs = useCustoms();
+  const revealed = useRevealed(s => s.revealed);
+  const held = customs.map(c => HOLDER[c]);
+  const shown = (x: TabDef) =>
+    (x.id !== 'system' || system) &&
+    (!simple || !x.advanced || (revealed && held.includes(x.id)));
   const marks = useMarks();
   const panel = useRef<ScrollView>(null);
   const row = useRef<ScrollView>(null);
   const places = useRef<Record<string, number>>({});
-  const tab = TABS.find(x => x.id === open);
+  const tab = TABS.find(x => x.id === open && shown(x));
   const low = height <= 500;
 
   useEffect(() => {
@@ -185,6 +215,17 @@ export default function Dock({
   useEffect(() => {
     if (open === 'system' && !system) onOpen(null);
   }, [open, system, onOpen]);
+  useRead(['vehicle', 'hidden'], readHidden, {
+    every: CURRENT_MS,
+    off: !simple,
+  });
+  useEffect(() => {
+    if (newInterface) readDiag();
+  }, [newInterface]);
+  const reveal = (show: boolean) => {
+    useRevealed.setState({ revealed: show });
+    if (show && !held.includes(open ?? '')) onOpen(held[0]);
+  };
   const settle = () => {
     if (toEnd) panel.current?.scrollToEnd({ animated: false });
   };
@@ -211,6 +252,14 @@ export default function Dock({
           <Body />
         </ScrollView>
       )}
+      <View style={styles.note}>
+        <CustomNote
+          count={customs.length}
+          tabs={TABS.filter(x => held.includes(x.id)).map(x => tr(x.label))}
+          shown={revealed}
+          onToggle={reveal}
+        />
+      </View>
       <ScrollView
         ref={row}
         horizontal
@@ -225,7 +274,7 @@ export default function Dock({
           { minWidth: Math.min(width, 320) },
         ]}
       >
-        {TABS.filter(x => x.id !== 'system' || system).map(x => {
+        {TABS.filter(shown).map(x => {
           const on = x.id === open;
           const color = on ? t.onSecondaryContainer : t.onSurfaceVariant;
           return (
@@ -281,6 +330,7 @@ const styles = StyleSheet.create({
   // At the screen's edge.
   edge: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   panel: { paddingVertical: 14, paddingHorizontal: 12 },
+  note: { paddingHorizontal: 12, paddingBottom: 8 },
   tabs: { flexGrow: 0 },
   row: {
     flexGrow: 1,

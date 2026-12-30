@@ -33,6 +33,17 @@ import {
 } from './car/Header';
 import Preview from './car/Preview';
 import { useLibrary } from './car/useLibrary';
+import { videosOf } from './events';
+import {
+  asEvents,
+  MOST_EVENTS,
+  removeEvents,
+  removeOneVideo,
+} from './removeEvents';
+import { readLibrary } from './useLibraryInfo';
+import { useListGroup } from './useListGroup';
+import { showToast } from '@platform/toast';
+import { tr } from '@i18n/useT';
 import { keyOf } from '@lib/clip';
 import { Session, type Start } from './timeline/session';
 import Timeline from './timeline/Timeline';
@@ -75,9 +86,15 @@ export default function RecordingsScreen() {
   const alone = full || (upright && open !== null);
   /** Where the clip in the player is, in ms, while it plays. */
   const playhead = useRef<number | null>(null);
-  const library = useLibrary(filters);
-  const { rows, drop, loadAll } = library;
-  const names = useMemo(() => rows.map(c => c.filename), [rows]);
+  const group = useListGroup();
+  const { asked, advanced, learn } = group;
+  const library = useLibrary(filters, asked);
+  const { rows, drop, loadAll, grouped, hasDashcam } = library;
+  useEffect(() => learn(hasDashcam), [learn, hasDashcam]);
+  const names = useMemo(
+    () => rows.flatMap(videosOf).map(c => c.filename),
+    [rows],
+  );
   const safeKeep = useClipSafeKeep(names);
 
   const change = useCallback((c: Partial<Filters>) => {
@@ -106,7 +123,7 @@ export default function RecordingsScreen() {
     () => (timelineStart(params) ? undefined : params),
     [params],
   );
-  useLinkedClip(forList, setOpen);
+  useLinkedClip(forList, setOpen, undefined, asked);
 
   const showTimeline = (to: Start) => {
     setFull(false);
@@ -137,12 +154,16 @@ export default function RecordingsScreen() {
       showTimeline({ at: startOf(open) + playhead.current });
     else showTimeline({});
   };
-  const viewSwitch = <ViewSwitch value={view} onChange={changeView} />;
+  const viewSwitch = (
+    <ViewSwitch value={view} group={group} onChange={changeView} />
+  );
 
   // The list runs newest first; Next is the newer one.
   const at = open ? rows.findIndex(c => keyOf(c) === keyOf(open)) : -1;
   const older = at >= 0 ? rows[at + 1] : undefined;
   const newer = at > 0 ? rows[at - 1] : undefined;
+  /** As the list has it now: an event knows its windshield videos. */
+  const shown = at >= 0 ? rows[at] : open;
 
   useImmersiveWhile(full);
   useEffect(
@@ -156,14 +177,22 @@ export default function RecordingsScreen() {
   });
 
   const choosing = selected !== null;
+  const choose = useCallback(
+    (keys: string[]) => {
+      const over = grouped && keys.length > MOST_EVENTS;
+      if (over) showToast(tr('events.select_limit', { max: MOST_EVENTS }));
+      setSelected(new Set(over ? keys.slice(0, MOST_EVENTS) : keys));
+    },
+    [grouped],
+  );
+  const chosenNow = useLatest(selected);
   const toggle = useCallback(
-    (clip: Clip) =>
-      setSelected(s => {
-        const next = new Set(s);
-        if (!next.delete(keyOf(clip))) next.add(keyOf(clip));
-        return next;
-      }),
-    [],
+    (clip: Clip) => {
+      const now = [...(chosenNow.current ?? [])];
+      const others = now.filter(k => k !== keyOf(clip));
+      choose(others.length < now.length ? others : [...now, keyOf(clip)]);
+    },
+    [chosenNow, choose],
   );
   const press = useCallback(
     (clip: Clip) => (choosing ? toggle(clip) : setOpen(clip)),
@@ -176,25 +205,39 @@ export default function RecordingsScreen() {
   const shareOne = useCallback((clip: Clip) => void share([clip]), []);
   const removeClips = useCallback(
     async (clips: Clip[]) => {
-      const gone = await remove(clips);
+      const events = asEvents(clips);
+      const gone = !events
+        ? await remove(clips)
+        : (await removeEvents(clips))
+        ? clips.map(keyOf)
+        : [];
       if (!gone.length) return;
       setSelected(null);
       setOpen(o => (o && gone.includes(keyOf(o)) ? null : o));
-      drop(gone);
+      // A windshield video that couldn't go is a row of its own now.
+      if (events) readLibrary();
+      else drop(gone);
     },
     [drop],
   );
-  const removeOne = useCallback(
-    (clip: Clip) => void removeClips([clip]),
-    [removeClips],
-  );
+  const removeVideo = async (event: Clip, front: boolean) => {
+    if (!(await removeOneVideo(event, front))) return;
+    setOpen(o => (o && keyOf(o) === keyOf(event) ? null : o));
+    readLibrary();
+  };
+  const entriesOf = (clip: Clip) =>
+    menuFor(clip, {
+      safeKeep,
+      advanced,
+      onDelete: c => removeClips([c]),
+      onDeleteOne: removeVideo,
+    });
   // The row has its own share button. Upright, there is no player beside it with the way to the timeline.
-  const kept = useLatest({ safeKeep, upright, showTimeline });
+  const kept = useLatest({ entriesOf, upright, showTimeline });
   const menuOf = useCallback(
     (clip: Clip) => {
       const now = kept.current;
-      const entries = menuFor(clip, now.safeKeep, () => removeOne(clip));
-      const own = entries.filter(e => e.id !== 'share');
+      const own = now.entriesOf(clip).filter(e => e.id !== 'share');
       if (now.upright)
         own.unshift({
           id: 'timeline',
@@ -203,7 +246,7 @@ export default function RecordingsScreen() {
         });
       return own;
     },
-    [kept, removeOne],
+    [kept],
   );
   const chosen = () => rows.filter(c => selected?.has(keyOf(c)));
   const all = async () => {
@@ -211,13 +254,13 @@ export default function RecordingsScreen() {
     const list = await loadAll();
     setReading(false);
     // Unread pages: what is on screen is still chosen.
-    setSelected(s => s && new Set((list ?? rows).map(keyOf)));
+    if (chosenNow.current) choose((list ?? rows).map(keyOf));
   };
 
   return (
     <View style={[styles.page, full && styles.pageFull]}>
       {session && view === 'timeline' && !full && (
-        <TimelineHeader stats={library.stats} session={session} onLive={onLive}>
+        <TimelineHeader counts={library} session={session} onLive={onLive}>
           {viewSwitch}
         </TimelineHeader>
       )}
@@ -251,7 +294,7 @@ export default function RecordingsScreen() {
           />
         ) : (
           <Header
-            stats={library.stats}
+            counts={library}
             search={search}
             onSearch={setSearch}
             onSelect={() => setSelected(new Set())}
@@ -286,6 +329,7 @@ export default function RecordingsScreen() {
           style={alone ? [styles.kept, left] : styles.list}
         >
           <ClipList
+            key={asked}
             library={library}
             oneDay={filters.date !== null}
             filtered={
@@ -306,7 +350,8 @@ export default function RecordingsScreen() {
         </View>
         <View style={upright && !open ? styles.gone : styles.preview}>
           <Preview
-            clip={open}
+            clip={shown}
+            advanced={advanced}
             full={full}
             onFull={setFull}
             onPrevious={older && (() => setOpen(older))}
@@ -318,7 +363,7 @@ export default function RecordingsScreen() {
                 d[keyOf(open)] === ms ? d : { ...d, [keyOf(open)]: ms },
               )
             }
-            menu={open ? menuFor(open, safeKeep, () => removeOne(open)) : []}
+            menu={shown ? entriesOf(shown) : []}
             playhead={playhead}
             onTimeline={() => open && showTimeline({ at: startOf(open) })}
             onBack={upright ? () => setOpen(null) : undefined}

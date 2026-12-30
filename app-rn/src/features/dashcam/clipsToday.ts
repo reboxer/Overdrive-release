@@ -4,7 +4,11 @@ import { recordingApi } from '@api/endpoints/recordingSettings';
 /** Reads the count; while the car's index warms up it reads again by itself, ever less often. */
 export function countClips(
   kinds: string[],
-  page: { alive: () => boolean; show: (text: string) => void },
+  page: {
+    alive: () => boolean;
+    /** null: the car can't count them now. `anyDashcam` is unknown while the index is being built. */
+    show: (count: number | null, anyDashcam?: boolean) => void;
+  },
 ) {
   let attempt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -15,7 +19,7 @@ export function countClips(
     const data = await recordingApi.stats();
     if (!data || !page.alive()) return;
     down = !!data.indexUnavailable;
-    if (down) return page.show('--');
+    if (down) return page.show(null);
     if (!data.success) return;
     // Old daemons give the counts as flat fields.
     const count = kinds.reduce(
@@ -28,7 +32,7 @@ export function countClips(
         ) || 0),
       0,
     );
-    page.show(`${count} →`);
+    page.show(count, data.hasDashcamClips);
     clearTimeout(timer);
     if (!data.indexState?.warming) {
       attempt = 0;

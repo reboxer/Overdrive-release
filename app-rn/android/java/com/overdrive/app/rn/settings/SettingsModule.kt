@@ -48,28 +48,27 @@ internal class SettingsModule(context: ReactApplicationContext) : ReactContextBa
         }
     }
 
-    /** The log level picker's value: DEBUG, INFO, WARN or ERROR. */
+    /** The log level the app and the daemons share: DEBUG, INFO, WARN or ERROR. The website changes it too. */
     @ReactMethod
-    fun logLevel(promise: Promise) {
-        promise.resolve(ConfigManager.getInstance(reactApplicationContext).getLoggingConfig().minLevel.name)
+    fun logLevel(promise: Promise) = LOG_LEVEL_WRITER.execute {
+        val cfg = ConfigManager.getInstance(reactApplicationContext)
+        runCatching { cfg.refreshSharedLogLevel() }
+        promise.resolve(cfg.getLoggingConfig().minLevel.name)
     }
 
-    /** SettingsPrivacyFragment.setupLogLevel's listener: the app's level now, the daemons' through the config. */
+    /** Resolves false when it could not be saved. */
     @ReactMethod
-    fun setLogLevel(name: String) {
-        val chosen = runCatching { LogLevel.valueOf(name) }.getOrNull() ?: return
-        val cfg = ConfigManager.getInstance(reactApplicationContext)
-        val existing = cfg.getLoggingConfig()
-        if (existing.minLevel == chosen) return
-        // Logged before the write, at WARN, so the old gate records the change.
-        LogManager.getInstance().warn(TAG, "Log level changed: ${existing.minLevel} → $chosen")
-        cfg.updateLoggingConfig(existing.copy(minLevel = chosen))
-        LOG_LEVEL_WRITER.execute { UnifiedConfigManager.setLogLevel(chosen.name) }
+    fun setLogLevel(name: String, promise: Promise) = LOG_LEVEL_WRITER.execute {
+        promise.resolve(runCatching {
+            ConfigManager.getInstance(reactApplicationContext).setSharedLogLevel(LogLevel.valueOf(name))
+        }.getOrDefault(false))
     }
 
     @ReactMethod
     fun screenshotPrivacy(promise: Promise) {
-        promise.resolve(runCatching { UnifiedConfigManager.isScreenshotPrivacyModeEnabled() }.getOrDefault(false))
+        LOG_LEVEL_WRITER.execute {
+            promise.resolve(runCatching { UnifiedConfigManager.isScreenshotPrivacyModeEnabled() }.getOrDefault(false))
+        }
     }
 
     /**

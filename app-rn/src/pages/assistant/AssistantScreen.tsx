@@ -71,8 +71,13 @@ function StateHero({ onConfigure }: { onConfigure: () => void }) {
 
 export default function AssistantScreen() {
   const params = useRoute().params as { tab?: string } | undefined;
+  const wantsVoice = params?.tab === 'voice';
   const [tab, setTab] = useState<AssistantTab>(
-    isTab(params?.tab) ? params.tab : savedTab('assistant', TABS),
+    wantsVoice
+      ? 'provider'
+      : isTab(params?.tab)
+      ? params.tab
+      : savedTab('assistant', TABS),
   );
   const [voiceAt, setVoiceAt] = useState<number>();
   const move = (to: AssistantTab) => {
@@ -80,17 +85,20 @@ export default function AssistantScreen() {
     if (to !== 'provider') setVoiceAt(undefined);
     setTab(to);
   };
-  const [seen, setSeen] = useState(params);
-  if (params !== seen) {
-    setSeen(params);
-    if (isTab(params?.tab)) move(params.tab);
-  }
   /** Where to scroll once the Provider tab is open; `key` tells a second wish from the first. */
-  const [wish, setWish] = useState<{ part: 'top' | 'voice'; key: number }>();
+  const [wish, setWish] = useState<
+    { part: 'top' | 'voice'; key: number } | undefined
+  >(wantsVoice ? { part: 'voice', key: 0 } : undefined);
   const go = (part: 'top' | 'voice') => () => {
     move('provider');
     setWish({ part, key: Date.now() });
   };
+  const [seen, setSeen] = useState(params);
+  if (params !== seen) {
+    setSeen(params);
+    if (wantsVoice) go('voice')();
+    else if (isTab(params?.tab)) move(params.tab);
+  }
   const open = (id: AssistantTab) => {
     setWish(undefined);
     saveTab('assistant', id);

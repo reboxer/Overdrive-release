@@ -72,6 +72,12 @@ export const WEB_NAV: WebNavEntry[] = [
     svg: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   },
   {
+    href: 'maintenance.html',
+    label: 'Maintenance',
+    i18n: 'nav.maintenance',
+    svg: '<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/>',
+  },
+  {
     href: 'seat-positions.html',
     label: 'Seat Positions',
     i18n: 'nav.seat_positions',
@@ -137,6 +143,12 @@ export const WEB_NAV: WebNavEntry[] = [
     svg: '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><polyline points="9 14 11.5 16.5 16 12"/>',
   },
   {
+    href: 'muse.html',
+    label: 'Muse',
+    i18n: 'muse.nav',
+    svg: '<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.13-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.13a.5.5 0 0 1-.96 0z"/><path d="M20 3v4M22 5h-4M4 17v2M5 18H3"/>',
+  },
+  {
     group: 'Diagnostics',
     i18n: 'nav.diagnostics_group',
     svg: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
@@ -153,7 +165,6 @@ export const WEB_NAV: WebNavEntry[] = [
     label: 'Module Faults',
     i18n: 'nav.module_faults',
     svg: '<path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/><circle cx="12" cy="12" r="4"/>',
-    advanced: true,
   },
   {
     href: 'network.html',
@@ -176,7 +187,7 @@ export const WEB_NAV: WebNavEntry[] = [
   },
   {
     href: 'surveillance.html',
-    label: 'Surveillance',
+    label: 'Sentry',
     i18n: 'nav.surveillance',
     svg: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
   },

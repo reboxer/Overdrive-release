@@ -17,18 +17,25 @@ interface Wifi {
   on: boolean | null;
   /** The car keeps it off while parked. */
   held: boolean;
+  /** A saved network can be joined from here. */
+  joins: boolean;
   busy: boolean;
   toggle: (on: boolean) => void;
 }
 
-type State = Pick<Wifi, 'on' | 'held'>;
-const KEY = ['wifi'];
-const UNKNOWN: State = { on: null, held: false };
+type State = Pick<Wifi, 'on' | 'held' | 'joins'>;
+export const WIFI = ['wifi'];
+const KEY = WIFI;
+const UNKNOWN: State = { on: null, held: false, joins: false };
 
 async function read(): Promise<State> {
   const r = await getWifi().catch(() => null);
   return r?.success && typeof r.enabled === 'boolean'
-    ? { on: r.enabled, held: r.autoEnable === false }
+    ? {
+        on: r.enabled,
+        held: r.autoEnable === false,
+        joins: r.manualJoinAvailable === true,
+      }
     : UNKNOWN;
 }
 
@@ -54,7 +61,12 @@ export function useWifi(): Wifi {
     const r = await setWifi(on).catch(() => null);
     await dropReads(KEY);
     setBusy(false);
-    if (r?.success) queries.setQueryData(KEY, { on, held: !on });
+    if (r?.success)
+      queries.setQueryData<State>(KEY, now => ({
+        on,
+        held: !on,
+        joins: !!now?.joins,
+      }));
     else showToast(tr('dashboard.wifi_toggle_failed'), 'error');
     timer.start(() => readAgain(KEY), SETTLE_MS);
   };

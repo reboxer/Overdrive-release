@@ -51,6 +51,7 @@ export function ScheduleCard() {
     >
       <SwitchRow
         last
+        mark="schedule"
         name={tr('surveillance.schedule_enable')}
         desc={tr('surveillance.schedule_enable_desc')}
         value={s.enabled}

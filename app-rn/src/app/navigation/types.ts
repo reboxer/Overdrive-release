@@ -31,6 +31,8 @@ interface CarRailRow {
   icon: IconName;
   /** Android string resource name, as the classic rail. */
   label: string;
+  /** Only in the new interface's simple menu, where the row that leads to this page is left out. */
+  simpleOnly?: boolean;
 }
 
 /** section: Android string resource name of a rail header. */
@@ -55,4 +57,8 @@ export interface SearchEntry {
   key: string;
   tabKey?: string;
   setting?: true;
+  /** Not in the new interface's Simple mode. */
+  adv?: true;
+  /** Only in this interface. */
+  ui?: 'new' | 'classic';
 }

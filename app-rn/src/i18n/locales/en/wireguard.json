@@ -26,7 +26,7 @@
     "choose_file": "Choose .conf file",
     "field_config": "WireGuard config",
     "key_note": "The private key is stored on the car only and is never shown again. Saving a new config replaces the old one.",
-    "apply_note": "A saved config applies immediately while the tunnel is running. Otherwise, switch on \"WireGuard Tunnel\" in the car's Daemons screen.",
+    "apply_note": "A saved config applies immediately while the tunnel is running. Otherwise, switch on \"WireGuard Tunnel\" in the car's Background services screen.",
     "save": "Save config",
     "delete": "Delete config",
     "err_empty": "Paste or upload a config first",

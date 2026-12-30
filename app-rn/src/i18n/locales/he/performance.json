@@ -8,6 +8,8 @@
     "battery_capacity_label": "קיבולת סוללה",
     "nominal_source_user": "הוגדר ידנית",
     "nominal_source_auto": "זוהה אוטומטית",
+    "nominal_source_model": "מהדגם",
+    "nominal_source_car": "מהרכב שלך",
     "kwh_unit": "קוט\"ש",
     "modal_title": "הגדר קיבולת סוללה",
     "modal_capacity_label": "קיבולת (קוט\"ש)",

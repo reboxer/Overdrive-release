@@ -20,6 +20,8 @@ export interface Reading {
   icon: LineArt;
   value: string;
   label: string;
+  /** One more line under it. */
+  note?: string;
   color?: ColorValue;
   iconColor?: string;
 }
@@ -139,6 +141,17 @@ export function Readings({
                     >
                       {m.label}
                     </Text>
+                    {!!m.note && (
+                      <Text
+                        numberOfLines={1}
+                        style={[
+                          styles.note,
+                          { color: t.onSurfaceVariant, fontSize: small },
+                        ]}
+                      >
+                        {m.note}
+                      </Text>
+                    )}
                   </View>
                 </>
               )}
@@ -151,6 +164,7 @@ export function Readings({
 }
 
 const styles = StyleSheet.create({
+  note: { marginTop: 2, fontWeight: '600' },
   card: {
     flexDirection: 'row',
     alignItems: 'center',

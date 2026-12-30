@@ -1,4 +1,4 @@
-// Shared: the switch between periods and the Custom button, pinned while the list scrolls.
+// Shared: the switch between periods and the Custom button, above the list.
 import { usePagePad } from '@components/layout/layout';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -32,9 +32,7 @@ export default function PeriodFilters({
   const t = usePageColors();
   const custom = days === null;
   return (
-    <View
-      style={[styles.bar, { backgroundColor: t.body, paddingHorizontal: padH }]}
-    >
+    <View style={[styles.bar, { paddingHorizontal: padH }]}>
       <PillTabs
         options={periods}
         value={days}

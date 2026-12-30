@@ -13,10 +13,18 @@ import Toggle from '@components/forms/Toggle';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { usePageColors } from '@theme/colors';
+import { showToast } from '@platform/toast';
 import { tr } from '@i18n/useT';
 import { clamp } from '@lib/values';
 import SafeMap from '../SafeMap';
-import { safe, useSafe, type SafeZone } from '../survDetection';
+import {
+  RADIUS_STEPS,
+  radiusAt,
+  radiusStep,
+  safe,
+  useSafe,
+  type SafeZone,
+} from '../survDetection';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
 import { ICON } from './parts';
 
@@ -51,15 +59,14 @@ function ZoneForm({ draft }: { draft: ZoneDraft }) {
       />
       <Text style={[label, styles.radius]}>{tr('safe_loc.radius_label')}</Text>
       <Slider
-        min={15}
-        max={500}
-        step={5}
-        value={radius}
+        min={0}
+        max={RADIUS_STEPS}
+        value={radiusStep(radius)}
         label={`${radius}m`}
-        ends={['15m', '500m']}
+        ends={['15m', '5000m']}
         onChange={v => {
-          setRadius(v);
-          draft.radius = v;
+          setRadius(radiusAt(v));
+          draft.radius = radiusAt(v);
         }}
       />
       {!!error && <Note spoken tone="bad" text={error} style={styles.error} />}
@@ -92,9 +99,15 @@ async function askZone(radius: number, zone?: SafeZone): Promise<void> {
   });
   if (pressed !== 'ok') return;
   const name = draft.name.trim();
-  const metres = clamp(Math.round(draft.radius) || 150, 15, 500);
+  const metres = clamp(Math.round(draft.radius) || 150, 15, 5000);
   if (zone) safe.editZone(zone.id, name, metres);
   else safe.addZone(name, metres);
+}
+
+export function addHere() {
+  const { gps, radius } = useSafe.getState();
+  if (gps) askZone(radius);
+  else showToast(tr('safe_loc.no_gps'), 'error');
 }
 
 function ZoneRow({ z, busy }: { z: SafeZone; busy: boolean }) {
@@ -231,19 +244,19 @@ export function SafeLocationsCard() {
           <SafeMap />
           <SliderRow
             name={tr('surveillance.zone_radius')}
-            min={15}
-            max={500}
-            step={5}
-            value={s.radius}
+            min={0}
+            max={RADIUS_STEPS}
+            value={radiusStep(s.radius)}
             label={`${s.radius}m`}
-            onChange={v => safe.setRadius(v)}
+            ends={['15m', '5000m']}
+            onChange={v => safe.setRadius(radiusAt(v))}
           />
           <View style={styles.addBtn}>
             <WButton
               full
               label={tr('surveillance.add_zone')}
               disabled={!s.gps}
-              onPress={() => askZone(s.radius)}
+              onPress={addHere}
             />
           </View>
           <Text

@@ -16,7 +16,7 @@
       "average": "Eficiencia moderada. Los cambios frecuentes de velocidad o el uso irregular de los pedales te están restando autonomía.",
       "poor": "Se detectó una conducción agresiva. Las aceleraciones fuertes y los frenazos tardíos reducen mucho tu autonomía."
     },
-    "score_summary": "{label} — {score}/100",
+    "score_summary": "{label} · {score}/100",
     "weakest_tip": "Punto más débil: {area} ({val}/100). {tip}",
     "drive_more_for_tips": "Haz más viajes para recibir sugerencias de mejora personalizadas.",
     "score_descriptors": {
@@ -108,7 +108,7 @@
       "unit_km": "km",
       "unit_miles": "millas",
       "storage_location": "Ubicación de almacenamiento",
-      "storage_location_desc": "Elige dónde guardar la telemetría de los viajes",
+      "storage_location_desc": "Elige dónde guardar los datos de los viajes",
       "storage_internal": "Interno",
       "storage_sd": "Tarjeta SD",
       "storage_usb": "USB",
@@ -117,7 +117,7 @@
       "sd_checking": "Tarjeta SD: comprobando...",
       "usb_checking": "USB: comprobando...",
       "storage_usage": "Espacio utilizado",
-      "storage_path_default": "La telemetría se guarda en Overdrive/trips",
+      "storage_path_default": "Los datos de los viajes se guardan en Overdrive/trips",
       "storage_limit": "Límite de almacenamiento",
       "storage_limit_desc": "Al alcanzar el límite, se borran automáticamente los más antiguos",
       "rate_source_note": "Los viajes se valoran con la tarifa de tu última carga en una ubicación con tarifa guardada. Hasta entonces se aplica esta tarifa.",
@@ -128,7 +128,7 @@
     "recover": {
       "title": "Recuperar viajes perdidos",
       "action": "Reconstruir desde el almacenamiento",
-      "desc": "Si tus viajes desaparecieron del historial porque la tarjeta SD dejó de detectarse por un momento, esto los reconstruye a partir de los archivos de telemetría que siguen en el disco. Se recuperan la distancia, la velocidad, la ruta y la elevación; la energía, el coste y las puntuaciones de conducción no están disponibles para los viajes recuperados. Puedes ejecutarlo cuando quieras sin riesgo.",
+      "desc": "Si han desaparecido viajes del historial porque la tarjeta SD dejó de detectarse brevemente, esta opción los reconstruye a partir de los datos que siguen guardados en el disco. Se recuperan la distancia, la velocidad, la ruta y la altitud. No se recuperan la energía, el coste ni las puntuaciones de conducción. Puedes usarla en cualquier momento.",
       "button": "Buscar y recuperar viajes",
       "scanning": "Buscando…",
       "done": "Recuperación completada.",
@@ -137,8 +137,8 @@
     },
     "recovered": {
       "tag": "Recuperado",
-      "badge_title": "Recuperado desde la telemetría: sin puntuación de conducción",
-      "detail_note": "Recuperado desde la telemetría. La distancia, la velocidad y la elevación se reconstruyeron a partir del GPS; de este viaje no se registraron la batería, la energía, el coste ni las puntuaciones de conducción."
+      "badge_title": "Viaje recuperado a partir de los datos guardados, sin puntuación de conducción",
+      "detail_note": "Viaje recuperado a partir de los datos guardados. La distancia, la velocidad y la altitud se reconstruyen con el GPS. No se registraron los datos de batería, energía, coste ni las puntuaciones de conducción de este viaje."
     },
     "cdr": {
       "delete_confirm": "¿Eliminar los archivos antiguos de la dashcam de BYD para liberar espacio?",
@@ -169,12 +169,12 @@
     "detail": {
       "back": "Volver a Viajes",
       "duration": "Duración",
-      "soc_used": "SoC usado",
+      "soc_used": "Batería consumida",
       "energy": "Energía",
       "avg_kmh": "Velocidad media (km/h)",
       "max_kmh": "Velocidad máx. (km/h)",
-      "start_soc": "SoC inicial",
-      "end_soc": "SoC final",
+      "start_soc": "Batería al inicio",
+      "end_soc": "Batería al final",
       "start_odo": "Cuentakilómetros inicial",
       "end_odo": "Cuentakilómetros final",
       "start_fuel": "Combustible inicial",
@@ -196,14 +196,14 @@
       "speed": "Velocidad",
       "accel": "Acelerador",
       "brake": "Freno",
-      "soc": "SoC",
+      "soc": "Batería",
       "speed_pedal_title": "Cronología de velocidad y pedales",
       "legend_speed": "Velocidad",
       "legend_accel": "Acelerador",
       "legend_brake": "Freno",
-      "legend_soc": "SoC (%)",
+      "legend_soc": "Batería (%)",
       "accelerating": "Acelerando",
-      "coasting": "Dejando rodar",
+      "coasting": "Marcha por inercia",
       "braking": "Frenando"
     },
     "route": {
@@ -369,7 +369,7 @@
       "rescore_button": "Calcular puntuaciones de conducción",
       "rescoring": "Calculando…",
       "rescore_done": "Puntuaciones de conducción calculadas para este viaje.",
-      "rescore_failed": "No se pudieron calcular las puntuaciones: faltan datos de telemetría de este viaje."
+      "rescore_failed": "No se han podido calcular las puntuaciones porque no hay suficientes datos guardados de este viaje."
     },
     "values_rejected": "Se rechazaron algunos valores: {fields}",
     "ice_share_distance_km_only": "El motor de combustión recorrió {km} {unit}",
@@ -377,6 +377,14 @@
     "ice_share_distance_minimal": "El motor de combustión recorrió menos del 1 % del trayecto",
     "ice_share_distance_pct_only": "El motor de combustión recorrió el {pct} % del trayecto",
     "ice_share_time_label": "El motor de combustión funcionó el {pct} % del tiempo",
-    "tier_score": "Puntuación: {score}"
+    "tier_score": "Puntuación: {score}",
+    "label_value": "{label}: {value}",
+    "range_band": "Rango de {lower} a {upper} {unit}",
+    "range_vs_builtin": "{predicted} vs {builtIn} {unit}",
+    "no_score_badge_title": "Puntuación de conducción no disponible para este viaje",
+    "speed_hist_avg": "Prom.:",
+    "speed_hist_max": "Máx.:",
+    "speed_hist_low": "Velocidad baja:",
+    "speed_hist_high": "Velocidad alta:"
   }
 }

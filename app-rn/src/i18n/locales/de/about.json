@@ -58,7 +58,12 @@
     "switched_to_braveheart_warn": "Zu Braveheart gewechselt. Builds können instabil sein — wenn etwas kaputt geht, sende ein Daemon-Log von About → Diagnostics und melde es auf Discord/GitHub.",
     "switch_channel_failed": "Konnte Kanal nicht wechseln: {error}",
     "notify_available": "Update verfügbar: {version}. Öffne Überprüfen nach Updates zur Installation.",
-    "badge_new": "NEU"
+    "badge_new": "NEU",
+    "release_63_4_1": "Nutzen Sie die OverDrive-Web-App, um Dashboards aus 13 Voreinstellungen zu erstellen und zu teilen.\nWählen Sie für jedes Instrument Messwert, Rundanzeige, Balken oder Verlauf und ändern Sie den Hintergrund.\nPlatzieren Sie jede Toter-Winkel-Kameraansicht und wählen Sie Ihr gespeichertes Dashboard dann im Fahrzeug unter „Benutzerdefinierte Layouts“ aus.",
+    "release_64_0": "Vorschau aller 87 Fahrer-Display-Layouts bei Tag und Nacht, einschließlich 13 OverDrive Originals.\nErstellen Sie ein Dashboard in der Web-App, teilen oder bewerten Sie Community-Designs und wählen Sie ein gespeichertes Dashboard im Fahrzeug aus.\nEbenfalls neu: SD-Karten- und USB-Aufnahme auf DiLink 100 sowie Annäherung vertrauenswürdiger Smartphones in Automationen.",
+    "auto_install_title": "Updates automatisch installieren",
+    "auto_install_desc": "Standardmäßig aus; nur Braveheart. Prüft beim Start und danach etwa alle 6 Stunden (bei ausstehendem Update alle 30 Minuten), solange der Daemon läuft. Erfordert von Android als ungetaktet bestätigtes WLAN (einschließlich Ihrer Einstellung für getaktete Netze; wird abgelehnt, wenn diese nicht gelesen werden kann), ACC seit 30 Minuten aus, Wächtermodus aus und keine laufende Aufnahme. Der Modus „Nur Fahrzeug ein“ kann nicht automatisch installieren, da sein Daemon bei ACC aus stoppt. Erfordert ein neueres Release-Label und einen höheren versionCode mit demselben APK-Signaturschlüssel; Custom-Builds mit älteren Labels können dennoch ersetzt werden. OverDrive startet nach der Installation neu.",
+    "auto_install_failed": "Einstellung für automatische Updates konnte nicht gespeichert werden"
   },
   "logs": {
     "section_title": "Diagnose",
@@ -69,7 +74,58 @@
     "uploaded_title": "Log hochgeladen",
     "uploaded_body": "Teilen Sie diesen Code mit dem Betreuer, zusammen mit dem, was Sie taten, als es kaputt war:",
     "uploaded_where": "Poste es auf Discord, GitHub Probleme oder WhatsApp:",
-    "copy_code": "Code kopieren"
+    "copy_code": "Code kopieren",
+    "section_hint": "Wählen Sie das Protokoll aus, das am besten zum Problem passt. Im Zweifel senden Sie zuerst Camera; bei Fernzugriffsproblemen zusätzlich den verwendeten Tunnel.",
+    "when_to_send": "Dieses Protokoll senden, wenn: ",
+    "component_unavailable": "Komponentendetails sind in dieser App-Version nicht verfügbar.",
+    "send_when_unavailable": "Senden Sie dieses Protokoll, wenn das Problem diesen Dienst betrifft.",
+    "desc": {
+      "camera": {
+        "name": "Camera",
+        "component": "Zentraler OverDrive-Dienst — WebUI, HTTP/API, Kamera-Feeds und Streaming sowie gemeinsame Fahrzeug-/App-Integrationen.",
+        "sendWhen": "WebUI oder API ausfallen, Kamera-/Video-Feeds fehlschlagen, Fahrzeugdaten fehlen oder kein anderer Daemon eindeutig passt."
+      },
+      "accsentry": {
+        "name": "ACC Sentry",
+        "component": "Fahrzeug-ACC- und Leistungszustandsmonitor — Zündungswechsel, Parkzustand, Wächtermodus-Koordination, Bildschirm-/Hintergrundbeleuchtung und MCU-Aufwecken.",
+        "sendWhen": "ACC-/Zündungserkennung, Park-/Aufweckübergänge, Bildschirm-/Hintergrundbeleuchtungssteuerung oder Wächtermodus-Aktivierung sich fehlerhaft verhalten."
+      },
+      "sentry": {
+        "name": "Sentry",
+        "component": "System-Wachhaltedienst — ACC-Sperre, Wake-Lock und App-/Netzwerk-Freigabeliste.",
+        "sendWhen": "die Head-Unit unerwartet in den Ruhezustand geht, OverDrive im Parkmodus angehalten wird oder Hintergrund-/Netzwerkzugriff verloren geht."
+      },
+      "telegram": {
+        "name": "Telegram-Bot",
+        "component": "Telegram-Bot-Dienst — Befehlsabfrage, Befehlsausführung und Bot-Antworten/-Benachrichtigungen.",
+        "sendWhen": "der Bot nicht antwortet, Befehle fehlschlagen oder Telegram-Benachrichtigungen fehlen."
+      },
+      "cloudflared": {
+        "name": "Cloudflared-Tunnel",
+        "component": "Cloudflare-Fernzugriffstunnel.",
+        "sendWhen": "der Cloudflare-Tunnel nicht startet, seine URL nicht verfügbar ist oder der Fernzugriff über Cloudflare fehlschlägt."
+      },
+      "zrok": {
+        "name": "Zrok-Tunnel",
+        "component": "zrok-Fernfreigabetunnel — reservierte/öffentliche Freigabe und Proxy-Start.",
+        "sendWhen": "eine zrok-Freigabe oder URL nicht startet, nicht erreichbar ist oder die Verbindung trennt."
+      },
+      "tailscale": {
+        "name": "Tailscale",
+        "component": "Tailscale-VPN-/Tailnet-Dienst — Gerätekonnektivität, Tunnel und optionale Proxy-/ADB-Endpunkte.",
+        "sendWhen": "das Fahrzeug aus Ihrem Tailnet verschwindet, die Tailscale-Verbindung fehlschlägt oder sein konfigurierter Endpunkt/Proxy nicht erreichbar ist."
+      },
+      "wireguard": {
+        "name": "WireGuard",
+        "component": "WireGuard-Tunnel (wgproxy) — WireGuard-Schnittstelle und Tunnelverkehr.",
+        "sendWhen": "der WireGuard-Tunnel nicht startet, Handshake/Verbindung fehlschlägt oder kein Datenverkehr hindurchfließt."
+      },
+      "singbox": {
+        "name": "Sing-box-Proxy",
+        "component": "sing-box-Proxy-Dienst — lokaler Proxy-Prozess und konfiguriertes ausgehendes Routing.",
+        "sendWhen": "der Proxy nicht startet, das Proxy-Routing fehlerhaft ist oder Apps über den Proxy das Netzwerk nicht erreichen."
+      }
+    }
   },
   "backup": {
     "section_title": "Sichern & Wiederherstellen",
@@ -121,6 +177,27 @@
       "kofi_url": "https://ko-fi.com/E1E71XALHX"
     },
     "thanks_subtitle": "Mit Hilfe von Mitwirkenden und Unterstützern entstanden.",
+    "vehicle_title": "Fahrzeug & Head-Unit",
+    "vehicle_sub": "Von diesem Fahrzeug gemeldete Versionsinformationen.",
+    "vehicle_firmware": "Firmware",
+    "vehicle_dsp": "DSP",
+    "vehicle_mcu": "MCU",
+    "vehicle_android": "Android",
+    "vehicle_security_patch": "Sicherheitspatch",
+    "vehicle_head_unit": "Head-Unit",
+    "vehicle_loading": "Fahrzeuginformationen werden geladen…",
+    "vehicle_unavailable": "Nicht verfügbar",
+    "vehicle_load_failed": "Fahrzeuginformationen sind derzeit nicht verfügbar.",
+    "vehicle_vin_private": "Aus Datenschutzgründen ist die FIN nur auf dem Info-Bildschirm im Fahrzeug verfügbar und wird niemals an den Browser gesendet.",
+    "legend_count": "Mehrfach unterstützt",
+    "support_count": "{n}-mal unterstützt",
+    "tier_bronze": "Bronze",
+    "tier_diamond": "Diamant",
+    "tier_gold": "Gold",
+    "tier_halloffame": "Hall of Fame",
+    "tier_platinum": "Platin",
+    "tier_silver": "Silber",
+    "tiers_explainer": "Diamant, Platin, Gold, Silber und Bronze kennzeichnen den gesamten Unterstützungsbeitrag; ×N zeigt, wie oft separat unterstützt wurde.",
     "check_update_value": "Überprüfen Sie die neueste GitHub-Version und installieren Sie sie, wenn sie neuer ist.",
     "license_title": "Lizenz",
     "license_value": "MIT Open Source. Tippen Sie, um den vollständigen Text anzuzeigen.",
@@ -130,7 +207,14 @@
     "row_subtitle": "Version, Lizenz, Supportentwicklung.",
     "settings_about_contributors_title": "Mitwirkende",
     "settings_about_thanks_subtitle": "Mit Hilfe von Mitwirkenden und Unterstützern entstanden.",
+    "settings_about_tiers_explainer": "Diamant, Platin, Gold, Silber und Bronze kennzeichnen den gesamten Unterstützungsbeitrag; ×N zeigt, wie oft separat unterstützt wurde.",
+    "settings_about_vehicle_loading": "Wird geladen…",
+    "settings_about_vehicle_title": "Fahrzeug & Head-Unit",
+    "settings_about_vehicle_unavailable": "Nicht verfügbar",
     "settings_action_check_update": "Überprüfen Sie nach Aktualisierungen",
+    "settings_auto_update_desc": "Standardmäßig aus; nur Braveheart. Prüft beim Start und danach etwa alle 6 Stunden (bei ausstehendem Update alle 30 Minuten), solange der Daemon läuft. Erfordert von Android als ungetaktet bestätigtes WLAN (einschließlich Ihrer Einstellung für getaktete Netze; wird abgelehnt, wenn diese nicht gelesen werden kann), ACC seit 30 Minuten aus, Wächtermodus aus und keine laufende Aufnahme. Der Modus „Nur Fahrzeug ein“ kann nicht automatisch installieren, da sein Daemon bei ACC aus stoppt. Erfordert ein neueres Release-Label und einen höheren versionCode mit demselben APK-Signaturschlüssel; Custom-Builds mit älteren Labels können dennoch ersetzt werden. OverDrive startet nach der Installation neu.",
+    "settings_auto_update_save_failed": "Einstellung für automatische Updates konnte nicht gespeichert werden",
+    "settings_auto_update_title": "Updates automatisch installieren",
     "settings_backup_daemon_down": "Der Kameradienst muss zum Sichern oder Wiederherstellen laufen. Starten Sie ihn von Daemons, dann versuchen Sie es erneut.",
     "settings_backup_export_failed": "Backup-Export fehlgeschlagen",
     "settings_backup_export_title": "Export-Einstellungen",
@@ -198,6 +282,20 @@
     "update_step_queued": "Starte Update…",
     "update_step_stopping": "Stoppe Daemons…",
     "update_step_verifying": "Download wird überprüft…",
+    "vehicle_android_label": "Android",
+    "vehicle_dsp_label": "DSP",
+    "vehicle_firmware_label": "Firmware",
+    "vehicle_head_unit_label": "Head-Unit",
+    "vehicle_mcu_label": "MCU",
+    "vehicle_security_patch_label": "Android-Sicherheitspatch",
+    "vehicle_subtitle": "Versionsdetails, die von dieser BYD-Head-Unit gemeldet werden.",
+    "vehicle_vin_hidden_a11y": "FIN ausgeblendet",
+    "vehicle_vin_hide": "Ausblenden",
+    "vehicle_vin_hide_a11y": "FIN ausblenden",
+    "vehicle_vin_hint": "Sensible Kennung; standardmäßig ausgeblendet.",
+    "vehicle_vin_label": "FIN",
+    "vehicle_vin_show": "Anzeigen",
+    "vehicle_vin_show_a11y": "FIN anzeigen",
     "version_label": "Version",
     "youtube_title": "Abonniere uns auf YouTube",
     "youtube_value": "Liken, abonnieren, teilen – jeder Aufruf hilft Overdrive zu wachsen."

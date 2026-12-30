@@ -34,6 +34,7 @@ export default function ScrubBar({
   label,
   onSeek,
   onHold,
+  onMove,
 }: {
   position: number;
   duration: number;
@@ -49,6 +50,8 @@ export default function ScrubBar({
   onSeek: (ms: number) => void;
   /** True while a finger is on it. */
   onHold?: (held: boolean) => void;
+  /** Where the finger is meanwhile. */
+  onMove?: (ms: number) => void;
 }) {
   const [held, setHeld] = useState<number | null>(null);
   const known = duration > 0;
@@ -116,7 +119,10 @@ export default function ScrubBar({
           setHeld(position);
           onHold?.(true);
         }}
-        onChange={setHeld}
+        onChange={ms => {
+          setHeld(ms);
+          onMove?.(ms);
+        }}
         onRelease={ms => {
           setHeld(null);
           onHold?.(false);

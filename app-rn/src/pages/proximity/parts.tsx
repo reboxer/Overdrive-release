@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import TextInputField from '@components/forms/TextInputField';
+import { useChanged } from '@components/cards/changed';
+import { tr } from '@i18n/useT';
 import { usePageColors } from '@theme/colors';
 import { say } from './proximityDraft';
 import { usePageWidth } from '@components/layout/pageSize';
@@ -102,6 +104,7 @@ export const Note = ({ text }: { text: string }) => (
 
 /** A setting that is on or off; the whole row switches it. */
 export function Rule({
+  mark,
   icon,
   title,
   desc,
@@ -111,6 +114,8 @@ export function Rule({
   disabled,
   style,
 }: {
+  /** Tagged when it differs from the default (PageLookContext). */
+  mark?: string;
   icon?: LineArt;
   title: string;
   desc: string;
@@ -123,6 +128,7 @@ export function Rule({
 }) {
   const t = usePageColors();
   const { phone } = useWidth();
+  const changed = useChanged(mark);
   return (
     <Pressable
       // The switch is what a screen reader finds.
@@ -143,6 +149,16 @@ export function Rule({
       )}
       <View style={styles.ruleText}>
         <Text style={[styles.ruleTitle, { color: t.onSurface }]}>{title}</Text>
+        {changed && (
+          <Text
+            style={[
+              styles.tag,
+              { color: t.onSurfaceVariant, backgroundColor: t.wellStrong },
+            ]}
+          >
+            {tr('ui_mode.custom_tag')}
+          </Text>
+        )}
         <Text style={[styles.hint, { color: t.outline }]}>{desc}</Text>
         {more && (
           <Text style={[styles.hint, { color: t.outline }]}>{more}</Text>
@@ -268,6 +284,15 @@ const styles = StyleSheet.create({
   icon: { width: 32, alignItems: 'center' },
   iconPhone: { width: 22, alignItems: 'center' },
   ruleText: { flex: 1, gap: 5 },
+  tag: {
+    alignSelf: 'flex-start',
+    paddingVertical: 2,
+    paddingHorizontal: 8,
+    borderRadius: 999,
+    overflow: 'hidden',
+    fontSize: 10,
+    fontWeight: '600',
+  },
   ruleTitle: { fontSize: 12, fontWeight: '500' },
   pair: { flexDirection: 'row', gap: 24 },
   pairStacked: { gap: 14 },

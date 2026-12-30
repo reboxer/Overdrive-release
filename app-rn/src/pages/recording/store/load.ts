@@ -21,6 +21,7 @@ import {
   setConfig,
   rt,
   markChanged,
+  WIDTHS,
 } from './state';
 import { loadTelemetry, loadAudio, loadLayout } from './live';
 import { loadOem } from './oem';
@@ -144,11 +145,25 @@ function applyUnified(u: NonNullable<UnifiedReply['config']>, reload: boolean) {
     };
     if (reload && saved) saved.proximityGuard = clone(config.proximityGuard);
   }
+  if (rec && !keepEdits) {
+    const width = Number(rec.outputWidth) || 0;
+    config.outputWidth = WIDTHS.includes(width) ? width : 0;
+    if (reload && saved) saved.outputWidth = config.outputWidth;
+  }
+  cards.storageType = u.storage?.recordingsStorageType ?? null;
+  if (!s.listAdvanced.busy)
+    cards.listAdvanced = {
+      on: u.recordings?.listAdvanced === true,
+      busy: false,
+    };
+  if (!s.audioHold.busy)
+    cards.audioHold = { on: rec?.audioHoldInPark === true, busy: false };
   set({ config, saved, ...cards });
 }
 
 /** Quality, then mode, then unified (unified's mode wins); a refresh never overwrites an edit. */
 export async function loadConfig(reload: boolean) {
+  const modeVersion = rt.modeWriteVersion;
   await loadQuality(reload);
   let mode: RecMode | null = null;
   const m = await api.mode();
@@ -163,6 +178,8 @@ export async function loadConfig(reload: boolean) {
   if (u && u.success && u.config) {
     if (!reload) set({ unifiedLoaded: true });
     const rec = u.config.recording;
+    const untouched = !rt.modeWrites && modeVersion === rt.modeWriteVersion;
+    if (rec && untouched) set({ lastMode: rec.lastMode ?? null });
     if (rec && rec.mode) {
       mode = rec.mode;
       if (!reload) {
@@ -173,7 +190,7 @@ export async function loadConfig(reload: boolean) {
     applyUnified(u.config, reload);
     if (reload && !hasUnsaved()) set({ unifiedLoaded: true });
   }
-  if (reload && mode && !hasUnsaved()) {
+  if (reload && mode && !hasUnsaved() && modeVersion === rt.modeWriteVersion) {
     const recordingMode = mode;
     set(s => ({
       config: { ...s.config, recordingMode },
@@ -184,15 +201,32 @@ export async function loadConfig(reload: boolean) {
 }
 
 export async function reloadConfig() {
-  if (hasUnsaved() || !rt.alive) return;
+  if (hasUnsaved() || rt.modeWrites || !rt.alive) return;
   await loadConfig(true);
   await loadTelemetry();
   await loadAudio();
   await loadOem();
   await loadLayout();
-  if (hasUnsaved() || !rt.alive) return;
+  if (hasUnsaved() || rt.modeWrites || !rt.alive) return;
   set(s => ({ saved: clone(s.config) }));
   markChanged();
+}
+
+export async function loadEngine() {
+  const c = (await api.engine())?.config;
+  if (typeof c?.recordingEngineCpu !== 'boolean') return;
+  const recordingEngine = c.recordingEngineCpu ? 'cpu' : 'gpu';
+  if (!hasUnsaved())
+    set(s => ({
+      config: { ...s.config, recordingEngine },
+      saved: s.saved && { ...s.saved, recordingEngine },
+    }));
+  set({
+    engineNow: {
+      active: c.recordingEngineActive ?? '',
+      why: c.recordingEngineWhy ?? '',
+    },
+  });
 }
 
 export async function refreshCodecAvailability() {
@@ -216,7 +250,8 @@ export async function refetchQualityOptions() {
 /** Sentry clips are left out. */
 export const today = countClips(['normal', 'proximity', 'replay'], {
   alive: () => rt.alive,
-  show: todayText => set({ todayText }),
+  show: (count, anyDashcam) =>
+    set(s => ({ today: count, anyClips: anyDashcam ?? s.anyClips })),
 });
 
 export async function pollStatus() {
@@ -224,4 +259,9 @@ export async function pollStatus() {
   if (!rt.alive || !data || !data.recordingStatus) return;
   const hero = heroFromStatus(data.recordingStatus);
   if (!same(hero, get().hero)) set({ hero });
+  const live = {
+    mode: data.recordingStatus.configuredMode || 'NONE',
+    state: hero.badge.state,
+  };
+  if (!same(live, get().live)) set({ live });
 }

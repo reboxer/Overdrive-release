@@ -2,7 +2,8 @@
 import type HlsType from 'hls.js';
 import type { BaseTrack, Fragment, LoadPolicy } from 'hls.js';
 import { mediaUrl } from '@platform/media';
-import { canPlay, mediaSource, tracksOf, type Tracks } from './codecs';
+import { loadHls, mediaSource, streamsItself } from '@lib/hls';
+import { canPlay, tracksOf, type Tracks } from './codecs';
 import {
   buildTable,
   itemAt,
@@ -40,19 +41,9 @@ interface Header {
   tracks: Partial<Record<'audio' | 'video' | 'audiovideo', BaseTrack>>;
 }
 
-let hlsLoading: Promise<typeof HlsType> | null = null;
-/** Only the timeline needs it: loaded when it first plays. */
-function loadHls() {
-  hlsLoading ??= import('hls.js/light').then(m => m.default as typeof HlsType);
-  hlsLoading.catch(() => (hlsLoading = null));
-  return hlsLoading;
-}
-
 let kind: Promise<Player | null> | null = null;
 function playerKind(): Promise<Player | null> {
-  const safari = document
-    .createElement('video')
-    .canPlayType('application/vnd.apple.mpegurl')
+  const safari = streamsItself(document.createElement('video'))
     ? 'safari'
     : null;
   if (!mediaSource()) return Promise.resolve(safari);

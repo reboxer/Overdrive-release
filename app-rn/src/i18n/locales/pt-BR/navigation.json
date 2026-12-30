@@ -38,7 +38,12 @@
     "parking": "Estacionamento",
     "safekeep": "SafeKeep",
     "remote_access": "Proximidade",
-    "remote_dev_view": "Visualização remota (dev)"
+    "remote_dev_view": "Visualização remota (dev)",
+    "service_mode": "Modo de Serviço",
+    "close_menu": "Fechar menu"
+  },
+  "dashboardBuilder": {
+    "nav": "Construtor de Painéis"
   },
   "rail": {
     "assistant": "Assistente",
@@ -52,6 +57,7 @@
     "key_mapping": "Mapeamento de Botões",
     "live": "Ao vivo",
     "network": "Rede",
+    "notifications": "Notificações",
     "parking": "Estacionamento",
     "projection": "Projeção",
     "recordings": "Gravações",

@@ -1,12 +1,14 @@
 // Browser: what plays after a clip, and picking up at the first unwatched one (events.js playlist).
 import { useRef, useState } from 'react';
 import { useLatest } from '@hooks/useLatest';
-import { recordingsApi, type Clip } from '@api/endpoints/recordings';
+import {
+  recordingsApi,
+  type Clip,
+  type Query,
+} from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
 import { remember, remembered } from '@platform/storage';
 import { showToast } from '@platform/toast';
-import { queryOf, type Filters } from './filters';
-import { PAGE_SIZE } from './useClipPage';
 
 const KEY = 'byd.events.playlist';
 
@@ -18,6 +20,10 @@ export interface Playlist {
   skipEvent: boolean;
   skipCam: boolean;
   unwatchedOnly: boolean;
+  /** Of a Sentry clip, only the moments something happened. */
+  markedOnly: boolean;
+  /** At the end, what was skipped is marked watched too. */
+  markAllWatchedOnEnd: boolean;
 }
 export type Skip = Exclude<keyof Playlist, 'direction'>;
 
@@ -36,12 +42,17 @@ function saved(): Playlist {
     skipEvent: p.skipEvent === true,
     skipCam: p.skipCam === true,
     unwatchedOnly: p.unwatchedOnly === true,
+    markedOnly: p.markedOnly === true,
+    markAllWatchedOnEnd: p.markAllWatchedOnEnd === true,
   };
 }
 
 export function usePlaylist(
-  filters: Filters,
+  /** How the list on screen is asked for, with its page size. */
+  query: Query,
   onFound: (clip: Clip, page: number) => void,
+  /** Marks every clip watched. */
+  markAll: () => void,
 ) {
   const [playlist, setPlaylist] = useState(saved);
   const [busy, setBusy] = useState(false);
@@ -63,21 +74,18 @@ export function usePlaylist(
   };
 
   const seek = async (
-    ask: Record<string, string | number | undefined>,
+    ask: Query,
     ended: string | null,
+    onEnd?: () => Promise<void>,
   ) => {
     const mine = ++turn.current;
     setBusy(true);
     try {
-      const r = await recordingsApi.adjacent({
-        ...queryOf(filters),
-        pageSize: PAGE_SIZE,
-        ...ask,
-      });
+      const r = await recordingsApi.adjacent({ ...query, ...ask });
       if (turn.current !== mine) return;
       if (r.status === 'end') {
         if (ended) showToast(tr(ended));
-        return;
+        return await onEnd?.();
       }
       if (r.status !== 'found' || !r.recording || !r.page)
         throw new Error('adjacent');
@@ -94,7 +102,17 @@ export function usePlaylist(
     skip_dvr_: playlist.skipDvrOn ? 1 : undefined,
     skip_event_: playlist.skipEvent ? 1 : undefined,
     skip_cam_: playlist.skipCam ? 1 : undefined,
+  };
+  const wanted = {
+    ...skips,
     unwatchedOnly: playlist.unwatchedOnly ? 1 : undefined,
+  };
+  /** Only once nothing but the skipped kinds is left unwatched, on any day: a clip nobody has seen keeps its mark. */
+  const markSkipped = async (saved: Promise<unknown>) => {
+    if (!Object.values(skips).some(Boolean)) return;
+    await saved;
+    const r = await recordingsApi.adjacent({ resume: 1, step: -1, ...skips });
+    if (r.status === 'end') markAll();
   };
   return {
     playlist,
@@ -103,15 +121,16 @@ export function usePlaylist(
     cancel,
     resume: () =>
       seek(
-        { step: playlist.direction || -1, resume: 1, ...skips },
+        { step: playlist.direction || -1, resume: 1, ...wanted },
         'events.playlist_no_unwatched',
       ),
-    /** The clip played to its end. */
-    after: (clip: Clip) => {
+    /** The clip played to its end; `saved`: its watched mark is written. */
+    after: (clip: Clip, saved: Promise<unknown>) => {
       if (playlist.direction && clip.id && !document.hidden)
         seek(
-          { step: playlist.direction, fromId: clip.id, ...skips },
+          { step: playlist.direction, fromId: clip.id, ...wanted },
           'events.playlist_end',
+          playlist.markAllWatchedOnEnd ? () => markSkipped(saved) : undefined,
         );
     },
     /** The clip beside this one that isn't on this page. */

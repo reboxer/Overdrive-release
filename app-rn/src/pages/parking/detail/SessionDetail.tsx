@@ -22,7 +22,7 @@ import { ICON } from '@features/parking/icons';
 import {
   energyLabel,
   energyText,
-  gpsText,
+  gpsShort,
   levelOf,
   mapsUrl,
   parkedFor,
@@ -53,7 +53,7 @@ function Summary({
     { label: tr('parking.duration'), value: parkedFor(s) },
     { label: tr('parking.events'), value: String(s.eventCount || 0) },
     { label: tr('parking.neighbours'), value: String(neighbours) },
-    { label: tr('parking.gps_label'), value: gpsText(s), long: true },
+    { label: tr('parking.gps_label'), value: gpsShort(s), long: true },
     { label: tr('parking.sentry_label'), value: sentryText(s), long: true },
   ];
   if (energy)

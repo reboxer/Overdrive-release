@@ -5,6 +5,7 @@ import { FlashList } from '@shopify/flash-list';
 import { sizes } from '@theme/sizes';
 import DropMenu from '@components/buttons/DropMenu';
 import InsideLabel from './InsideLabel';
+import SearchedOptions from './SearchedOptions';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
@@ -17,10 +18,11 @@ const WEB = Platform.OS === 'web';
  * it opens, so the list would measure it too narrow.
  */
 const LONG = 30;
+const SEARCHED = 12;
 
 export interface SelectFieldProps<V extends string | number> {
   /** group: a heading above the first option that has it. */
-  options: { value: V; label: string; group?: string }[];
+  options: { value: V; label: string; group?: string; disabled?: boolean }[];
   value: V;
   onChange: (value: V) => void;
   disabled?: boolean;
@@ -39,6 +41,8 @@ export interface SelectFieldProps<V extends string | number> {
   placeholder?: string;
   /** Outlined in red. */
   invalid?: boolean;
+  /** A long list can be searched. */
+  search?: boolean;
 }
 
 export default function SelectField<V extends string | number>({
@@ -54,7 +58,9 @@ export default function SelectField<V extends string | number>({
   inside = false,
   placeholder,
   invalid = false,
+  search = false,
 }: SelectFieldProps<V>) {
+  type Option = (typeof options)[number];
   const t = usePageColors();
   const compact = useCompact();
   const chosen = options.findIndex(o => o.value === value);
@@ -66,10 +72,11 @@ export default function SelectField<V extends string | number>({
     placeholder ?? '',
   );
   const long = !WEB && options.length > LONG;
+  const searched = search && options.length > SEARCHED;
   return (
     <DropMenu
       width={width ? 112 : 240}
-      ownScroll={long}
+      ownScroll={long || searched}
       startAt={chosen * sizes.button.height}
       trigger={(show, open) => (
         <Pressable
@@ -140,11 +147,11 @@ export default function SelectField<V extends string | number>({
       )}
     >
       {close => {
-        const row = (o: (typeof options)[number], i: number) => {
+        const row = (o: Option, i: number, list: Option[]) => {
           const on = o.value === value;
           return (
             <React.Fragment key={String(o.value)}>
-              {o.group !== undefined && o.group !== options[i - 1]?.group && (
+              {o.group !== undefined && o.group !== list[i - 1]?.group && (
                 <Text
                   accessibilityRole="header"
                   style={[
@@ -157,7 +164,8 @@ export default function SelectField<V extends string | number>({
               )}
               <Pressable
                 accessibilityRole="menuitem"
-                accessibilityState={{ selected: on }}
+                accessibilityState={{ selected: on, disabled: o.disabled }}
+                disabled={o.disabled}
                 // In the browser it opens at the chosen one, and arrow keys go to the rest.
                 tabIndex={WEB && current && !on ? -1 : 0}
                 onPress={() => {
@@ -168,6 +176,7 @@ export default function SelectField<V extends string | number>({
                   styles.option,
                   { minHeight: sizes.button.height },
                   on && { backgroundColor: t.secondaryContainer },
+                  o.disabled && styles.disabled,
                 ]}
               >
                 <Text
@@ -192,17 +201,37 @@ export default function SelectField<V extends string | number>({
             </React.Fragment>
           );
         };
-        return long ? (
-          <FlashList
-            data={options}
-            initialScrollIndex={Math.max(0, chosen - 2)}
-            extraData={[value, t]}
-            keyExtractor={o => String(o.value)}
-            keyboardShouldPersistTaps="handled"
-            renderItem={({ item, index }) => row(item, index)}
-          />
+        const rows = (list: Option[]) =>
+          long ? (
+            <FlashList
+              // A search starts at its first match.
+              key={list === options ? 'all' : 'found'}
+              data={list}
+              initialScrollIndex={
+                list === options ? Math.max(0, chosen - 2) : undefined
+              }
+              extraData={[value, t]}
+              keyExtractor={o => String(o.value)}
+              keyboardShouldPersistTaps="handled"
+              renderItem={({ item, index }) => row(item, index, list)}
+            />
+          ) : (
+            list.map(row)
+          );
+        return searched ? (
+          <SearchedOptions
+            options={options}
+            ownScroll={long}
+            startAt={chosen * sizes.button.height}
+            onFirst={o => {
+              close();
+              onChange(o.value);
+            }}
+          >
+            {rows}
+          </SearchedOptions>
         ) : (
-          options.map(row)
+          rows(options)
         );
       }}
     </DropMenu>

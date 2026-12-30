@@ -39,6 +39,10 @@ export interface Config {
   oemProximityIdle: boolean;
   rectifyStrength: number;
   segmentDurationMinutes: number;
+  /** Car-on recordings; 0 is the camera's own size. */
+  outputWidth: number;
+  /** What builds the recording; null until the car says. */
+  recordingEngine: 'gpu' | 'cpu' | null;
 }
 
 export interface RecordingState {
@@ -58,7 +62,18 @@ export interface RecordingState {
   showRectify: boolean;
   showDl5: boolean;
   dl5Strength: number;
-  todayText: string;
+  /** Clips made today; null when the car can't count them. */
+  today: number | null;
+  /** There are dashcam clips at all. */
+  anyClips: boolean;
+  /** What the car is doing, and in which mode. */
+  live: { mode: string; state: HeroView['badge']['state'] };
+  lastMode: RecMode | null;
+  storageType: string | null;
+  engineNow: { active: string; why: string };
+  /** Switches of the shared settings that save at once; null until known. */
+  listAdvanced: { on: boolean | null; busy: boolean };
+  audioHold: { on: boolean | null; busy: boolean };
   hero: HeroView;
   telemetry: {
     enabled: boolean;
@@ -74,6 +89,8 @@ export interface RecordingState {
   geo: {
     enabled: boolean;
     allowOnline: boolean;
+    /** The start position goes into the video file. */
+    embedLocation: boolean;
     url: string;
     busy: boolean;
     loaded: boolean;
@@ -100,6 +117,8 @@ export const TAB_FIELDS: Record<TabId, (keyof Config)[]> = {
     'cameraFps',
     'rectifyStrength',
     'segmentDurationMinutes',
+    'outputWidth',
+    'recordingEngine',
   ],
   oem: ['oemRecordingMode', 'oemFpsMode', 'oemFps', 'oemProximityIdle'],
 };
@@ -131,6 +150,8 @@ export function initial(): RecordingState {
       oemProximityIdle: false,
       rectifyStrength: 0,
       segmentDurationMinutes: 2,
+      outputWidth: 0,
+      recordingEngine: null,
     },
     saved: null,
     dirty: { capture: false, quality: false, oem: false },
@@ -146,7 +167,14 @@ export function initial(): RecordingState {
     showRectify: true,
     showDl5: false,
     dl5Strength: 0,
-    todayText: '0 →',
+    today: 0,
+    anyClips: false,
+    live: { mode: '', state: 'inactive' },
+    lastMode: null,
+    storageType: null,
+    engineNow: { active: '', why: '' },
+    listAdvanced: { on: null, busy: false },
+    audioHold: { on: null, busy: false },
     hero: {
       off: true,
       badge: { state: 'inactive', text: tr(REC_STATUS.idle.badge) },
@@ -165,6 +193,7 @@ export function initial(): RecordingState {
     geo: {
       enabled: false,
       allowOnline: false,
+      embedLocation: false,
       url: '',
       busy: false,
       loaded: false,
@@ -186,7 +215,15 @@ export const get = useRecording.getState;
 
 export const set = useRecording.setState;
 
-type Section = 'telemetry' | 'audio' | 'geo' | 'layout' | 'nativeDvr' | 'oem';
+type Section =
+  | 'telemetry'
+  | 'audio'
+  | 'listAdvanced'
+  | 'audioHold'
+  | 'geo'
+  | 'layout'
+  | 'nativeDvr'
+  | 'oem';
 
 export function merge<K extends Section>(
   key: K,
@@ -225,10 +262,14 @@ export const rt = {
   geoWritesPending: 0,
   geoWriteVersion: 0,
   layoutWriteVersion: 0,
+  modeWrites: 0,
+  modeWriteVersion: 0,
   rectifyDebounce: null as ReturnType<typeof setTimeout> | null,
   dl5Debounce: null as ReturnType<typeof setTimeout> | null,
   oemLoadToken: 0,
 };
+
+export const WIDTHS = [0, 1920, 1600, 1280, 960];
 
 /** Writes go out one at a time. */
 export const enqueue = makeQueue();

@@ -1,11 +1,13 @@
 // Browser: the Events page's small controls.
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import type { Group } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import PillTabs from '@components/buttons/PillTabs';
 import { CheckIcon, XIcon } from '@components/icons/lucide';
+import type { ListGroup } from '../useListGroup';
 
 /** A choice (.filter-chip): tinted with a check once picked. */
 export function Chip({
@@ -109,24 +111,51 @@ export function ToolButton({
 
 export type RecordingsView = 'list' | 'timeline';
 
+/** Videos | Events | Timeline once the car has windshield clips, else List | Timeline. */
 export function ViewSwitch({
-  value,
-  onChange,
+  view,
+  group,
+  onView,
 }: {
-  value: RecordingsView;
-  onChange: (view: RecordingsView) => void;
+  view: RecordingsView;
+  group: ListGroup;
+  onView: (view: RecordingsView) => void;
 }) {
+  const { hasDashcam, saved, ready } = group;
+  const timeline = view === 'timeline';
+  // Back from the timeline to the saved list needs nothing written.
+  const waits = (g: Group) => !ready && !(timeline && saved === g);
   return (
-    <PillTabs<RecordingsView>
+    <PillTabs<Group | 'timeline'>
       plain
+      label={tr('events.view_group_aria')}
       options={[
-        { value: 'list', label: tr('tlview.tabList') },
+        ...(hasDashcam
+          ? [
+              {
+                value: 'video' as const,
+                label: tr('events.view_videos'),
+                disabled: waits('video'),
+              },
+              {
+                value: 'event' as const,
+                label: tr('events.view_events'),
+                title: `${tr('events.view_events')}: ${tr(
+                  'events.view_events_desc',
+                )}`,
+                disabled: waits('event'),
+              },
+            ]
+          : [{ value: 'video' as const, label: tr('tlview.tabList') }]),
         { value: 'timeline', label: tr('tlview.tabTimeline') },
       ]}
-      value={value}
-      onChange={onChange}
+      value={timeline ? 'timeline' : group.asked}
+      onChange={to => {
+        onView(to === 'timeline' ? to : 'list');
+        if (to !== 'timeline' && hasDashcam) group.choose(to);
+      }}
       height={38}
-      padH={16}
+      padH={hasDashcam ? 13 : 16}
       font={13}
     />
   );

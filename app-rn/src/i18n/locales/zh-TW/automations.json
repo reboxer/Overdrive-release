@@ -30,7 +30,7 @@
     "group_name": "名稱",
     "group_name_placeholder": "例如：到家",
     "group_actions": "此群組中的動作",
-    "group_action_count": "{n} 個動作",
+    "group_action_count_other": "{n} 個動作",
     "group_needs_name": "為群組命名。",
     "group_needs_action": "至少新增一個動作。",
     "confirm_delete_group_body": "刪除動作群組「{name}」？執行它的自動化將不會執行任何操作。",
@@ -132,7 +132,7 @@
     "backup_import": "匯入",
     "backup_exported": "自動化已匯出",
     "backup_export_failed": "無法匯出自動化",
-    "backup_imported": "已匯入 {0} 個自動化",
+    "backup_imported_other": "已匯入 {0} 個自動化",
     "backup_import_failed": "無法匯入自動化",
     "backup_import_invalid": "該檔案不是有效的自動化備份",
     "zone_none": "沒有 - 在所有區域外",
@@ -166,7 +166,7 @@
     "groups_backup_export_failed": "無法匯出操作組",
     "groups_backup_import_failed": "無法匯入操作組",
     "groups_backup_import_invalid": "該檔案不是有效的操作組備份",
-    "groups_backup_imported": "已匯入 {0} 個操作組",
+    "groups_backup_imported_other": "已匯入 {0} 個動作群組",
     "option_invalid_here": "— 此訊號不適用，請重新選擇",
     "tab_safety": "安全",
     "copy_group": "複製組",
@@ -220,7 +220,10 @@
     "wireless_charging_right_description": "開啟或關閉右側無線充電板。（僅限有兩個充電板的車輛。）",
     "position_missing": "缺失",
     "positions_mine": "我的位置",
-    "positions_from_car": "來自車輛"
+    "positions_from_car": "來自車輛",
+    "insights_schedule_daily": "AI 洞察 · 每日 {time}",
+    "insights_schedule_weekly": "AI 洞察 · 每週 {time}",
+    "reading_unavailable": "此動作沒有可讀取的車輛狀態。"
   },
   "community": {
     "tab_community": "社群",

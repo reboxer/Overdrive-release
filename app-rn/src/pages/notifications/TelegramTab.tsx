@@ -21,6 +21,7 @@ import LoadFailed from '@components/feedback/LoadFailed';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import Toggle from '@components/forms/Toggle';
 import { usePageColors } from '@theme/colors';
+import { useCardFold } from '@components/cards/fold';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
 import { SendIcon } from '@components/icons/lucide';
@@ -31,6 +32,7 @@ const PREFS: [TelegramPref, string, boolean][] = [
   ['connectivityUpdates', 'connectivity_updates', false],
   ['motionText', 'motion_text', true],
   ['videoUploads', 'video_uploads', false],
+  ['splitLargeVideos', 'split_large_videos', false],
   ['tyreAlerts', 'tyre_alerts', true],
   ['loginAlerts', 'login_alerts', true],
   ['parkingMessages', 'parking_messages', true],
@@ -42,10 +44,11 @@ const TIERS: [SurvTelegramField, string][] = [
 ];
 
 const SURV = ['telegram', 'surveillance'];
-const BOT = ['telegram', 'messages'];
+export const BOT = ['telegram', 'messages'];
 type Values = Record<string, boolean | undefined>;
 
 export default function TelegramTab() {
+  const fold = useCardFold('never');
   const t = usePageColors();
   // Coming back from pairing the bot unlocks the tiers.
   const { data: surv, failed: noSurv } = useRead(SURV, getSurvTelegram);
@@ -97,7 +100,7 @@ export default function TelegramTab() {
   return (
     <WCard
       icon={SendIcon}
-      fold="never"
+      fold={fold}
       title={tr('notif.telegram')}
       desc={tr('notif.telegram_sub')}
     >

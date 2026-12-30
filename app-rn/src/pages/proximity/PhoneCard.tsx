@@ -25,7 +25,7 @@ import {
 } from './proximityStore';
 import { lastLockText } from './view/activity';
 import { liveView } from './view/live';
-import { phoneLine } from './view/phones';
+import { beaconLine, phoneLine } from './view/phones';
 import type { Live } from './view/common';
 import { useProximityLive } from './useProximityLive';
 import { END } from '@theme/sides';
@@ -45,6 +45,7 @@ function PhoneRow({
   const t = usePageColors();
   const name = phone.name || say('approved_phone');
   const shown = sameAddress(phone.address, live.viewAddress);
+  const beacon = beaconLine(live, phone);
   return (
     <View style={[styles.row, { borderTopColor: t.outlineVariant }]}>
       <Pressable
@@ -63,6 +64,9 @@ function PhoneRow({
         <Text style={[styles.tiny, { color: t.outline }]}>
           {phoneLine(live, phone)}
         </Text>
+        {!!beacon && (
+          <Text style={[styles.tiny, { color: t.outline }]}>{beacon}</Text>
+        )}
       </Pressable>
       <Toggle
         size="small"

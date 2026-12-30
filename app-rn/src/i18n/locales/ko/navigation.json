@@ -36,9 +36,14 @@
     "network": "네트워크",
     "communicate": "통신",
     "parking": "주차",
-    "safekeep": "SafeKeep",
+    "safekeep": "세이프킵",
     "remote_access": "근접 접근",
-    "remote_dev_view": "원격 개발자 뷰"
+    "remote_dev_view": "원격 개발자 뷰",
+    "service_mode": "서비스 모드",
+    "close_menu": "메뉴 닫기"
+  },
+  "dashboardBuilder": {
+    "nav": "대시보드 빌더"
   },
   "rail": {
     "assistant": "어시스턴트",
@@ -52,6 +57,7 @@
     "key_mapping": "키 매핑",
     "live": "생생하게",
     "network": "네트워크",
+    "notifications": "알림",
     "parking": "주차",
     "projection": "프로젝션",
     "recordings": "녹화",

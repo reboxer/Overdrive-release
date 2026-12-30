@@ -2,6 +2,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { BatteryHealth } from '@api/endpoints/performance';
+import type { VoltBattery } from '@api/endpoints/dashboard';
 import { tr } from '@i18n/useT';
 import { carFileSize } from '@i18n/carFormat';
 import { num } from '@i18n/number';
@@ -82,6 +83,28 @@ function Tile({
   );
 }
 
+const LOW_VOLTS = 11.5;
+const CRITICAL_VOLTS = 10.5;
+
+/** The voltage, its dot and whether it is low, as the website's status shows it. */
+function voltsLook(b: VoltBattery | null): [string, Dot, low: boolean] {
+  const volts =
+    b?.available && !b.isStale && b.voltage && b.voltage >= 9 && b.voltage <= 16
+      ? b.voltage
+      : null;
+  if (volts === null)
+    return [tr('diagnostics.metric_pending'), 'neutral', false];
+  return [
+    tr('diagnostics.aux12v_value_volts', { n: num(volts, 1) }),
+    volts < CRITICAL_VOLTS
+      ? 'offline'
+      : volts < LOW_VOLTS
+      ? 'starting'
+      : 'online',
+    volts < LOW_VOLTS,
+  ];
+}
+
 function cameraLook(h: Health | null): [text: string, dot: Dot] {
   if (h?.cameraService !== 'RUNNING')
     return [tr('diagnostics.camera_value_offline'), 'offline'];
@@ -99,14 +122,18 @@ export default function HealthTiles({
   health,
   storage,
   battery,
+  volts,
   onCamera,
+  onVolts,
   onBattery,
   onBatteryHold,
 }: {
   health: Health | null;
   storage: ClipStorage | null;
   battery: BatteryHealth | null;
+  volts: VoltBattery | null;
   onCamera: () => void;
+  onVolts: () => void;
   onBattery: () => void;
   /** For support, not shown anywhere. */
   onBatteryHold: () => void;
@@ -116,6 +143,7 @@ export default function HealthTiles({
   const pending = tr('diagnostics.metric_pending');
   const [cameraText, cameraDot] = cameraLook(health);
   const soh = healthPercent(battery);
+  const [voltText, voltDot, low] = voltsLook(volts);
   const review = battery?.frameAnchor?.mismatch === true;
   const tunnel = health?.tunnel ?? 'offline';
   return (
@@ -216,12 +244,32 @@ export default function HealthTiles({
           )}
         </Tile>
       </View>
+      <View style={styles.row}>
+        <View style={styles.space} />
+        <Tile
+          icon="battery_health"
+          label="diagnostics.health_aux12v"
+          value={voltText}
+          dot={voltDot}
+          onPress={onVolts}
+        >
+          {low && (
+            <Text
+              numberOfLines={1}
+              style={[m3.labelSmall, styles.under, { color: t.error }]}
+            >
+              {tr('diagnostics.aux12v_warning')}
+            </Text>
+          )}
+        </Tile>
+      </View>
     </>
   );
 }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: GAP },
+  space: { flex: 1, padding: 20 },
   tile: {
     flex: 1,
     minWidth: 0,

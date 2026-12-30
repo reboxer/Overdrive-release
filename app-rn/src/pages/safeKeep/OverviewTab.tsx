@@ -1,6 +1,6 @@
 // Shared: SafeKeep on or off, and what it is doing.
+import { useCardFold } from '@components/cards/fold';
 import AutoGrid from '@components/cards/AutoGrid';
-import { num } from '@i18n/number';
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,10 +20,11 @@ import {
   ago,
   dayText,
   networkText,
-  reasonText,
   routeText,
   sk,
-} from './safeKeepText';
+  speedText,
+  statusReason,
+} from '@features/safeKeep/safeKeepText';
 import {
   pause,
   resume,
@@ -47,12 +48,7 @@ const PAUSES = [
   { value: 0, label: 'pause_forever' },
 ];
 
-function speed(kbps: number): string {
-  if (kbps < 1000) return sk('speed_kbps', { n: kbps });
-  return sk('speed_mbps', { n: num(kbps / 1000, 1) });
-}
-
-function StatusCard() {
+export function StatusCard() {
   const t = usePageColors();
   const { status: s, busy } = useSafeKeep(
     useShallow(s => ({ status: s.status, busy: s.busy })),
@@ -72,7 +68,7 @@ function StatusCard() {
       ? [sk('st_waiting'), t.outline]
       : [sk('st_idle'), t.online];
   const why =
-    reasonText(s.reason) ||
+    statusReason(s, s.reason) ||
     (s.lastOkAt ? sk('last_upload', { ago: ago(s.lastOkAt) }) : '');
   const cap = (s.mobile?.capMb ?? 0) * 1024 * 1024;
   const used = s.mobile?.usedBytes ?? 0;
@@ -81,7 +77,11 @@ function StatusCard() {
   const quiet = { color: t.outline, fontSize: 12 };
   const ends = { color: t.onSurfaceVariant, fontSize: sizes.fs.label };
   return (
-    <WCard icon={ActivityIcon} fold="never" title={sk('status_title')}>
+    <WCard
+      icon={ActivityIcon}
+      fold={useCardFold('never')}
+      title={sk('status_title')}
+    >
       <View style={styles.state}>
         <View style={[styles.dot, { backgroundColor: color }]} />
         <Text
@@ -105,7 +105,7 @@ function StatusCard() {
             </Text>
             <Text style={[styles.mono, quiet]}>
               {sizeText(c.sent)} / {sizeText(c.size)}
-              {!!c.kbps && ` · ${speed(c.kbps)}`}
+              {!!c.kbps && ` · ${speedText(c.kbps)}`}
             </Text>
           </View>
           <Bar part={c.size > 0 ? c.sent / c.size : 0} />
@@ -160,6 +160,13 @@ function StatusCard() {
                 : sk('no_mobile')}
             </Text>
           </View>
+          {!!s.mobile?.heldAfterRepair && (
+            <Note
+              text={sk('mobile_held_repair', {
+                date: dayText(s.mobile.resetsOn),
+              })}
+            />
+          )}
         </>
       )}
       <Text style={[styles.gap, quiet]}>

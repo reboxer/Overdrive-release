@@ -174,6 +174,7 @@ export function FollowMap({ map, bare }: { map: CarMap; bare: boolean }) {
         aim={map.aim}
         onTake={map.onTake}
         bare={bare}
+        whole={!bare}
         corner={
           <Pressable
             accessibilityRole="button"
@@ -444,6 +445,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     start: 8,
     bottom: 8,
+    maxWidth: '90%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
@@ -458,7 +460,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     paddingHorizontal: 12,
   },
-  distanceText: { fontWeight: '600', fontVariant: ['tabular-nums'] },
+  distanceText: {
+    flexShrink: 1,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
+  },
   expand: {
     flexDirection: 'row',
     alignItems: 'center',

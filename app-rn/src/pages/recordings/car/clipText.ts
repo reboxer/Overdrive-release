@@ -1,8 +1,9 @@
 // Car: how the classic library words a clip (RecordingUiText).
-import type { ActorKind, Clip, SafeKeepState } from '@api/endpoints/recordings';
+import type { ActorKind, Clip } from '@api/endpoints/recordings';
 import { numberFormat } from '@i18n/formats';
 import { tr } from '@i18n/useT';
 import { actorsOf } from '@lib/clip';
+import type { KeptState } from '../events';
 
 export function headline(c: Clip): string {
   const actors = actorsOf(c);
@@ -76,12 +77,18 @@ const TONES = {
 } as const as Record<string, 'success' | 'info' | 'warning' | 'danger'>;
 
 /** The badge on a clip's picture: its words, and whether it is locked. Null: nothing to say. */
-export function safeKeepBadge(s?: SafeKeepState): {
+export function safeKeepBadge(s?: KeptState): {
   text: string;
   locked: boolean;
   tone: 'success' | 'info' | 'warning' | 'danger' | null;
 } | null {
   if (!s) return null;
+  if (s.partly)
+    return {
+      text: tr('recordings.recording_safekeep_partly'),
+      locked: true,
+      tone: 'warning',
+    };
   const locked = s.locked === true;
   const word = {
     uploading: () =>

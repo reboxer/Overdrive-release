@@ -211,6 +211,9 @@
     "tariff_reprice_unconfirmed": "Tarifa salva, mas o recálculo dos carregamentos anteriores não pôde ser confirmado.",
     "lfp_candidate_badge": "CANDIDATO À CALIBRAÇÃO LFP",
     "lfp_candidate_note": "Candidato à calibração LFP.",
-    "legacy_power_hidden": "A potência e a energia de carregamento contraditórias estão ocultas porque esta sessão contém dados de potência legados inválidos."
+    "legacy_power_hidden": "A potência e a energia de carregamento contraditórias estão ocultas porque esta sessão contém dados de potência legados inválidos.",
+    "temp_avg_tip": "{temp}° méd.",
+    "tariff_loc_gps": "Posição atual",
+    "tariff_loc_pick_desc": "Ou escolha um lugar do histórico de recargas"
   }
 }

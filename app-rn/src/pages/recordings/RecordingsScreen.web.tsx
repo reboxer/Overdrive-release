@@ -1,12 +1,6 @@
 // Browser: Recordings (events.html): the library in numbered pages, its filters, and the player over it.
 import { usePagePad } from '@components/layout/layout';
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Image,
   ScrollView,
@@ -18,16 +12,14 @@ import {
 import Spinner from '@components/feedback/Spinner';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { recordingsApi, type Clip } from '@api/endpoints/recordings';
-import { fullDay, groupByDay } from '@i18n/dateText';
+import { fullDay } from '@i18n/dateText';
 import { useImmersiveWhile } from '@hooks/immersive';
 import { useInFront } from '@hooks/useInFront';
 import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import VideoPlayer from '@components/media/VideoPlayer';
 import { mediaUrl } from '@platform/media';
-import LineIcon from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
-import WButton from '@components/buttons/WButton';
 import { keyOf } from '@lib/clip';
 import { DayPill, LivePill } from './timeline/Pills';
 import { Session, type Start } from './timeline/session';
@@ -36,28 +28,34 @@ import { keepView, timelineStart } from './timelineLink';
 import { useLinkedClip } from './useLinkedClip';
 import { useClipSafeKeep } from './useClipSafeKeep';
 import { remove } from './web/actions';
-import ClipCard from './web/ClipCard';
+import ClipGrid, { GAP } from './web/ClipGrid';
+import ListNotice from './web/ListNotice';
 import InflightCard from './web/InflightCard';
 import { ActiveChips, FilterPanel } from './web/FilterPanel';
-import { linked, NONE, type Filters } from './web/filters';
-import { ICON } from './web/icons';
+import { linked, NONE, queryOf, type Filters } from './web/filters';
+import { PAGE_SIZES, savedPageSize, savePageSize } from './web/listPrefs';
+import Pager from './web/Pager';
 import { ViewSwitch, type RecordingsView } from './web/parts';
 import PlaylistBar, { PlaylistSettings } from './web/PlaylistBar';
+import SaveRow from './web/SaveRow';
+import SelectBar from './web/SelectBar';
 import { detailsText } from './web/text';
 import Toolbar from './web/Toolbar';
 import { useClipPage } from './web/useClipPage';
 import { useJoin } from './web/useJoin';
+import { useMarkAll } from './web/useMarkAll';
 import { usePlaylist } from './web/usePlaylist';
-import { useTile } from '@theme/surface';
+import { useSelection } from './web/useSelection';
+import { isEvent, videosOf } from './events';
+import { removeEvents, removeOneVideo } from './removeEvents';
+import { useListGroup } from './useListGroup';
 
-const GAP = 12;
 const WIDEST = 1440;
 const INFLIGHT_EVERY = 2000;
 
 export default function RecordingsScreen() {
   const padH = usePagePad();
   const t = usePageColors();
-  const tile = useTile();
   const { width: windowWidth } = useWindowDimensions();
   const navigation = useNavigation<any>();
   const params = useRoute().params as Record<string, unknown> | undefined;
@@ -79,41 +77,63 @@ export default function RecordingsScreen() {
     ...linked(params ?? {}),
   }));
   const [page, setPage] = useState(1);
+  const [size, setSize] = useState(savedPageSize);
   const [panel, setPanel] = useState(false);
-  const [selected, setSelected] = useState<Map<string, Clip> | null>(null);
   const [open, setOpen] = useState<Clip | null>(null);
   const [inflight, setInflight] = useState<string | null>(null);
   /** The clip that was being recorded a moment ago. */
   const [saved, setSaved] = useState<string | null>(null);
   const [hero, setHero] = useState<string | null>(null);
   const [width, setWidth] = useState(0);
-  const library = useClipPage(filters, page, setPage);
-  const { rows, places, reload, markWatched } = library;
-  const names = useMemo(() => rows.map(c => c.filename), [rows]);
+  const group = useListGroup();
+  const { asked, advanced, learn } = group;
+  const library = useClipPage(filters, asked, page, size, setPage);
+  const { rows, places, grouped, hasDashcam, reload, markWatched } = library;
+  useEffect(() => learn(hasDashcam), [learn, hasDashcam]);
+  const query = useMemo(
+    () => ({ ...queryOf(filters), group: asked }),
+    [filters, asked],
+  );
+  const selection = useSelection(query, grouped);
+  const { stop } = selection;
+  const names = useMemo(
+    () => rows.flatMap(c => videosOf(c).map(v => v.filename)),
+    [rows],
+  );
   const safeKeep = useClipSafeKeep(names);
-  const join = useJoin(rows);
 
-  const change = useCallback((c: Partial<Filters>) => {
+  const change = (c: Partial<Filters>) => {
     setPage(1);
-    setSelected(null);
+    stop();
     setFilters(f => ({ ...f, ...c }));
-  }, []);
-  const list = usePlaylist(filters, (clip, at) => {
-    setOpen(clip);
-    setPage(at);
-  });
+  };
+  const join = useJoin(rows, () => change({ type: 'replay', date: null }));
+  const markAll = useMarkAll();
+  const list = usePlaylist(
+    { ...query, pageSize: size },
+    (clip, at) => {
+      setOpen(clip);
+      setPage(at);
+    },
+    () => markAll.run(false),
+  );
   const { cancel } = list;
   const show = (clip: Clip | null) => {
     cancel();
     setOpen(clip);
   };
   const close = () => show(null);
+  // The other list starts at its first page.
+  const [listed, setListed] = useState(asked);
+  if (listed !== asked) {
+    setListed(asked);
+    setPage(1);
+    stop();
+  }
 
   // A place that is no longer offered would hide everything.
-  useEffect(() => {
-    if (places && filters.place && !places.some(p => p.key === filters.place))
-      change({ place: '' });
-  }, [places, filters.place, change]);
+  if (places && filters.place && !places.some(p => p.key === filters.place))
+    change({ place: '' });
 
   // Another page's link: its filters replace the ones on screen, and its clip opens.
   const [seen, setSeen] = useState(params);
@@ -122,7 +142,7 @@ export default function RecordingsScreen() {
     setInflight(null);
     if (params) {
       setPage(1);
-      setSelected(null);
+      stop();
       setFilters({ ...NONE, ...linked(params) });
     }
   }
@@ -142,11 +162,15 @@ export default function RecordingsScreen() {
     () => (timelineStart(params) ? undefined : params),
     [params],
   );
-  useLinkedClip(forList, show, file =>
-    recordingsApi
-      .inflight(file)
-      .then(yes => yes && setInflight(file))
-      .catch(() => undefined),
+  useLinkedClip(
+    forList,
+    show,
+    file =>
+      recordingsApi
+        .inflight(file)
+        .then(yes => yes && setInflight(file))
+        .catch(() => undefined),
+    asked,
   );
   useRead(
     ['recordings', 'inflight', inflight],
@@ -178,14 +202,16 @@ export default function RecordingsScreen() {
     keepView(next);
     setView(next);
     if (next === 'timeline') {
-      setSelected(null);
+      stop();
       if (!session) setSession(newSession({}));
     }
     // Loading the page again must not follow the old link.
     else if (params?.view)
       navigation.setParams({ view: undefined, t: undefined, end: undefined });
   };
-  const viewSwitch = <ViewSwitch value={view} onChange={changeView} />;
+  const viewSwitch = (
+    <ViewSwitch view={view} group={group} onView={changeView} />
+  );
   const timeline = view === 'timeline';
   // A phone on its side has no room for the page around it.
   useImmersiveWhile(timeline && inFront && (low || full));
@@ -200,17 +226,12 @@ export default function RecordingsScreen() {
     return () => list.beside(open, step);
   };
 
-  const removeClips = async (clips: Clip[]) => {
-    if (!(await remove(clips))) return;
-    setSelected(null);
-    reload();
+  const removeClip = async (clip: Clip) => {
+    const events = isEvent(clip) && clip.id;
+    if (await (events ? removeEvents([clip]) : remove([clip]))) reload();
   };
-  const press = (clip: Clip) => {
-    if (!selected) return show(clip);
-    const next = new Map(selected);
-    if (!next.delete(keyOf(clip))) next.set(keyOf(clip), clip);
-    setSelected(next);
-  };
+  const press = (clip: Clip) =>
+    selection.picked ? selection.toggle(clip) : show(clip);
 
   const least = windowWidth >= 1600 ? 340 : 280;
   const columns =
@@ -240,16 +261,6 @@ export default function RecordingsScreen() {
         }`,
       );
   const soft = { color: t.onSurfaceVariant };
-  const notice = (heading: string, text: string, retry?: () => void) => (
-    <View style={[styles.notice, tile]}>
-      <LineIcon icon={ICON.camera} size={40} color={t.onSurfaceVariant} />
-      <Text style={[styles.noticeTitle, { color: t.onSurface }]}>
-        {tr(heading)}
-      </Text>
-      <Text style={[styles.noticeText, soft]}>{tr(text)}</Text>
-      {retry && <WButton label={tr('common.retry')} onPress={retry} />}
-    </View>
-  );
   const { warming } = library;
   return (
     <View style={styles.flex}>
@@ -296,10 +307,10 @@ export default function RecordingsScreen() {
           <Toolbar
             filters={filters}
             stats={library.stats}
-            choosing={selected !== null}
+            choosing={selection.picked !== null}
             open={panel}
             onChange={change}
-            onChoose={() => setSelected(s => (s ? null : new Map()))}
+            onChoose={selection.toggleMode}
             onOpen={() => setPanel(o => !o)}
           >
             {viewSwitch}
@@ -327,47 +338,14 @@ export default function RecordingsScreen() {
             {library.status === 'ready' && (
               <Text style={[styles.total, soft]}>
                 {' · '}
-                {tr('events.video_count', { count: library.total })}
+                {tr(grouped ? 'events.event_count' : 'events.video_count', {
+                  count: library.total,
+                })}
               </Text>
             )}
           </View>
-          <PlaylistBar list={list} />
-          {selected && (
-            <View style={[styles.choose, tile]}>
-              <Text style={[styles.chosen, { color: t.onSurface }]}>
-                {tr('events.n_selected', { n: selected.size })}
-              </Text>
-              <WButton
-                secondary
-                label={tr('common.select_all')}
-                onPress={() =>
-                  setSelected(
-                    s =>
-                      new Map([
-                        ...(s ?? []),
-                        ...rows.map(c => [keyOf(c), c] as const),
-                      ]),
-                  )
-                }
-              />
-              <WButton
-                secondary
-                label={tr('events.deselect')}
-                onPress={() => setSelected(new Map())}
-              />
-              <WButton
-                danger
-                disabled={!selected.size}
-                label={tr('common.delete')}
-                onPress={() => removeClips([...selected.values()])}
-              />
-              <WButton
-                secondary
-                label={tr('common.cancel')}
-                onPress={() => setSelected(null)}
-              />
-            </View>
-          )}
+          <PlaylistBar list={list} markAll={markAll} />
+          <SaveRow join={join} />
           {warming && (
             <View style={[styles.warming, { backgroundColor: t.well }]}>
               <Spinner instant size="small" />
@@ -388,65 +366,50 @@ export default function RecordingsScreen() {
             {library.status === 'loading' ? (
               <Spinner size="large" style={styles.busy} />
             ) : library.status === 'failed' ? (
-              notice(
-                'events.empty_failed_title',
-                'events.empty_failed_text',
-                library.retry,
-              )
+              <ListNotice why="failed" onRetry={library.retry} />
             ) : library.status === 'down' ? (
-              notice(
-                'events.empty_index_down_title',
-                'events.empty_index_down_text',
-              )
+              <ListNotice why="index_down" />
             ) : rows.length === 0 && !inflight && !warming ? (
-              notice('events.empty_none_title', 'events.empty_none_text')
+              <ListNotice why="none" />
             ) : (
-              width > 0 &&
-              groupByDay(rows, c => c.timestamp).map(group => (
-                <View key={group.day} style={styles.day}>
-                  <Text
-                    accessibilityRole="header"
-                    style={[styles.dayName, soft, { backgroundColor: t.body }]}
-                  >
-                    {fullDay(group.items[0].timestamp)}
-                  </Text>
-                  <View style={styles.grid}>
-                    {group.items.map(clip => (
-                      <ClipCard
-                        key={keyOf(clip)}
-                        clip={clip}
-                        width={cardWidth}
-                        justSaved={clip.filename === saved}
-                        selected={selected && selected.has(keyOf(clip))}
-                        safeKeep={safeKeep}
-                        join={join}
-                        onPress={() => press(clip)}
-                        onDelete={() => removeClips([clip])}
-                      />
-                    ))}
-                  </View>
-                </View>
-              ))
+              width > 0 && (
+                <ClipGrid
+                  rows={rows}
+                  width={cardWidth}
+                  picked={selection.picked}
+                  saved={saved}
+                  grouped={grouped}
+                  advanced={advanced}
+                  paused={open !== null}
+                  safeKeep={safeKeep}
+                  join={join}
+                  onPress={press}
+                  onDelete={removeClip}
+                />
+              )
             )}
           </View>
-          {library.status === 'ready' && library.pages > 1 && (
-            <View style={styles.pager}>
-              <WButton
-                secondary
-                label={tr('events.prev')}
-                disabled={page <= 1}
-                onPress={() => setPage(page - 1)}
-              />
-              <Text style={soft}>
-                {tr('events.page_of', { page, total: library.pages })}
-              </Text>
-              <WButton
-                secondary
-                label={tr('events.next')}
-                disabled={page >= library.pages}
-                onPress={() => setPage(page + 1)}
-              />
-            </View>
+          {/* Also with one page, or 200 a page could never be undone. */}
+          {library.status === 'ready' && library.total > PAGE_SIZES[0] && (
+            <Pager
+              page={page}
+              pages={library.pages}
+              size={size}
+              onPage={setPage}
+              onSize={n => {
+                savePageSize(n);
+                setSize(n);
+                setPage(1);
+              }}
+            />
+          )}
+          {selection.picked && (
+            <SelectBar
+              selection={selection}
+              rows={rows}
+              safeKeep={safeKeep}
+              join={join}
+            />
           )}
         </View>
         {open && (
@@ -454,11 +417,24 @@ export default function RecordingsScreen() {
             clip={rows[at] ?? open}
             title={open.filename}
             settings={<PlaylistSettings list={list} />}
-            details={detailsText(open)}
+            detailsOf={detailsText}
+            markedOnly={list.playlist.markedOnly}
             onPrevious={beside(-1)}
             onNext={beside(1)}
             onClose={close}
-            onEnd={() => list.after(open)}
+            onEnd={written => list.after(open, written)}
+            onExcerpt={async (file, from, length) => {
+              const asks = await join.excerpt(file, from, length);
+              if (asks) close();
+              return asks;
+            }}
+            onDeleteOne={
+              advanced
+                ? async front => {
+                    if (await removeOneVideo(open, front, close)) reload();
+                  }
+                : undefined
+            }
             onWatched={clip => {
               markWatched(clip);
               setOpen(o =>
@@ -506,16 +482,6 @@ const styles = StyleSheet.create({
   },
   title: { flexShrink: 1, fontSize: 13, fontWeight: '600' },
   total: { fontSize: 13 },
-  choose: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 8,
-    padding: 12,
-    borderRadius: 16,
-    marginBottom: 12,
-  },
-  chosen: { flexGrow: 1, fontSize: 14, fontWeight: '600' },
   warming: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -525,30 +491,4 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   busy: { marginVertical: 80 },
-  notice: {
-    alignItems: 'center',
-    gap: 8,
-    paddingVertical: 56,
-    paddingHorizontal: 24,
-    borderRadius: 24,
-  },
-  noticeTitle: { fontSize: 16, fontWeight: '600' },
-  noticeText: { fontSize: 13, textAlign: 'center', marginBottom: 8 },
-  day: { marginBottom: 16 },
-  dayName: {
-    position: 'sticky' as 'relative',
-    top: 0,
-    zIndex: 2,
-    fontSize: 13,
-    fontWeight: '600',
-    paddingVertical: 8,
-  },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
-  pager: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 16,
-    marginTop: 8,
-  },
 });

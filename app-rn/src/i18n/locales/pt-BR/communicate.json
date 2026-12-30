@@ -76,6 +76,16 @@
     "mic_unavailable": "O microfone está indisponível",
     "reason_touch_cancelled": "Toque cancelado",
     "reason_page_hidden": "Página oculta",
-    "reason_navigation": "Navegação"
+    "reason_navigation": "Navegação",
+    "listener_start_failed": "Não foi possível iniciar o áudio da cabine",
+    "listener_browser_unsupported": "Este navegador não consegue reproduzir áudio ao vivo",
+    "listener_waiting_car_on": "A escuta começa quando o carro liga",
+    "listener_car_not_on": "O carro não foi ligado, então a escuta foi cancelada",
+    "listener_connection_failed": "Falha na conexão de áudio da cabine",
+    "listener_connection_lost": "A conexão de áudio da cabine foi perdida",
+    "listener_ptt_active": "Push-to-talk ativo",
+    "listener_audio_unavailable": "O áudio da cabine está indisponível",
+    "listener_stopped": "O áudio da cabine parou",
+    "listener_playback_failed": "Falha na reprodução do áudio da cabine"
   }
 }

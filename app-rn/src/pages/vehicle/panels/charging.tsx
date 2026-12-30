@@ -22,6 +22,8 @@ import {
 import { Block, PillButton, Readout, Segments } from '../parts';
 import { lacksCloud, useVehicle } from '../stores/vehicleStore';
 import { clock, hhmm } from './climate';
+import { useHidden } from '../stores/customStore';
+import { Camp } from './Camp';
 import { vc, say } from './words';
 
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -209,6 +211,7 @@ export function Charging() {
   );
   const shown = capDrag ?? cap.percent;
   const min = cap.minimumPercent ?? 50;
+  const hidden = useHidden('acCurrent');
   return (
     <>
       <Schedule />
@@ -239,22 +242,25 @@ export function Charging() {
           />
         </Block>
       )}
-      <Block divider title={vc('section_ac_current')}>
-        <Segments
-          fill
-          label={say('ac_charge_current_limit')}
-          options={[...AMPS, vc('ac_max')].map((label, i) => ({
-            value: i + 1,
-            label,
-          }))}
-          value={current.state ?? null}
-          disabled={
-            currentBusy || current.supported !== true || !current.available
-          }
-          onChange={setCurrent}
-        />
-      </Block>
+      {!hidden && (
+        <Block divider title={vc('section_ac_current')}>
+          <Segments
+            fill
+            label={say('ac_charge_current_limit')}
+            options={[...AMPS, vc('ac_max')].map((label, i) => ({
+              value: i + 1,
+              label,
+            }))}
+            value={current.state ?? null}
+            disabled={
+              currentBusy || current.supported !== true || !current.available
+            }
+            onChange={setCurrent}
+          />
+        </Block>
+      )}
       <V2l />
+      <Camp />
     </>
   );
 }

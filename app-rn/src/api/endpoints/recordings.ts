@@ -38,7 +38,22 @@ export interface Clip {
   bucketLabel?: string;
   /** "0:42", once the car has read it. */
   duration?: string;
+  start?: number;
+  end?: number;
+  /** An event's windshield videos; its own is the 360° one. */
+  partners?: Clip[];
+  /** Bytes of all of them. */
+  eventSize?: number;
+  /** On a partner: how much later than the 360° video it starts. */
+  offsetMs?: number;
+  /** It runs into the next event, which would lose its start with it. */
+  overlapsNext?: boolean;
+  /** A windshield video that joins its event in a moment. */
+  pairPending?: boolean;
 }
+
+/** One row per video, or per moment with its windshield videos inside. */
+export type Group = 'video' | 'event';
 
 export interface ClipPage {
   success?: boolean;
@@ -52,6 +67,10 @@ export interface ClipPage {
   reconciling?: boolean;
   retryAfterMs?: number;
   indexUnavailable?: boolean;
+  /** How it is listed; not always as asked. */
+  group?: Group;
+  /** Missing while the car can't tell. */
+  hasDashcamClips?: boolean;
 }
 
 export interface Place {
@@ -72,6 +91,7 @@ export interface LibraryStats {
   totalTodayCount?: number;
   indexState?: { warming?: boolean; done?: number; total?: number };
   indexUnavailable?: boolean;
+  hasDashcamClips?: boolean;
 }
 
 /** What a clip's event file says: when things happened, and how its picture is laid out. */
@@ -114,9 +134,27 @@ export interface SafeKeepState {
   errorClass?: string;
 }
 
-/** A clip and its windshield recording being joined into one video. */
+/** How a saved video looks: all cameras, one of them, or the windshield over the others. */
+export type SaveLayout = 'grid' | 'camera' | 'dashcam';
+export const TILES = ['front', 'right', 'rear', 'left'] as const;
+export interface SaveRequest {
+  /** One clip, or several to join. */
+  id?: string;
+  ids?: string[];
+  layout: SaveLayout;
+  audio: boolean;
+  camera?: string;
+  /** Part of a clip: which version of the file, and from where to where. */
+  fp?: string;
+  startMs?: number;
+  endMs?: number;
+}
+
+/** A video the car is putting together. */
 export interface JoinJob {
+  /** Missing when several were joined. */
   sourceId?: string;
+  layout?: SaveLayout;
   state?: string;
   /** 0 to 1. */
   progress?: number;
@@ -193,6 +231,15 @@ export const recordingsApi = {
       sizeBytes: clip.size,
       mp4Mtime: clip.mp4Mtime,
     }),
+  /** Each event's 360° video, then the windshield videos listed. */
+  removeEvents: (ids: string[], partnerIds: string[]) =>
+    apiChange<{
+      deleted: number;
+      gone: number;
+      failed: number;
+      partial: number;
+      results: { status?: string }[];
+    }>('POST', '/api/recordings/delete-events', { ids, partnerIds }),
   /** The clip before or after one, or the next unwatched one. */
   adjacent: (q: Query) =>
     apiGet<{ status?: string; recording?: Clip | null; page?: number }>(
@@ -213,14 +260,31 @@ export const recordingsApi = {
       section: 'recordings',
       data: { dashcamViewDefault: on },
     }),
+  listSettings: async (): Promise<{ group: Group; advanced: boolean }> => {
+    const r = await apiGet<{
+      config?: {
+        recordings?: { listGroupBy?: string; listAdvanced?: boolean };
+      };
+    }>('/api/settings/unified');
+    const saved = r.config?.recordings;
+    return {
+      group: saved?.listGroupBy === 'event' ? 'event' : 'video',
+      advanced: saved?.listAdvanced === true,
+    };
+  },
+  setListGroup: (group: Group) =>
+    apiChange('POST', '/api/settings/unified', {
+      section: 'recordings',
+      data: { listGroupBy: group },
+    }),
   inflight: (filename: string) =>
     apiGet<{ inflight?: boolean }>(
       `/api/recordings/inflight/${encodeURIComponent(filename)}`,
     ).then(r => r.inflight === true),
 
-  /** The clips a windshield recording can be joined to; capped: only their first five minutes. */
+  /** The clips a windshield recording can be joined to, or one camera cut from; capped: only the first five minutes. */
   joinable: (ids: string[]) =>
-    apiGet<{ ids?: string[]; capped?: string[] }>(
+    apiGet<{ ids?: string[]; camera?: string[]; capped?: string[] }>(
       `/api/recordings/dashcam-view/available?ids=${ids.join(',')}`,
     ),
   joinJob: () =>
@@ -228,10 +292,10 @@ export const recordingsApi = {
       '/api/recordings/dashcam-view/export',
     ).then(r => r.job ?? null),
   /** The reply says why it can't start (code). */
-  join: (id: string) =>
+  join: (request: SaveRequest) =>
     apiRaw<{ success?: boolean; code?: string; job?: JoinJob }>(
-      '/api/recordings/dashcam-view/export',
-      { method: 'POST', body: { id } },
+      `/api/recordings/dashcam-view/${request.fp ? 'excerpt' : 'export'}`,
+      { method: 'POST', body: request },
     ),
   cancelJoin: () =>
     apiChange('POST', '/api/recordings/dashcam-view/cancel', {}),
@@ -269,12 +333,35 @@ export const recordingsApi = {
       file,
       mobileOk,
     }),
+  /** The same for one of many. `off`: SafeKeep was turned off meanwhile. */
+  safeKeepQueue: (file: string) =>
+    apiRaw<{ success?: boolean; message?: string; error?: string }>(
+      '/api/safekeep/upload',
+      { method: 'POST', body: { file, mobileOk: false } },
+    ).then(r => ({
+      ...r.data,
+      success: r.ok && r.data?.success === true,
+      off: r.status === 409,
+    })),
   safeKeepLock: (file: string, locked: boolean) =>
     apiChange<{ message: string }>('POST', '/api/safekeep/lock', {
       file,
       locked,
     }),
+  /** An event's videos: all are locked or none. Without room for all, fits says which ones it has room for. */
+  safeKeepLockAll: (files: string[], locked: boolean) =>
+    apiChange<{ message: string; needed: number; fits: string[] }>(
+      'POST',
+      '/api/safekeep/lock-clips',
+      { files, locked },
+    ),
 };
+
+/** Which version of a clip's file this is; null when the car didn't say. */
+export const versionOf = (c: Clip) =>
+  c.id && c.size > 0 && Number.isSafeInteger(c.mp4Mtime)
+    ? `${c.size}-${c.mp4Mtime}`
+    : null;
 
 export const packPath = (id: string) => `/api/genai/incidents/${id}/download`;
 const PACK_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

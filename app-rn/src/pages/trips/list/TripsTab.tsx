@@ -1,17 +1,23 @@
-// Shared: the Trips tab: period filters (pinned), Period Summary, then the trips grouped by day.
+// Shared: the Trips tab: period filters, Period Summary, then the trips grouped by day.
 import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
-import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import {
+  FlashList,
+  type FlashListRef,
+  type ListRenderItem,
+} from '@shopify/flash-list';
 import type { ParkingSession } from '@api/endpoints/parking';
 import {
   getTripTimes,
   saveTripConfig,
+  tripsExportPath,
   type Trip,
   type TripWindow,
 } from '@api/endpoints/trip';
 import { useNavigation } from '@react-navigation/native';
+import { saveAndTell } from '@hooks/saveAndTell';
 import { showToast } from '@platform/toast';
 import { sizes } from '@theme/sizes';
 import CustomRange from '@components/calendar/CustomRange';
@@ -73,6 +79,11 @@ interface Props {
   onWindow: (window: TripWindow) => void;
   onOpen: (id: Trip['id']) => void;
   onDelete: (id: Trip['id']) => void;
+  /** Between other things, in the new interface: the periods scroll along. */
+  onePage?: boolean;
+  listRef?: React.Ref<FlashListRef<Row>>;
+  lead?: React.ReactElement | null;
+  tail?: React.ReactElement;
 }
 
 export default function TripsTab({
@@ -82,6 +93,10 @@ export default function TripsTab({
   onWindow,
   onOpen,
   onDelete,
+  onePage = false,
+  listRef,
+  lead,
+  tail,
 }: Props) {
   const padH = usePagePad();
   const t = usePageColors();
@@ -97,7 +112,7 @@ export default function TripsTab({
   );
 
   const rows = useMemo<Row[]>(() => {
-    const out: Row[] = [{ kind: 'filters' }];
+    const out: Row[] = onePage ? [{ kind: 'filters' }] : [];
     if (custom) out.push({ kind: 'range' });
     out.push({ kind: 'summary' });
     if (list.status === 'loading')
@@ -110,7 +125,7 @@ export default function TripsTab({
     out.push(...dayRows(list.trips));
     if (list.hasMore) out.push({ kind: 'more' });
     return out;
-  }, [list.status, list.trips, list.hasMore, custom]);
+  }, [list.status, list.trips, list.hasMore, custom, onePage]);
 
   const openStay = useCallback(
     (s: ParkingSession) =>
@@ -127,22 +142,23 @@ export default function TripsTab({
 
   const pad = { paddingHorizontal: padH };
 
+  const filters = (
+    <PeriodFilters
+      periods={PERIODS}
+      days={!custom && 'days' in window ? window.days : null}
+      onDays={days => {
+        setCustom(false);
+        onWindow({ days });
+      }}
+      onCustom={() => setCustom(c => !c)}
+      layout={layout}
+    />
+  );
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
       switch (item.kind) {
         case 'filters':
-          return (
-            <PeriodFilters
-              periods={PERIODS}
-              days={!custom && 'days' in window ? window.days : null}
-              onDays={days => {
-                setCustom(false);
-                onWindow({ days });
-              }}
-              onCustom={() => setCustom(c => !c)}
-              layout={layout}
-            />
-          );
+          return filters;
         case 'range':
           return (
             <CustomRange
@@ -152,7 +168,27 @@ export default function TripsTab({
             />
           );
         case 'summary':
-          return <PeriodSummary tiles={tiles} layout={layout} />;
+          return (
+            <PeriodSummary
+              tiles={tiles}
+              layout={layout}
+              head={
+                <View style={styles.export}>
+                  <WButton
+                    quiet
+                    label={tr('trip.export_csv')}
+                    onPress={() =>
+                      saveAndTell(
+                        tripsExportPath(window),
+                        'trips.csv',
+                        'trip.detail',
+                      )
+                    }
+                  />
+                </View>
+              }
+            />
+          );
         case 'day':
           return (
             <Text
@@ -217,7 +253,7 @@ export default function TripsTab({
               >
                 {tr('trip.no_trips_hint')}
               </Text>
-              {list.config?.enabled === false && (
+              {!onePage && list.config?.enabled === false && (
                 <View style={styles.enable}>
                   <WButton
                     label={tr('trip.enable_now')}
@@ -315,6 +351,7 @@ export default function TripsTab({
       onOpen,
       onDelete,
       list.config,
+      onePage,
       layout,
       tiles,
       units,
@@ -327,21 +364,34 @@ export default function TripsTab({
     ],
   );
 
-  return (
+  const trips = (
     <FlashList
       data={rows}
       extraData={renderItem}
       {...useRise(renderItem)}
       keyExtractor={rowKey}
       getItemType={row => row.kind}
-      stickyHeaderIndices={[0]}
+      ref={listRef}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={lead}
+      ListFooterComponent={tail}
       contentContainerStyle={styles.content}
     />
+  );
+  if (onePage) return trips;
+  // Not in the list: nothing passes under the filters, so the page shows behind them.
+  return (
+    <View style={styles.tab}>
+      {filters}
+      {trips}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingTop: 12, paddingBottom: 32 },
+  tab: { flex: 1, paddingTop: 12 },
+  content: { paddingBottom: 32 },
+  export: { alignItems: 'flex-start', marginBottom: 12 },
   day: { marginBottom: 8, marginHorizontal: 4, fontWeight: '700' },
   cardGap: { marginTop: 10 },
   skeleton: { height: 96, borderRadius: 20, marginBottom: 10, opacity: 0.6 },

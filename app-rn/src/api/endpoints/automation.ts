@@ -14,12 +14,17 @@ export interface FieldSpec {
   id: string;
   label: string;
   type: string;
-  options?: { id: string; label: string }[];
+  /** swatch: an accent's colour. */
+  options?: { id: string; label: string; swatch?: string }[];
   min?: number;
   max?: number;
   maxLength?: number;
   warning?: string;
   colourCodes?: string[];
+  /** What those colours are called (an accent). */
+  coloursLabel?: string;
+  /** A saved position: any of them will do too. */
+  any?: boolean;
   /** A variable or a signal may stand in for the value. */
   dynamic?: boolean;
   /** Holds which signal to read. */
@@ -101,6 +106,39 @@ export interface Automation {
   lastTriggered?: number;
 }
 
+/** One run of an automation, or a trigger that didn't run it (several alike are one). */
+export interface RunEntry {
+  /** It ran its actions. */
+  run?: boolean;
+  status: string;
+  at: number;
+  lastAt?: number;
+  count?: number;
+  durationMs?: number;
+  source?: string;
+  trigger?: string;
+  branch?: string;
+  message?: string;
+  reason?: string;
+  failedAction?: string;
+  steps?: RunStep[];
+  moreSteps?: number;
+}
+
+export interface RunStep {
+  type?: string;
+  status?: string;
+  message?: string;
+  reason?: string;
+  failedAction?: string;
+}
+
+/** The last time it ran, and what a trigger since then came to. */
+export interface LastRun {
+  lastRun?: RunEntry | null;
+  lastCheck?: RunEntry | null;
+}
+
 export type RunMode = 'automatic' | 'manual' | 'disabled';
 
 export interface ActionGroup {
@@ -119,6 +157,7 @@ export const GUARDS = [
   'displayBrightness',
   'displayPower',
   'screenMedia',
+  'clusterAppWindow',
 ] as const;
 export type Guard = (typeof GUARDS)[number];
 type Guards = Record<Guard, boolean>;
@@ -170,7 +209,15 @@ async function byId<T>(path: string): Promise<ById<T>> {
   return reply;
 }
 
-export const getAutomations = () => byId<Automation>(`${API}/list`);
+export const getAutomations = () => byId<Automation & LastRun>(`${API}/list`);
+
+export async function getRuns(id: string): Promise<RunEntry[]> {
+  const reply = await apiGet<{ success?: boolean; entries?: RunEntry[] }>(
+    `${at(`${API}/history`, id)}?limit=20`,
+  );
+  if (!reply?.success || !reply.entries) throw new Error('No history');
+  return reply.entries;
+}
 
 export async function getSchema(lang: string): Promise<Section[]> {
   const reply = await apiGet<Section[]>(

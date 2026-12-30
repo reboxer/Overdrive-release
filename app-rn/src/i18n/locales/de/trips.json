@@ -184,7 +184,12 @@
       "cost": "Kosten",
       "elev_up": "Elev ↑",
       "elev_down": "Elev ↓",
-      "delete_trip": "Strecken Sie Trip"
+      "delete_trip": "Strecken Sie Trip",
+      "export": "Exportieren",
+      "export_title": "Diese Fahrt exportieren",
+      "export_desc": "GPX lässt sich in Karten- und Fitness-Apps öffnen, KML in Google Earth, CSV in einer Tabellenkalkulation.",
+      "export_saved": "Gespeichert unter {path}",
+      "export_failed": "Die Datei konnte nicht gespeichert werden"
     },
     "timeline": {
       "title": "Zeitplan der Reise",
@@ -198,7 +203,7 @@
       "legend_brake": "Bremsen",
       "legend_soc": "SoC%",
       "accelerating": "Beschleunigung",
-      "coasting": "Küstenverkehr",
+      "coasting": "Leerlauf",
       "braking": "Bremsen"
     },
     "route": {
@@ -357,6 +362,29 @@
     "enable_now": "Trip Aufnahme einschalten",
     "rate_from_charge_title": "Preis zum Preis Ihrer letzten Gebühr",
     "cost_ev_label": "MV",
-    "cost_petrol_label": "Benzin"
+    "cost_petrol_label": "Benzin",
+    "label_value": "{label}: {value}",
+    "partial": {
+      "tag": "Unvollständige Daten",
+      "detail_note": "Diese Fahrt wurde durch Wiederherstellung nach einem Neustart geschlossen. Strecke, Geschwindigkeit, Route und Fahrbewertungen sind verfügbar; Batterie, Energie und Kosten am Fahrtende wurden nicht aufgezeichnet.",
+      "rescore_button": "Fahrbewertungen berechnen",
+      "rescoring": "Berechnet…",
+      "rescore_done": "Fahrbewertungen für diese Fahrt berechnet.",
+      "rescore_failed": "Bewertungen konnten nicht berechnet werden — nicht genügend Telemetriedaten für diese Fahrt."
+    },
+    "range_band": "{lower} – {upper} {unit} Reichweite",
+    "range_vs_builtin": "{predicted} vs. {builtIn} {unit}",
+    "values_rejected": "Einige Werte abgelehnt: {fields}",
+    "ice_share_distance_km_only": "Verbrenner fuhr {km} {unit}",
+    "ice_share_distance_label": "Verbrenner fuhr {km} {unit} ({pct}%)",
+    "ice_share_distance_minimal": "Verbrenner fuhr <1 % der Strecke",
+    "ice_share_distance_pct_only": "Verbrenner fuhr {pct} % der Strecke",
+    "ice_share_time_label": "Verbrenner lief {pct} % der Zeit",
+    "tier_score": "Wertung: {score}",
+    "no_score_badge_title": "Fahrbewertung für diese Fahrt nicht verfügbar",
+    "speed_hist_avg": "Ø:",
+    "speed_hist_max": "Max.:",
+    "speed_hist_low": "Niedrige Geschw.:",
+    "speed_hist_high": "Hohe Geschw.:"
   }
 }

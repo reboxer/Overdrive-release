@@ -78,6 +78,13 @@ export function setFilters(change: Partial<Filters>) {
   loadLog();
 }
 
+/** The whole log again, nothing ticked. */
+export function plainLog() {
+  const { days, range, group, severity, selecting } = get();
+  if (selecting) setSelecting(false);
+  if (days || range || group || severity) setFilters(NO_FILTERS);
+}
+
 export function goToPage(page: number) {
   set({ page });
   loadLog();

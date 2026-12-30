@@ -76,6 +76,16 @@
     "mic_unavailable": "麦克风不可用",
     "reason_touch_cancelled": "触摸已取消",
     "reason_page_hidden": "页面已隐藏",
-    "reason_navigation": "导航"
+    "reason_navigation": "导航",
+    "listener_start_failed": "无法启动车内音频",
+    "listener_browser_unsupported": "此浏览器无法播放实时音频",
+    "listener_waiting_car_on": "车辆启动后开始监听",
+    "listener_car_not_on": "车辆未启动，监听已取消",
+    "listener_connection_failed": "车内音频连接失败",
+    "listener_connection_lost": "车内音频连接已断开",
+    "listener_ptt_active": "按键通话已激活",
+    "listener_audio_unavailable": "车内音频不可用",
+    "listener_stopped": "车内音频已停止",
+    "listener_playback_failed": "车内音频播放失败"
   }
 }

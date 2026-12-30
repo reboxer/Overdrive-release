@@ -16,6 +16,7 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.UiThreadUtil
+import com.overdrive.app.navmap.cluster.MapNotificationAccess
 import com.overdrive.app.rn.core.inOrder
 import com.overdrive.app.ui.ClusterTextInputActivity
 import java.io.ByteArrayOutputStream
@@ -124,15 +125,20 @@ internal class ProjectionModule(context: ReactApplicationContext) :
         }
     }
 
+    /** Resolves false when the car has no Android screen for it. */
     @ReactMethod
-    fun openNotificationAccess() {
+    fun openNotificationAccess(promise: Promise) {
         UiThreadUtil.runOnUiThread {
-            runCatching {
+            promise.resolve(runCatching {
                 reactApplicationContext.startActivity(
                     Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }
+            }.isSuccess)
         }
     }
+
+    @ReactMethod
+    fun hasNotificationAccess(promise: Promise) =
+        IO.execute { promise.resolve(MapNotificationAccess.isAllowed(reactApplicationContext)) }
 
     // ---- The fixed map area (MapAreaCheck) ----
 

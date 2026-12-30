@@ -15,6 +15,8 @@ import {
   ICON,
   actionBadge,
   actions,
+  deterrentZones,
+  triggers,
   CloudWarning,
 } from './parts';
 
@@ -55,41 +57,23 @@ export function CloudDeterrentCard({
       {active && (
         <>
           <SelectRow
+            mark="deterrentTrigger"
             name={tr('surveillance.deterrent_trigger')}
             desc={tr('surveillance.deterrent_trigger_desc')}
             value={c.deterrentTrigger || 'any'}
-            onChange={v => deterrent.setTrigger(v)}
-            options={[
-              {
-                value: 'any',
-                label: tr('surveillance.deterrent_trigger_any'),
-              },
-              {
-                value: 'person',
-                label: tr('surveillance.deterrent_trigger_person'),
-              },
-              {
-                value: 'person_or_vehicle',
-                label: tr('surveillance.deterrent_trigger_person_vehicle'),
-              },
-            ]}
+            onChange={deterrent.setTrigger}
+            options={triggers()}
           />
           <SelectRow
+            mark="deterrentZone"
             name={tr('surveillance.deterrent_zone')}
             desc={tr('surveillance.deterrent_zone_desc')}
             value={c.deterrentZone || 'follow'}
-            onChange={v => deterrent.setZone(v)}
-            options={[
-              {
-                value: 'follow',
-                label: tr('surveillance.deterrent_zone_follow'),
-              },
-              { value: 'close', label: tr('surveillance.det_close') },
-              { value: 'normal', label: tr('surveillance.det_normal') },
-              { value: 'extended', label: tr('surveillance.det_extended') },
-            ]}
+            onChange={deterrent.setZone}
+            options={deterrentZones()}
           />
           <SwitchRow
+            mark="deterrentScheduleEnabled"
             name={tr('surveillance.deterrent_schedule')}
             desc={tr('surveillance.deterrent_schedule_desc')}
             value={c.deterrentScheduleEnabled === true}
@@ -99,6 +83,7 @@ export function CloudDeterrentCard({
           />
           {c.deterrentScheduleEnabled === true && (
             <SettingRow
+              mark="deterrentHours"
               name={tr('surveillance.deterrent_schedule_hours')}
               control={
                 <View style={styles.times}>

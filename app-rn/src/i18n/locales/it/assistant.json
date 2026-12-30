@@ -117,7 +117,11 @@
     "patience_normal": "Normale",
     "patience_relaxed": "Rilassata",
     "patience_hint": "Quanto deve durare una pausa per concludere la tua richiesta. Scegli Rilassata se OverDrive risponde prima che tu abbia finito.",
-    "enroll_voice_rematch": "addestra di nuovo per aggiungere il riconoscimento vocale"
+    "enroll_voice_rematch": "addestra di nuovo per aggiungere il riconoscimento vocale",
+    "state_push_to_talk_wake_off": "Solo push-to-talk (parola di attivazione disattivata)",
+    "state_push_to_talk_plain": "Solo push-to-talk",
+    "wake_word_title": "Ascolta la parola di attivazione",
+    "wake_word_desc": "Attiva l'assistente quando dici “OverDrive”. Disattiva per avviarlo solo con un pulsante associato, come il pulsante vocale sul volante; i microfoni dell'abitacolo restano attivi solo mentre parli."
   },
   "trip_briefing": {
     "tab": "Briefing di viaggio",
@@ -533,6 +537,9 @@
     "history_event_proximity": "Evento di prossimità",
     "history_event_replay": "Ripresa istantanea",
     "history_event_normal": "Registrazione normale",
-    "history_event_oem_dashcam": "Registrazione dashcam OEM"
+    "history_event_oem_dashcam": "Registrazione dashcam OEM",
+    "custom_headers": "Intestazioni aggiuntive",
+    "custom_headers_hint": "Facoltativo. Una per riga come Nome: valore, per endpoint compatibili che richiedono intestazioni extra di instradamento o sessione. I valori sono archiviati cifrati; un nome senza valore mantiene quello salvato. Authorization e Content-Type sono impostati automaticamente.",
+    "custom_headers_invalid": "Usa una intestazione per riga come Nome: valore, oppure Nome: per mantenere il valore salvato."
   }
 }

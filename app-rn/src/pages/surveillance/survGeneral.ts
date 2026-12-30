@@ -282,6 +282,10 @@ const setTheme = (file: string, state: 'busy' | 'ok' | 'fail' | null) =>
     return { themes };
   });
 
+export type ScreenLimit =
+  | 'screenDeterrentMaxSessionSeconds'
+  | 'screenDeterrentCooldownSeconds';
+
 export const deterrent = {
   setScreenEnabled: (on: boolean) =>
     saveDeterrentField('screenDeterrentEnabled', on),
@@ -290,6 +294,19 @@ export const deterrent = {
   saveDuration(value: number) {
     const v = clamp(Math.round(value) || 3, 3, 30);
     saveDeterrentField('screenDeterrentDurationSeconds', v);
+  },
+  setScreenTrigger: (v: Config['screenDeterrentTrigger']) =>
+    saveDeterrentField('screenDeterrentTrigger', v),
+  setScreenZone: (v: Config['screenDeterrentZone']) =>
+    saveDeterrentField('screenDeterrentZone', v),
+  previewLimit: (key: ScreenLimit, v: number) => setConfig({ [key]: v }),
+  /** 0 is off; a warning can't be limited to under 10 s. */
+  saveLimit(key: ScreenLimit, v: number) {
+    const longest = key === 'screenDeterrentMaxSessionSeconds';
+    saveDeterrentField(
+      key,
+      v <= 0 ? 0 : longest ? clamp(v, 10, 60) : Math.min(v, 3600),
+    );
   },
   /** Typing: saved 600 ms after the last key. */
   setMessage(value: string) {
@@ -367,16 +384,33 @@ export const deterrent = {
   },
 
   // Cloud Deterrent
-  setAction: (v: DeterrentAction) =>
-    saveField(
+  /** With a trigger both go in one write: lights and horn never run on the trigger being replaced. */
+  async setAction(v: DeterrentAction, trigger?: Config['deterrentTrigger']) {
+    const also = trigger && { deterrentTrigger: trigger };
+    const before = get().config.deterrentTrigger;
+    if (also) setConfig(also);
+    let taken = false;
+    await saveField(
       'deterrentAction',
       v,
-      () => write('/api/surveillance/config', { deterrentAction: v }),
+      async () => {
+        await write('/api/surveillance/config', {
+          deterrentAction: v,
+          ...also,
+        });
+        taken = true;
+        if (also) setSaved(also);
+      },
       {
         fail: tr('surveillance.deterrent_action_save_failed'),
         useError: true,
       },
-    ),
+    );
+    if (!taken && trigger && get().config.deterrentTrigger === trigger)
+      setConfig({
+        deterrentTrigger: get().saved?.deterrentTrigger ?? before,
+      });
+  },
   setTrigger: (v: Config['deterrentTrigger']) =>
     saveField(
       'deterrentTrigger',
@@ -500,7 +534,11 @@ const setGeo = (p: Partial<SurvState['geo']>) =>
 
 interface GeoReply {
   success?: boolean;
-  surveillance?: { enabled?: boolean; allowOnline?: boolean };
+  surveillance?: {
+    enabled?: boolean;
+    allowOnline?: boolean;
+    embedLocation?: boolean;
+  };
   advanced?: { customNominatimBase?: string };
 }
 
@@ -514,6 +552,7 @@ export async function loadGeocoding() {
   setGeo({
     enabled: !!sur.enabled,
     allowOnline: !!sur.allowOnline,
+    embedLocation: !!sur.embedLocation,
     url: (data.advanced || {}).customNominatimBase || '',
     loaded: true,
   });
@@ -563,6 +602,17 @@ export const geocoding = {
       setGeo({ allowOnline: !!r.surveillance.allowOnline });
     else {
       setGeo({ allowOnline: !allowOnline });
+      showToast(tr('surveillance.geocoding_update_failed'), 'error');
+    }
+  },
+  async toggleEmbed(embedLocation: boolean) {
+    if (!get().hydrated || get().geo.busy) return;
+    setGeo({ embedLocation });
+    const r = await postGeo({ surveillance: { embedLocation } });
+    if (r?.surveillance)
+      setGeo({ embedLocation: !!r.surveillance.embedLocation });
+    else {
+      setGeo({ embedLocation: !embedLocation });
       showToast(tr('surveillance.geocoding_update_failed'), 'error');
     }
   },

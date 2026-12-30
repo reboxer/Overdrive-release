@@ -14,8 +14,10 @@ import diagnostics from './diagnostics.json';
 import integrations from './integrations.json';
 import keyMapping from './key-mapping.json';
 import live from './live.json';
+import maintenance from './maintenance.json';
 import moduleFaults from './module-faults.json';
 import mqtt from './mqtt.json';
+import muse from './muse.json';
 import navigation from './navigation.json';
 import network from './network.json';
 import notifications from './notifications.json';
@@ -59,8 +61,10 @@ export default {
   ...integrations,
   ...keyMapping,
   ...live,
+  ...maintenance,
   ...moduleFaults,
   ...mqtt,
+  ...muse,
   ...navigation,
   ...network,
   ...notifications,

@@ -53,7 +53,12 @@ export default function CurrentPositionCard({
   const t = usePageColors();
   const tile = useTile();
   const narrow = useNarrow();
-  const gate = gateLine(data.gate, data.modelId, data.modelConfirmed);
+  const gate = gateLine(
+    data.gate,
+    data.modelId,
+    data.modelConfirmed,
+    !!data.axes,
+  );
   const dot = {
     ok: t.online,
     info: t.tertiary,

@@ -8,6 +8,7 @@ const EVERY_MS = 4000;
 /** The car answers for this many names at a time. */
 const AT_ONCE = 200;
 const KEY = ['recordings', 'safeKeep'];
+const SETUP = ['recordings', 'safeKeepOn'];
 
 type States = Record<string, SafeKeepState>;
 const NONE: States = {};
@@ -39,12 +40,12 @@ function expect(name: string, change: SafeKeepState) {
 }
 const read = () => queries.invalidateQueries({ queryKey: KEY });
 
+/** Whether it is on, again. */
+const readSetup = () => queries.invalidateQueries({ queryKey: SETUP });
+
 export function useClipSafeKeep(names: string[]) {
   /** Off without a storage to send to. */
-  const { data: setup } = useRead(
-    ['recordings', 'safeKeepOn'],
-    recordingsApi.safeKeepOn,
-  );
+  const { data: setup } = useRead(SETUP, recordingsApi.safeKeepOn);
   const on = setup?.on === true;
   const { data: states } = useRead([...KEY, names], () => readStates(names), {
     off: !on || !names.length,
@@ -57,6 +58,7 @@ export function useClipSafeKeep(names: string[]) {
     states: states ?? NONE,
     expect,
     read,
+    readSetup,
   };
 }
 

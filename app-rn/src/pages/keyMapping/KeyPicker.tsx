@@ -10,7 +10,12 @@ import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { SwitchRow } from '@components/rows/controlRows';
 import { km, pressText } from './actionText';
-import { BUTTONS, OWN_FUNCTION, pressTypesOf } from './keyButtons';
+import {
+  buttonOf,
+  buttonsOf,
+  ownFunction,
+  pressTypesOf,
+} from '@features/keys/keyButtons';
 import { codeOf, withButton, withKeycode, withPress } from './keyForm';
 import { editForm, useKeymap } from './keymapStore';
 import { Hint } from './parts';
@@ -82,7 +87,12 @@ function Capture() {
 
 export default function KeyPicker() {
   const form = useKeymap(s => s.form);
+  const dilink5 = useKeymap(s => s.dilink5);
   const code = codeOf(form);
+  const own = ownFunction(code);
+  const listed = buttonsOf(dilink5);
+  // One of another car's, in an older binding.
+  const other = buttonOf(Number(form.button));
   const types = pressTypesOf(code);
   return (
     <>
@@ -92,7 +102,10 @@ export default function KeyPicker() {
         onChange={v => editForm(f => withButton(f, v))}
         options={[
           ...(form.button ? [] : [{ value: '', label: km('pick_button') }]),
-          ...BUTTONS.map(b => ({
+          ...(other && !listed.includes(other)
+            ? [...listed, other]
+            : listed
+          ).map(b => ({
             value: String(b.code),
             label: `${km(b.text)}  (${b.code})`,
           })),
@@ -100,7 +113,7 @@ export default function KeyPicker() {
         ]}
       />
       {form.button === 'custom' && <Capture />}
-      {OWN_FUNCTION[code] && <Hint warn text={km(OWN_FUNCTION[code])} />}
+      {own && <Hint warn text={km(own)} />}
       <SelectRow
         name={km('press_type')}
         value={form.press}

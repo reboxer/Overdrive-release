@@ -83,6 +83,17 @@ export const FRAMING_RANGE: Record<FramingKey, [number, number, number]> = {
 export const SPEED_MAX = 300;
 const CLUSTER_LAYOUTS = [31, 30, 29];
 
+/** The whole rear camera, small, over the car's own reverse view. */
+export interface RearView {
+  /** Only some head units can have it. */
+  supported: boolean;
+  enabled: boolean;
+  /** Percent of the screen. */
+  size: number;
+  corner: 'tl' | 'tr';
+}
+export const REAR_SIZES = [20, 25, 35];
+
 export interface Config {
   enabled: boolean;
   warnEnabled: boolean;
@@ -118,6 +129,8 @@ export interface Config {
   minSpeed: number;
   maxSpeed: number;
   hideInReverse: boolean;
+
+  rearView: RearView;
 
   autoProject: boolean;
   /** Projection casts an app to the cluster at start-up, which autoProject would fight. */
@@ -166,6 +179,7 @@ export const DEFAULTS: Config = {
   minSpeed: 0,
   maxSpeed: 0,
   hideInReverse: false,
+  rearView: { supported: false, enabled: false, size: 25, corner: 'tr' },
   autoProject: false,
   projectionAuto: false,
   clusterSpeed: false,
@@ -248,6 +262,9 @@ const speed = (v: unknown) => {
 export function readConfig(
   car: Partial<Record<Section, Raw>>,
   was: Config,
+  rearViewSupported: boolean,
+  /** The cluster size the car goes by while none is saved. */
+  clusterSize?: number,
 ): Config {
   const c: Config = { ...was };
   const rs = car.roadSense;
@@ -323,7 +340,7 @@ export function readConfig(
       clusterLayout: one(
         bs.clusterSizeProfile,
         CLUSTER_LAYOUTS,
-        was.display.clusterLayout,
+        one(clusterSize, CLUSTER_LAYOUTS, was.display.clusterLayout),
       ),
       places: {
         head_unit: readPlacement(bs.geometry, was.display.places.head_unit),
@@ -331,6 +348,13 @@ export function readConfig(
       },
     };
   }
+  const rear = car.reverseView ?? {};
+  c.rearView = {
+    supported: rearViewSupported,
+    enabled: rear.enabled === true,
+    size: num(rear.sizePct, 15, 40, 25),
+    corner: rear.corner === 'tl' ? 'tl' : 'tr',
+  };
   c.autoProject = flag(car.navMap?.autoProjectCluster, was.autoProject);
   c.projectionAuto = flag(car.projection?.autoStartOnAcc, was.projectionAuto);
   c.clusterSpeed = flag(car.surveillance?.clusterSpeedEnabled, false);

@@ -19,11 +19,27 @@
     "telegram_title": "Telegram - OverDrive",
     "dashboard_title": "Dashboard - OverDrive",
     "road_sense_title": "RoadSense - OverDrive",
-    "key_mapping_title": "Tastenbelegung - OverDrive"
+    "key_mapping_title": "Tastenbelegung - OverDrive",
+    "wireguard_title": "WireGuard – OverDrive",
+    "seat_positions_title": "Sitzpositionen – OverDrive",
+    "widgets_title": "Widgets – OverDrive",
+    "network_title": "Netzwerk & Hotspot – OverDrive",
+    "communicate_title": "Kommunikation – OverDrive",
+    "assistant_title": "Assistent – OverDrive",
+    "parking_title": "Parken – OverDrive",
+    "safekeep_title": "SafeKeep – OverDrive",
+    "service_mode_title": "Servicemodus – OverDrive",
+    "factory_dvr_title": "Werks-DVR – OverDrive"
   },
   "theme": {
     "dark": "Dunkel",
     "light": "Hell",
-    "auto": "Auto"
+    "auto": "Auto",
+    "picker_aria": "Design"
+  },
+  "ui_mode": {
+    "new_interface": "Neue Oberfläche (experimentell)",
+    "back_to_classic": "Zurück zur klassischen Ansicht",
+    "show_advanced": "Erweiterte Optionen anzeigen"
   }
 }

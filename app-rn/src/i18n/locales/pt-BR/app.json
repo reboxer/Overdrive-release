@@ -28,11 +28,18 @@
     "assistant_title": "Assistente - OverDrive",
     "parking_title": "Estacionamento - OverDrive",
     "safekeep_title": "SafeKeep - OverDrive",
-    "factory_dvr_title": "DVR de fábrica - OverDrive"
+    "factory_dvr_title": "DVR de fábrica - OverDrive",
+    "service_mode_title": "Modo de Serviço - OverDrive"
   },
   "theme": {
     "dark": "Escuro",
     "light": "Claro",
-    "auto": "Automático"
+    "auto": "Automático",
+    "picker_aria": "Tema"
+  },
+  "ui_mode": {
+    "new_interface": "Nova interface (experimental)",
+    "back_to_classic": "Voltar ao clássico",
+    "show_advanced": "Mostrar opções avançadas"
   }
 }

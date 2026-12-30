@@ -1,7 +1,7 @@
 {
   "remote_dev": {
     "page_title": "Remote Dev View",
-    "subtitle": "Control Overdrive's live app window beneath the ACC-off cover.",
+    "subtitle": "Control Overdrive's live app window, even when the car-off screen is showing.",
     "live_session": "Live control session",
     "live_session_hint": "Controls the real Overdrive app. Use only while parked.",
     "start_session": "Start session",

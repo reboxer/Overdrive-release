@@ -5,6 +5,7 @@ import FooterBar, { FOOTER_ROOM } from '@components/layout/FooterBar';
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {
+  FEATURES,
   serviceModeApi,
   type ServiceFeature,
   type ServiceModeApp,
@@ -27,27 +28,16 @@ import { SwitchRow } from '@components/rows/controlRows';
 import {
   CalendarIcon,
   CirclePauseIcon,
-  ClipboardListIcon,
   LayoutGridIcon,
   WrenchIcon,
 } from '@components/icons/lucide';
 import { dayAndTime } from '@i18n/dateText';
 import { useFold } from '@components/cards/fold';
-
-const FEATURES: ServiceFeature[] = [
-  'automations',
-  'keymap',
-  'proximity',
-  'roadsense',
-  'widgets',
-  'seat_positions',
-];
-
-const t_ = (key: string, vars: Record<string, unknown> = {}) =>
-  tr(`service_mode.${key}`, vars);
-
-const message = (e: unknown, fallback: string) =>
-  (e instanceof Error && e.message) || fallback;
+import { confirm } from '@components/dialog/dialog';
+import HideCard from './HideCard';
+import { loadPreset, useHide } from './hideStore';
+import { message, say } from './texts';
+import VisitCard from './VisitCard';
 
 function addOneDay(date: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
@@ -69,7 +59,8 @@ function formatDateTime(ms?: number, timeZone?: string): string {
 
 export default function ServiceModeScreen() {
   const compact = useCompact();
-  const appsTitle = t_('apps_title');
+  const hide = useHide();
+  const appsTitle = say('apps_title');
   const appsFold = useFold(appsTitle);
   const [status, setStatus] = useState<ServiceModeStatus | null>(null);
   const [apps, setApps] = useState<ServiceModeApp[] | null>(null);
@@ -96,18 +87,21 @@ export default function ServiceModeScreen() {
     setStatus(s);
   };
 
-  const loadApps = async () => {
-    setAppsNote(t_('loading_apps'));
+  /** `before`: the last visit's. */
+  const loadApps = async (before: string[] = []) => {
+    setAppsNote(say('loading_apps'));
     try {
       const data = await serviceModeApi.apps();
       const list = Array.isArray(data.apps) ? data.apps : [];
       // A selection that is no longer listed can't be started.
       const listed = new Set(list.map(a => a?.package));
-      setSelected(prev => new Set([...prev].filter(p => listed.has(p))));
+      setSelected(
+        prev => new Set([...prev, ...before].filter(p => listed.has(p))),
+      );
       setApps(list);
       setAppsNote(null);
     } catch (e) {
-      const text = message(e, t_('apps_failed'));
+      const text = message(e, say('apps_failed'));
       setApps(null);
       setAppsNote(text);
       showToast(text, 'error');
@@ -115,7 +109,10 @@ export default function ServiceModeScreen() {
   };
 
   useOnMount(() => {
-    loadApps();
+    loadPreset().then(({ disabledFeatures = [], hiddenPackages }) => {
+      setPaused(new Set(FEATURES.filter(f => disabledFeatures.includes(f))));
+      loadApps(hiddenPackages);
+    });
   });
   // Again and again only while it is on or being undone.
   useRead(
@@ -126,7 +123,7 @@ export default function ServiceModeScreen() {
       try {
         await loadStatus();
       } catch (e) {
-        if (!status) showToast(message(e, t_('start_failed')), 'error');
+        if (!status) showToast(message(e, say('start_failed')), 'error');
         throw e;
       }
     },
@@ -155,29 +152,42 @@ export default function ServiceModeScreen() {
     }
   };
 
-  const start = () => {
+  const start = async () => {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      showToast(t_('choose_end_date'), 'error');
+      showToast(say('choose_end_date'), 'error');
       return;
     }
+    // This page goes too when it is open in the car.
+    if (
+      hide.on &&
+      !(await confirm({
+        title: say('hide_confirm_title'),
+        message: say('hide_confirm_body'),
+        confirmLabel: say('hide_confirm_start'),
+        cancelLabel: tr('common.cancel'),
+      }))
+    )
+      return;
     run(
       () =>
-        serviceModeApi.start(
-          date,
-          [...selected],
-          FEATURES.filter(f => paused.has(f)),
-        ),
-      t_('starting'),
-      t_('started'),
-      t_('start_failed'),
+        serviceModeApi.start({
+          endDate: date,
+          hiddenPackages: [...selected],
+          disabledFeatures: FEATURES.filter(f => paused.has(f)),
+          hidden: hide.on,
+          keep: hide.keep,
+        }),
+      say('starting'),
+      say('started'),
+      say('start_failed'),
     );
   };
   const end = () =>
     run(
       () => serviceModeApi.end(),
-      t_('status_restoring'),
-      t_('ended'),
-      t_('end_failed'),
+      say('status_restoring'),
+      say('ended'),
+      say('end_failed'),
     );
 
   const active = !!status?.active;
@@ -188,22 +198,22 @@ export default function ServiceModeScreen() {
 
   const heroTitle =
     status == null
-      ? t_('checking')
+      ? say('checking')
       : active
-      ? t_('status_active')
+      ? say(status.hidden ? 'hide_status_active' : 'status_active')
       : restoring
-      ? t_('status_restoring')
-      : t_('status_inactive');
+      ? say('status_restoring')
+      : say('status_inactive');
   const heroSub =
     status == null
-      ? t_('reading')
+      ? say('reading')
       : active
-      ? t_('status_until', {
+      ? say('status_until', {
           date: formatDateTime(status.endsAtEpochMs, status.timeZoneId),
         })
       : restoring
-      ? t_('status_restoring_desc')
-      : t_('hero_desc');
+      ? say('status_restoring_desc')
+      : say('hero_desc');
   const featureNames = features.length
     ? features.map(f => trOr(`service_mode.feature_${f}`, null, f)).join(', ')
     : tr('common.none');
@@ -229,11 +239,6 @@ export default function ServiceModeScreen() {
       ),
     }));
 
-  const rescue =
-    'sh ' +
-    (status?.rescueScriptPath ||
-      '/data/local/tmp/overdrive-service-mode-rescue.sh');
-
   return (
     <View style={styles.flex}>
       <LongPage
@@ -253,7 +258,7 @@ export default function ServiceModeScreen() {
                 text: active
                   ? tr('status.on')
                   : restoring
-                  ? t_('badge_restoring')
+                  ? say('badge_restoring')
                   : tr('status.off'),
               },
               state: String(packages.length),
@@ -261,64 +266,31 @@ export default function ServiceModeScreen() {
             title={heroTitle}
             summary={heroSub}
             icon={WrenchIcon}
-            stateLabel={t_('stat_apps')}
-            todayLabel={t_('stat_features')}
+            stateLabel={say('stat_apps')}
+            todayLabel={say('stat_features')}
             today={featureNames}
             showStats={active}
           />
         }
         before={
           <>
-            {(active || restoring) && (
-              <WCard icon={ClipboardListIcon} title={t_('visit_title')}>
-                {packages.map((p, i) => (
-                  <SettingRow
-                    key={p}
-                    name={p}
-                    last={i === packages.length - 1 && !active}
-                  />
-                ))}
-                {!!status?.lastError && (
-                  <View style={styles.mt12}>
-                    <InfoNote warning text={status.lastError} />
-                  </View>
-                )}
-                {!!status?.enabled && packages.length > 0 && (
-                  <View style={styles.mt12}>
-                    <InfoNote
-                      text={t_('manual_recovery', { command: rescue })}
-                    />
-                  </View>
-                )}
-                {active && (
-                  <SettingRow
-                    name={t_('end_title')}
-                    desc={[t_('end_desc')]}
-                    last
-                    control={
-                      <WButton
-                        label={t_('end_restore')}
-                        disabled={busy}
-                        onPress={end}
-                      />
-                    }
-                  />
-                )}
-              </WCard>
+            {(active || restoring) && status && (
+              <VisitCard status={status} busy={busy} onEnd={end} />
             )}
 
             {setupVisible && (
               <>
-                <WCard icon={CalendarIcon} title={t_('schedule_title')}>
+                <HideCard />
+                <WCard icon={CalendarIcon} title={say('schedule_title')}>
                   <SettingRow
-                    name={t_('end_date')}
-                    desc={[t_('schedule_desc')]}
+                    name={say('end_date')}
+                    desc={[say('schedule_desc')]}
                     last
                     control={
                       <DateField
                         value={date}
                         min={status?.serverLocalDate}
-                        label={t_('end_date')}
+                        label={say('end_date')}
                         onChange={setDate}
                       />
                     }
@@ -331,11 +303,11 @@ export default function ServiceModeScreen() {
                   icon={LayoutGridIcon}
                   title={appsTitle}
                 >
-                  <SettingDesc text={t_('apps_desc')} />
+                  <SettingDesc text={say('apps_desc')} />
                   {appsNote != null ? (
                     <SettingRow desc={[appsNote]} />
                   ) : (
-                    apps?.length === 0 && <SettingRow desc={[t_('no_apps')]} />
+                    apps?.length === 0 && <SettingRow desc={[say('no_apps')]} />
                   )}
                 </WCard>
               </>
@@ -350,7 +322,7 @@ export default function ServiceModeScreen() {
             {appsFold.open && (
               <WCard part="bottom">
                 <SettingRow
-                  desc={[t_('apps_only')]}
+                  desc={[say('apps_only')]}
                   last
                   control={
                     <WButton
@@ -358,7 +330,7 @@ export default function ServiceModeScreen() {
                       label={tr('common.refresh')}
                       disabled={busy}
                       onPress={() => {
-                        loadApps().catch(() => undefined);
+                        loadApps();
                       }}
                     />
                   }
@@ -366,15 +338,26 @@ export default function ServiceModeScreen() {
               </WCard>
             )}
 
-            <WCard icon={CirclePauseIcon} title={t_('features_title')}>
-              <SettingRow desc={[t_('features_desc')]} />
+            <WCard icon={CirclePauseIcon} title={say('features_title')}>
+              <SettingRow
+                desc={[
+                  say('features_desc'),
+                  ...(hide.on ? [say('hide_features_note')] : []),
+                ]}
+              />
               {FEATURES.map((f, i) => (
                 <SwitchRow
                   key={f}
                   name={tr(`service_mode.${f}`)}
                   desc={[tr(`service_mode.${f}_desc`)]}
                   last={i === FEATURES.length - 1}
-                  value={paused.has(f)}
+                  // Hidden, everything is paused but a dashcam that is kept.
+                  value={
+                    hide.on
+                      ? f !== 'dashcam' || !hide.keep.dashcam
+                      : paused.has(f)
+                  }
+                  disabled={hide.on}
                   onChange={on =>
                     setPaused(prev => {
                       const next = new Set(prev);
@@ -387,12 +370,12 @@ export default function ServiceModeScreen() {
               ))}
             </WCard>
 
-            <InfoNote warning text={t_('warning')} />
+            <InfoNote warning text={say('warning')} />
           </>
         )}
       </LongPage>
       {setupVisible && (
-        <FooterBar label={t_('start')} disabled={busy} onPress={start} />
+        <FooterBar label={say('start')} disabled={busy} onPress={start} />
       )}
     </View>
   );
@@ -400,5 +383,4 @@ export default function ServiceModeScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  mt12: { marginTop: 12 },
 });

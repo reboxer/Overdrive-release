@@ -1,16 +1,17 @@
 // Shared: Notifications: the log, what Telegram and push deliver, and the vehicle setup alerts depend on.
 import { usePagePad } from '@components/layout/layout';
 import React, { useRef } from 'react';
-import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { tr } from '@i18n/useT';
+import { useUiMode } from '@hooks/uiMode';
 import { useOnFocus } from '@hooks/useOnFocus';
-import { sizes } from '@theme/sizes';
 import PageTabs from '@components/layout/PageTabs';
-import { usePageColors } from '@theme/colors';
 import DevicesTab from './push/DevicesTab';
 import { LogList, LogSelectionBar, LogTop } from './log/LogTab';
 import { loadLog, useNotifLog } from './log/notifLogStore';
-import { setBanner, useNotifPage } from './notifPage';
+import { setBanner } from './notifPage';
+import OnePageNotifications from './OnePageNotifications';
+import StatusBanner from './StatusBanner';
 import PushTab from './push/PushTab';
 import TelegramTab from './TelegramTab';
 import { useSavedTab } from '@hooks/savedTab';
@@ -31,30 +32,7 @@ const TAB = {
   vehicle: VehicleSetupTab,
 };
 
-function StatusBanner() {
-  const t = usePageColors();
-  const banner = useNotifPage(s => s.banner);
-  if (!banner) return null;
-  const look = {
-    ok: { backgroundColor: t.primarySoft, color: t.primary },
-    warn: { backgroundColor: t.warningSoft, color: t.warning },
-    error: { backgroundColor: t.badSoft, color: t.bad },
-  }[banner.kind];
-  return (
-    <Text
-      accessibilityLiveRegion="polite"
-      style={[
-        styles.banner,
-        look,
-        { fontSize: sizes.fs.label, lineHeight: sizes.fs.label * 1.5 },
-      ]}
-    >
-      {banner.text}
-    </Text>
-  );
-}
-
-export default function NotificationsScreen() {
+function TabbedNotifications() {
   const padH = usePagePad();
   const [tab, , pressTab] = useSavedTab<TabId>('notifications', TABS);
   const selecting = useNotifLog(s => s.selecting);
@@ -111,18 +89,16 @@ export default function NotificationsScreen() {
   );
 }
 
+export default function NotificationsScreen() {
+  const onePage = useUiMode(s => s.newInterface);
+  return onePage ? <OnePageNotifications /> : <TabbedNotifications />;
+}
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   page: { paddingBottom: 32 },
-  top: { paddingTop: 16 },
+  top: { gap: 16, paddingTop: 16 },
   selection: { paddingTop: 8 },
   body: { gap: 16 },
   list: { gap: 10, paddingTop: 10 },
-  banner: {
-    marginBottom: 16,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 14,
-    overflow: 'hidden',
-  },
 });

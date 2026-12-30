@@ -30,6 +30,12 @@
     "toast_saved": "WireGuard 配置已保存",
     "toast_deleted": "WireGuard 配置已删除",
     "confirm_delete": "删除 WireGuard 配置？私钥将被移除，隧道将停止。",
-    "network_error": "网络错误：{message}"
+    "network_error": "网络错误：{message}",
+    "detail_dashboard": "仪表盘：{value}",
+    "expose_label": "可通过 WireGuard 访问仪表盘",
+    "expose_warning": "任何能访问车辆隧道地址的对端都能打开登录页面。请在 WireGuard 服务器上限制访问。",
+    "expose_restart": "这是已保存的偏好，而非实时可达性。请在车上重启 WireGuard 以应用更改。",
+    "expose_saved": "偏好已保存。请在车上重启 WireGuard 以应用。",
+    "detail_proxy_off": "应用流量未经隧道路由（代理标志关闭）"
   }
 }

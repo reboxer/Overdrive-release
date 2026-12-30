@@ -7,6 +7,7 @@ export type AssistControl =
   | 'elka'
   | 'dms'
   | 'slw'
+  | 'chime'
   | 'whileDriving';
 
 /** /api/surveillance/config `config`; only the fields the page reads are named. */
@@ -25,9 +26,19 @@ export interface SurvConfigReply {
   di5CloudKeepAliveCloudReady?: boolean;
   bydCloudEnabled?: boolean;
   di5ParkedKeepAlive?: boolean;
-  assistOff?: Partial<Record<AssistControl, boolean>>;
+  parkedWifiRejoin?: boolean;
+  parkedWifiRejoinAvailable?: boolean;
+  /** Head units whose own cameras can freeze when they are used while parked. */
+  byd100fParkedSentry?: boolean;
+  byd100fParkedSentrySupported?: boolean;
+  assistOff?: Partial<Record<AssistControl, boolean>> & {
+    dmsMode?: 'all' | 'distraction';
+  };
   assistOffAvailable?: boolean;
   assistOffDmsAvailable?: boolean;
+  assistOffSlwOnly?: boolean;
+  assistOffConfirmModel?: boolean;
+  assistOffParked?: Partial<Record<AssistControl, boolean>>;
   lowSocCutoffPercent?: number;
   distance?: number;
   sensitivity?: number;
@@ -41,6 +52,7 @@ export interface SurvStatus {
   inSafeZone?: boolean;
   safeZoneName?: string;
   gpuSurveillance?: boolean;
+  byd100fParkedSentryBlocked?: boolean;
 }
 
 interface UnifiedSurvReply {
@@ -51,6 +63,8 @@ interface UnifiedSurvReply {
       segmentDurationMinutes?: number;
       surveillanceQuality?: string;
       recordingQuality?: string;
+      recordingLayout?: string;
+      dashcamUseWindshield?: boolean;
     };
     camera?: {
       cameraMode?: string;

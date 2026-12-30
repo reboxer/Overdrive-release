@@ -477,6 +477,13 @@ const MODEL_NAMES: Record<string, string> = {
   sealion7: 'BYD Sealion 7',
   shark: 'BYD Shark',
   sealu: 'BYD Seal U',
+  seal6ev: 'BYD Seal 6 EV / Qin L EV',
+  qinldmi: 'BYD Qin L DM-i',
+  songplusev: 'BYD Song Plus EV',
+  destroyer: 'BYD King GS / Destroyer 05',
+  destroyer05: 'BYD King GS / Destroyer 05',
+  king: 'BYD King GS / Destroyer 05',
+  kinggs: 'BYD King GS / Destroyer 05',
 };
 
 export function modelName(id: string): string {
@@ -490,16 +497,23 @@ const ART: Record<string, string> = {
   sealion7: 'vehicle_sealion7',
   sealu: 'vehicle_seal_u',
   sealudmi: 'vehicle_seal_u',
+  songplusev: 'vehicle_seal_u',
   dolphin: 'vehicle_dolphin',
   atto3: 'vehicle_atto3',
   atto3evo: 'vehicle_atto3_evo',
   atto2: 'vehicle_atto2',
   han: 'vehicle_han',
+  // No picture of their own yet: the closest body.
+  qin: 'vehicle_han',
+  qinldmi: 'vehicle_han',
+  seal6ev: 'vehicle_han',
   tang: 'vehicle_tang',
   m6: 'vehicle_m6',
   seagull: 'vehicle_seagull',
   destroyer: 'vehicle_destroyer05',
   destroyer05: 'vehicle_destroyer05',
+  king: 'vehicle_destroyer05',
+  kinggs: 'vehicle_destroyer05',
   shark: 'vehicle_shark',
 };
 

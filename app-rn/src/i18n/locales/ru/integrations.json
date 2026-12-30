@@ -1,22 +1,26 @@
 {
   "integrations": {
-    "abrp_desc": "Передай живую батарею и маршрутные данные в A Better Routeplanner для предсказаний зарядки.",
-    "byd_cloud_desc": "Подключите свой аккаунт приложения BYD для включения удаленных команд, таких как блокировка двери, мигание фар и сигнал.",
-    "configure_button": "Конфигурация",
+    "abrp_desc": "Передавайте данные о батарее и маршруте в A Better Routeplanner в реальном времени, чтобы сервис мог рассчитать, когда потребуется зарядка.",
+    "byd_cloud_desc": "Привяжите аккаунт из приложения BYD, чтобы удалённо запирать двери, мигать фарами и подавать звуковой сигнал.",
+    "configure_button": "Настроить",
     "hero_connected_count": "Подключено: {connected} из {total}",
-    "hero_subtitle": "Подключите Overdrive к вашим услугам.",
-    "mqtt_desc": "Публикуйте телеметрию транспортного средства домашнему ассистенту или любому брокеру MQTT.",
+    "hero_subtitle": "Подключите свои сервисы к OverDrive.",
+    "mqtt_desc": "Передавайте данные автомобиля в Home Assistant или любому брокеру MQTT.",
+    "muse_desc": "Разрешите агенту Muse проверять состояние автомобиля и управлять выбранными вами функциями.",
     "nav_page_abrp": "ABRP",
-    "nav_page_assistant": "Ассистент",
+    "nav_page_assistant": "Помощник",
     "nav_page_byd_cloud": "BYD Cloud",
     "nav_page_mqtt": "MQTT",
+    "nav_page_muse": "Muse",
+    "nav_page_notifications": "Уведомления",
     "nav_page_remote_access": "Доступ по приближению",
+    "nav_page_safekeep": "SafeKeep",
     "nav_page_telegram": "Telegram",
-    "nav_page_video_player": "Видеоплейер",
-    "safekeep_desc": "Сохраняйте резервные копии событий охраны, записей видеорегистратора и поездок в Google Drive, OneDrive, на NAS или в хранилище S3.",
-    "status_configured": "Конфигурированные",
-    "status_not_set_up": "Не установлено",
-    "status_unknown": "Нажмите на настройку",
-    "telegram_desc": "Пошлите резюме дисков, сигналы о движении и SOS-уведомления в свой частный бот Telegram."
+    "nav_page_video_player": "Видеоплеер",
+    "safekeep_desc": "Сохраняйте резервные копии записей охраны и видеорегистратора, а также данных о поездках в своём хранилище Google Drive, OneDrive, NAS или S3.",
+    "status_configured": "Настроено",
+    "status_not_set_up": "Не настроено",
+    "status_unknown": "Нажмите, чтобы настроить",
+    "telegram_desc": "Отправляйте сводки о поездках, оповещения о движении и сигналы SOS своему боту в Telegram."
   }
 }

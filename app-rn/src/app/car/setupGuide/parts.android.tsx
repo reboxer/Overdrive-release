@@ -22,6 +22,7 @@ export function StepCard({
 }: {
   number: string;
   title: string;
+  /** Translated already. */
   body: string;
   done: boolean;
   button: string;
@@ -57,7 +58,7 @@ export function StepCard({
           <Text
             style={[m3.bodySmall, styles.body, { color: t.onSurfaceVariant }]}
           >
-            {tr(body)}
+            {body}
           </Text>
         </View>
         <View

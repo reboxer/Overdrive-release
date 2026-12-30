@@ -125,7 +125,12 @@
         "component": "Servizio proxy sing-box: processo proxy locale e instradamento in uscita configurato.",
         "sendWhen": "il proxy non si avvia, l'instradamento del proxy è errato o le app non riescono a raggiungere la rete tramite il proxy."
       }
-    }
+    },
+    "download": "Scarica",
+    "download_all": "Scarica tutto",
+    "downloading": "Download in corso…",
+    "download_started": "Download avviato",
+    "download_failed": "Download non riuscito"
   },
   "backup": {
     "section_title": "Backup E Ripristino",

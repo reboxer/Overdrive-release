@@ -85,6 +85,8 @@ export interface ClusterStatus {
   di5HdmiExperimentAvailable?: boolean;
   sealion7FullHdmiProjection?: boolean;
   di5HdmiClusterExperiment?: boolean;
+  d50fClusterDisplayAvailable?: boolean;
+  d50fClusterDisplay?: boolean;
   projectionPathConfigured?: string;
   projectionTargetConfigured?: string;
   projectionPathActive?: string;
@@ -199,13 +201,22 @@ export const clusterToolsApi = {
       di5StripEnabled?: boolean;
       windshieldHudSupported?: boolean;
       di5StripExperimental?: boolean;
+      di5HudEnabled?: boolean;
+      di5HudSupported?: boolean;
     }>('/api/cluster/guidance'),
-  saveGuidance: async (enabled: boolean, di5StripEnabled: boolean) =>
+  saveGuidance: async (settings: {
+    enabled: boolean;
+    di5StripEnabled: boolean;
+    di5HudEnabled: boolean;
+  }) => (await change('/api/cluster/guidance/settings', settings)).success,
+  /** Lets OverDrive see Google Maps' and Waze's turns, on cars without an Android screen for it. */
+  setNotificationAccess: async (allowed: boolean) =>
     (
-      await change('/api/cluster/guidance/settings', {
-        enabled,
-        di5StripEnabled,
-      })
+      await change(
+        '/api/cluster/apps/notification-access',
+        { allowed },
+        { ms: 14000 },
+      )
     ).success,
 
   layouts: () =>

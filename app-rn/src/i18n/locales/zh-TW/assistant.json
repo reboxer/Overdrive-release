@@ -105,7 +105,23 @@
     "enroll_moving": "請停車後再訓練：行駛時的路噪會淹沒你的聲音。",
     "enroll_clear_confirm": "忘記所有已訓練的聲音？在你再次訓練之前，OverDrive 將恢復使用標準發音。",
     "enroll_forget_confirm": "忘記 {name} 的已訓練聲音？",
-    "enroll_cancel": "取消"
+    "enroll_cancel": "取消",
+    "engine_health": "音訊引擎",
+    "engine_health_fmt": "延遲 {lag} 毫秒 · 每分鐘掉訊 {drops} 次",
+    "echo_health": "回音消除",
+    "echo_healthy_fmt": "運作中（{erle} dB）",
+    "echo_healthy": "運作中",
+    "echo_unhealthy": "未收斂（下達指令時音樂會暫停）",
+    "state_push_to_talk_wake_off": "僅按鍵通話（喚醒詞關閉）",
+    "state_push_to_talk_plain": "僅按鍵通話",
+    "patience": "回應前等待時間",
+    "patience_quick": "快速",
+    "patience_normal": "正常",
+    "patience_relaxed": "從容",
+    "patience_hint": "停頓多久即視為您的要求結束。若 OverDrive 在您說完前就回應，請選擇「從容」。",
+    "wake_word_title": "聆聽喚醒詞",
+    "wake_word_desc": "當您說「OverDrive」時喚醒助理。關閉後只能透過已對應的按鍵（例如方向盤上的語音鍵）啟動；車廂麥克風只會在您說話時運作。",
+    "enroll_voice_rematch": "重新訓練以加入聲紋比對"
   },
   "trip_briefing": {
     "tab": "行程簡報",
@@ -503,6 +519,19 @@
     "pack_delete_confirm_title": "刪除證據包？",
     "pack_delete_confirm_body": "這將刪除本機 OverDrive 證據包。源錄影不會被刪除。",
     "pack_delete_confirm": "刪除證據包",
-    "pack_deleted": "證據包已刪除"
+    "pack_deleted": "證據包已刪除",
+    "chip_vehicle_history_prompt": "尋找",
+    "chip_current_vehicle_prompt": "說明目前的車輛狀態，並指出任何異常。",
+    "chip_latest_trip_prompt": "說明我最近一次的行程，包括能耗效率與值得注意的時刻。",
+    "chip_more_battery_prompt": "為什麼我最近一次行程比類似行程更耗電？",
+    "chip_roadsense_prompt": "摘要最近的 RoadSense 危險路況及其意義。",
+    "chip_charging_prompt": "檢視最近的充電紀錄並指出有用的趨勢。",
+    "chip_diagnostics_prompt": "檢視目前的診斷資料並說明可能的問題。",
+    "chip_diagnose_automation_prompt": "為什麼我的自動化沒有執行？請診斷其條件、近期記錄、動作時序及安全的修正方式。",
+    "chip_control_vehicle_prompt": "將車內溫度設為",
+    "chip_create_automation_prompt": "建立一個自動化，用來",
+    "chip_find_automation_prompt": "尋找社群自動化，用於",
+    "history_event_proximity": "近距離事件",
+    "history_event_replay": "即時重播"
   }
 }

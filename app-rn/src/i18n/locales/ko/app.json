@@ -28,11 +28,23 @@
     "assistant_title": "어시스턴트 - OverDrive",
     "parking_title": "주차 - OverDrive",
     "safekeep_title": "SafeKeep - OverDrive",
-    "factory_dvr_title": "순정 블랙박스(DVR) - OverDrive"
+    "factory_dvr_title": "순정 블랙박스(DVR) - OverDrive",
+    "service_mode_title": "서비스 모드 - OverDrive"
   },
   "theme": {
     "dark": "다크",
     "light": "라이트",
-    "auto": "자동"
+    "auto": "자동",
+    "picker_aria": "주제"
+  },
+  "ui_mode": {
+    "new_interface": "새 인터페이스(실험적 기능)",
+    "back_to_classic": "클래식으로 돌아가기",
+    "show_advanced": "고급 옵션 표시",
+    "custom_title": "사용자 지정 설정 활성",
+    "custom_count_other": "고급 설정 {count}개가 기본값과 다릅니다",
+    "custom_show": "표시",
+    "custom_hide": "숨기기",
+    "custom_tag": "기본값에서 변경됨"
   }
 }

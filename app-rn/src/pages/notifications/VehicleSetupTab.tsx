@@ -11,6 +11,7 @@ import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import ChoiceCards from '@components/forms/ChoiceCards';
+import { useCardFold } from '@components/cards/fold';
 import WCard from '@components/cards/WCard';
 import TyreLimitsCard from './tyres/TyreLimitsCard';
 import { CarIcon } from '@components/icons/lucide';
@@ -23,6 +24,7 @@ const readSide = () =>
   });
 
 function DriveSideCard() {
+  const fold = useCardFold('never');
   /** null: not known, neither is marked. */
   const { data: side, reading } = useRead(SIDE, readSide);
   const [busy, setBusy] = useState(false);
@@ -43,7 +45,7 @@ function DriveSideCard() {
   return (
     <WCard
       icon={CarIcon}
-      fold="never"
+      fold={fold}
       title={tr('notif.vehicle_layout')}
       desc={tr('notif.vehicle_layout_sub')}
     >

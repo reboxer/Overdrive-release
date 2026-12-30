@@ -38,6 +38,12 @@
     "keyboard_input_aria": "Entrada remota de teclado",
     "connecting_stream": "Conectando a transmissão ao vivo...",
     "waiting_render": "Aguardando o Overdrive renderizar...",
-    "holding_last_frame": "Conectado - mantendo o último quadro"
+    "holding_last_frame": "Conectado - mantendo o último quadro",
+    "compat_unavailable": "O stream ao vivo está indisponível; usando o modo de compatibilidade.",
+    "compat_start_failed": "O stream ao vivo não pôde iniciar; usando o modo de compatibilidade.",
+    "compat_disconnected": "O stream ao vivo desconectou; usando o modo de compatibilidade.",
+    "compat_display": "Esta versão do Android bloqueia o display privado do Remote Dev View. Abra e destrave o Overdrive na central e tente de novo.",
+    "no_activity": "Nenhuma atividade do Overdrive está pronta.",
+    "bridge_unavailable": "A ponte com o processo do app está indisponível."
   }
 }

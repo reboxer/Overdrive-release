@@ -328,6 +328,22 @@
     "bs_speed_err_range": "Digite um número inteiro entre 0 e {max} km/h (0 = qualquer).",
     "bs_speed_max_aria": "Velocidade máxima em km/h, 0 para qualquer",
     "bs_speed_min_aria": "Velocidade mínima em km/h, 0 para qualquer",
-    "bs_speed_not_loaded": "Não foi possível ler a faixa de velocidade salva — recarregue a página antes de alterá-la."
+    "bs_speed_not_loaded": "Não foi possível ler a faixa de velocidade salva — recarregue a página antes de alterá-la.",
+    "google_spend_estimate_amounts": "Gasto estimado neste mês: {spent} de {limit}",
+    "map_cluster_bars": "Painel completo (remover barras da BYD)",
+    "map_cluster_bars_checking": "Verificando o painel deste carro…",
+    "map_cluster_bars_restart": "Reinício necessário · reinicie o painel com o carro estacionado para aplicar",
+    "map_cluster_bars_active": "Ativo · o OverDrive usa o painel inteiro",
+    "map_cluster_bars_error": "Erro · não foi possível configurar o painel completo. Tente de novo.",
+    "map_cluster_bars_not_installed": "Ainda não configurado",
+    "map_cluster_bars_foreign": "O layout de outro app está selecionado no painel · desligue e religue o Painel completo para usar o do OverDrive",
+    "map_cluster_bars_working": "Configurando o painel…",
+    "map_cluster_bars_off": "Desligado · as barras superior e inferior da BYD permanecem",
+    "map_cluster_bars_restored": "Painel da BYD restaurado · reinicie o painel para concluir",
+    "map_cluster_icons": "Remover ícones do veículo e do ADAS",
+    "map_cluster_icons_desc": "Oculta os ícones de luz, assistência e modo da BYD enquanto o painel completo está ativo. Avisos de falha e segurança da BYD sempre permanecem visíveis.",
+    "map_cluster_bars_restart_hint": "Para reiniciar o painel, use Layouts personalizados ou Projeção no app do carro com ele estacionado.",
+    "map_cluster_bars_restore": "Restaurar painel da BYD",
+    "map_cluster_bars_restore_confirm": "Restaurar o painel da BYD? Isso remove o arquivo de painel completo. Reinicie o painel depois para concluir."
   }
 }

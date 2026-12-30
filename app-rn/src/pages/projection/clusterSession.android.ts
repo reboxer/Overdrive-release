@@ -61,6 +61,23 @@ const RETRIES = 8;
 const TILE_GUARD_MS = 600;
 const PUBLISH_EVERY_MS = 3000;
 
+/** Its key in the settings. */
+const SWITCH_KEY = {
+  sealion7_hdmi: 'sealion7FullHdmiProjection',
+  di5_hdmi_experiment: 'di5HdmiClusterExperiment',
+  d50f_display: 'd50fClusterDisplay',
+} as const;
+export type ClusterSwitch = keyof typeof SWITCH_KEY;
+
+const switchOf = (st: ClusterStatus): ClusterSwitch | null =>
+  st.sealion7FullHdmiSupported
+    ? 'sealion7_hdmi'
+    : st.di5HdmiExperimentAvailable
+    ? 'di5_hdmi_experiment'
+    : st.d50fClusterDisplayAvailable
+    ? 'd50f_display'
+    : null;
+
 export interface ClusterState {
   apps: ClusterApp[] | null;
   icons: Record<string, string>;
@@ -94,9 +111,9 @@ export interface ClusterState {
   pathActive: string;
   displays: [physical: number, content: number];
   sliders: Record<SliderKey, number>;
+  /** The opt-in switch for this head unit's own cluster, if it needs one. */
   hdmi: {
-    supported: boolean;
-    experiment: boolean;
+    kind: ClusterSwitch | null;
     enabled: boolean;
     saving: boolean;
   };
@@ -137,7 +154,7 @@ const START: ClusterState = {
     SliderKey,
     number
   >,
-  hdmi: { supported: false, experiment: false, enabled: false, saving: false },
+  hdmi: { kind: null, enabled: false, saving: false },
   mapArea: null,
   autoStart: false,
   speed: false,
@@ -290,12 +307,7 @@ class ClusterSession {
     // A late reply must not be taken for one about the new session.
     if (recast) this.commitSeq++;
 
-    const sealion = !!st.sealion7FullHdmiSupported;
-    const experiment = !sealion && !!st.di5HdmiExperimentAvailable;
-    const supported = sealion || experiment;
-    const hdmiOn = experiment
-      ? !!st.di5HdmiClusterExperiment
-      : !!st.sealion7FullHdmiProjection;
+    const kind = switchOf(st);
 
     const width = (layoutActive ? layouts?.width : undefined) ?? st.panelW ?? 0;
     const height =
@@ -318,11 +330,10 @@ class ClusterSession {
       adjusting:
         was.adjusting && casting && !layoutActive && transport !== 'aaos_hdmi',
       hdmi: was.hdmi.saving
-        ? { ...was.hdmi, supported, experiment }
+        ? { ...was.hdmi, kind }
         : {
-            supported,
-            experiment,
-            enabled: supported && hdmiOn,
+            kind,
+            enabled: !!kind && !!st[SWITCH_KEY[kind]],
             saving: false,
           },
       path: st.projectionPathConfigured ?? 'auto',
@@ -837,13 +848,13 @@ class ClusterSession {
 
   async setHdmi(enabled: boolean) {
     const { hdmi } = this.state;
+    if (!hdmi.kind) return;
+    const patch = { [SWITCH_KEY[hdmi.kind]]: enabled };
+    // Some Sealion 7s are on with either switch: off clears both.
+    if (!enabled && hdmi.kind !== 'd50f_display')
+      patch[SWITCH_KEY.di5_hdmi_experiment] = false;
     this.set({ hdmi: { ...hdmi, enabled, saving: true } });
-    const key = hdmi.experiment
-      ? 'di5HdmiClusterExperiment'
-      : 'sealion7FullHdmiProjection';
-    const ok = await this.queue(() =>
-      api.saveConfig('projection', { [key]: enabled }),
-    );
+    const ok = await this.queue(() => api.saveConfig('projection', patch));
     this.set({
       hdmi: {
         ...this.state.hdmi,

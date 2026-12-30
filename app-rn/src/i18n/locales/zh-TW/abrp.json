@@ -46,6 +46,11 @@
     "app_mode_running": "ABRP 正在執行（包含背景）",
     "app_grace": "寬限期",
     "app_status": "ABRP 應用程式",
-    "card_token": "ABRP 令牌"
+    "card_token": "ABRP 令牌",
+    "app_state_foreground": "前景",
+    "app_state_background": "背景",
+    "app_state_not_running": "未執行",
+    "temp_ext": "外接",
+    "temp_battery": "電池"
   }
 }

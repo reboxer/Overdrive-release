@@ -79,6 +79,10 @@
     "blind_spot_desc": "El widget de potencia ilumina el lado en el que el radar del vehículo detecta otro vehículo. Requiere un vehículo que informe de las alertas de ángulo muerto.",
     "enabled_toast": "Widgets activados",
     "disabled_toast": "Widgets desactivados",
-    "save_failed": "No se pudo guardar"
+    "save_failed": "No se pudo guardar",
+    "w_seats": "Posiciones de asientos",
+    "w_seats_desc": "Tus posiciones de asiento guardadas. Toca una para mover el asiento; funciona solo en Park.",
+    "move_up": "Subir",
+    "move_down": "Bajar"
   }
 }

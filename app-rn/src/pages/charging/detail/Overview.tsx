@@ -215,6 +215,14 @@ export function Metrics({
         value:
           (s.startOdometerKm ?? 0) > 0 ? dist(s.startOdometerKm!, units) : '--',
       },
+      {
+        icon: ICON.route,
+        label: tr('charge.detail_since_last_charge'),
+        value:
+          (s.kmSinceLastCharge ?? -1) >= 0
+            ? dist(s.kmSinceLastCharge!, units)
+            : '--',
+      },
     ],
     [
       {

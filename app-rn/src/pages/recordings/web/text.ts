@@ -7,7 +7,9 @@ import { tr } from '@i18n/useT';
 
 export const typeText = (c: Clip) =>
   tr(
-    ['sentry', 'proximity', 'replay'].includes(c.type)
+    c.type === 'oemDashcam'
+      ? 'events.badge_oem_dashcam'
+      : ['sentry', 'proximity', 'replay'].includes(c.type)
       ? `events.badge_${c.type}`
       : 'events.badge_normal',
   );

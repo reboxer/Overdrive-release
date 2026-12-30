@@ -12,15 +12,15 @@
     "region_derived": "国家代码 {country} 使用 {region} 比亚迪服务器。",
     "empty_status": "在“账户”标签页连接后，即可在此查看你的车辆识别码和最近一次云端推送。",
     "empty_advanced": "在“账户”标签页保存凭据之前，没有可用的高级操作。",
-    "danger_zone": "危险区",
+    "danger_zone": "危险操作",
     "clear_hint": "从此设备中移除已保存的凭据。你需要重新输入比亚迪 App 登录信息和 PIN 码才能再次使用云端指令。",
-    "recommend_title": "使用替代车辆授权配置文件",
+    "recommend_title": "使用备用车辆授权账户",
     "recommend_sub": "推荐——让你的主比亚迪账户保持隔离。点击查看设置步骤。",
     "recommend_step_1": "在手机上打开官方比亚迪 App。",
     "recommend_step_2": "前往“车辆授权”。",
     "recommend_step_3": "点击“新增授权”。",
     "recommend_step_4": "输入一个备用邮箱——必须与你的主账户邮箱不同。",
-    "recommend_step_5": "选择一个授权期限，符合你希望此授权保持有效的时长。",
+    "recommend_step_5": "选择授权期限，即你希望此授权保持有效的时长。",
     "recommend_step_6": "退出比亚迪 App，然后使用备用邮箱和验证码注册并创建密码。",
     "recommend_step_7": "在比亚迪 App 中点击“上锁”或“解锁”——它会提示你设置控制 PIN 码。",
     "recommend_step_8": "在 OverDrive 中输入备用邮箱、密码和控制 PIN 码。",
@@ -128,6 +128,10 @@
       "UZ": "乌兹别克斯坦",
       "VA": "梵蒂冈",
       "VN": "越南"
-    }
+    },
+    "signed_out_elsewhere": "已退出登录：BYD 应用使用此账户登录了。BYD 同一时间只允许一处登录，因此 OverDrive 已停止使用云端。在此重新登录会使您手机上的 BYD 应用退出登录。",
+    "sign_in_again": "重新登录",
+    "sign_in_again_confirm": "BYD 每个账户只允许一处登录。登录 OverDrive 会使您手机上的 BYD 应用退出登录。是否继续？",
+    "badge_signed_out": "已退出登录"
   }
 }

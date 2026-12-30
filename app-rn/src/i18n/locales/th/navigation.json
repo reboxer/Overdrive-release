@@ -26,10 +26,27 @@
     "road_sense": "RoadSense",
     "charging": "การชาร์จ",
     "automations": "ระบบอัตโนมัติ",
-    "key_mapping": "การแมปปุ่ม",
-    "remote_access": "Proximity"
+    "key_mapping": "กำหนดการทำงานปุ่ม",
+    "remote_access": "Proximity",
+    "sessions": "เบราว์เซอร์ที่ลงชื่อเข้าใช้",
+    "service_mode": "Service Mode",
+    "daemons": "บริการเบื้องหลัง",
+    "assistant": "ผู้ช่วย",
+    "module_faults": "ข้อผิดพลาดของโมดูลรถ",
+    "seat_positions": "ตำแหน่งเบาะ",
+    "widgets": "วิดเจ็ต",
+    "network": "เครือข่าย",
+    "communicate": "การสื่อสาร",
+    "parking": "การจอดรถ",
+    "safekeep": "SafeKeep",
+    "remote_dev_view": "Remote Dev View",
+    "close_menu": "ปิดเมนู"
+  },
+  "dashboardBuilder": {
+    "nav": "ตัวสร้างแดชบอร์ด"
   },
   "rail": {
+    "assistant": "ผู้ช่วย",
     "automations": "ระบบอัตโนมัติ",
     "charging": "การชาร์จ",
     "collapse_label": "ย่อ",
@@ -37,12 +54,16 @@
     "diagnostics": "วิเคราะห์ระบบ",
     "hazard_map": "แผนที่",
     "integrations": "ส่วนเสริม",
+    "key_mapping": "กำหนดการทำงานปุ่ม",
     "live": "ภาพสด",
+    "network": "เครือข่าย",
+    "notifications": "การแจ้งเตือน",
     "parking": "ที่จอดรถ",
     "projection": "การฉายภาพ",
     "recordings": "วิดีโอ",
     "remote_details": "QR และรหัสเข้าถึง",
     "roadsense": "RoadSense",
+    "seat_positions": "ตำแหน่งเบาะ",
     "section_automation": "ระบบอัตโนมัติ",
     "section_cameras": "กล้อง",
     "section_controls": "การควบคุม",
@@ -51,6 +72,7 @@
     "settings": "ตั้งค่า",
     "settings_section_about": "เกี่ยวกับ",
     "trips": "ทริป",
-    "vehicle": "สถานะรถ"
+    "vehicle": "สถานะรถ",
+    "widgets": "วิดเจ็ต"
   }
 }

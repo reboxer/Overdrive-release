@@ -1,8 +1,9 @@
 // Shared: the Settings tab: recording switch, rates and units. Nothing is saved until the car's own settings
 // were read, so a failed read can't overwrite them with defaults.
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useUiMode } from '@hooks/uiMode';
 import { useTimer } from '@hooks/useTimer';
 import { saveTripConfig, type TripConfig } from '@api/endpoints/trip';
 import { amount } from '@i18n/amount';
@@ -19,7 +20,9 @@ import TextInputField from '@components/forms/TextInputField';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { LITRES_PER_GAL, money } from '@lib/tripFormat';
+import { useFold } from '@components/cards/fold';
+import FuelFills from './FuelFills';
+import { LITRES_PER_GAL, money, unitsFrom } from '@lib/tripFormat';
 import { ChoiceRow, SwitchRow } from '@components/rows/controlRows';
 import { HardDriveIcon, RouteIcon } from '@components/icons/lucide';
 
@@ -63,6 +66,8 @@ interface Props {
   failed: boolean;
   onSaved: (change: Partial<TripConfig>) => void;
   onReload: () => void;
+  /** Goes up each time the page is asked for the electricity rate. */
+  askRate?: number;
 }
 
 export default function SettingsTab({
@@ -70,7 +75,19 @@ export default function SettingsTab({
   failed,
   onSaved,
   onReload,
+  askRate = 0,
 }: Props) {
+  const { newInterface: own, advanced } = useUiMode();
+  const simple = own && !advanced;
+  const units = useMemo(() => unitsFrom(config), [config]);
+  const title = tr(own ? 'trip.simple.settings' : 'trip.settings.title');
+  const fold = useFold(title, own);
+  const about = (key: string) => (simple ? undefined : tr(key));
+  const [asked, setAsked] = useState(askRate);
+  if (asked !== askRate) {
+    setAsked(askRate);
+    if (!fold.open) fold.toggle();
+  }
   const t = usePageColors();
   const navigation = useNavigation();
   const [edits, setEdits] = useState<Partial<Draft>>({});
@@ -108,9 +125,12 @@ export default function SettingsTab({
   const apply = async () => {
     const sent = edits;
     setApplying(true);
-    const ok = await save(draft);
+    // Only what was edited: the rest may have changed since, on Charging or another device.
+    const ok = await save(sent);
     setApplying(false);
     if (!ok) return;
+    // The car fills in missing costs with the new values.
+    onReload();
     // What was typed while this was saving still waits for its own Apply.
     setEdits(now =>
       Object.fromEntries(
@@ -138,17 +158,17 @@ export default function SettingsTab({
           />
         </View>
       )}
-      <WCard icon={RouteIcon} title={tr('trip.settings.title')}>
+      <WCard icon={RouteIcon} title={title} fold={fold}>
         <SwitchRow
-          name={tr('trip.settings.title')}
-          desc={tr('trip.settings.auto_record')}
+          name={tr(own ? 'trip.simple.record' : 'trip.settings.title')}
+          desc={about('trip.settings.auto_record')}
           value={shown.enabled === true}
           disabled={locked}
           onChange={enabled => saveNow('enabled', enabled)}
         />
         <SettingRow
           name={tr('trip.settings.elec_rate_label')}
-          desc={tr('trip.settings.rate_help')}
+          desc={about('trip.settings.rate_help')}
           control={
             <View style={styles.inputs}>
               <SelectField
@@ -160,6 +180,9 @@ export default function SettingsTab({
                 onChange={currency => edit({ currency })}
               />
               <TextInputField
+                // A new one, ready to type in, each time it is asked for.
+                key={askRate}
+                autoFocus={askRate > 0}
                 width={104}
                 keyboardType="numeric"
                 placeholder="0.00"
@@ -192,7 +215,7 @@ export default function SettingsTab({
           <>
             <SettingRow
               name={tr('trip.settings.tank_capacity_label')}
-              desc={tr('trip.settings.tank_capacity_help')}
+              desc={about('trip.settings.tank_capacity_help')}
               control={
                 <View style={styles.inputs}>
                   <TextInputField
@@ -230,7 +253,7 @@ export default function SettingsTab({
             />
             <SettingRow
               name={tr('trip.settings.fuel_price_label')}
-              desc={tr('trip.settings.fuel_price_help')}
+              desc={about('trip.settings.fuel_price_help')}
               control={
                 <View style={styles.inputs}>
                   <TextInputField
@@ -255,12 +278,13 @@ export default function SettingsTab({
                 </View>
               }
             />
+            {!simple && <FuelFills units={units} disabled={locked} />}
           </>
         )}
         <ChoiceRow
           last
           name={tr('trip.settings.distance_unit')}
-          desc={tr('trip.settings.distance_unit_desc')}
+          desc={about('trip.settings.distance_unit_desc')}
           options={[
             { value: 'km', label: tr('trip.settings.unit_km') },
             { value: 'mi', label: tr('trip.settings.unit_miles') },
@@ -286,14 +310,16 @@ export default function SettingsTab({
           />
         </View>
       </WCard>
-      <View style={styles.link}>
-        <LinkCard
-          icon={HardDriveIcon}
-          title={tr('recording.tab_storage')}
-          desc={tr('trip.settings.storage_location_desc')}
-          onPress={() => navigation.navigate('storage' as never)}
-        />
-      </View>
+      {!simple && (
+        <View style={!own && styles.link}>
+          <LinkCard
+            icon={HardDriveIcon}
+            title={tr('recording.tab_storage')}
+            desc={tr('trip.settings.storage_location_desc')}
+            onPress={() => navigation.navigate('storage' as never)}
+          />
+        </View>
+      )}
     </>
   );
 }

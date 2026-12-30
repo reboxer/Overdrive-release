@@ -40,6 +40,7 @@ interface Vehicle {
   heat: number[];
   cool: number[];
   coolTop: number;
+  heatTop: number;
   heatMissing: boolean[];
   coolMissing: boolean[];
   rhd: boolean;
@@ -52,6 +53,8 @@ interface Vehicle {
   ambient: number;
   ambientOptions: string[];
   slw: boolean;
+  /** The car doesn't say whether it is on. */
+  slwUnknown: boolean;
   cpd: boolean;
   tyres: Partial<Record<Corner, TyreCorner>> | null;
   tyreLimits: TyreLimits;
@@ -83,6 +86,7 @@ export const useVehicle = create<Vehicle>(() => ({
   heat: [0, 0],
   cool: [0, 0],
   coolTop: 2,
+  heatTop: 2,
   heatMissing: [false, false],
   coolMissing: [false, false],
   rhd: false,
@@ -94,6 +98,7 @@ export const useVehicle = create<Vehicle>(() => ({
   ambient: 1,
   ambientOptions: [],
   slw: false,
+  slwUnknown: false,
   cpd: false,
   tyres: null,
   tyreLimits: {
@@ -270,6 +275,8 @@ export async function readState() {
       next.cabin = l.readingLight;
   }
   if (s.adas) next.slw = !!s.adas.speedLimitWarning;
+  next.slwUnknown =
+    s.dilink5 === true && typeof s.adas?.speedLimitWarning !== 'boolean';
   if (s.setting) next.cpd = !!s.setting.childPresenceDetection;
   const seats = s.seats;
   if (seats) {
@@ -279,6 +286,7 @@ export async function readState() {
     }
     if (free('wheel') && typeof seats.steeringHeat === 'boolean')
       next.wheel = seats.steeringHeat;
+    if (seats.heatTopLevel) next.heatTop = seats.heatTopLevel === 3 ? 3 : 2;
     if (seats.coolTopLevel) next.coolTop = seats.coolTopLevel === 3 ? 3 : 2;
     next.rhd = seats.rightHandDrive === true;
     next.coolMissing = [0, 1].map(i =>

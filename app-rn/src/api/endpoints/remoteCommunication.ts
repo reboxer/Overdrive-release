@@ -1,5 +1,5 @@
 // Shared: /api/communicate: what can be used right now, the voice level, and messages on the car's screen.
-import { apiGet, apiRaw } from '@api/client';
+import { apiChange, apiGet, apiRaw } from '@api/client';
 import { clamp } from '@lib/values';
 
 export interface CommunicateStatus {
@@ -36,6 +36,10 @@ export interface CarMessage {
 
 export const getCommunicateStatus = (signal?: AbortSignal) =>
   apiGet<CommunicateStatus>('/api/communicate/status', signal);
+
+/** Good for one listen: a browser's live connection can't answer the car's question for the PIN. */
+export const getListenTicket = () =>
+  apiChange<{ ticket: string }>('POST', '/api/communicate/listen-ticket');
 
 function checked(v: Partial<VoiceLevel> | null): VoiceLevel {
   if (typeof v?.outputLevel !== 'number') throw new Error('no voice level');

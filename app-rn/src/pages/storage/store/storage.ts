@@ -1,5 +1,7 @@
 // Shared: what the Storage page can do. It reads its state with useStorage(selector).
 import type { StorageType } from '@api/endpoints/externalStorage';
+import { storageApi } from '@api/endpoints/externalStorage';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import { showToast } from '@platform/toast';
 import { tr } from '@i18n/useT';
 import {
@@ -16,6 +18,8 @@ import {
   enqueue,
   patchSd,
   sectionLoaded,
+  revert,
+  SECTIONS,
 } from './state';
 import {
   loadStats,
@@ -29,6 +33,7 @@ import { resumeSdFormat, formatSd } from './sdFormat';
 import { applyNow } from './apply';
 import { checkSdFormat } from './sdCheck';
 import { recoverTrips } from './recoverTrips';
+import { askLower, lowersLimit } from './simple';
 
 const lastFiniteMb: Partial<Record<Section, number>> = {};
 
@@ -129,8 +134,31 @@ export const storage = {
     set(s => ({ config: { ...s.config, [FIELDS[section][1]]: value } }));
   },
 
-  apply() {
+  async apply() {
+    if (useUiMode.getState().newInterface && lowersLimit(get())) {
+      if (!(await askLower())) {
+        // The card with the edit may be hidden by now, and then nothing else could undo it.
+        if (isSimple(useUiMode.getState())) SECTIONS.forEach(revert);
+        return;
+      }
+    }
     return enqueue(applyNow);
+  },
+
+  async setSdRestart(on: boolean) {
+    const show = (change: object) =>
+      set(s => ({ sdRestart: { ...s.sdRestart, ...change } }));
+    show({ on, pending: true });
+    const data = await enqueue(() =>
+      storageApi
+        .saveSettings({ sdStuckRestart: on })
+        .then(r => (r.ok && r.data?.success ? r.data : null))
+        .catch(() => null),
+    );
+    show({ on: data ? !!data.sdStuckRestart : !on, pending: false });
+    if (!data) showToast(tr('storage.sd_restart_failed'), 'error');
+    // A read from before the change must not undo it.
+    loadSettings().catch(() => {});
   },
 
   ...cdrActions,
@@ -156,5 +184,7 @@ export const storage = {
 
 function editable(section: Section) {
   const s = get();
-  return s.hydrated && sectionLoaded(s, section) && !s.applying;
+  return (
+    s.hydrated && sectionLoaded(s, section) && !s.applying && !s.simpleBusy
+  );
 }

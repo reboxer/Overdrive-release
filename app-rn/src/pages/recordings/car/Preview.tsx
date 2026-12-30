@@ -19,11 +19,28 @@ import {
   storageOf,
   typeText,
 } from './clipText';
+import { isEvent, partnersOf, videosOf } from '../events';
 import { Badge, EmptyPane, MoreMenu, type MenuEntry } from './parts';
 import Animated from 'react-native-reanimated';
 import { Chevron } from '@components/motion/Expand';
 import { FADE_IN } from '@components/motion/motion';
 import IconButton from '@components/buttons/IconButton';
+
+/** "Starts 5 s later · 1:13 · 13 MB": the windshield videos, together. */
+function frontText(event: Clip) {
+  const fronts = partnersOf(event);
+  const sum = (of: (c: Clip) => number) =>
+    fronts.reduce((n, c) => n + of(c), 0);
+  const known = fronts.every(c => (c.end ?? 0) > (c.start ?? 0));
+  const rest = [
+    ...(known ? [clock(sum(c => c.end! - c.start!))] : []),
+    clipSize(sum(c => c.size)),
+  ].join(' · ');
+  const seconds = Math.round((fronts[0].offsetMs ?? 0) / 1000);
+  return seconds >= 1
+    ? tr('recordings.rec_details_front_value', { seconds, rest })
+    : rest;
+}
 
 export default function Preview({
   clip,
@@ -37,6 +54,7 @@ export default function Preview({
   playhead,
   onTimeline,
   onBack,
+  advanced,
 }: {
   clip: Clip | null;
   full: boolean;
@@ -51,6 +69,8 @@ export default function Preview({
   onTimeline: () => void;
   /** The way back to the list, where it takes the list's place. */
   onBack?: () => void;
+  /** The names of all its files. */
+  advanced: boolean;
 }) {
   const t = useTheme();
   const [details, setDetails] = useState(false);
@@ -64,6 +84,7 @@ export default function Preview({
         />
       </View>
     );
+  const event = isEvent(clip);
   const severity = severityOf(clip);
   const none = tr('recordings.recording_preview_not_available');
   const facts: [string, string][] = [
@@ -105,11 +126,20 @@ export default function Preview({
             >
               {headline(clip)}
             </Text>
-            <Badge
-              text={typeText(clip)}
-              color={t.onPrimaryContainer}
-              background={`${t.primary}24`}
-            />
+            {event ? (
+              <Badge
+                icon="dashcam_front"
+                text={tr('events.event_badge')}
+                color={t.onSurfaceVariant}
+                background={t.surfaceContainerHighest}
+              />
+            ) : (
+              <Badge
+                text={typeText(clip)}
+                color={t.onPrimaryContainer}
+                background={`${t.primary}24`}
+              />
+            )}
             {severity && (
               <Badge
                 text={severityText(severity)}
@@ -136,7 +166,9 @@ export default function Preview({
             ellipsizeMode="middle"
             style={[styles.file, { color: t.onSurfaceVariant }]}
           >
-            {clip.filename}
+            {(advanced ? videosOf(clip) : [clip])
+              .map(c => c.filename)
+              .join(' + ')}
           </Text>
         </>
       )}
@@ -150,6 +182,8 @@ export default function Preview({
           onNext={onNext}
           onDuration={onDuration}
           playhead={playhead}
+          front={partnersOf(clip)[0]}
+          showName={advanced}
           style={[styles.player, full && styles.playerFull]}
         />
       </Animated.View>
@@ -182,6 +216,16 @@ export default function Preview({
               </Text>
             </View>
           ))}
+          {event && (
+            <View style={[styles.fact, styles.wide]}>
+              <Text style={[styles.label, { color: t.onSurfaceVariant }]}>
+                {tr('tlview.sourceOem').toUpperCase()}
+              </Text>
+              <Text style={[styles.value, { color: t.onSurface }]}>
+                {frontText(clip)}
+              </Text>
+            </View>
+          )}
         </View>
       )}
     </View>
@@ -210,6 +254,7 @@ const styles = StyleSheet.create({
   toggleText: { flex: 1, fontSize: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', paddingTop: 8 },
   fact: { width: '33.33%', paddingVertical: 6, paddingHorizontal: 8 },
+  wide: { width: '100%' },
   label: { fontSize: 12, letterSpacing: 0.5 },
   value: { marginTop: 2, fontSize: 13 },
 });

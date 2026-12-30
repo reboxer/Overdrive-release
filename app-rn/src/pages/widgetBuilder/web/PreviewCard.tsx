@@ -1,6 +1,6 @@
 // Browser: the preview: the car's screen, how it is looked at, and saving or sharing the widget.
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
@@ -116,6 +116,7 @@ export default function PreviewCard() {
       panel: s.panel,
     })),
   );
+  const wide = useWindowDimensions().width >= 600;
   const buttons = (
     <View style={styles.row}>
       <IconAction
@@ -140,12 +141,12 @@ export default function PreviewCard() {
       <WCard>
         <View style={styles.stack}>
           <View style={[styles.row, styles.apart]}>
-            <View style={styles.row}>
-              <Look />
-              <SavedState />
-            </View>
+            <Look />
+            {wide && <SavedState />}
             {buttons}
           </View>
+          {/* On its own line, so the card stays as tall as it changes. */}
+          {!wide && <SavedState />}
           <View style={styles.wide}>
             <Stage />
           </View>

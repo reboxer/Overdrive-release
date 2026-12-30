@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLatest } from '@hooks/useLatest';
 import { apiRaw } from '@api/client';
-import { dashboardApi } from '@api/endpoints/dashboard';
+import { dashboardApi, hasPackChoice } from '@api/endpoints/dashboard';
 import { performanceApi } from '@api/endpoints/performance';
 import i18next from '@i18n';
 import { tr } from '@i18n/useT';
@@ -21,13 +21,25 @@ interface Values {
   model: string;
   /** The model was picked here, so it is saved too. */
   picked: boolean;
+  /** What was filled in, exactly: the field shows it rounded. */
+  filled?: number;
+  /** The model's own size, where the car may have another of several: it picks that itself. */
+  carPicks?: boolean;
 }
 
 interface Model {
   id: string;
   name: string;
   kwh: number;
+  /** Sold with several battery sizes. */
+  several: boolean;
 }
+
+const filled = (kwh = 0, m?: Model): Partial<Values> => ({
+  kwh: kwh ? kwh.toFixed(1) : '',
+  filled: kwh || undefined,
+  carPicks: !!m?.several && kwh.toFixed(1) === m.kwh.toFixed(1),
+});
 
 /** The model under its local name, where a market uses another. */
 export function modelTitle(id: string, name?: string): string {
@@ -72,6 +84,7 @@ function Fields({
                 id: m.id,
                 name: modelTitle(m.id, m.name || m.title),
                 kwh: m.nominalKwh ?? 0,
+                several: hasPackChoice(m),
               },
             ]
           : [],
@@ -79,8 +92,8 @@ function Fields({
       setModels(list);
       if (typed.current) return;
       const model = selected?.selectedModelId ?? '';
-      const kwh = nominal?.nominalKwh || list.find(m => m.id === model)?.kwh;
-      fill.current({ model, kwh: kwh ? kwh.toFixed(1) : '' });
+      const own = list.find(m => m.id === model);
+      fill.current({ model, ...filled(nominal?.nominalKwh || own?.kwh, own) });
     });
     return () => {
       live = false;
@@ -95,7 +108,7 @@ function Fields({
         error={values.kwh && !fits(parse(values.kwh)) ? rangeText() : null}
         onChangeText={kwh => {
           typed.current = true;
-          change({ kwh });
+          change({ kwh, filled: undefined, carPicks: false });
         }}
       />
       <SelectField
@@ -108,11 +121,12 @@ function Fields({
         ]}
         onChange={model => {
           typed.current = true;
-          const kwh = models.find(m => m.id === model)?.kwh;
+          const m = models.find(x => x.id === model);
           change({
             model,
             picked: true,
-            ...(kwh ? { kwh: kwh.toFixed(1) } : {}),
+            carPicks: false,
+            ...(m?.kwh ? filled(m.kwh, m) : {}),
           });
         }}
       />
@@ -142,9 +156,15 @@ const selectModel = (body: object) =>
 const setCapacity = (kwh: number | null) =>
   send(performanceApi.setNominal(kwh), 'success');
 
-async function save({ kwh, model, picked }: Values): Promise<string | null> {
-  const nominalKwh = parse(kwh);
-  if (picked && model) return selectModel({ modelId: model, nominalKwh });
+async function save(v: Values): Promise<string | null> {
+  const { model, picked, carPicks } = v;
+  const nominalKwh = v.filled ?? parse(v.kwh);
+  if (picked && model)
+    return selectModel({
+      modelId: model,
+      nominalKwh: carPicks ? null : nominalKwh,
+    });
+  if (carPicks && !picked) return null;
   const cleared = picked
     ? await selectModel({ clearModelSelection: true })
     : null;

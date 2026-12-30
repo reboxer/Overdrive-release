@@ -83,6 +83,12 @@
     "unconfirmed_note_unset": "No hay ningún modelo seleccionado en Ajustes. Leer y guardar es seguro; antes de aplicar se pedirá confirmación.",
     "unconfirmed_title": "No confirmado para este vehículo",
     "unconfirmed_body": "Las posiciones del asiento y los espejos se leen con direcciones confirmadas en un BYD Seal, y tu vehículo podría usar otras. Todos los valores enviados se leyeron de este mismo vehículo al capturar la posición y el vehículo debe estar estacionado, así que lo peor que podría pasar es que se mueva ligeramente algo que no sea el asiento. Conviene comprobar antes los números: captura una posición, mueve el asiento, captura otra y mira si los valores siguen al asiento.",
-    "unconfirmed_confirm": "Aplicar de todos modos"
+    "unconfirmed_confirm": "Aplicar de todos modos",
+    "gate_geometry_read_only": "Puedes ver y guardar posiciones de asiento y espejos. El movimiento no está disponible.",
+    "unsupported": "Este vehículo no informa la posición de su asiento. Posiciones de asientos necesita un asiento con memoria, por lo que las posiciones no se pueden guardar ni aplicar.",
+    "car_profile_default": "Predeterminado",
+    "gate_state_unavailable": "No se pudo confirmar la marcha o velocidad actual, por lo que el movimiento de asientos está bloqueado por seguridad. Guardar y renombrar siguen funcionando.",
+    "batch_mirrors": "lote 1 · espejos",
+    "batch_seat": "lote 2 · asiento"
   }
 }

@@ -12,6 +12,7 @@ import {
   type ClipStorage,
   type LogLevel,
 } from '@platform/settingsNative';
+import { showToast } from '@platform/toast';
 import { setPrivacy } from '@hooks/carSettings';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
@@ -22,6 +23,7 @@ import SectionLabel from '@components/cards/SectionLabel';
 import SegmentedButtons from '@components/buttons/SegmentedButtons';
 import { M3Switch } from '@components/forms/M3SwitchRow';
 import { paneStyles } from '@components/layout/paneStyles';
+import DebugCard from './DebugCard';
 import { resetData } from './resetData';
 
 const LEVELS: LogLevel[] = ['DEBUG', 'INFO', 'WARN', 'ERROR'];
@@ -50,7 +52,10 @@ function StorageRow({
 const LEVEL = ['logLevel'];
 function LogLevelCard() {
   const t = useTheme();
-  const { data } = useRead(LEVEL, settingsNative.logLevel);
+  // The website can change it too.
+  const { data, again } = useRead(LEVEL, settingsNative.logLevel, {
+    every: false,
+  });
   const level: LogLevel = data ?? 'INFO';
   const key = level.toLowerCase();
   const note =
@@ -75,9 +80,11 @@ function LogLevelCard() {
               label: tr(`settings.privacy_log_level_${l.toLowerCase()}`),
             }))}
             value={level}
-            onChange={l => {
+            onChange={async l => {
               queries.setQueryData(LEVEL, l);
-              settingsNative.setLogLevel(l);
+              if (await settingsNative.setLogLevel(l)) return;
+              showToast(tr('common.toast_failed_to_save_short'), 'error');
+              again();
             }}
           />
         </View>
@@ -269,6 +276,7 @@ export default function PrivacyPane() {
         under
         title={tr('settings.privacy_overline_reset').toUpperCase()}
       />
+      <DebugCard />
       <ResetCard />
     </ScrollView>
   );

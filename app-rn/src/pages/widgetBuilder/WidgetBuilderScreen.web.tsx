@@ -4,7 +4,10 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
 import { getSignals } from './web/customWidgets';
 import { Waiting } from '@features/automations/shared';
+import { useCompact } from '@components/layout/layout';
+import { useToastArea } from '@components/toast/toastArea';
 import TabbedPage from '@components/layout/TabbedPage';
+import { useOnFocus } from '@hooks/useOnFocus';
 import { useRead } from '@hooks/useRead';
 import {
   openLast,
@@ -16,10 +19,11 @@ import {
 import { useBuilder, type Section } from './web/builderStore';
 import CommunityTab, { useCommunityList } from './web/CommunityTab';
 import DesignTab from './web/DesignTab';
+import { loadFaces } from './web/engine/measure';
 import type { Units } from './web/engine/types';
 import { loadMine } from './web/mine';
 import MineTab from './web/MineTab';
-import { startHistory } from './web/readings';
+import { rebuild, startHistory } from './web/readings';
 import { startingData } from './web/simulation';
 import { say } from './web/text';
 import { useColorScheme } from '@theme/scheme';
@@ -59,6 +63,8 @@ function Opening() {
     });
     readPrefs(dark);
     startHistory();
+    // Words measured before the car's font is here are measured again.
+    loadFaces().then(ok => ok && rebuild({}));
     openLast();
     await loadMine();
     useBuilder.setState({ ready: true });
@@ -86,6 +92,9 @@ function useLink(ready: boolean) {
   }, [ready, tpl, edit, navigation]);
 }
 
+/** On a phone messages show over the tabs, not over the controls under the preview. */
+const TABS_TOP = 84;
+
 export default function WidgetBuilderScreen() {
   const { ready, section } = useBuilder(
     useShallow(s => ({
@@ -94,6 +103,11 @@ export default function WidgetBuilderScreen() {
     })),
   );
   useLink(ready);
+  const compact = useCompact();
+  useOnFocus(() => {
+    useToastArea.setState({ top: compact ? TABS_TOP : null });
+    return () => useToastArea.setState({ top: null });
+  }, [compact]);
   const community = useCommunityList();
   const Body = SECTIONS[section][0];
   return (

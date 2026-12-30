@@ -12,6 +12,7 @@ import ModeCards, { type ModeOption } from '@components/forms/ModeCards';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
 import WCard from '@components/cards/WCard';
+import { ListIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
 import { ICONS } from '@features/dashcam/recordingIcons';
 import { useShallow } from 'zustand/react/shallow';
@@ -105,16 +106,9 @@ function Timeline({ pre, post }: { pre: number; post: number }) {
   );
 }
 
-export default function CaptureTab({ onStorage }: { onStorage: () => void }) {
+function ModeCard() {
   const width = usePageWidth();
-  const {
-    config: c,
-    layout: lay,
-    geo,
-  } = useRecording(
-    useShallow(s => ({ config: s.config, layout: s.layout, geo: s.geo })),
-  );
-  const pg = c.proximityGuard;
+  const mode = useRecording(s => s.config.recordingMode);
   const modes: ModeOption<RecMode>[] = MODES.map(m => ({
     value: m,
     name: tr(MODE_NAMES[m]),
@@ -122,122 +116,170 @@ export default function CaptureTab({ onStorage }: { onStorage: () => void }) {
     icon: MODE_ICONS[m],
   }));
   return (
-    <>
-      <WCard icon={ICONS.video} title={tr('recording.mode_title')}>
-        <SettingRow
-          name={tr('recording.select_mode')}
-          desc={tr('recording.select_mode_desc')}
-          last
-        />
-        <ModeCards
-          tiles
-          columns={Platform.OS === 'web' && width >= 1024 ? 4 : 2}
-          options={modes}
-          value={c.recordingMode}
-          onChange={m => recording.setMode(m)}
-        />
-      </WCard>
-
-      {c.recordingMode === 'PROXIMITY_GUARD' && (
-        <WCard
-          icon={ICONS.shield}
-          title={tr('recording.proximity_settings_title')}
-        >
-          <SettingRow
-            name={tr('recording.trigger_sensitivity')}
-            desc={tr('recording.trigger_sensitivity_desc')}
-            stack
-            control={
-              <ChoiceCards
-                options={[
-                  {
-                    value: 'RED',
-                    label: tr('recording.trigger_red'),
-                    icon: <ZoneIcon yellow={false} />,
-                  },
-                  {
-                    value: 'YELLOW_RED',
-                    label: tr('recording.trigger_yellow_red'),
-                    icon: <ZoneIcon yellow />,
-                  },
-                ]}
-                value={pg.triggerLevel}
-                onChange={v => recording.setGuard({ triggerLevel: v })}
-              />
-            }
-          />
-          <SwitchRow
-            name={tr('recording.trigger_blind_spot')}
-            desc={tr('recording.trigger_blind_spot_desc')}
-            value={pg.blindSpotTrigger}
-            onChange={v => recording.setGuard({ blindSpotTrigger: v })}
-          />
-          <SliderRow
-            name={tr('recording.pre_event_buffer')}
-            desc={tr('recording.pre_event_buffer_desc')}
-            min={2}
-            max={15}
-            value={pg.preRecordSeconds}
-            label={tr('recording.unit_seconds', { n: pg.preRecordSeconds })}
-            onChange={v => recording.setGuard({ preRecordSeconds: v })}
-          />
-          <SliderRow
-            name={tr('recording.post_event_buffer')}
-            desc={tr('recording.post_event_buffer_desc')}
-            last
-            min={5}
-            max={30}
-            value={pg.postRecordSeconds}
-            label={tr('recording.unit_seconds', {
-              n: pg.postRecordSeconds,
-            })}
-            onChange={v => recording.setGuard({ postRecordSeconds: v })}
-          />
-          <Timeline pre={pg.preRecordSeconds} post={pg.postRecordSeconds} />
-          <InfoNote text={tr('recording.timeline_note')} />
-        </WCard>
-      )}
-
-      <LayoutCard
-        value={lay}
-        hint={tr('recording.layout_dashcam_hint')}
-        ruled={lay.layout !== 'dashcam'}
-        onChange={recording.saveLayout}
+    <WCard icon={ICONS.video} title={tr('recording.mode_title')}>
+      <SettingRow
+        name={tr('recording.select_mode')}
+        desc={tr('recording.select_mode_desc')}
+        last
       />
+      <ModeCards
+        tiles
+        columns={Platform.OS === 'web' && width >= 1024 ? 4 : 2}
+        options={modes}
+        value={mode}
+        onChange={m => recording.setMode(m)}
+      />
+    </WCard>
+  );
+}
 
-      <WCard icon={ICONS.pin} title={tr('recording.geocoding_title')}>
-        <SwitchRow
-          name={tr('recording.geocoding_enabled_name')}
-          desc={tr('recording.geocoding_enabled_desc')}
-          value={geo.enabled}
-          disabled={geo.busy}
-          onChange={v => recording.toggleGeoEnabled(v)}
-        />
-        <SwitchRow
-          sub
-          name={tr('recording.geocoding_online_name')}
-          desc={tr('recording.geocoding_online_desc')}
-          value={geo.allowOnline}
-          disabled={!geo.enabled || geo.busy}
-          onChange={v => recording.toggleGeoOnline(v)}
-        />
-        <SettingRow
-          sub
-          last
-          name={tr('recording.geocoding_custom_url_name')}
-          desc={tr('recording.geocoding_custom_url_desc')}
-          control={
-            <TextInputField
-              keyboardType="url"
-              value={geo.url}
-              placeholder="https://nominatim.example.com"
-              disabled={!geo.enabled || geo.busy}
-              onCommit={v => recording.saveGeoUrl(v)}
-            />
-          }
-        />
-      </WCard>
+/** Only with the mode that uses it. */
+export function GuardCard() {
+  const { recordingMode, proximityGuard: pg } = useRecording(s => s.config);
+  if (recordingMode !== 'PROXIMITY_GUARD') return null;
+  return (
+    <WCard icon={ICONS.shield} title={tr('recording.proximity_settings_title')}>
+      <SettingRow
+        name={tr('recording.trigger_sensitivity')}
+        desc={tr('recording.trigger_sensitivity_desc')}
+        stack
+        control={
+          <ChoiceCards
+            options={[
+              {
+                value: 'RED',
+                label: tr('recording.trigger_red'),
+                icon: <ZoneIcon yellow={false} />,
+              },
+              {
+                value: 'YELLOW_RED',
+                label: tr('recording.trigger_yellow_red'),
+                icon: <ZoneIcon yellow />,
+              },
+            ]}
+            value={pg.triggerLevel}
+            onChange={v => recording.setGuard({ triggerLevel: v })}
+          />
+        }
+      />
+      <SwitchRow
+        name={tr('recording.trigger_blind_spot')}
+        desc={tr('recording.trigger_blind_spot_desc')}
+        value={pg.blindSpotTrigger}
+        onChange={v => recording.setGuard({ blindSpotTrigger: v })}
+      />
+      <SliderRow
+        name={tr('recording.pre_event_buffer')}
+        desc={tr('recording.pre_event_buffer_desc')}
+        min={2}
+        max={15}
+        value={pg.preRecordSeconds}
+        label={tr('recording.unit_seconds', { n: pg.preRecordSeconds })}
+        onChange={v => recording.setGuard({ preRecordSeconds: v })}
+      />
+      <SliderRow
+        name={tr('recording.post_event_buffer')}
+        desc={tr('recording.post_event_buffer_desc')}
+        last
+        min={5}
+        max={30}
+        value={pg.postRecordSeconds}
+        label={tr('recording.unit_seconds', {
+          n: pg.postRecordSeconds,
+        })}
+        onChange={v => recording.setGuard({ postRecordSeconds: v })}
+      />
+      <Timeline pre={pg.preRecordSeconds} post={pg.postRecordSeconds} />
+      <InfoNote text={tr('recording.timeline_note')} />
+    </WCard>
+  );
+}
 
+export function LayoutSettings() {
+  const lay = useRecording(s => s.layout);
+  return (
+    <LayoutCard
+      value={lay}
+      hint={tr('recording.layout_dashcam_hint')}
+      ruled={lay.layout !== 'dashcam'}
+      onChange={recording.saveLayout}
+    />
+  );
+}
+
+export function PlacesCard() {
+  const geo = useRecording(s => s.geo);
+  return (
+    <WCard icon={ICONS.pin} title={tr('recording.geocoding_title')}>
+      <SwitchRow
+        name={tr('recording.geocoding_enabled_name')}
+        desc={tr('recording.geocoding_enabled_desc')}
+        value={geo.enabled}
+        disabled={geo.busy}
+        onChange={v => recording.toggleGeoEnabled(v)}
+      />
+      <SwitchRow
+        sub
+        name={tr('recording.geocoding_online_name')}
+        desc={tr('recording.geocoding_online_desc')}
+        value={geo.allowOnline}
+        disabled={!geo.enabled || geo.busy}
+        onChange={v => recording.toggleGeoOnline(v)}
+      />
+      <SettingRow
+        sub
+        name={tr('recording.geocoding_custom_url_name')}
+        desc={tr('recording.geocoding_custom_url_desc')}
+        control={
+          <TextInputField
+            keyboardType="url"
+            value={geo.url}
+            placeholder="https://nominatim.example.com"
+            disabled={!geo.enabled || geo.busy}
+            onCommit={v => recording.saveGeoUrl(v)}
+          />
+        }
+      />
+      <SwitchRow
+        last
+        name={tr('recording.geocoding_embed_location_name')}
+        desc={tr('recording.geocoding_embed_location_desc')}
+        value={geo.embedLocation}
+        disabled={geo.busy}
+        onChange={recording.toggleGeoEmbed}
+      />
+    </WCard>
+  );
+}
+
+/** Matters once the car has dashcam clips. */
+export function ListCard() {
+  const { anyClips, on, busy } = useRecording(
+    useShallow(s => ({ anyClips: s.anyClips, ...s.listAdvanced })),
+  );
+  if (!anyClips) return null;
+  return (
+    <WCard icon={ListIcon} title={tr('recording.list_card_title')}>
+      <SwitchRow
+        last
+        name={tr('recording.list_advanced')}
+        desc={tr('recording.list_advanced_desc')}
+        value={!!on}
+        disabled={busy || on === null}
+        onChange={recording.toggleListAdvanced}
+      />
+    </WCard>
+  );
+}
+
+export default function CaptureTab({ onStorage }: { onStorage: () => void }) {
+  return (
+    <>
+      <ModeCard />
+      <GuardCard />
+      <LayoutSettings />
+      <PlacesCard />
+      <ListCard />
       <LinkCard
         icon={ICONS.storage}
         title={tr('recording.tab_storage')}

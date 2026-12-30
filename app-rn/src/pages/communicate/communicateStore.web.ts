@@ -69,6 +69,9 @@ export function pollDelay(s: CommunicateStatus | null): number {
   return s.reachable === false || !ready ? 15000 : 5000;
 }
 
+/** Paused for a hidden Service Mode visit: nothing to set up, the car says why. */
+export const PAUSED = 'paused_hidden';
+
 export function carStateOf(s: CommunicateStatus): string {
   if (s.carState) return s.carState;
   return s.reachable === false || !s.online ? 'unreachable' : 'unknown';

@@ -39,3 +39,14 @@ export const VOICE_MODELS: Partial<Record<Provider, string[]>> = {
   // The preview is deprecated; it stays so a saved choice keeps its name.
   gemini: ['gemini-3.8-live', 'gemini-3.1-flash-live-preview'],
 };
+
+/** Who can speak in a live voice session; the first is the usual one. */
+export const VOICES: Partial<Record<Provider, string[]>> = {
+  openai: 'marin cedar alloy ash ballad coral echo sage shimmer verse'.split(
+    ' ',
+  ),
+  gemini:
+    'Kore Zephyr Puck Charon Fenrir Leda Orus Aoede Callirrhoe Autonoe Enceladus Iapetus Umbriel Algieba Despina Erinome Algenib Rasalgethi Laomedeia Achernar Alnilam Schedar Gacrux Pulcherrima Achird Zubenelgenubi Vindemiatrix Sadachbia Sadaltager Sulafat'.split(
+      ' ',
+    ),
+};

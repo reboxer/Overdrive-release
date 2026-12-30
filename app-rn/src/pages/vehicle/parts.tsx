@@ -39,6 +39,8 @@ interface TileProps {
   /** Needs something that isn't connected; a tap says what. */
   muted?: boolean;
   pending?: boolean;
+  /** The car doesn't say how it is: a dash. */
+  unread?: boolean;
   onPress?: () => void;
 }
 
@@ -84,6 +86,7 @@ function TileFace(p: TileProps) {
           ))}
         </View>
       )}
+      {p.unread && <Text style={[styles.dots, { color: look.fg }]}>—</Text>}
       <View style={[styles.chip, { backgroundColor: look.chip }]}>
         <LineIcon icon={p.icon} size={20} color={look.glyph} />
       </View>

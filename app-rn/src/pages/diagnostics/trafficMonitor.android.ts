@@ -69,7 +69,16 @@ async function change(enable: boolean) {
       `diagnostics.toast_traffic_monitor_${enable ? 'enabling' : 'disabling'}`,
     ),
   );
-  const { state, saved } = await diagnosticsNative.setTrafficMonitor(enable);
+  const { state, saved, blocked } = await diagnosticsNative.setTrafficMonitor(
+    enable,
+  );
+  if (blocked)
+    return alert({
+      icon: 'warning',
+      title: tr('diagnostics.dialog_traffic_blocked_title'),
+      message: tr('diagnostics.dialog_traffic_blocked_message'),
+      closeLabel: tr('common.dialog_ok'),
+    });
   if (state !== (enable ? 'enabled' : 'disabled'))
     return showToast(tr(NOT_DONE[state]), 'error');
   if (!saved)

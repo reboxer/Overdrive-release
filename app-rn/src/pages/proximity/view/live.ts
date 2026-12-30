@@ -119,8 +119,6 @@ export function liveView(live: Live) {
 
   const title = !enabled
     ? 'monitoring_disabled_title'
-    : fobOnly
-    ? 'keyfob_monitoring_title'
     : !bluetooth
     ? 'phone_proximity_unavailable_title'
     : bluetoothOff
@@ -155,16 +153,16 @@ export function liveView(live: Live) {
     : phones && !runtime?.active
     ? // Approved phones nobody listens for: never "Monitoring approved phones".
       because(reasonText(runtime?.reason || 'waiting_for_collector'))
-    : runtime?.active || fob.active
+    : fob.active
     ? say(
-        supports(status, 'keyFob') && config.keyFobEnabled === true
-          ? fobOnly
-            ? 'master_monitoring_keyfob'
-            : 'master_monitoring_phones_keyfob'
-          : phones
-          ? 'master_monitoring_phones'
-          : 'proximity_sources_paused',
+        fobOnly
+          ? 'master_monitoring_keyfob'
+          : 'master_monitoring_phones_keyfob',
       )
+    : phones
+    ? say('master_monitoring_phones')
+    : runtime?.active && !fobOnly
+    ? say('proximity_sources_paused')
     : fobOnly
     ? because(fob.detail)
     : bluetoothOff
@@ -174,7 +172,11 @@ export function liveView(live: Live) {
   return {
     enabled,
     fob,
-    title: say(title),
+    title: !(enabled && fobOnly)
+      ? say(title)
+      : fob.active
+      ? say('keyfob_monitoring_title')
+      : fob.label,
     label,
     detail,
     master,

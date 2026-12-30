@@ -47,6 +47,10 @@ export interface ProximityConfig {
   lockWithKeyInside?: boolean;
   keyFobD50fExperiment?: boolean;
   keyFobD50fLock?: boolean;
+  /** Writes what the key's receiver hears to the log; changes nothing else. */
+  keyFobDi5Probe?: boolean;
+  /** A phone that just disconnects doesn't count as gone. */
+  sealion7RequireAwayBeforeDisconnect?: boolean;
   restrictLockToOutsideSafeZones?: boolean;
   restrictUnlockToOutsideSafeZones?: boolean;
   parkedBluetoothSafeZoneEnabled?: boolean;
@@ -83,7 +87,11 @@ export interface PhoneSignal {
   disconnectedForMs?: number;
   disconnectionSampleCount?: number;
   armed?: boolean;
-  reconnect?: { reason?: string };
+  reconnect?: {
+    reason?: string;
+    beaconRegistered?: boolean;
+    beaconAgeMs?: number;
+  };
 }
 
 /** The search for a key inside the car. */
@@ -164,6 +172,8 @@ export interface ProximityStatus {
     /** This car detects only: it never locks or unlocks. */
     actionsLocked?: boolean;
     keyFobD50fExperiment?: boolean;
+    keyFobDi5Probe?: boolean;
+    sealion7WalkAwaySupported?: boolean;
   };
   signals?: PhoneSignal[];
   signal?: PhoneSignal;
@@ -172,6 +182,8 @@ export interface ProximityStatus {
     active?: boolean;
     reason?: string;
     cleanupPending?: boolean;
+    /** The car app reported a moment ago. */
+    collectorFresh?: boolean;
     bluetoothRuntime?: {
       state?: number;
       safeZoneDisabled?: boolean;
@@ -187,7 +199,15 @@ export interface ProximityStatus {
   };
   bluetooth?: BluetoothRadio;
   events?: ProximityEvent[];
-  lastAction?: { action?: string; status?: string };
+  lastAction?: {
+    action?: string;
+    status?: string;
+    timestampMs?: number;
+    reason?: string;
+    reasonKey?: string;
+  };
+  /** What keeps it from working while parked, whatever is set here. */
+  blockedBy?: string;
   vehicleOn?: boolean;
   /** Changes when the car's service restarts; sequence starts over then. */
   sessionId?: string;

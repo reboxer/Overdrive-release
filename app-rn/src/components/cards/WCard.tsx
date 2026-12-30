@@ -1,5 +1,5 @@
 // Shared: a settings card (.card with .card-header / .card-body; revamp tile look). With a title it folds.
-import React from 'react';
+import React, { useContext } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -17,13 +17,14 @@ import Foldable from '@components/motion/Foldable';
 import { Turn } from '@components/motion/Expand';
 import { useTile } from '@theme/surface';
 import { usePageColors } from '@theme/colors';
+import { PageLookContext } from './changed';
 import { useFold, type Fold } from './fold';
 
 interface Props {
   /** Card title icon (24-grid markup). */
   icon?: LineArt;
   title?: string;
-  /** Under the title, beside the icon; for a card that doesn't fold. */
+  /** Under the title, beside the icon, while the card is open. */
   desc?: string;
   /** Beside the title (a status badge). */
   titleBadge?: React.ReactNode;
@@ -46,7 +47,7 @@ interface FaceProps extends Omit<Props, 'fold'> {
 function Face({
   icon,
   title,
-  desc,
+  desc: line,
   titleBadge,
   headerEnd,
   children,
@@ -62,13 +63,14 @@ function Face({
   const compact = useCompact();
   const pad = compact ? 16 : 20;
   const open = !fold || fold.open;
+  const desc = open ? line : undefined;
   const headTop = compact || desc ? 14 : 16;
   const head = title !== undefined && (
     <>
       <View
         style={[
           styles.title,
-          fold ? styles.titleFit : styles.titleFill,
+          fold && !desc ? styles.titleFit : styles.titleFill,
           !!desc && styles.titleTop,
         ]}
       >
@@ -157,15 +159,18 @@ function Folding({ closed, ...rest }: FaceProps & { closed: boolean }) {
 }
 
 export default function WCard({ fold, ...rest }: Props) {
-  if (typeof fold === 'object') return <Face {...rest} fold={fold} />;
+  const { onePage, revealed } = useContext(PageLookContext);
+  if (typeof fold === 'object' && !revealed)
+    return <Face {...rest} fold={fold} />;
   if (
     fold === 'never' ||
+    revealed ||
     rest.title === undefined ||
     rest.children === undefined ||
     rest.part
   )
     return <Face {...rest} />;
-  return <Folding {...rest} closed={fold === 'closed'} />;
+  return <Folding {...rest} closed={onePage || fold === 'closed'} />;
 }
 
 const styles = StyleSheet.create({

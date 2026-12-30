@@ -1,4 +1,5 @@
 // Shared: the storages SafeKeep uploads to.
+import { useCardFold } from '@components/cards/fold';
 import ActionRow from '@components/buttons/ActionRow';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -14,11 +15,13 @@ import {
   ago,
   isNextcloud,
   quotaText,
+  reasonText,
+  retryText,
   signsInOnline,
   sk,
   storageError,
   typeName,
-} from './safeKeepText';
+} from '@features/safeKeep/safeKeepText';
 import { testStorage, useSafeKeep } from './safeKeepStore';
 import { addStorage, reconnect } from './storageForms';
 import {
@@ -39,6 +42,8 @@ function Row({ d }: { d: Storage }) {
       ? sk('disabled')
       : s.state === 'needs_auth'
       ? sk('needs_auth')
+      : s.state === 'auth_retry'
+      ? reasonText('auth_retry')
       : s.state === 'quota_full'
       ? sk('full')
       : s.lastOkAt && sk('last_upload', { ago: ago(s.lastOkAt) });
@@ -47,6 +52,7 @@ function Row({ d }: { d: Storage }) {
     !!s.quota?.total && quotaText(s.quota),
     d.encryption?.mode === 'age' && sk('encrypted'),
     now,
+    retryText(s),
   ].filter(Boolean);
   return (
     <View style={[styles.row, { borderColor: t.hairline }]}>
@@ -99,7 +105,11 @@ function Row({ d }: { d: Storage }) {
 export default function StorageTab() {
   const list = useSafeKeep(s => s.config.destinations);
   return (
-    <WCard icon={CloudIcon} fold="never" title={sk('storage_title')}>
+    <WCard
+      icon={CloudIcon}
+      fold={useCardFold('never')}
+      title={sk('storage_title')}
+    >
       {list?.length ? (
         list.map(d => <Row key={d.id} d={d} />)
       ) : (

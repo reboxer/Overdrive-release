@@ -4,6 +4,7 @@ import {
   recordingsApi,
   type Clip,
   type ClipPage,
+  type Group,
 } from '@api/endpoints/recordings';
 import { queries } from '@api/queries';
 import { useRead } from '@hooks/useRead';
@@ -11,7 +12,6 @@ import { keyOf } from '@lib/clip';
 import { readLibrary, useLibraryInfo } from '../useLibraryInfo';
 import { queryOf, type Filters } from './filters';
 
-export const PAGE_SIZE = 12;
 const RETRY_FIRST = 2000;
 const RETRY_CAP = 10000;
 const PAGES = ['recordings', 'library', 'page'];
@@ -36,14 +36,15 @@ const markWatched = (clip: Clip) =>
 /** `onPage` sets the state `page` comes from. */
 export function useClipPage(
   filters: Filters,
+  group: Group,
   page: number,
+  pageSize: number,
   onPage: (page: number) => void,
 ) {
   const query = useMemo(() => queryOf(filters), [filters]);
   const { data, old, error, reading } = useRead(
-    [...PAGES, query, page],
-    signal =>
-      recordingsApi.page({ ...query, page, pageSize: PAGE_SIZE }, signal),
+    [...PAGES, query, group, page, pageSize],
+    signal => recordingsApi.page({ ...query, group, page, pageSize }, signal),
     {
       keep: true,
       every: (p, { reads }) =>
@@ -67,6 +68,10 @@ export function useClipPage(
     : error && !reading
     ? 'failed'
     : 'loading';
+  const library = useLibraryInfo(
+    useMemo(() => ({ ...query, place: undefined }), [query]),
+    down || warming,
+  );
   return {
     rows: known ? data.recordings : NONE,
     total: data?.totalCount ?? 0,
@@ -74,10 +79,10 @@ export function useClipPage(
     status,
     warming:
       known && warming ? data.progress ?? { done: 0, total: 0 } : undefined,
-    ...useLibraryInfo(
-      useMemo(() => ({ ...query, place: undefined }), [query]),
-      down || warming,
-    ),
+    ...library,
+    /** Rows are moments. A list still being read doesn't say. */
+    grouped: group === 'event' && (data?.group ?? group) === 'event',
+    hasDashcam: library.stats?.hasDashcamClips ?? data?.hasDashcamClips,
     reload: readLibrary,
     retry: readLibrary,
     markWatched,

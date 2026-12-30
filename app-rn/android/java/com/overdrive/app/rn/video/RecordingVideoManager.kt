@@ -5,6 +5,7 @@ import android.widget.FrameLayout
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.LifecycleEventListener
 import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.ThemedReactContext
@@ -30,6 +31,17 @@ class RecordingVideoManager : SimpleViewManager<RecordingVideo>() {
 
     @ReactProp(name = "source")
     fun setSource(view: RecordingVideo, source: String?) = view.open(source)
+
+    /** Where the source set with it begins, and whether it plays: the other camera of the same moment. */
+    @ReactProp(name = "start")
+    fun setStart(view: RecordingVideo, start: ReadableMap?) {
+        view.begin = start?.let { it.getInt("at") to it.getBoolean("play") }
+    }
+
+    override fun onAfterUpdateTransaction(view: RecordingVideo) {
+        super.onAfterUpdateTransaction(view)
+        view.prime()
+    }
 
     /** The clip's event file: how its cameras are laid out, and its lens. */
     @ReactProp(name = "sidecar")
@@ -70,6 +82,8 @@ class RecordingVideo(private val reactContext: ThemedReactContext) : FrameLayout
     private var active = true
     private var hostResumed = true
     private var waiting = false
+    var begin: Pair<Int, Boolean>? = null
+    private var opened = false
     private val tick = object : Runnable {
         override fun run() {
             report()
@@ -104,6 +118,14 @@ class RecordingVideo(private val reactContext: ThemedReactContext) : FrameLayout
         video.setLayout(Layout.STANDARD)
         video.resetLensDewarp()
         if (next != null) video.setVideoURI(Uri.parse(next))
+        opened = next != null
+    }
+
+    /** Before the new source is ready, so its first picture is the right one. */
+    fun prime() {
+        if (!opened) return
+        opened = false
+        begin?.let { (at, play) -> video.primeResume(at, play) }
     }
 
     fun describe(json: String?) {

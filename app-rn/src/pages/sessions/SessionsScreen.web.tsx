@@ -15,6 +15,7 @@ import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import TabbedPage from '@components/layout/TabbedPage';
 import { browserLabel, when } from './sessionText';
+import MuseCard from './MuseCard.web';
 import ShortcutTokensCard from './ShortcutTokensCard';
 import { MonitorIcon } from '@components/icons/lucide';
 
@@ -171,6 +172,7 @@ export default function SessionsScreen() {
         )}
       </WCard>
       <ShortcutTokensCard />
+      <MuseCard />
     </TabbedPage>
   );
 }

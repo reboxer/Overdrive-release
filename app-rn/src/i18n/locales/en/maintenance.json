@@ -1,0 +1,23 @@
+{
+  "maintenance": {
+    "page_title": "Maintenance",
+    "empty": "No maintenance items yet. Add one below — for example engine oil every 10,000 km or 12 months — and OverDrive will notify you once when it becomes due. With an empty list nothing runs.",
+    "add_title": "Add item",
+    "name": "Name",
+    "interval_km": "Interval (km)",
+    "interval_mi": "Interval (mi)",
+    "interval_months": "Interval (months)",
+    "last_done_km": "Last done at (km)",
+    "last_done_mi": "Last done at (mi)",
+    "last_done_date": "Last done on",
+    "hint": "Give a distance interval, a month interval, or both — whichever comes first makes the item due. Leave a field empty to skip it.",
+    "add": "Add",
+    "due_at": "Due at {distance}",
+    "due_on": "Due on {date}",
+    "state_due": "Due",
+    "state_soon": "Due soon",
+    "state_ok": "OK",
+    "mark_done": "Mark done",
+    "remove": "Remove"
+  }
+}

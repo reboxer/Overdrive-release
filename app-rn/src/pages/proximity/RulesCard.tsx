@@ -1,6 +1,7 @@
 // Shared: what happens when a phone or the key comes and goes (.ra-rules-card). Nothing applies until Save rules,
 // except the shared Bluetooth setting.
-import React from 'react';
+import React, { useContext } from 'react';
+import { PageLookContext } from '@components/cards/changed';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useShallow } from 'zustand/react/shallow';
@@ -53,6 +54,7 @@ export default function RulesCard({
 }) {
   const t = usePageColors();
   const { phone } = useWidth();
+  const { onePage: own } = useContext(PageLookContext);
   const navigation = useNavigation();
   const live = useProximityLive();
   const { saving, saveNote, saveError } = useProximity(
@@ -75,6 +77,7 @@ export default function RulesCard({
     onChange = (v: boolean) => edit({ [key]: v }),
   ) => (
     <Rule
+      mark={key}
       icon={icon}
       title={say(title)}
       desc={desc}
@@ -123,6 +126,14 @@ export default function RulesCard({
           )}
           {rule('lock', ICON.lock, 'automatic_lock', texts.lock, can.action)}
         </Pair>
+        {texts.awayFirst &&
+          rule(
+            'awayFirst',
+            ICON.noSignal,
+            'sealion7_walk_away',
+            say(own ? 'bluetooth_walk_away_own' : 'bluetooth_walk_away_desc'),
+            can.any,
+          )}
         {d.advanced && (
           <>
             <Field label={say('unlock_trigger')} style={styles.narrow}>
@@ -154,7 +165,7 @@ export default function RulesCard({
           ICON.cloud,
           'cloud_fallback',
           say('cloud_fallback_desc'),
-          can.action,
+          can.any,
         )}
         <View style={line}>
           {rule(
@@ -184,6 +195,14 @@ export default function RulesCard({
             )}
           </>
         )}
+        {texts.di5Probe &&
+          rule(
+            'di5Probe',
+            ICON.flask,
+            'keyfob_di5_probe',
+            say('keyfob_di5_probe_desc'),
+            can.any,
+          )}
         {d.advanced &&
           rule(
             'keyFobUnlockNear',

@@ -189,7 +189,7 @@
     "insight_minutes_many": "{count} min",
     "insight_minutes_other": "{count} min",
     "insight_parked_drained": "استخدم {percent} منذ وقوفك",
-    "insight_parked_drained_kwh": "استخدم {percent} (<unk>{energy}) منذ وقوفك",
+    "insight_parked_drained_kwh": "استُهلك {percent} (≈{energy}) منذ وقوفك",
     "insight_percent_format": "{n}%",
     "insight_storage_milestone": "{total} مقطع · {size} مسجل",
     "insight_today_clips_zero": "{count} مقاطع مسجلة اليوم",

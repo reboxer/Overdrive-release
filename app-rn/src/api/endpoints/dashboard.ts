@@ -17,12 +17,20 @@ export interface VehicleStatus {
     isCritical?: boolean;
     personalized?: { evKm?: number | null; fuelKm?: number | null };
   };
+  /** The 12 V battery. */
+  battery?: VoltBattery;
   distanceUnit?: string;
   pressureUnit?: 'kpa' | 'psi' | 'bar';
   personalizedRangeFirst?: boolean;
   charging?: ChargingStatus;
   /** One entry per camera recording now. */
   recording?: unknown[];
+}
+
+export interface VoltBattery {
+  available?: boolean;
+  isStale?: boolean;
+  voltage?: number | null;
 }
 
 export interface ChargingStatus {
@@ -116,6 +124,8 @@ interface ModelManifest {
     name?: string;
     title?: string;
     nominalKwh?: number;
+    /** Every battery size it is sold with. */
+    packKwh?: number[];
   }[];
 }
 
@@ -153,6 +163,10 @@ async function soft<T>(path: string, signal?: AbortSignal): Promise<T | null> {
     return null;
   }
 }
+
+/** Sold with several battery sizes: the car knows which one it has. */
+export const hasPackChoice = (m: { nominalKwh?: number; packKwh?: number[] }) =>
+  !!m.packKwh?.some(k => k > 0 && k !== m.nominalKwh);
 
 export const dashboardApi = {
   status: (s?: AbortSignal) => soft<VehicleStatus>('/status', s),

@@ -14,7 +14,8 @@ import { remember, remembered } from '@platform/storage';
 import AutoGrid from '@components/cards/AutoGrid';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
-import { hiddenIn, isSimple, useUiMode } from './uiMode';
+import { isSimple, useUiMode } from '@hooks/uiMode';
+import { hiddenIn } from './hiddenPages';
 import { UiModeRows } from './UiModeRows';
 import { usePageColors } from '@theme/colors';
 

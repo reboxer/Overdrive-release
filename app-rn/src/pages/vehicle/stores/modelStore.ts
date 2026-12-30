@@ -139,9 +139,19 @@ const kept = async (patch: Parameters<typeof saveSelected>[0]) => {
 
 export function pickModel(id: string) {
   const { selected } = get();
-  if (id === selected?.modelId) return;
-  set({ selected: { ...selected, modelId: id, selectedModelId: id } });
-  loadModel(id);
+  const same = id === selected?.modelId;
+  // Tapping the car the app guessed makes it the owner's choice.
+  const guessed = selected?.modelSource && selected.modelSource !== 'user';
+  if (same && !guessed) return;
+  set({
+    selected: {
+      ...selected,
+      modelId: id,
+      selectedModelId: id,
+      modelSource: 'user',
+    },
+  });
+  if (!same) loadModel(id);
   kept({ modelId: id });
 }
 export function pickColor(color: string) {

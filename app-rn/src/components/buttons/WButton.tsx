@@ -7,6 +7,7 @@ import { usePageColors } from '@theme/colors';
 
 export default function WButton({
   label,
+  hint,
   icon,
   onPress,
   danger = false,
@@ -19,6 +20,8 @@ export default function WButton({
   height = sizes.button.height,
 }: {
   label: string;
+  /** What a screen reader says, when it isn't the label. */
+  hint?: string;
   /** Before the words. */
   icon?: LineArt;
   onPress: () => void;
@@ -51,6 +54,7 @@ export default function WButton({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={hint}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}

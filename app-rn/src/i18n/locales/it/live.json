@@ -61,7 +61,8 @@
     "zoom_out": "Riduci",
     "gps_cached": "{ago} (in cache)",
     "gps_stale": "{ago} (obsoleto)",
-    "no_gps": "Nessun GPS"
+    "no_gps": "Nessun GPS",
+    "osm_contributors": "Collaboratori di OpenStreetMap"
   },
   "pip": {
     "select_camera": "Seleziona telecamera",

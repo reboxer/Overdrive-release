@@ -9,6 +9,7 @@ import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { ChevronDownIcon } from '@components/icons/lucide';
+import { useChanged } from '@components/cards/changed';
 
 export interface SettingRowProps {
   name?: string;
@@ -33,6 +34,8 @@ export interface SettingRowProps {
   dim?: boolean;
   /** Descriptions go as far as the row does, not 72 characters. */
   wide?: boolean;
+  /** What the page calls this setting when it lists those that differ from their default. */
+  mark?: string;
 }
 
 /** Long descriptions fold to two lines behind More / Less (app-shell.js foldDescriptions), when they need more. */
@@ -149,7 +152,7 @@ export function SettingDesc({
 export default function SettingRow({
   name,
   dot,
-  badge,
+  badge: ownBadge,
   desc = [],
   control,
   stack = false,
@@ -159,8 +162,10 @@ export default function SettingRow({
   hint,
   dim = false,
   wide = false,
+  mark,
 }: SettingRowProps) {
   const t = usePageColors();
+  const badge = useChanged(mark) ? tr('ui_mode.custom_tag') : ownBadge;
   const lines = typeof desc === 'string' ? [desc] : desc;
   const compact = useCompact();
   // On a phone a control goes under the text, but a switch stays beside it.

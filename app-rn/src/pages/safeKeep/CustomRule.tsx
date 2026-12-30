@@ -20,7 +20,7 @@ import {
   valueName,
 } from './lanes';
 import { RoundButton, Sub } from './parts';
-import { sk } from './safeKeepText';
+import { sk } from '@features/safeKeep/safeKeepText';
 import { XIcon } from '@components/icons/lucide';
 
 const choices = (prefix: string, values: string[]) =>

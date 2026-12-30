@@ -21,6 +21,7 @@ import {
 } from '@features/cabinAudio/cabinAudio';
 import { two } from '@lib/values';
 import {
+  PAUSED,
   carStateOf,
   changeVoice,
   pressTalk,
@@ -178,7 +179,7 @@ function useTalkText(): [string, string?, string?] {
   const title =
     car === 'off'
       ? 'car_off'
-      : s.audioState === 'busy'
+      : s.audioState === 'busy' || s.audioState === PAUSED
       ? 'talk_unavailable'
       : 'setup_required';
   return [say(title), s.audioReason || say('car_unavailable'), s.audioGuidance];

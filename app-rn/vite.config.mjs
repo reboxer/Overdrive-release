@@ -1,5 +1,5 @@
 // Browser build of the same app through React Native Web.
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithOxc } from 'vite';
 import react from '@vitejs/plugin-react';
 import { fileURLToPath } from 'node:url';
 import aliases from './aliases.js';
@@ -43,6 +43,16 @@ const fileList = {
   },
 };
 
+/** The QR code package ships its JSX as it was written, in .js files. */
+const qrCode = {
+  name: 'qr-code',
+  enforce: 'pre',
+  transform(code, id) {
+    if (/react-native-qrcode-svg[\\/]src[\\/].*\.js$/.test(id))
+      return transformWithOxc(code, id, { lang: 'jsx' });
+  },
+};
+
 const proxy = {
   ...Object.fromEntries(paths.map(p => [p, { target: car }])),
   '/ws': { target: car, ws: true },
@@ -52,7 +62,7 @@ export default defineConfig(({ command }) => ({
   root: 'web',
   // Where the car serves the build's files from (WebApp.java); the page itself opens at every address.
   base: command === 'build' ? '/app/' : '/',
-  plugins: [react(), fileList],
+  plugins: [qrCode, react(), fileList],
   resolve: {
     alias: {
       ...aliases,

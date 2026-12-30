@@ -25,6 +25,10 @@ export interface BudgetVolume {
 export interface SettingsStorageReply {
   success?: boolean;
   error?: string;
+  code?: string;
+  /** Restarts the head unit when the card reader hangs; only offered where that helps. */
+  sdStuckRestart?: boolean;
+  sdStuckRestartSupported?: boolean;
   surveillanceStorageType?: StorageType;
   surveillanceLimitMb?: number;
   surveillanceStorageTypeActive?: StorageType;
@@ -92,6 +96,8 @@ interface StatsReply {
   normalSize?: number;
   proximitySize?: number;
   replaySize?: number;
+  /** Bytes per place and type, when asked for. */
+  byVolume?: Partial<Record<StorageType, Record<string, number>>>;
   indexState?: { warming?: boolean; done?: number; total?: number };
 }
 
@@ -103,6 +109,7 @@ export interface CdrReply {
   protectedHours?: number;
   minFilesKeep?: number;
   cdrPath?: string;
+  cdrUsage?: number;
   cdrUsageFormatted?: string;
   cdrFileCount?: number;
   cdrProtectedFormatted?: string;
@@ -112,6 +119,8 @@ export interface CdrReply {
   monitoringActive?: boolean;
   lastCleanupTime?: number;
   recommendAutoCleanup?: boolean;
+  /** Saving to the SD card also turns this clean-up on. */
+  sdTurnsCleanupOn?: boolean;
   filesDeleted?: number;
   freedFormatted?: string;
 }
@@ -119,6 +128,8 @@ export interface CdrReply {
 export interface FormatTarget {
   success?: boolean;
   reasonCode?: string;
+  code?: string;
+  error?: string;
   identityVerifiable?: boolean;
   uuid?: string;
   label?: string;
@@ -130,6 +141,8 @@ export interface FormatTarget {
 interface FormatJob {
   success?: boolean;
   reasonCode?: string;
+  code?: string;
+  error?: string;
   jobId?: string;
   state?: 'running' | 'recovering' | 'succeeded' | 'failed' | string;
 }
@@ -154,10 +167,17 @@ export const storageApi = {
   saveTrips: (body: object) =>
     post<TripStorageWrite>('/api/trips/storage', body),
   survConfig: () =>
-    get<{ success?: boolean; config?: { keepUsbPowerOnAccOff?: boolean } }>(
-      '/api/surveillance/config',
-    ),
-  stats: () => get<StatsReply>('/api/recordings/stats'),
+    get<{
+      success?: boolean;
+      config?: {
+        keepUsbPowerOnAccOff?: boolean;
+        keepUsbPowerControl?: string;
+        enabled?: boolean;
+        operatingMode?: string;
+      };
+    }>('/api/surveillance/config'),
+  stats: (volumes: boolean) =>
+    get<StatsReply>(`/api/recordings/stats${volumes ? '?volumes=1' : ''}`),
   cdr: () => get<CdrReply>('/api/storage/external'),
   saveCdr: (body: object) =>
     post<CdrReply>('/api/storage/external/config', body),

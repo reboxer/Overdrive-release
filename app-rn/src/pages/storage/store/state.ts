@@ -57,12 +57,17 @@ export interface CdrState {
   saveQueued: boolean;
 }
 
-interface StorageState {
+export interface StorageState {
   config: Picks;
   saved: Partial<Picks>;
   loaded: { settings: boolean; trips: boolean };
+  /** The first read of where clips go failed, and what the car said. */
+  settingsFailed: boolean;
+  settingsError: string;
   hydrated: boolean;
   applying: boolean;
+  /** A choice of the new interface is being asked about or saved. */
+  simpleBusy: boolean;
   volumes: Volumes;
   survInfo: { activeType: StorageType | null; path: string };
   recInfo: {
@@ -82,9 +87,16 @@ interface StorageState {
     sentryFormatted: string;
     recBytes: number;
     warming: { done: number; total: number } | null;
+    byVolume: Partial<Record<StorageType, Record<string, number>>> | null;
   } | null;
   budget: BudgetVolume[];
   keepUsbPowerOnAccOff: boolean;
+  usbPowerKnown: boolean;
+  /** Sentry works while the car is parked. */
+  sentryParks: boolean;
+  /** The power setting only keeps the head unit awake on this car. */
+  wakeOnly: boolean;
+  sdRestart: { supported: boolean; on: boolean; pending: boolean };
   cdr: CdrState;
   sd: {
     eligible: boolean;
@@ -110,8 +122,11 @@ export function initial(): StorageState {
     },
     saved: {},
     loaded: { settings: false, trips: false },
+    settingsFailed: false,
+    settingsError: '',
     hydrated: false,
     applying: false,
+    simpleBusy: false,
     volumes: {
       sdCardAvailable: false,
       sdCardPath: '',
@@ -133,6 +148,10 @@ export function initial(): StorageState {
     stats: null,
     budget: [],
     keepUsbPowerOnAccOff: true,
+    usbPowerKnown: false,
+    sentryParks: false,
+    wakeOnly: false,
+    sdRestart: { supported: false, on: false, pending: false },
     cdr: {
       ready: false,
       enabled: false,

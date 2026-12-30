@@ -18,8 +18,8 @@
     "integrations_group": "集成",
     "diagnostics_group": "诊断",
     "settings_group": "设置",
-    "recording_settings": "记录设置",
-    "collapse_sidebar": "崩侧边",
+    "recording_settings": "录像设置",
+    "collapse_sidebar": "收起侧边栏",
     "overview_group": "概述",
     "vehicle_group": "车辆",
     "about_group": "关于",
@@ -38,7 +38,12 @@
     "parking": "停车",
     "safekeep": "SafeKeep",
     "remote_access": "近距离",
-    "remote_dev_view": "远程开发视图"
+    "remote_dev_view": "远程开发视图",
+    "service_mode": "服务模式",
+    "close_menu": "关闭菜单"
+  },
+  "dashboardBuilder": {
+    "nav": "仪表盘构建器"
   },
   "rail": {
     "assistant": "助手",
@@ -50,8 +55,9 @@
     "hazard_map": "地图",
     "integrations": "集成",
     "key_mapping": "按键映射",
-    "live": "活着",
+    "live": "实时",
     "network": "网络",
+    "notifications": "通知",
     "parking": "停车",
     "projection": "投屏",
     "recordings": "录像",

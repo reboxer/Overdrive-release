@@ -45,13 +45,19 @@ function Chip({ toast }: { toast: Toast }) {
 export default function ToastStack({
   start,
   bottom,
+  top = null,
 }: {
   start: number;
   bottom: number;
+  /** Given, they are there and not at the bottom. */
+  top?: number | null;
 }) {
   const { toasts } = useToaster(OPTIONS);
   return (
-    <View pointerEvents="none" style={[styles.stack, { start, bottom }]}>
+    <View
+      pointerEvents="none"
+      style={[styles.stack, { start }, top === null ? { bottom } : { top }]}
+    >
       {toasts.map(toast => (
         <Chip key={toast.id} toast={toast} />
       ))}

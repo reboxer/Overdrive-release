@@ -50,6 +50,8 @@ const TITLES = [
   'settings',
   'screenControl',
   'keyInject',
+  'backup',
+  'muse',
 ];
 /** Their titles are general, so the car's own words say what it is. */
 const DESCRIBED = [
@@ -59,6 +61,8 @@ const DESCRIBED = [
   'screenControl',
   'keyInject',
   'cabinAudio',
+  'storage',
+  'muse',
 ];
 /** The car keeps its question for two minutes. */
 const LAPSE_MS = 115000;

@@ -2,12 +2,16 @@
 // question about sharing data.
 import { num } from '@i18n/number';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import i18next from 'i18next';
 import type { HistoryResult } from '@api/endpoints/genAi';
 import { dayAndTime } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
+import { openUrl } from '@platform/openUrl';
+import { usePageColors } from '@theme/colors';
+import { sizes } from '@theme/sizes';
+import SearchSuggestions from './SearchSuggestions';
 import { gt, sourceName } from '../assistantText';
 import { addShared, runAction, saveDraft, type ChatMessage } from './chatStore';
 import {
@@ -129,6 +133,40 @@ function History({ message }: { message: ChatMessage }) {
         <Meta key={i} text={w} />
       ))}
     </>
+  );
+}
+
+function Sources({ message }: { message: ChatMessage }) {
+  const t = usePageColors();
+  const { citations = [], searchSuggestions = [] } = message.grounding!;
+  const links = citations.filter(c => /^https?:\/\//.test(c.url ?? ''));
+  return (
+    <View style={styles.sources}>
+      {links.length > 0 && (
+        <View style={styles.links}>
+          {links.map((c, i) => (
+            <Text
+              key={i}
+              accessibilityRole="link"
+              onPress={() => openUrl(c.url!)}
+              style={[
+                styles.link,
+                {
+                  color: t.primary,
+                  backgroundColor: t.primarySoft,
+                  fontSize: sizes.fs.caption,
+                },
+              ]}
+            >
+              {c.title || c.url}
+            </Text>
+          ))}
+        </View>
+      )}
+      {searchSuggestions.map((html, i) => (
+        <SearchSuggestions key={i} html={html} />
+      ))}
+    </View>
   );
 }
 
@@ -297,8 +335,20 @@ export default function AnswerCards({ message }: { message: ChatMessage }) {
       {!!message.historyResults?.length && <History message={message} />}
       {message.actionProposal && <Proposal message={message} />}
       {message.context && <Sharing message={message} />}
+      {message.grounding && <Sources message={message} />}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ cards: { alignSelf: 'stretch' } });
+const styles = StyleSheet.create({
+  cards: { alignSelf: 'stretch' },
+  sources: { marginTop: 10, gap: 8 },
+  links: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  link: {
+    paddingVertical: 3,
+    paddingHorizontal: 10,
+    borderRadius: 999,
+    overflow: 'hidden',
+    fontWeight: '600',
+  },
+});

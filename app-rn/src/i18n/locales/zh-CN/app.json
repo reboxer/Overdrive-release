@@ -5,11 +5,11 @@
     "live_view_title": "实时画面 - OverDrive",
     "events_title": "事件 - OverDrive",
     "surveillance_title": "监视 - OverDrive",
-    "recordings_title": "记录 - OverDrive",
+    "recordings_title": "录像 - OverDrive",
     "performance_title": "性能 - OverDrive",
     "abrp_title": "ABRP - OverDrive",
     "mqtt_title": "MQTT - OverDrive",
-    "trips_title": "旅行 - OverDrive",
+    "trips_title": "行程 - OverDrive",
     "charging_title": "充电 - OverDrive",
     "automations_title": "自动化 - OverDrive",
     "notifications_title": "通知 - OverDrive",
@@ -28,11 +28,23 @@
     "assistant_title": "助手 - OverDrive",
     "parking_title": "停车 - OverDrive",
     "safekeep_title": "SafeKeep - OverDrive",
-    "factory_dvr_title": "原厂行车记录仪 - OverDrive"
+    "factory_dvr_title": "原厂行车记录仪 - OverDrive",
+    "service_mode_title": "服务模式 - OverDrive"
   },
   "theme": {
     "dark": "深色",
     "light": "浅色",
-    "auto": "自动"
+    "auto": "自动",
+    "picker_aria": "主题"
+  },
+  "ui_mode": {
+    "new_interface": "新界面（实验性）",
+    "back_to_classic": "返回经典界面",
+    "show_advanced": "显示高级选项",
+    "custom_title": "已启用自定义设置",
+    "custom_count_other": "{count} 项高级设置与默认值不同",
+    "custom_show": "显示",
+    "custom_hide": "隐藏",
+    "custom_tag": "已更改（非默认）"
   }
 }

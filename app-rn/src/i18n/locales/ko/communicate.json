@@ -76,6 +76,16 @@
     "mic_unavailable": "마이크를 사용할 수 없습니다",
     "reason_touch_cancelled": "터치 취소됨",
     "reason_page_hidden": "페이지 숨김",
-    "reason_navigation": "화면 이동"
+    "reason_navigation": "화면 이동",
+    "listener_start_failed": "차량 오디오를 시작할 수 없습니다.",
+    "listener_browser_unsupported": "이 브라우저는 실시간 오디오를 재생할 수 없습니다.",
+    "listener_waiting_car_on": "자동차 시동이 걸리는 순간부터 듣기가 시작됩니다.",
+    "listener_car_not_on": "차 시동이 걸려 있지 않아서 청취가 취소되었습니다.",
+    "listener_connection_failed": "실내 오디오 연결 실패",
+    "listener_connection_lost": "실내 오디오 연결이 끊어졌습니다",
+    "listener_ptt_active": "푸시 투 토크 활성화",
+    "listener_audio_unavailable": "실내 오디오를 사용할 수 없습니다.",
+    "listener_stopped": "실내 오디오가 중지되었습니다",
+    "listener_playback_failed": "실내 오디오 재생 실패"
   }
 }

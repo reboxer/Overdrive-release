@@ -1,9 +1,15 @@
 // Browser: a clip's SafeKeep badge and what can be done from it (shared/safekeep-badges.js).
-import { recordingsApi, type SafeKeepState } from '@api/endpoints/recordings';
+import {
+  recordingsApi,
+  type Clip,
+  type SafeKeepState,
+} from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
 import { openUrl } from '@platform/openUrl';
 import { showToast } from '@platform/toast';
 import { showDialog } from '@components/dialog/dialog';
+import { isEvent, keptState, videosOf, type KeptState } from '../events';
+import { expectAll, lockEvent, type Answer } from '../lockEvent';
 import type { SafeKeep } from '../useClipSafeKeep';
 
 /** The upload engine's codes, in safekeep.r_*. */
@@ -15,7 +21,11 @@ const REASON: Record<string, string> = {
   outside_window: 'outside_window',
   manual_only: 'manual_only',
   mobile_cap: 'mobile_cap',
+  mobile_repair: 'mobile_repair',
   waiting_lan: 'waiting_lan',
+  auth_retry: 'auth_retry',
+  dest_auth_retry: 'auth_retry',
+  connection_refused: 'connection_refused',
   live_view: 'live_view',
   event_recording: 'event',
   recorder_busy: 'recorder_busy',
@@ -57,7 +67,8 @@ const FAILED: Record<string, string> = {
   CONFLICT: 'conflict',
 };
 
-export function badgeText(s: SafeKeepState): string {
+export function badgeText(s: KeptState): string {
+  if (s.partly) return tr('safekeep.badge_partly');
   switch (s.state) {
     case 'saved':
       return `✓ ${tr('safekeep.b_saved')}`;
@@ -99,58 +110,127 @@ function statusText(s: SafeKeepState): string {
   }
 }
 
-export async function openSafeKeep(safeKeep: SafeKeep, file: string) {
-  const s = safeKeep.states[file] ?? {};
+/** Which video of a partly locked event is kept. */
+export const partlyText = (clip: Clip, { states }: SafeKeep) =>
+  tr(
+    states[clip.filename]?.locked
+      ? 'safekeep.partly_360'
+      : 'safekeep.partly_front',
+  );
+
+const LOST: Answer = { success: false };
+const isFull = (r: Answer) =>
+  r.error === 'lock_quota' || r.error === 'lock_full';
+
+/** The car's own words come in the app's language; a bare code is not for reading. */
+export const errorText = (r: Answer) =>
+  isFull(r)
+    ? tr('safekeep.lock_full')
+    : r.error === 'no_destination'
+    ? tr('safekeep.no_storage')
+    : r.message && r.message !== r.error
+    ? r.message
+    : tr('safekeep.err_generic');
+
+const again = (safeKeep: SafeKeep) => setTimeout(() => safeKeep.read(), 800);
+async function lockOne(safeKeep: SafeKeep, clip: Clip, locked: boolean) {
+  const undo = safeKeep.expect(clip.filename, { locked });
+  const r = await recordingsApi
+    .safeKeepLock(clip.filename, locked)
+    .catch(() => LOST);
+  if (!r.success) {
+    undo();
+    return showToast(errorText(r), 'error');
+  }
+  showToast(
+    tr(locked ? 'safekeep.locked_toast' : 'safekeep.unlocked'),
+    'success',
+  );
+  again(safeKeep);
+}
+
+async function upload(safeKeep: SafeKeep, clips: Clip[], mobileOk: boolean) {
+  const undo = expectAll(safeKeep, clips, { state: 'queued' });
+  const all = await Promise.all(
+    clips.map(v =>
+      recordingsApi.safeKeepUpload(v.filename, mobileOk).catch(() => LOST),
+    ),
+  );
+  const bad = all.find(r => !r.success);
+  if (bad) {
+    undo();
+    showToast(errorText(bad), 'error');
+  } else showToast(tr('safekeep.upload_queued'), 'success');
+  again(safeKeep);
+}
+
+export async function openSafeKeep(
+  safeKeep: SafeKeep,
+  clip: Clip,
+  advanced: boolean,
+) {
+  const { states } = safeKeep;
+  const s: KeptState = keptState(clip, states) ?? {};
+  const event = isEvent(clip);
+  const videos = videosOf(clip);
   const link = s.link && /^https?:\/\//i.test(s.link) ? s.link : null;
-  const sends = s.state !== 'saved' && s.state !== 'uploading';
+  const toSend = videos.filter(
+    v => !['saved', 'uploading'].includes(states[v.filename]?.state ?? ''),
+  );
+  const lines = videos.map((v, i) => {
+    const one = states[v.filename] ?? {};
+    return [
+      tr(i ? 'safekeep.line_front' : 'safekeep.line_360'),
+      badgeText(one),
+      ...(s.locked || s.partly
+        ? [tr(one.locked ? 'safekeep.is_locked' : 'safekeep.not_locked')]
+        : []),
+    ].join(' · ');
+  });
+  // The summary is of the video that sets the state, or its numbers would differ from that line's.
+  const status = statusText(s.own ?? s);
+  const which = event ? '_event' : '';
   const pick = await showDialog({
-    title: file,
-    message: statusText(s),
+    title: event && !advanced ? tr('safekeep.page_title') : clip.filename,
+    message: event ? [...lines, '', status].join('\n') : status,
     actions: [
       { id: 'close', label: tr('common.close') },
       ...(link ? [{ id: 'cloud', label: tr('safekeep.open_cloud') }] : []),
-      {
-        id: 'lock',
-        label: tr(s.locked ? 'safekeep.unlock' : 'safekeep.lock'),
-      },
-      ...(sends && safeKeep.metered
+      ...(s.locked || s.partly
+        ? [{ id: 'unlock', label: tr(`safekeep.unlock${which}`) }]
+        : []),
+      ...(s.partly
+        ? [
+            {
+              id: 'lock',
+              label: tr(
+                states[clip.filename]?.locked
+                  ? 'safekeep.lock_front_too'
+                  : 'safekeep.lock_360_too',
+              ),
+            },
+          ]
+        : s.locked
+        ? []
+        : [{ id: 'lock', label: tr(`safekeep.lock${which}`) }]),
+      ...(toSend.length && safeKeep.metered
         ? [{ id: 'mobile', label: tr('safekeep.upload_mobile') }]
         : []),
-      ...(sends
+      ...(toSend.length
         ? [{ id: 'upload', label: tr('safekeep.upload_now'), primary: true }]
         : []),
     ],
   });
   if (pick === 'cloud' && link) return openUrl(link);
-  if (pick !== 'lock' && pick !== 'upload' && pick !== 'mobile') return;
-  const locks = pick === 'lock';
-  const undo = safeKeep.expect(
-    file,
-    locks ? { locked: !s.locked } : { state: 'queued' },
-  );
-  const r = await (locks
-    ? recordingsApi.safeKeepLock(file, !s.locked)
-    : recordingsApi.safeKeepUpload(file, pick === 'mobile')
-  ).catch(() => ({ success: false, error: '', message: '' }));
-  if (!r.success) {
-    undo();
-    const full = r.error === 'lock_quota' || r.error === 'lock_full';
-    // The car's own words come in the app's language; a bare code is not for reading.
-    const words = r.message && r.message !== r.error ? r.message : null;
-    return showToast(
-      full ? tr('safekeep.lock_full') : words ?? tr('safekeep.err_generic'),
-      'error',
-    );
+  if (pick === 'lock' || pick === 'unlock') {
+    const locked = pick === 'lock';
+    return event
+      ? lockEvent(safeKeep, clip, locked, advanced, {
+          failed: r => showToast(errorText(r), 'error'),
+          lockOne: () => lockOne(safeKeep, clip, true),
+        })
+      : lockOne(safeKeep, clip, locked);
   }
-  showToast(
-    tr(
-      !locks
-        ? 'safekeep.upload_queued'
-        : s.locked
-        ? 'safekeep.unlocked'
-        : 'safekeep.locked_toast',
-    ),
-    'success',
-  );
-  setTimeout(() => safeKeep.read().catch(() => undefined), 800);
+  if (pick === 'upload' || pick === 'mobile')
+    await upload(safeKeep, toSend, pick === 'mobile');
 }

@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import { usePageColors } from '@theme/colors';
-import { carStateOf, say, useCommunicate } from './communicateStore';
+import { PAUSED, carStateOf, say, useCommunicate } from './communicateStore';
 
 export default function CommunicateBadge() {
   const t = usePageColors();
@@ -18,6 +18,8 @@ export default function CommunicateBadge() {
       ? 'audio_ready'
       : s.audioState === 'busy'
       ? 'talk_busy'
+      : s.audioState === PAUSED
+      ? 'talk_unavailable'
       : 'setup_required';
     return [s.audioReady ? t.online : t.warning, `${name} • ${say(what)}`];
   };

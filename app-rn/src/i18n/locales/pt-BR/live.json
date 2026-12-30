@@ -32,7 +32,19 @@
     "trunk_open_confirm_title": "Abrir o porta-malas?",
     "trunk_open_confirm_body": "Isto vai abrir o porta-malas do veículo.",
     "trunk_close_confirm_title": "Fechar o porta-malas?",
-    "trunk_close_confirm_body": "Verifique se a área do porta-malas está livre antes de fechar."
+    "trunk_close_confirm_body": "Verifique se a área do porta-malas está livre antes de fechar.",
+    "broadway_diagnostic": "Diagnóstico A/B do Broadway (troque o modo e recarregue a visão ao vivo)",
+    "broadway_auto": "A/B: Auto",
+    "broadway_off": "A/B: Reutilização desligada",
+    "broadway_on": "A/B: Reutilização ligada",
+    "broadway_summary": "Medições do Broadway",
+    "broadway_frames": "quadros",
+    "broadway_regular": "Quadros normais",
+    "broadway_refresh": "A cada 30 quadros",
+    "broadway_first": "Primeiro após redimensionar",
+    "broadway_cpu": "Chamada de CPU",
+    "broadway_readback": "Desenho + leitura da GPU",
+    "broadway_mean_p95": "Média / p95 (ms)"
   },
   "map": {
     "your_vehicle": "Seu Veículo",
@@ -43,7 +55,14 @@
     "location_inaccurate": "Localização imprecisa ({m}m). Tente ativar o GPS.",
     "location_found": "Localização encontrada",
     "location_failed": "Não foi possível obter a localização",
-    "car_location_unavailable": "Localização do carro indisponível"
+    "car_location_unavailable": "Localização do carro indisponível",
+    "tiles_unavailable": "Mapa indisponível: verifique a conexão de internet",
+    "osm_contributors": "Colaboradores do OpenStreetMap",
+    "zoom_in": "Aproximar",
+    "zoom_out": "Afastar",
+    "gps_cached": "{ago} (em cache)",
+    "gps_stale": "{ago} (desatualizado)",
+    "no_gps": "Sem GPS"
   },
   "pip": {
     "select_camera": "Selecionar Câmera",
@@ -111,6 +130,12 @@
     "view_name_3": "Traseira",
     "view_name_4": "Esq.",
     "view_name_5": "Todas",
-    "view_name_6": "Dashcam OEM"
+    "view_name_6": "Dashcam OEM",
+    "view_name_9": "Todas as câmeras + DVR",
+    "combined_view_label": "Todas + DVR",
+    "combined_view_unsupported": "AVM + DVR combinados indisponíveis",
+    "combined_view_unverified": "O modo Todas + DVR não é verificado. Em Diagnóstico > Teste de câmera, ative Testar suporte a câmera dupla na próxima inicialização, salve as configurações da dashcam de fábrica, reinicie com o carro estacionado e recarregue a visão ao vivo após a verificação.",
+    "combined_view_single_client": "Todas + DVR indisponível: a verificação de câmera deste veículo encontrou apenas suporte a um cliente. Use Todas as câmeras ou DVR separadamente.",
+    "combined_view_dvr_not_live": "Feed do DVR não está ao vivo"
   }
 }

@@ -23,6 +23,7 @@ export interface VoiceConfig {
   endOfSpeechPatience?: 'quick' | 'normal' | 'relaxed';
   audioChannel: 'media' | 'navigation' | 'voice';
   commandLanguage?: string;
+  speaksAs?: 'unspecified' | 'male' | 'female';
   micSource?: string;
   shareVehicleState?: boolean;
   shareLocationWithAi?: boolean;

@@ -1,5 +1,10 @@
 // Shared: how things move, with the classic app's times. All of it is off when the system turns animations off.
-import { Pressable, type TextStyle, type ViewStyle } from 'react-native';
+import {
+  Platform,
+  Pressable,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   cubicBezier,
   Easing,
@@ -190,6 +195,8 @@ export const TAB_IN = enter(
   240,
   cubicBezier(0, 0, 0.2, 1),
 );
+/** Another list in the place of the last one. */
+export const LIST_IN = enter({ opacity: 0 }, 120, 'ease');
 /** A loading circle: a fast page never shows it. */
 export const LOADER_IN = enter({ opacity: 0 }, 150, 'linear', 300);
 
@@ -199,6 +206,13 @@ export const PICK_TEXT = css<TextStyle>({
   transitionProperty: 'color',
   transitionDuration: 160,
   transitionTimingFunction: 'ease-out',
+});
+
+/** A switch turns: its thumb slides and grows while the colours change (MaterialSwitch; .toggle-slider). */
+export const SWITCH = css<ViewStyle>({
+  transitionProperty: ['backgroundColor', 'borderColor', 'transform'],
+  transitionDuration: Platform.OS === 'web' ? 300 : 250,
+  transitionTimingFunction: Platform.OS === 'web' ? 'ease' : 'ease-in-out',
 });
 
 const EXPAND = cubicBezier(0.2, 0.9, 0.25, 1);

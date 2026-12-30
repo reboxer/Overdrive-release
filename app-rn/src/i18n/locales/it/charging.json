@@ -214,6 +214,9 @@
     "legacy_power_hidden": "Potenza ed energia di ricarica contraddittorie sono nascoste perché questa sessione contiene dati di potenza legacy non validi.",
     "temp_avg_tip": "{temp}° in media",
     "tariff_loc_gps": "Posizione attuale",
-    "tariff_loc_pick_desc": "Oppure scegli un luogo dalla cronologia di ricarica"
+    "tariff_loc_pick_desc": "Oppure scegli un luogo dalla cronologia di ricarica",
+    "hero_health": "Salute {value}",
+    "detail_since_last_charge": "Dall'ultima ricarica",
+    "since_last_charge": "{distance} dall'ultima ricarica"
   }
 }

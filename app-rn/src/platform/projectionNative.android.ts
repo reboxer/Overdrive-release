@@ -46,7 +46,10 @@ export const projectionNative = {
   appIcons: (packages: string[]) =>
     native.appIcons(packages) as Promise<Record<string, string>>,
   openKeyboard: () => void native.openKeyboard(),
-  openNotificationAccess: () => void native.openNotificationAccess(),
+  /** Resolves false when the car has no Android screen for it. */
+  openNotificationAccess: (): Promise<boolean> =>
+    native.openNotificationAccess(),
+  hasNotificationAccess: (): Promise<boolean> => native.hasNotificationAccess(),
 
   mapArea: () => native.mapArea() as Promise<MapArea>,
   selectMapArea: (id: MapAreaId) => void native.selectMapArea(id),

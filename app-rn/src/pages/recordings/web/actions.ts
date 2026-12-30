@@ -5,8 +5,15 @@ import { downloadMedia } from '@platform/media';
 import { showToast } from '@platform/toast';
 import { confirm } from '@components/dialog/dialog';
 
+/** The car takes this many at a time. */
+const AT_ONCE = 100;
+
 /** True when something was deleted. */
-export async function remove(clips: Clip[]): Promise<boolean> {
+export async function remove(
+  clips: Clip[],
+  /** So many are gone; false stops. */
+  goOn: (deleted: number) => boolean = () => true,
+): Promise<boolean> {
   if (!clips.length) return false;
   const one = clips.length === 1 ? clips[0] : null;
   const yes = await confirm({
@@ -31,26 +38,31 @@ export async function remove(clips: Clip[]): Promise<boolean> {
       );
     return r?.success === true;
   }
-  const r = await recordingsApi.removeMany(clips).catch(() => null);
-  if (!r?.success) {
-    showToast(
-      r?.error
-        ? tr('events.batch_delete_failed', { error: r.error })
-        : tr('events.batch_delete_failed_generic'),
-      'error',
-    );
-    return false;
+  let deleted = 0;
+  let failed = 0;
+  for (let i = 0; i < clips.length && goOn(deleted); i += AT_ONCE) {
+    const r = await recordingsApi
+      .removeMany(clips.slice(i, i + AT_ONCE))
+      .catch(() => null);
+    if (!r?.success) {
+      showToast(
+        r?.error
+          ? tr('events.batch_delete_failed', { error: r.error })
+          : tr('events.batch_delete_failed_generic'),
+        'error',
+      );
+      return deleted > 0;
+    }
+    deleted += r.deleted ?? 0;
+    failed += r.failed ?? 0;
   }
   showToast(
-    r.failed
-      ? tr('events.batch_deleted_with_failures', {
-          deleted: r.deleted,
-          failed: r.failed,
-        })
-      : tr('events.batch_deleted', { deleted: r.deleted }),
-    r.failed ? 'error' : 'success',
+    failed
+      ? tr('events.batch_deleted_with_failures', { deleted, failed })
+      : tr('events.batch_deleted', { deleted }),
+    failed ? 'error' : 'success',
   );
-  return (r.deleted ?? 0) > 0;
+  return deleted > 0;
 }
 
 let packing = false;

@@ -14,7 +14,9 @@ import diagnostics from './diagnostics.json';
 import integrations from './integrations.json';
 import keyMapping from './key-mapping.json';
 import live from './live.json';
+import moduleFaults from './module-faults.json';
 import mqtt from './mqtt.json';
+import muse from './muse.json';
 import navigation from './navigation.json';
 import network from './network.json';
 import notifications from './notifications.json';
@@ -29,6 +31,8 @@ import remoteDevView from './remote-dev-view.json';
 import roadSense from './road-sense.json';
 import safeKeep from './safe-keep.json';
 import seatPositions from './seat-positions.json';
+import serviceMode from './service-mode.json';
+import sessions from './sessions.json';
 import settings from './settings.json';
 import signIn from './sign-in.json';
 import storage from './storage.json';
@@ -56,7 +60,9 @@ export default {
   ...integrations,
   ...keyMapping,
   ...live,
+  ...moduleFaults,
   ...mqtt,
+  ...muse,
   ...navigation,
   ...network,
   ...notifications,
@@ -71,6 +77,8 @@ export default {
   ...roadSense,
   ...safeKeep,
   ...seatPositions,
+  ...serviceMode,
+  ...sessions,
   ...settings,
   ...signIn,
   ...storage,

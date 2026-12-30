@@ -1,10 +1,10 @@
 {
   "app": {
     "name": "OverDrive",
-    "tagline": "Sistema de vigilancia",
+    "tagline": "Cámara de conducción y modo Centinela",
     "live_view_title": "Vista en directo - OverDrive",
     "events_title": "Eventos - OverDrive",
-    "surveillance_title": "Vigilancia - OverDrive",
+    "surveillance_title": "Centinela · OverDrive",
     "recordings_title": "Grabaciones - OverDrive",
     "performance_title": "Rendimiento - OverDrive",
     "abrp_title": "ABRP - OverDrive",
@@ -27,11 +27,25 @@
     "communicate_title": "Comunicar - OverDrive",
     "assistant_title": "Asistente - OverDrive",
     "parking_title": "Estacionamiento - OverDrive",
-    "safekeep_title": "SafeKeep - OverDrive"
+    "safekeep_title": "SafeKeep - OverDrive",
+    "service_mode_title": "Modo de servicio - OverDrive",
+    "factory_dvr_title": "Cámara de BYD · OverDrive"
   },
   "theme": {
     "dark": "Oscuro",
     "light": "Claro",
-    "auto": "Automático"
+    "auto": "Automático",
+    "picker_aria": "Tema"
+  },
+  "ui_mode": {
+    "new_interface": "Nueva interfaz (experimental)",
+    "back_to_classic": "Volver a la interfaz clásica",
+    "show_advanced": "Mostrar opciones avanzadas",
+    "custom_title": "Ajustes personalizados activos",
+    "custom_count_one": "{count} ajuste avanzado tiene un valor distinto del predeterminado",
+    "custom_count_other": "{count} ajustes avanzados tienen valores distintos de los predeterminados",
+    "custom_show": "Mostrar",
+    "custom_hide": "Ocultar",
+    "custom_tag": "Valor distinto del predeterminado"
   }
 }

@@ -10,14 +10,15 @@
     "nav_page_assistant": "助手",
     "nav_page_byd_cloud": "比亚迪云",
     "nav_page_mqtt": "MQTT",
+    "nav_page_notifications": "通知",
     "nav_page_remote_access": "近距离",
     "nav_page_safekeep": "SafeKeep",
     "nav_page_telegram": "Telegram",
     "nav_page_video_player": "视频播放器",
     "safekeep_desc": "将哨兵片段、行车记录仪录像和行程的安全副本保存到你自己的 Google Drive、OneDrive、NAS 或 S3 存储中。",
-    "status_configured": "配置",
-    "status_not_set_up": "没有设置",
-    "status_unknown": "按下设置",
-    "telegram_desc": "将驾驶摘要、移动警报和 SOS 通知发送到你的私人 Telegram 机器人。"
+    "status_configured": "已配置",
+    "status_not_set_up": "未设置",
+    "status_unknown": "点击配置",
+    "telegram_desc": "将驾驶摘要、移动检测警报和 SOS 通知发送到你的私人 Telegram 机器人。"
   }
 }

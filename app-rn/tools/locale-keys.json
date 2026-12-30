@@ -1411,6 +1411,13 @@
   "diagnostics.adb_prompt": {
     "from": "adb_prompt"
   },
+  "diagnostics.aux12v_value_volts": {
+    "from": "diagnostics_aux12v_value_volts",
+    "args": ["n"]
+  },
+  "diagnostics.aux12v_warning": {
+    "from": "diagnostics_aux12v_warning"
+  },
   "diagnostics.battery_health_capacity": {
     "from": "battery_health_capacity"
   },
@@ -1450,6 +1457,31 @@
   "diagnostics.battery_value_soh": {
     "from": "diagnostics_battery_value_soh",
     "args": ["n"]
+  },
+  "diagnostics.camera2_order_auto": {
+    "from": "camera2_order_auto"
+  },
+  "diagnostics.camera2_order_current_auto": {
+    "from": "camera2_order_current_auto"
+  },
+  "diagnostics.camera2_order_current_format": {
+    "from": "camera2_order_current_format",
+    "args": ["value"]
+  },
+  "diagnostics.camera2_order_hint": {
+    "from": "camera2_order_hint"
+  },
+  "diagnostics.camera2_order_opposite": {
+    "from": "camera2_order_opposite"
+  },
+  "diagnostics.camera2_order_standard": {
+    "from": "camera2_order_standard"
+  },
+  "diagnostics.camera2_order_subtitle": {
+    "from": "camera2_order_subtitle"
+  },
+  "diagnostics.camera2_order_title": {
+    "from": "camera2_order_title"
   },
   "diagnostics.camera_advanced_ids_toggle": {
     "from": "camera_advanced_ids_toggle"
@@ -1784,31 +1816,6 @@
   "diagnostics.camera_value_probing": {
     "from": "diagnostics_camera_value_probing"
   },
-  "diagnostics.camera2_order_auto": {
-    "from": "camera2_order_auto"
-  },
-  "diagnostics.camera2_order_current_auto": {
-    "from": "camera2_order_current_auto"
-  },
-  "diagnostics.camera2_order_current_format": {
-    "from": "camera2_order_current_format",
-    "args": ["value"]
-  },
-  "diagnostics.camera2_order_hint": {
-    "from": "camera2_order_hint"
-  },
-  "diagnostics.camera2_order_opposite": {
-    "from": "camera2_order_opposite"
-  },
-  "diagnostics.camera2_order_standard": {
-    "from": "camera2_order_standard"
-  },
-  "diagnostics.camera2_order_subtitle": {
-    "from": "camera2_order_subtitle"
-  },
-  "diagnostics.camera2_order_title": {
-    "from": "camera2_order_title"
-  },
   "diagnostics.cd_camera": {
     "from": "cd_camera"
   },
@@ -1829,6 +1836,12 @@
   },
   "diagnostics.dialog_reset_soh_title": {
     "from": "dialog_reset_soh_title"
+  },
+  "diagnostics.dialog_traffic_blocked_message": {
+    "from": "dialog_traffic_blocked_message"
+  },
+  "diagnostics.dialog_traffic_blocked_title": {
+    "from": "dialog_traffic_blocked_title"
   },
   "diagnostics.dialog_traffic_cannot_check_message": {
     "from": "dialog_traffic_cannot_check_message"
@@ -1856,6 +1869,9 @@
   },
   "diagnostics.dialog_traffic_status_enabled": {
     "from": "dialog_traffic_status_enabled"
+  },
+  "diagnostics.health_aux12v": {
+    "from": "diagnostics_health_aux12v"
   },
   "diagnostics.health_battery": {
     "from": "diagnostics_health_battery"
@@ -2015,6 +2031,12 @@
   },
   "diagnostics.soh_dialog_source_auto": {
     "from": "soh_dialog_source_auto"
+  },
+  "diagnostics.soh_dialog_source_car": {
+    "from": "soh_dialog_source_car"
+  },
+  "diagnostics.soh_dialog_source_model": {
+    "from": "soh_dialog_source_model"
   },
   "diagnostics.soh_dialog_source_user": {
     "from": "soh_dialog_source_user"
@@ -2410,6 +2432,9 @@
   "integrations.mqtt_desc": {
     "from": "integrations_mqtt_desc"
   },
+  "integrations.muse_desc": {
+    "from": "integrations_muse_desc"
+  },
   "integrations.nav_page_abrp": {
     "from": "nav_page_abrp"
   },
@@ -2421,6 +2446,9 @@
   },
   "integrations.nav_page_mqtt": {
     "from": "nav_page_mqtt"
+  },
+  "integrations.nav_page_muse": {
+    "from": "nav_page_muse"
   },
   "integrations.nav_page_notifications": {
     "from": "nav_page_notifications"
@@ -3474,6 +3502,12 @@
   "projection.cluster_volume_up": {
     "from": "projection_cluster_volume_up"
   },
+  "projection.d50f_display_description": {
+    "from": "projection_d50f_display_description"
+  },
+  "projection.d50f_display_title": {
+    "from": "projection_d50f_display_title"
+  },
   "projection.density_description": {
     "from": "projection_density_description",
     "args": ["density"]
@@ -3571,6 +3605,27 @@
   },
   "projection.note_single_app": {
     "from": "projection_note_single_app"
+  },
+  "projection.notification_access_allow": {
+    "from": "projection_notification_access_allow"
+  },
+  "projection.notification_access_allowed": {
+    "from": "projection_notification_access_allowed"
+  },
+  "projection.notification_access_failed": {
+    "from": "projection_notification_access_failed"
+  },
+  "projection.notification_access_off": {
+    "from": "projection_notification_access_off"
+  },
+  "projection.notification_access_on": {
+    "from": "projection_notification_access_on"
+  },
+  "projection.notification_access_stopped": {
+    "from": "projection_notification_access_stopped"
+  },
+  "projection.notification_access_turn_off": {
+    "from": "projection_notification_access_turn_off"
   },
   "projection.now_on_cluster": {
     "from": "projection_now_on_cluster"
@@ -3742,6 +3797,12 @@
   "projection.tools_di5_description": {
     "from": "projection_tools_di5_description"
   },
+  "projection.tools_di5_hud_description": {
+    "from": "projection_tools_di5_hud_description"
+  },
+  "projection.tools_di5_hud_title": {
+    "from": "projection_tools_di5_hud_title"
+  },
   "projection.tools_di5_only": {
     "from": "projection_tools_di5_only"
   },
@@ -3836,6 +3897,9 @@
   "rail.live": {
     "from": "rail_live"
   },
+  "rail.maintenance": {
+    "from": "rail_maintenance"
+  },
   "rail.network": {
     "from": "rail_network"
   },
@@ -3912,6 +3976,21 @@
   },
   "recordings.action_create_evidence_pack": {
     "from": "action_create_evidence_pack"
+  },
+  "recordings.action_event_delete_360": {
+    "from": "action_event_delete_360"
+  },
+  "recordings.action_event_delete_front": {
+    "from": "action_event_delete_front"
+  },
+  "recordings.action_event_one_video": {
+    "from": "action_event_one_video"
+  },
+  "recordings.action_event_share_360": {
+    "from": "action_event_share_360"
+  },
+  "recordings.action_event_share_front": {
+    "from": "action_event_share_front"
   },
   "recordings.action_retry": {
     "from": "action_retry"
@@ -4160,6 +4239,14 @@
   "recordings.rec_action_select": {
     "from": "rec_action_select"
   },
+  "recordings.rec_details_front_value": {
+    "from": "rec_details_front_value",
+    "args": ["seconds", "rest"]
+  },
+  "recordings.rec_event_item_description": {
+    "from": "rec_event_item_description",
+    "args": ["title", "time", "size"]
+  },
   "recordings.recording_actor_animal": {
     "from": "recording_actor_animal",
     "args": ["count"]
@@ -4294,6 +4381,9 @@
   "recordings.recording_safekeep_locked": {
     "from": "recording_safekeep_locked"
   },
+  "recordings.recording_safekeep_partly": {
+    "from": "recording_safekeep_partly"
+  },
   "recordings.recording_safekeep_queued": {
     "from": "recording_safekeep_queued"
   },
@@ -4347,6 +4437,10 @@
   "recordings.recordings_segment_surveillance_count": {
     "from": "recordings_segment_surveillance_count",
     "args": ["n"]
+  },
+  "recordings.recordings_summary_events": {
+    "from": "recordings_summary_events",
+    "args": ["today", "count", "size"]
   },
   "recordings.recordings_summary_format": {
     "from": "recordings_summary_format",
@@ -4639,11 +4733,20 @@
   "settings.adb_hide_advanced": {
     "from": "settings_adb_hide_advanced"
   },
+  "settings.adb_keys_kept": {
+    "from": "settings_adb_keys_kept"
+  },
   "settings.adb_manual_description": {
     "from": "settings_adb_manual_description"
   },
   "settings.adb_manual_title": {
     "from": "settings_adb_manual_title"
+  },
+  "settings.adb_off_body": {
+    "from": "settings_adb_off_body"
+  },
+  "settings.adb_off_title": {
+    "from": "settings_adb_off_title"
   },
   "settings.adb_open_developer": {
     "from": "settings_adb_open_developer"
@@ -4672,11 +4775,17 @@
   "settings.adb_restore": {
     "from": "settings_adb_restore"
   },
+  "settings.adb_status_wireless": {
+    "from": "settings_adb_status_wireless"
+  },
   "settings.adb_subtitle": {
     "from": "settings_adb_subtitle"
   },
   "settings.adb_tools_unavailable": {
     "from": "settings_adb_tools_unavailable"
+  },
+  "settings.adb_wireless_note": {
+    "from": "settings_adb_wireless_note"
   },
   "settings.appearance_subtitle": {
     "from": "settings_appearance_subtitle"
@@ -4757,6 +4866,73 @@
   },
   "settings.cd_close": {
     "from": "cd_close"
+  },
+  "settings.debug_capture_connected": {
+    "from": "debug_capture_connected"
+  },
+  "settings.debug_capture_detail": {
+    "from": "debug_capture_detail"
+  },
+  "settings.debug_capture_detailed": {
+    "from": "debug_capture_detailed"
+  },
+  "settings.debug_capture_exhaustive": {
+    "from": "debug_capture_exhaustive"
+  },
+  "settings.debug_capture_export": {
+    "from": "debug_capture_export"
+  },
+  "settings.debug_capture_exported": {
+    "from": "debug_capture_exported"
+  },
+  "settings.debug_capture_exporting": {
+    "from": "debug_capture_exporting"
+  },
+  "settings.debug_capture_failed": {
+    "from": "debug_capture_failed"
+  },
+  "settings.debug_capture_full": {
+    "from": "debug_capture_full"
+  },
+  "settings.debug_capture_limit": {
+    "from": "debug_capture_limit"
+  },
+  "settings.debug_capture_local": {
+    "from": "debug_capture_local"
+  },
+  "settings.debug_capture_mib": {
+    "from": "debug_capture_mib",
+    "args": ["n"]
+  },
+  "settings.debug_capture_missing_picker": {
+    "from": "debug_capture_missing_picker"
+  },
+  "settings.debug_capture_off": {
+    "from": "debug_capture_off"
+  },
+  "settings.debug_capture_pick": {
+    "from": "debug_capture_pick"
+  },
+  "settings.debug_capture_privacy": {
+    "from": "debug_capture_privacy"
+  },
+  "settings.debug_capture_reduced": {
+    "from": "debug_capture_reduced"
+  },
+  "settings.debug_capture_saved": {
+    "from": "debug_capture_saved"
+  },
+  "settings.debug_capture_saving": {
+    "from": "debug_capture_saving"
+  },
+  "settings.debug_capture_standard": {
+    "from": "debug_capture_standard"
+  },
+  "settings.debug_capture_starting": {
+    "from": "debug_capture_starting"
+  },
+  "settings.debug_capture_title": {
+    "from": "debug_capture_title"
   },
   "settings.dialog_reset_complete_title": {
     "from": "dialog_reset_complete_title"
@@ -5936,8 +6112,14 @@
   "setup_guide.autostart_body": {
     "from": "setup_autostart_body"
   },
+  "setup_guide.autostart_body_di5": {
+    "from": "setup_autostart_body_di5"
+  },
   "setup_guide.autostart_button": {
     "from": "setup_autostart_button"
+  },
+  "setup_guide.autostart_button_di5": {
+    "from": "setup_autostart_button_di5"
   },
   "setup_guide.autostart_enabled": {
     "from": "setup_autostart_enabled"
@@ -5948,6 +6130,13 @@
   "setup_guide.autostart_failed": {
     "from": "setup_autostart_failed"
   },
+  "setup_guide.autostart_failed_body_di5": {
+    "from": "setup_autostart_failed_body_di5",
+    "args": ["reason"]
+  },
+  "setup_guide.autostart_failed_di5": {
+    "from": "setup_autostart_failed_di5"
+  },
   "setup_guide.autostart_not_needed": {
     "from": "setup_autostart_not_needed"
   },
@@ -5957,8 +6146,14 @@
   "setup_guide.autostart_reapply_hint": {
     "from": "setup_autostart_reapply_hint"
   },
+  "setup_guide.autostart_retry_di5": {
+    "from": "setup_autostart_retry_di5"
+  },
   "setup_guide.autostart_title": {
     "from": "setup_autostart_title"
+  },
+  "setup_guide.autostart_title_di5": {
+    "from": "setup_autostart_title_di5"
   },
   "setup_guide.camera_fix_body": {
     "from": "setup_camera_fix_body"

@@ -21,7 +21,7 @@
     "choose_file": "Elegir archivo .conf",
     "field_config": "Configuración de WireGuard",
     "key_note": "La clave privada se guarda solo en el vehículo y no vuelve a mostrarse. Al guardar una configuración nueva se reemplaza la anterior.",
-    "apply_note": "Una configuración guardada se aplica al instante si el túnel está en ejecución. Si no, activa «Túnel WireGuard» en la pantalla Daemons del vehículo.",
+    "apply_note": "Si el túnel está activo, la configuración se aplica al guardarla. En caso contrario, activa «Túnel WireGuard» en la pantalla Servicios en segundo plano del vehículo.",
     "save": "Guardar configuración",
     "delete": "Eliminar configuración",
     "err_empty": "Primero pega o sube una configuración",
@@ -31,6 +31,11 @@
     "toast_deleted": "Configuración de WireGuard eliminada",
     "confirm_delete": "¿Eliminar la configuración de WireGuard? Se borrará la clave privada y el túnel se detendrá.",
     "network_error": "Error de red: {message}",
-    "detail_proxy_off": "El tráfico de las apps no pasa por el túnel (indicador de proxy desactivado)"
+    "detail_proxy_off": "El tráfico de las apps no pasa por el túnel (indicador de proxy desactivado)",
+    "detail_dashboard": "Panel: {value}",
+    "expose_label": "Panel accesible por WireGuard",
+    "expose_warning": "Todo par que pueda alcanzar la dirección del túnel del vehículo puede abrir la página de inicio de sesión. Restringe el acceso en el servidor WireGuard.",
+    "expose_restart": "Este es el ajuste guardado. La conexión actual puede ser distinta. Reinicia WireGuard en el vehículo para aplicar los cambios.",
+    "expose_saved": "Preferencia guardada. Reinicia WireGuard en el vehículo para aplicarla."
   }
 }

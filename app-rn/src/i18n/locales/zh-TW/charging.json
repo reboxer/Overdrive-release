@@ -211,6 +211,9 @@
     "tariff_reprice_unconfirmed": "電價已儲存，但無法確認過往充電的重新計價。",
     "lfp_candidate_badge": "磷酸鐵鋰電池校準候選",
     "lfp_candidate_note": "磷酸鐵鋰電池校準候選。",
-    "legacy_power_hidden": "由於此記錄包含無效的舊版功率資料，已隱藏相互矛盾的功率和充電電量。"
+    "legacy_power_hidden": "由於此記錄包含無效的舊版功率資料，已隱藏相互矛盾的功率和充電電量。",
+    "temp_avg_tip": "平均 {temp}°",
+    "tariff_loc_gps": "目前位置",
+    "tariff_loc_pick_desc": "或從充電紀錄中選擇地點"
   }
 }

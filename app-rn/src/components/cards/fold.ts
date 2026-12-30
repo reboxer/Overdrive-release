@@ -1,12 +1,20 @@
 // Shared: which cards are folded, kept per page across restarts (app-collapse.js).
 import { useEffect, useState } from 'react';
 import { useRoute } from '@react-navigation/native';
+import { useUiMode } from '@hooks/uiMode';
 import { remember, remembered } from '@platform/storage';
 
 const waiting = new Set<() => void>();
 
 /** Opens every card of the page, for a search result that may be inside one. They stay as saved. */
 export const openFolds = () => waiting.forEach(open => open());
+
+/** On the new interface's one-page settings a card starts closed; `classic` is what it does on the classic page. */
+export function useCardFold<C extends 'never' | 'closed' | undefined>(
+  classic?: C,
+) {
+  return useUiMode(s => s.newInterface) ? 'closed' : classic;
+}
 
 export interface Fold {
   open: boolean;

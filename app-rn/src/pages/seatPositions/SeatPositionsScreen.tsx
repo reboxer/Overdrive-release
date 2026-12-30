@@ -13,6 +13,7 @@ import WButton from '@components/buttons/WButton';
 import CurrentPositionCard, { type ApplyStep } from './CurrentPositionCard';
 import { ICON } from './icons';
 import PositionRow, { type RowAction } from './PositionRow';
+import { askAccount } from './accountDialog';
 import {
   askAutomate,
   askColour,
@@ -56,7 +57,7 @@ export default function SeatPositionsScreen() {
   );
 
   const apply = async (p: SeatPosition) => {
-    if (busy.current || !canApply(p, gate)) return;
+    if (busy.current || !canApply(p, gate, !!data.axes)) return;
     busy.current = true;
     try {
       const moves = hasAxes(p);
@@ -107,6 +108,9 @@ export default function SeatPositionsScreen() {
       case 'colour':
         if (await askColour(p, data.palette, data.colourMax)) load();
         return;
+      case 'account':
+        if (await askAccount(p)) load();
+        return;
       case 'delete':
         if (await askDelete(p, used)) {
           setApplied(a => (a === p.id ? null : a));
@@ -133,7 +137,7 @@ export default function SeatPositionsScreen() {
       palette={data.palette}
       uses={uses.get(p.id)?.length ?? 0}
       applied={applied === p.id}
-      canApply={canApply(p, gate) && step !== 'running'}
+      canApply={canApply(p, gate, !!data.axes) && step !== 'running'}
       canSave={gate.acc}
       canAutomate={canAutomate(p, gate)}
       onAction={onAction}

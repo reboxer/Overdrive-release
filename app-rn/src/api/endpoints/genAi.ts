@@ -7,6 +7,7 @@ const API = '/api/genai';
 const GIVE_UP_MS = 135000;
 
 export type Provider = 'openai' | 'anthropic' | 'gemini' | 'openai_compatible';
+export type SearchProvider = '' | 'openai' | 'gemini' | 'searxng';
 
 export const INSIGHT_MODES = [
   'overview',
@@ -31,14 +32,34 @@ export interface InsightSettings {
   insightNotifications: boolean;
 }
 
-export interface GenAiStatus extends Partial<InsightSettings> {
+/** Used by the hands-free voice with an OpenAI-compatible provider. */
+interface Speech {
+  sttModel: string;
+  sttBaseUrl: string;
+  ttsModel: string;
+  ttsVoice: string;
+  ttsInstructions: string;
+  ttsBaseUrl: string;
+  chatTemperature: string | number;
+  searchProvider: SearchProvider;
+  searchBaseUrl: string;
+}
+
+export interface GenAiStatus extends Partial<InsightSettings>, Partial<Speech> {
   enabled: boolean;
   configured: boolean;
   provider?: Provider;
   baseUrl?: string;
   model?: string;
   realtimeModel?: string;
+  realtimeVoice?: string;
   maxOutputTokens?: number;
+  geminiTextGroundingEnabled?: boolean;
+  /** Without their values. */
+  customHeaders?: Record<string, string>;
+  sttApiKeyConfigured?: boolean;
+  ttsApiKeyConfigured?: boolean;
+  searchApiKeyConfigured?: boolean;
   /** A key is stored; the car never sends it back. */
   apiKeyConfigured?: boolean;
   nativeRealtimeAudioAvailable?: boolean;
@@ -51,14 +72,20 @@ export interface GenAiStatus extends Partial<InsightSettings> {
   routineLearningEnabled?: boolean;
 }
 
-interface ProviderConfig {
+export interface ProviderConfig extends Partial<Speech> {
   enabled: boolean;
   provider: Provider;
   baseUrl: string;
   model: string;
   realtimeModel: string;
+  realtimeVoice: string;
   maxOutputTokens: number;
+  geminiTextGroundingEnabled: boolean;
+  customHeaders: Record<string, string>;
   apiKey?: string;
+  sttApiKey?: string;
+  ttsApiKey?: string;
+  searchApiKey?: string;
 }
 
 export interface Routine {
@@ -145,6 +172,12 @@ export interface ChatReply {
   communityResults?: CommunityResult[];
   actionProposal?: ActionProposal;
   historyResults?: HistoryResult[];
+  /** What Google was searched for to answer. */
+  grounding?: {
+    citations?: { url?: string; title?: string }[];
+    /** Google's own page parts, to be shown as they are. */
+    searchSuggestions?: string[];
+  };
   historyMeta?: { truncated?: boolean; warnings?: string[] };
 }
 

@@ -24,7 +24,7 @@ import { loadStats, loadSettings, loadTrips, loadKeepUsbPower } from './read';
 
 export async function applyNow() {
   const sections = SECTIONS.filter(sec => isDirty(get(), sec));
-  if (!sections.length || get().applying) return;
+  if (!sections.length || get().applying || get().simpleBusy) return;
   set({ applying: true });
   rt.applyVersion++;
   const errors: { section: Section; error: unknown }[] = [];

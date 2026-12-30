@@ -84,6 +84,8 @@ export function keyFobView({ status, receivedAt, draft, now }: Live) {
         : say(`keyfob_reason_${reason}`, {
             defaultValue: say('keyfob_waiting_source'),
           });
+    if (reason === 'vehicle_on_only')
+      return view('keyfob_paused', detail, 'waiting');
     if (reason === 'vehicle_not_off')
       return view('keyfob_waiting_power', detail, 'waiting');
     if (reason === 'vehicle_not_locked' && !locking)

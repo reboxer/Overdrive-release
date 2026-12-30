@@ -81,6 +81,8 @@
     "blind_spot_desc": "O widget de potência acende o lado em que o radar do carro detecta um veículo. Requer um carro que informe alertas de ponto cego.",
     "enabled_toast": "Widgets ligados",
     "disabled_toast": "Widgets desligados",
-    "save_failed": "Falha ao salvar"
+    "save_failed": "Falha ao salvar",
+    "move_up": "Mover para cima",
+    "move_down": "Mover para baixo"
   }
 }

@@ -4,6 +4,7 @@ import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
+import com.overdrive.app.rn.assistant.HtmlViewManager
 import com.overdrive.app.rn.car.CarSceneManager
 import com.overdrive.app.rn.car.DashboardModule
 import com.overdrive.app.rn.car.HardwareKeysModule
@@ -27,6 +28,7 @@ import com.overdrive.app.rn.settings.AdbSettingsModule
 import com.overdrive.app.rn.settings.AppearanceModule
 import com.overdrive.app.rn.settings.BackupModule
 import com.overdrive.app.rn.settings.BydBarModule
+import com.overdrive.app.rn.settings.DebugModule
 import com.overdrive.app.rn.settings.LauncherModule
 import com.overdrive.app.rn.settings.NetworkModule
 import com.overdrive.app.rn.settings.OverlayModule
@@ -55,6 +57,7 @@ internal class OverDrivePackage(private val remote: Boolean) : ReactPackage {
             BackupModule(context),
             AppearanceModule(context),
             SettingsModule(context),
+            DebugModule(context),
             OverlayModule(context),
             AdbSettingsModule(context),
             NetworkModule(context),
@@ -85,5 +88,6 @@ internal class OverDrivePackage(private val remote: Boolean) : ReactPackage {
             TimelineVideoManager(),
             ClusterMirrorManager(),
             CarSceneManager(),
+            HtmlViewManager(),
         )
 }

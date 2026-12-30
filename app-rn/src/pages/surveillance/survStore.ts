@@ -6,7 +6,6 @@ import {
   postJson,
   survApi as api,
   WriteError,
-  type AssistControl,
   type SurvConfigReply,
   type SurvStatus,
 } from '@api/endpoints/surveillance';
@@ -57,7 +56,6 @@ import {
 export {
   useSurv,
   isInert,
-  ASSIST_CONTROLS,
   type TabId,
   type AccOffMode,
   type DeterrentAction,
@@ -116,6 +114,20 @@ function refreshStorageType() {
   loadStorageType();
 }
 
+type Unified = NonNullable<
+  NonNullable<Awaited<ReturnType<typeof api.unified>>>['config']
+>;
+
+function keepDriving({ recording = {}, camera = {} }: Unified) {
+  const driving = {
+    quality: recording.recordingQuality,
+    fps: camera.targetFps ?? 15,
+    layout: recording.recordingLayout || 'standard',
+    windshield: recording.dashcamUseWindshield === true,
+  };
+  if (!same(driving, get().driving)) set({ driving });
+}
+
 async function loadUnified() {
   const u = await api.unified();
   if (!u || !u.success || !u.config) return;
@@ -125,14 +137,16 @@ async function loadUnified() {
     u.config.oemDashcam?.idleThrottleWhenParked === true;
   set({ cameraMode: camera.cameraMode || null });
   setConfig({ lowPowerWhileParked: lowPower });
+  keepDriving(u.config);
   fromUnified(u.config.recording, false);
 }
 
 /** Each tick: fisheye strength and clip length changed elsewhere (the dashcam page shares them). */
 async function refreshUnifiedRecording() {
   const u = await api.unified();
-  if (rt.alive && u && u.success && u.config)
-    fromUnified(u.config.recording, true);
+  if (!rt.alive || !u?.success || !u.config) return;
+  keepDriving(u.config);
+  fromUnified(u.config.recording, true);
 }
 
 async function loadConfig(): Promise<boolean> {
@@ -182,14 +196,24 @@ async function reloadConfig() {
 
 const today = countClips(['sentry'], {
   alive: () => rt.alive,
-  show: todayText => set({ todayText }),
+  show: count => set({ today: count }),
 });
 
 function fromStatus(status: SurvStatus) {
   syncBluetooth(status.bluetoothKeepAlive);
   let stateText: string;
   let stateSafe = false;
-  if (status.safeZoneSuppressed || status.inSafeZone) {
+  const paused = !!(status.safeZoneSuppressed || status.inSafeZone);
+  const live = {
+    watching: status.gpuSurveillance === true,
+    paused,
+    zone: status.safeZoneName,
+  };
+  if (!same(live, get().live)) set({ live });
+  if (status.byd100fParkedSentryBlocked) {
+    stateText = tr('surveillance.state_byd100f_parked_unavailable');
+    stateSafe = true;
+  } else if (paused) {
     stateText = status.safeZoneName
       ? tr('surveillance.state_safe_zone_named', { name: status.safeZoneName })
       : tr('surveillance.state_safe_zone');
@@ -323,65 +347,6 @@ async function toggleKeepUsbPower(on: boolean) {
   });
 }
 
-function setAssistLocal(control: AssistControl, on: boolean) {
-  setConfig({ assistOff: { ...get().config.assistOff, [control]: on } });
-}
-
-async function toggleAssistOff(control: AssistControl, on: boolean) {
-  const previous = get().config.assistOff[control] === true;
-  if (on) {
-    const drive = control === 'whileDriving';
-    const name = drive
-      ? tr('surveillance.assist_off_while_driving')
-      : tr(`surveillance.assist_off_${control}`);
-    let body = `${name}. ${
-      drive
-        ? tr('surveillance.assist_off_while_driving_confirm_body')
-        : tr('surveillance.assist_off_confirm_body')
-    }`;
-    if (control === 'cpd') body += ` ${tr('surveillance.assist_off_cpd_desc')}`;
-    const ok = await confirmDialog({
-      title: drive
-        ? tr('surveillance.assist_off_while_driving_confirm_title')
-        : tr('surveillance.assist_off_confirm_title'),
-      body,
-      confirmLabel: tr('surveillance.assist_off_confirm_ok'),
-      cancelLabel: tr('common.cancel'),
-      danger: true,
-    });
-    if (!ok) return;
-  }
-  const key = `assistOff.${control}`;
-  const version = bump(key);
-  setAssistLocal(control, on);
-  enqueue(() =>
-    write('/api/surveillance/config', { assistOff: { [control]: on } }),
-  ).then(
-    () => {
-      const saved = get().saved;
-      if (saved) setSaved({ assistOff: { ...saved.assistOff, [control]: on } });
-      if (!latest(key, version)) return;
-      setAssistLocal(control, on);
-      showToast(
-        on
-          ? tr('surveillance.assist_off_saved_on')
-          : tr('surveillance.assist_off_saved_off'),
-        'success',
-      );
-    },
-    () => {
-      if (!latest(key, version)) return;
-      const saved = get().saved;
-      const back =
-        saved && typeof saved.assistOff[control] === 'boolean'
-          ? saved.assistOff[control]
-          : previous;
-      setAssistLocal(control, back);
-      showToast(tr('surveillance.assist_off_save_failed'), 'error');
-    },
-  );
-}
-
 function toggleBluetooth(requested: boolean) {
   const s = get();
   if (!s.hydrated || s.pending.bluetooth) return;
@@ -424,6 +389,24 @@ function toggleBluetooth(requested: boolean) {
       showToast(tr('surveillance.bluetooth_keepalive_save_failed'), 'error');
     },
   );
+}
+
+async function toggleByd100fParkedSentry(on: boolean) {
+  const t = (key: string) => tr(`surveillance.byd100f_parked_sentry_${key}`);
+  if (on) {
+    const ok = await confirmDialog({
+      title: t('confirm_title'),
+      body: t('confirm_body'),
+      confirmLabel: t('confirm_ok'),
+      cancelLabel: tr('common.cancel'),
+      danger: true,
+    });
+    if (!ok) return;
+  }
+  saveSurv('byd100fParkedSentry', on, {
+    ok: t(on ? 'saved_on' : 'saved_off'),
+    fail: t('save_failed'),
+  });
 }
 
 async function toggleDi5ParkedKeepAlive(on: boolean) {
@@ -539,6 +522,13 @@ export const surv = {
       fail: tr('surveillance.mobile_data_keepalive_save_failed'),
     });
   },
+  toggleParkedWifiRejoin(on: boolean) {
+    saveSurv('parkedWifiRejoin', on, {
+      ok: tr(`surveillance.parked_wifi_rejoin_saved_${on ? 'on' : 'off'}`),
+      fail: tr('surveillance.parked_wifi_rejoin_save_failed'),
+    });
+  },
+  toggleByd100fParkedSentry,
   toggleBluetooth,
   toggleDi5CloudKeepAlive(on: boolean) {
     saveSurv('di5CloudKeepAlive', on, {
@@ -549,7 +539,6 @@ export const surv = {
     });
   },
   toggleDi5ParkedKeepAlive,
-  toggleAssistOff,
 
   toggleLowPowerMode(on: boolean) {
     const previous = get().config.lowPowerWhileParked === true;

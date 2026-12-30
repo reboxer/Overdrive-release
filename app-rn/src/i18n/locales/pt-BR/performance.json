@@ -17,7 +17,9 @@
     "use_observed_value": "Usar valor observado",
     "use_observed_value_pending": "Salvando…",
     "observed_value_saved": "Capacidade de bateria atualizada para {kwh} kWh.",
-    "observed_value_failed": "Não foi possível atualizar a capacidade da bateria ({error})."
+    "observed_value_failed": "Não foi possível atualizar a capacidade da bateria ({error}).",
+    "nominal_source_user": "definido pelo usuário",
+    "nominal_source_auto": "detectado automaticamente"
   },
   "performance": {
     "tab_battery": "Bateria",
@@ -218,6 +220,22 @@
     "process_scope_hint": "Estas linhas são por processo, não totais do dispositivo. A CPU é por núcleo (100% = um núcleo totalmente ocupado; processos com vários núcleos podem passar de 100%). RAM % é a parte de cada processo na RAM total; Residente é a memória residente dele.",
     "col_cpu_per_core": "CPU / núcleo",
     "col_ram_percent": "RAM %",
-    "system_cpu_basis": "Dispositivo inteiro · todos os núcleos combinados (0–100%)."
+    "system_cpu_basis": "Dispositivo inteiro · todos os núcleos combinados (0–100%).",
+    "reset_partial": "Redefinição concluída com erros",
+    "thermal_normal": "Normal",
+    "thermal_warning": "Aviso",
+    "thermal_critical": "Crítico",
+    "data_usage_other": "Outro",
+    "tasks_sleeping": "{n} dormindo",
+    "swap_total": "{size} no total",
+    "unit_threads": "threads",
+    "soc_stale_suffix": "desatualizado",
+    "cpu_scope_device": "dispositivo",
+    "cpu_per_core_app": "app",
+    "cpu_per_core_system": "sistema",
+    "cpu_cores": "núcleos",
+    "cpu_max": "máx.",
+    "tasks_zombie_one": "{count} zumbi",
+    "tasks_zombie_other": "{count} zumbis"
   }
 }

@@ -30,6 +30,12 @@
     "toast_saved": "Configuração do WireGuard salva",
     "toast_deleted": "Configuração do WireGuard excluída",
     "confirm_delete": "Excluir a configuração do WireGuard? A chave privada é removida e o túnel para.",
-    "network_error": "Erro de rede: {message}"
+    "network_error": "Erro de rede: {message}",
+    "detail_dashboard": "Painel: {value}",
+    "expose_label": "Painel acessível pelo WireGuard",
+    "expose_warning": "Todo peer que alcança o endereço do túnel do carro consegue abrir a página de login. Restrinja o acesso no servidor WireGuard.",
+    "expose_restart": "Esta é a preferência salva, não a acessibilidade ao vivo. Reinicie o WireGuard no carro para aplicar as alterações.",
+    "expose_saved": "Preferência salva. Reinicie o WireGuard no carro para aplicá-la.",
+    "detail_proxy_off": "O tráfego dos apps não passa pelo túnel (flag de proxy desligada)"
   }
 }

@@ -3,7 +3,13 @@ import React from 'react';
 import { Ellipse, G, Line, Path, Rect, Text, TSpan } from 'react-native-svg';
 import { clamp } from '@lib/values';
 import { alpha, clear, css, fade, lighten } from '../engine/colour';
-import { BEFORE, FONT, UNIT_GAP, UNIT_SIZE } from '../engine/measure';
+import {
+  BEFORE,
+  FONT,
+  glassWeight,
+  UNIT_GAP,
+  UNIT_SIZE,
+} from '../engine/measure';
 import { wordOf } from '../engine/values';
 import { traceSeconds } from '../engine/widget';
 import {
@@ -132,9 +138,6 @@ const ANCHORS = ['start', 'middle', 'end'] as const;
 /** Every space counts, and the unit follows the number in any language. */
 const AS_WRITTEN: object = { style: { whiteSpace: 'pre', direction: 'ltr' } };
 
-/** Drawn at 500, 600 or 700. */
-const weightOf = (v: number) => (v >= 700 ? 700 : v >= 600 ? 600 : 500);
-
 export function Words({ widget, layer: l }: DrawingProps) {
   const { text } = widget.colours;
   const colour = widget.colour(l, 'color', text) ?? text;
@@ -147,7 +150,7 @@ export function Words({ widget, layer: l }: DrawingProps) {
       textAnchor={ANCHORS[2 * (BEFORE[wordOf(l.vals.align)] ?? 0)]}
       fontFamily={FONT}
       fontSize={size}
-      fontWeight={weightOf(place(l, 'weight', 600))}
+      fontWeight={glassWeight(place(l, 'weight', 600))}
       fill={css(colour)}
       {...AS_WRITTEN}
     >

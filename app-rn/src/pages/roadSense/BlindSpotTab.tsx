@@ -18,6 +18,7 @@ import {
   BLEND_RANGE,
   FRAMING_NEUTRAL,
   FRAMING_RANGE,
+  REAR_SIZES,
   framingField,
   framingKey,
   isPreset,
@@ -48,6 +49,7 @@ import {
   say,
   setBlindSpot,
   setPreview,
+  setRearView,
   showLive,
   useRoadSense,
 } from './roadSenseStore';
@@ -496,6 +498,53 @@ function WhenCard() {
   );
 }
 
+/** Only on head units that can have it. */
+function RearViewCard() {
+  const { supported, enabled, size, corner } = useRoadSense(
+    s => s.config.rearView,
+  );
+  if (!supported) return null;
+  const nearest = REAR_SIZES.reduce((a, b) =>
+    Math.abs(b - size) < Math.abs(a - size) ? b : a,
+  );
+  const names = ['small', 'medium', 'large'];
+  return (
+    <WCard icon={VideoIcon} title={say('rear_view_title')}>
+      <SwitchRow
+        last={!enabled}
+        name={say('rear_view_enable')}
+        desc={say('rear_view_desc')}
+        value={enabled}
+        onChange={on => setRearView({ enabled: on })}
+      />
+      {enabled && (
+        <>
+          <ChoiceRow
+            name={say('rear_view_size')}
+            options={REAR_SIZES.map((value, i) => ({
+              value,
+              label: say(`rear_view_${names[i]}`),
+            }))}
+            value={nearest}
+            onChange={to => setRearView({ size: to })}
+          />
+          <ChoiceRow
+            last
+            name={say('rear_view_position')}
+            desc={say('rear_view_position_desc')}
+            options={(['tl', 'tr'] as const).map(value => ({
+              value,
+              label: say(`bs_corner_${value}`),
+            }))}
+            value={corner}
+            onChange={to => setRearView({ corner: to })}
+          />
+        </>
+      )}
+    </WCard>
+  );
+}
+
 export default function BlindSpotTab() {
   return (
     <>
@@ -503,6 +552,7 @@ export default function BlindSpotTab() {
       <CameraCard />
       <PlaceCard />
       <WhenCard />
+      <RearViewCard />
     </>
   );
 }

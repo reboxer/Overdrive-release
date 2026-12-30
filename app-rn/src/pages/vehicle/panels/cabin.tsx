@@ -3,6 +3,8 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { AREAS, type Area } from '@api/endpoints/vehicleControl';
+import { isSimple, useUiMode } from '@hooks/uiMode';
+import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import { usePageColors } from '@theme/colors';
 import {
@@ -113,6 +115,18 @@ const WINDOW_NAMES: Record<Area, string> = {
   sunshade: 'sunshade',
 };
 
+/** Only the side windows: "All windows" never moves the roof. One not read is never called closed. */
+function useOpenWindows() {
+  return useVehicle(s => {
+    const known = AREAS.slice(0, 4).map(a =>
+      s.windows[a] >= 0 ? s.windows[a] > 0 : s.windowOpen[a] || null,
+    );
+    const n = known.filter(Boolean).length;
+    if (n) return tr('dashboard.glance_windows_open', { n });
+    return known.includes(null) ? '—' : tr('dashboard.glance_windows_closed');
+  });
+}
+
 function WindowRow({ area, wide }: { area: Area; wide: boolean }) {
   const t = usePageColors();
   const { value, open, target } = useVehicle(
@@ -155,15 +169,21 @@ function WindowRow({ area, wide }: { area: Area; wide: boolean }) {
 export function Windows() {
   const t = usePageColors();
   const one = usePageWidth() <= 768;
+  const simple = useUiMode(isSimple);
+  const summary = useOpenWindows();
   return (
     <View style={styles.windows}>
-      {AREAS.slice(0, 4).map(a => (
-        <WindowRow key={a} area={a} wide={one} />
-      ))}
+      {!simple &&
+        AREAS.slice(0, 4).map(a => <WindowRow key={a} area={a} wide={one} />)}
       <View style={[styles.window, styles.whole, { backgroundColor: t.well }]}>
-        <Text style={[styles.strong, { color: t.onSurface }]}>
-          {say('all_windows')}
-        </Text>
+        <View style={styles.between}>
+          <Text style={[styles.strong, { color: t.onSurface }]}>
+            {say('all_windows')}
+          </Text>
+          <Text style={[styles.strong, { color: t.onSurfaceVariant }]}>
+            {summary}
+          </Text>
+        </View>
         <Segments<'close' | 'open' | 'vent'>
           options={[
             { value: 'close', label: '0%', title: say('win_all_closed') },

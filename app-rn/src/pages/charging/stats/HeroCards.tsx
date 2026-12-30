@@ -91,7 +91,9 @@ function BatteryCard({ data }: { data: Charging }) {
         <View style={[styles.divider, { backgroundColor: t.outlineVariant }]} />
         <LineIcon icon={ICON.health} size={17} color={t.primary} />
         <Text style={meta}>
-          {`SOH ${health ? `${Math.round(health)}%` : '--'}`}
+          {tr('charge.hero_health', {
+            value: health ? `${Math.round(health)}%` : '--',
+          })}
         </Text>
       </View>
     </View>

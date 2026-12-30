@@ -1,7 +1,7 @@
 // Car: one clip in the list (item_recording_landscape).
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Clip, SafeKeepState } from '@api/endpoints/recordings';
+import type { Clip } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
 import { clipSize } from '@i18n/bytes';
 import { useTheme } from '@theme/colors';
@@ -13,6 +13,7 @@ import { two } from '@lib/values';
 import { useUpright } from '@components/layout/pageSize';
 import IconButton from '@components/buttons/IconButton';
 import ClipPicture from '../ClipPicture';
+import { isEvent, sizeOf, type KeptState } from '../events';
 import {
   actorText,
   distanceText,
@@ -38,7 +39,7 @@ interface Props {
   selecting: boolean;
   selected: boolean;
   duration?: number;
-  safeKeep?: SafeKeepState;
+  safeKeep?: KeptState;
   onPress: (clip: Clip) => void;
   onHold: (clip: Clip) => void;
   onShare: (clip: Clip) => void;
@@ -59,6 +60,7 @@ function ClipRow({
 }: Props) {
   const t = useTheme();
   const upright = useUpright();
+  const event = isEvent(clip);
   const severity = severityOf(clip);
   const alarm = severity === 'CRITICAL' ? t.status.danger : t.status.warning;
   const place = placeOf(clip);
@@ -82,9 +84,17 @@ function ClipRow({
       accessibilityState={
         selecting ? { checked: selected } : { selected: active }
       }
-      accessibilityLabel={[headline(clip), timeOf(clip.timestamp), place]
-        .filter(Boolean)
-        .join(', ')}
+      accessibilityLabel={
+        event
+          ? tr('recordings.rec_event_item_description', {
+              title: headline(clip),
+              time: timeOf(clip.timestamp),
+              size: clipSize(sizeOf(clip)),
+            })
+          : [headline(clip), timeOf(clip.timestamp), place]
+              .filter(Boolean)
+              .join(', ')
+      }
       onPress={() => onPress(clip)}
       onLongPress={() => onHold(clip)}
       android_ripple={t.ripple}
@@ -143,11 +153,20 @@ function ClipRow({
           <Text style={[styles.time, medium, { color: t.onSurface }]}>
             {timeOf(clip.timestamp)}
           </Text>
-          <Badge
-            text={typeText(clip)}
-            color={t.onPrimaryContainer}
-            background={`${t.primary}24`}
-          />
+          {event ? (
+            <Badge
+              icon="dashcam_front"
+              text={tr('events.event_badge')}
+              color={t.onSurfaceVariant}
+              background={t.surfaceContainerHighest}
+            />
+          ) : (
+            <Badge
+              text={typeText(clip)}
+              color={t.onPrimaryContainer}
+              background={`${t.primary}24`}
+            />
+          )}
           {severity && (
             <Badge
               text={severityText(severity)}
@@ -170,7 +189,11 @@ function ClipRow({
             numberOfLines={1}
             style={[styles.small, { color: t.onSurfaceVariant }]}
           >
-            {`${seen || headline(clip)} · ${clipSize(clip.size)}`}
+            {`${
+              clip.pairPending
+                ? tr('events.event_pending')
+                : seen || headline(clip)
+            } · ${clipSize(sizeOf(clip))}`}
           </Text>
           {storage && (
             <Badge

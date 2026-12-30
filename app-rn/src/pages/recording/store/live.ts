@@ -56,6 +56,7 @@ export async function loadGeocoding() {
   merge('geo', {
     enabled: !!rec.enabled,
     allowOnline: !!rec.allowOnline,
+    embedLocation: !!rec.embedLocation,
     url: (data.advanced || {}).customNominatimBase || '',
     loaded: true,
   });
@@ -67,7 +68,11 @@ async function postGeo(delta: unknown) {
   try {
     return await post<{
       success: boolean;
-      recording?: { enabled?: boolean; allowOnline?: boolean };
+      recording?: {
+        enabled?: boolean;
+        allowOnline?: boolean;
+        embedLocation?: boolean;
+      };
       advanced?: { customNominatimBase?: string };
     }>('/api/settings/geocoding', delta);
   } finally {
@@ -100,6 +105,28 @@ export async function loadNativeDvr() {
   const data = await api.nativeDvr();
   if (data && data.success)
     merge('nativeDvr', { state: data.state || 'enabled', loaded: true });
+}
+
+/** A switch of the settings the app and the car share. */
+async function saveShared(
+  key: 'listAdvanced' | 'audioHold',
+  on: boolean,
+  section: string,
+  data: object,
+) {
+  if (!get().hydrated || get()[key].busy) return;
+  merge(key, { on, busy: true });
+  const saved = await post('/api/settings/unified', { section, data });
+  merge(key, { on: saved ? on : !on, busy: false });
+  if (!saved)
+    showToast(
+      tr(
+        key === 'audioHold'
+          ? 'recording.audio_update_failed'
+          : 'events.view_save_failed',
+      ),
+      'error',
+    );
 }
 
 /** These save at once, without Apply. */
@@ -237,6 +264,23 @@ export const liveActions = {
     }
     merge('geo', { busy: false });
   },
+
+  async toggleGeoEmbed(embedLocation: boolean) {
+    if (!get().hydrated || get().geo.busy) return;
+    merge('geo', { embedLocation, busy: true });
+    const r = await postGeo({ recording: { embedLocation } });
+    const kept = r?.recording?.embedLocation;
+    merge('geo', { embedLocation: r ? !!kept : !embedLocation, busy: false });
+    if (!r) showToast(tr('recording.geocoding_update_failed'), 'error');
+  },
+
+  toggleListAdvanced: (on: boolean) =>
+    saveShared('listAdvanced', on, 'recordings', {
+      listAdvanced: on,
+    }),
+
+  toggleAudioHold: (on: boolean) =>
+    saveShared('audioHold', on, 'recording', { audioHoldInPark: on }),
 
   async saveGeoUrl(value: string) {
     if (!get().hydrated || get().geo.busy || !get().geo.enabled) return;

@@ -65,6 +65,7 @@ export default function RecHero({
   todayColor,
   showStats = true,
   control,
+  notice,
 }: {
   hero: HeroView;
   summary?: string;
@@ -80,6 +81,8 @@ export default function RecHero({
   showStats?: boolean;
   /** Surveillance's switch. */
   control?: React.ReactNode;
+  /** Between the switch and the numbers. */
+  notice?: React.ReactNode;
 }) {
   return (
     <Hero
@@ -91,6 +94,7 @@ export default function RecHero({
       badgeByTitle={!!control}
       control={control}
     >
+      {notice}
       {showStats && (
         <View style={styles.stats}>
           <Stat label={stateLabel} value={hero.state} color={stateColor} />

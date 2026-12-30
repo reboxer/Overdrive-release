@@ -28,11 +28,18 @@
     "assistant_title": "助手 - OverDrive",
     "parking_title": "停車 - OverDrive",
     "safekeep_title": "SafeKeep - OverDrive",
-    "factory_dvr_title": "原廠行車記錄器 - OverDrive"
+    "factory_dvr_title": "原廠行車記錄器 - OverDrive",
+    "service_mode_title": "服務模式 - OverDrive"
   },
   "theme": {
     "dark": "深色",
     "light": "淺色",
-    "auto": "自動"
+    "auto": "自動",
+    "picker_aria": "主題"
+  },
+  "ui_mode": {
+    "new_interface": "新介面（實驗性）",
+    "back_to_classic": "返回經典介面",
+    "show_advanced": "顯示進階選項"
   }
 }

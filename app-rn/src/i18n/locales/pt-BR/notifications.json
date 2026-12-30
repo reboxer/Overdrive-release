@@ -116,7 +116,9 @@
       "storage_write_error": "Erro no cartão SD / pen drive USB",
       "surveillance_recording_finalized": "Gravação pronta",
       "vehicle_security_login_success": "Novo login",
-      "vehicle_security_login_failed": "Falha de login"
+      "vehicle_security_login_failed": "Falha de login",
+      "driving_alerts": "Alerta de condução",
+      "driving_alerts_critical": "Alerta de condução (urgente)"
     },
     "category_notes": {
       "surveillance_motion": "Categoria legada de fluxo único, mantida por compatibilidade. Prefira os três níveis Aviso / Alerta / Crítico abaixo.",
@@ -143,7 +145,9 @@
       "network_hotspot_limit": "Acionado quando o roteador ultrapassa o limite total de dados configurado; o roteador é desligado ao mesmo tempo. Aumente ou zere o limite para usá-lo novamente.",
       "storage_write_error": "O cartão SD ou pen drive USB continua recusando salvar arquivos (com defeito ou corrompido). As gravações, clipes de vigilância e viagens destinados a ele são salvos no armazenamento interno até que volte a funcionar. No máximo uma vez por hora.",
       "vehicle_security_login_success": "Mostra o navegador e o endereço de onde ele veio.",
-      "vehicle_security_login_failed": "O endereço pode ser falsificado por alguns túneis, então o endereço de conexão também é exibido."
+      "vehicle_security_login_failed": "O endereço pode ser falsificado por alguns túneis, então o endereço de conexão também é exibido.",
+      "driving_alerts": "Enviado por um recurso que observa como o carro é conduzido, como excesso de velocidade ou frenagem forte. Segue seu horário de silêncio.",
+      "driving_alerts_critical": "Os alertas urgentes de condução, como cabine quente demais ou carro desligando. Entregues mesmo durante o horário de silêncio."
     },
     "category_descriptions": {
       "surveillance_motion": "Acionado quando o mecanismo de vigilância detecta movimento perto do carro estacionado. A gravidade aumenta com a confiança da detecção.",
@@ -166,14 +170,25 @@
       "parking": "Estacionamento",
       "network": "Rede",
       "storage": "Armazenamento",
-      "other": "Outros"
+      "other": "Outros",
+      "driving": "Dirigindo"
     },
     "severity_names": {
       "info": "informação",
       "warn": "aviso",
       "critical": "crítico",
       "auto": "automático"
-    }
+    },
+    "tab_vehicle": "Configuração do veículo",
+    "device_browser": "Navegador",
+    "register_failed": "Não foi possível registrar este dispositivo para notificações push. Tente de novo.",
+    "tyre_err_range_unit": "Informe um valor entre {min} e {max} {unit}.",
+    "tyre_unit_limits_note": "Como as leituras de pressão aparecem no painel, nos alertas e nos limites abaixo.",
+    "tyre_front_low_limit_aria": "Pressão mínima dianteira",
+    "tyre_front_high_limit_aria": "Pressão máxima dianteira",
+    "tyre_rear_low_limit_aria": "Pressão mínima traseira",
+    "tyre_rear_high_limit_aria": "Pressão máxima traseira",
+    "tyre_critical_low_limit_aria": "Pressão baixa crítica"
   },
   "notiflog": {
     "load_failed": "Não foi possível carregar as notificações",

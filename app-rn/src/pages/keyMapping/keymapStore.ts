@@ -36,6 +36,14 @@ interface KeymapState {
   config: KeymapConfig;
   a11yEnabled: boolean;
   a11yBound?: boolean;
+  dilink5: boolean;
+  exclusive: {
+    active: boolean;
+    supported: boolean;
+    model: string;
+    /** Tried on this model, or the owner said yes. */
+    known: boolean;
+  };
   /** undefined: not known yet. */
   hybrid?: boolean;
   restartRequired: boolean;
@@ -54,10 +62,13 @@ export const useKeymap = create<KeymapState>(() => ({
   config: {
     enabled: false,
     allowAdvanced: false,
+    exclusiveCapture: false,
     doubleTapWindowMs: 450,
     bindings: [],
   },
   a11yEnabled: false,
+  dilink5: false,
+  exclusive: { active: false, supported: true, model: '', known: false },
   restartRequired: false,
   saving: false,
   tab: savedTab('key-mapping', ['bindings', 'add']),
@@ -81,6 +92,7 @@ export const keysArrive = (s: KeymapState) => s.a11yBound ?? s.a11yEnabled;
 const service = (r: KeymapReply): Partial<KeymapState> => ({
   ...(r.a11yEnabled !== undefined && { a11yEnabled: r.a11yEnabled }),
   ...(typeof r.a11yBound === 'boolean' && { a11yBound: r.a11yBound }),
+  ...(typeof r.dilink5 === 'boolean' && { dilink5: r.dilink5 }),
 });
 
 export async function loadKeymap() {
@@ -95,8 +107,15 @@ export async function loadKeymap() {
       config: {
         enabled: !!r.enabled,
         allowAdvanced: !!r.allowAdvanced,
+        exclusiveCapture: !!r.exclusiveCapture,
         doubleTapWindowMs: r.doubleTapWindowMs ?? 450,
         bindings: r.bindings ?? [],
+      },
+      exclusive: {
+        active: !!r.exclusiveCaptureActive,
+        supported: r.exclusiveSupported !== false,
+        model: r.modelId ?? '',
+        known: !!r.modelConfirmed || !!r.modelAcknowledged,
       },
       hybrid: r.fuelCapableHybrid,
       restartRequired: !!r.restartRequired,
@@ -136,19 +155,26 @@ export function loadList(kind: ListKind): Promise<void> {
 /** Shows the change at once and takes it back when the car refuses. */
 export async function saveConfig(
   change: Partial<KeymapConfig>,
+  ack = false,
 ): Promise<boolean> {
   const { saving, config: before, page } = get();
   if (saving || page !== 'ready') return false;
   const config = { ...before, ...change };
   set({ saving: true, config });
   try {
-    const r = await saveKeymap(config);
+    const r = await saveKeymap(config, ack);
     set(service(r));
-    // The car says what it kept: it can refuse Advanced actions on their own.
-    const kept =
-      typeof r.allowAdvanced === 'boolean'
-        ? { allowAdvanced: r.allowAdvanced }
-        : {};
+    // The car says what it kept: it can refuse one of these on its own.
+    const kept = {
+      ...(typeof r.allowAdvanced === 'boolean' && {
+        allowAdvanced: r.allowAdvanced,
+      }),
+      ...(typeof r.exclusiveCapture === 'boolean' && {
+        exclusiveCapture: r.exclusiveCapture,
+      }),
+    };
+    if (r.modelAcknowledged)
+      set(s => ({ exclusive: { ...s.exclusive, known: true } }));
     if (!r.success) {
       set({
         config: {
@@ -173,6 +199,25 @@ export async function saveConfig(
   } finally {
     set({ saving: false });
   }
+}
+
+/** On a car it wasn't tried on, asked about once. */
+export async function takeKeys(on: boolean) {
+  const { model, known } = get().exclusive;
+  const ask = on && !known;
+  if (
+    ask &&
+    !(await confirm({
+      title: km('exclusive_capture'),
+      message: km('exclusive_unconfirmed', {
+        0: model || km('exclusive_no_model'),
+      }),
+      confirmLabel: tr('common.enable'),
+      cancelLabel: tr('common.cancel'),
+    }))
+  )
+    return;
+  await saveConfig({ exclusiveCapture: on }, ask);
 }
 
 export const toggleBinding = (b: KeyBinding, enabled: boolean) =>

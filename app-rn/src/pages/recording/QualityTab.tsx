@@ -7,9 +7,10 @@ import { useShallow } from 'zustand/react/shallow';
 import QualityRows from '@features/dashcam/QualityRows';
 import { FieldChips, FisheyeCard } from '@features/dashcam/cards';
 import { recording } from './store/recording';
-import { useRecording } from './store/state';
+import { useRecording, WIDTHS } from './store/state';
 import { tr } from '@i18n/useT';
-import { SwitchRow } from '@components/rows/controlRows';
+import { useUiMode } from '@hooks/uiMode';
+import { ChoiceRow, SwitchRow } from '@components/rows/controlRows';
 
 /** What the overlay of one kind of recording shows. */
 export function OverlayFields({ flow }: { flow: string }) {
@@ -39,9 +40,13 @@ export default function QualityTab() {
       dl5Strength: st.dl5Strength,
       telemetry: st.telemetry,
       audio: st.audio,
+      audioHold: st.audioHold,
+      engineNow: st.engineNow,
     })),
   );
+  const onePage = useUiMode(u => u.newInterface);
   const c = s.config;
+  const { active, why } = s.engineNow;
   const saved = s.saved ?? c;
   const native =
     c.nativeResolution &&
@@ -72,7 +77,44 @@ export default function QualityTab() {
           requested={c.cameraFpsRequested}
           native={native}
           onChange={recording.setQuality}
-        />
+        >
+          <ChoiceRow
+            name={tr('recording.driving_resolution')}
+            desc={tr('recording.driving_resolution_desc')}
+            options={WIDTHS.map(value => ({
+              value,
+              label: value
+                ? `${value}×${(value * 3) / 4}`
+                : tr('recording.driving_resolution_native'),
+            }))}
+            value={c.outputWidth}
+            onChange={width => recording.setQuality({ width })}
+          />
+          <ChoiceRow
+            name={tr('recording.recording_engine')}
+            desc={[
+              tr('recording.recording_engine_desc'),
+              !!active &&
+                tr('recording.recording_engine_in_use', {
+                  engine: active.toUpperCase(),
+                }) +
+                  // Why the CPU was picked but isn't used.
+                  (why &&
+                  active.toUpperCase() === 'GPU' &&
+                  c.recordingEngine === 'cpu'
+                    ? ` (${why})`
+                    : ''),
+            ]}
+            options={[
+              { value: 'gpu', label: 'GPU' },
+              { value: 'cpu', label: 'CPU' },
+            ]}
+            value={c.recordingEngine ?? ''}
+            onChange={engine =>
+              recording.setQuality({ engine: engine as 'gpu' | 'cpu' })
+            }
+          />
+        </QualityRows>
       </WCard>
 
       {s.showRectify && (
@@ -111,13 +153,22 @@ export default function QualityTab() {
       </WCard>
 
       <WCard icon={ICONS.mic} title={tr('recording.audio_title')}>
+        {!onePage && (
+          <SwitchRow
+            name={tr('recording.audio_label')}
+            desc={tr('recording.audio_desc')}
+            value={s.audio.enabled}
+            disabled={s.audio.busy}
+            onChange={v => recording.toggleAudio(v)}
+          />
+        )}
         <SwitchRow
-          name={tr('recording.audio_label')}
-          desc={tr('recording.audio_desc')}
           last
-          value={s.audio.enabled}
-          disabled={s.audio.busy}
-          onChange={v => recording.toggleAudio(v)}
+          name={tr('recording.audio_hold_label')}
+          desc={tr('recording.audio_hold_desc')}
+          value={!!s.audioHold.on}
+          disabled={s.audioHold.busy || s.audioHold.on === null}
+          onChange={recording.toggleAudioHold}
         />
       </WCard>
     </>

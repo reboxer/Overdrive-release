@@ -115,9 +115,8 @@ export default function Stage({
         hosted={hosted}
         scaleMode={s.scaleMode}
         touchMode={
-          hosted
-            ? 'idle'
-            : s.adjusting
+          // The full map's window is fixed, but it takes touches.
+          s.adjusting && !hosted
             ? 'adjust'
             : s.mirror === MIRROR.ACTIVE
             ? 'control'

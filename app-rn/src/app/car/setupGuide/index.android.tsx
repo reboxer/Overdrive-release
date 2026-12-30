@@ -21,16 +21,19 @@ import {
 import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
-import { showDialog } from '@components/dialog/dialog';
+import { dialogOpen, showDialog } from '@components/dialog/dialog';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import { DialogButton } from '@components/dialog/dialogLook';
 import Icon from '@components/icons/Icon';
 import M3SwitchRow from '@components/forms/M3SwitchRow';
-import { navigation } from '@app/car/guide/guide';
+import { guideRunning, navigation } from '@app/car/guide/guide';
+import { usePinLock } from '@app/car/pinLock/usePinLock';
 import { StepCard, Tip } from './parts';
 
 type Shown = Omit<SetupGuideInfo, 'autoStart'> & {
   autoStart: SetupGuideInfo['autoStart'] | 'busy';
+  /** Why the last try failed (DiLink 5). */
+  failure: string | null;
 };
 /** Outside the dialog: a new language builds that again, and what was done has to stay done. */
 const useGuideState = create<Shown>(() => ({
@@ -38,14 +41,26 @@ const useGuideState = create<Shown>(() => ({
   autoStart: 'open',
   reapply: null,
   overlay: false,
+  diLink5: false,
+  failure: null,
 }));
 const set = useGuideState.setState;
 
 async function enableAutoStart() {
   set({ autoStart: 'busy' });
-  const ok = await setupGuideNative.enableAutoStart().catch(() => false);
-  set({ autoStart: ok ? 'done' : 'open' });
-  if (!ok) showToast(tr('setup_guide.autostart_failed'), 'error');
+  const { ok, reason } = await setupGuideNative
+    .enableAutoStart()
+    .catch(() => ({ ok: false, reason: null }));
+  const { diLink5 } = useGuideState.getState();
+  set({
+    autoStart: ok ? 'done' : 'open',
+    failure: !ok && diLink5 ? reason ?? 'unknown' : null,
+  });
+  if (!ok)
+    showToast(
+      tr(`setup_guide.autostart_failed${diLink5 ? '_di5' : ''}`),
+      'error',
+    );
 }
 
 function setReapply(on: boolean) {
@@ -57,29 +72,37 @@ function setReapply(on: boolean) {
 
 function AutoStartStep() {
   const t = useTheme();
-  const { state, reapply } = useGuideState(
+  const { state, reapply, diLink5, failure } = useGuideState(
     useShallow(s => ({
       state: s.autoStart,
       reapply: s.reapply,
+      diLink5: s.diLink5,
+      failure: s.failure,
     })),
   );
 
+  const car = diLink5 ? '_di5' : '';
+  const todo = failure
+    ? tr('setup_guide.autostart_failed_body_di5', { reason: failure })
+    : tr(`setup_guide.autostart_body${car}`);
   const bodies = {
-    open: 'setup_guide.autostart_body',
-    busy: 'setup_guide.autostart_body',
-    done: 'setup_guide.autostart_enabled',
-    notNeeded: 'setup_guide.autostart_not_needed',
+    open: todo,
+    busy: todo,
+    done: tr('setup_guide.autostart_enabled'),
+    notNeeded: tr('setup_guide.autostart_not_needed'),
   };
   return (
     <StepCard
       number="setup_guide.step_two_label"
-      title="setup_guide.autostart_title"
+      title={`setup_guide.autostart_title${car}`}
       body={bodies[state]}
       done={state === 'done' || state === 'notNeeded'}
       button={
         state === 'busy'
           ? 'setup_guide.autostart_enabling'
-          : 'setup_guide.autostart_button'
+          : failure
+          ? 'setup_guide.autostart_retry_di5'
+          : `setup_guide.autostart_button${car}`
       }
       busy={state === 'busy'}
       onPress={enableAutoStart}
@@ -121,8 +144,8 @@ function OverlayStep() {
       title="setup_guide.overlay_title"
       body={
         allowed
-          ? 'setup_guide.overlay_already_granted'
-          : 'setup_guide.overlay_body'
+          ? tr('setup_guide.overlay_already_granted')
+          : tr('setup_guide.overlay_body')
       }
       done={allowed}
       button="setup_guide.overlay_button"
@@ -185,7 +208,7 @@ function SetupGuide() {
         <StepCard
           number="setup_guide.step_one_label"
           title="setup_guide.language_title"
-          body="setup_guide.language_body"
+          body={tr('setup_guide.language_body')}
           done
           button="setup_guide.language_button"
           keepButton
@@ -234,11 +257,29 @@ function SetupGuide() {
 const INSETS = 146;
 
 let open: Promise<unknown> | undefined;
+let later: ReturnType<typeof setTimeout> | undefined;
+const LOOK_AGAIN_MS = 5000;
+
+const inTheWay = () =>
+  AppState.currentState !== 'active' ||
+  guideRunning() ||
+  dialogOpen() ||
+  usePinLock.getState().locked !== false;
+
+/** While the app may do the step by itself nothing waits for this, and it can still turn out to be due. */
+function lookLater() {
+  clearTimeout(later);
+  later = setTimeout(
+    () => (inTheWay() ? lookLater() : openSetupGuide()),
+    LOOK_AGAIN_MS,
+  );
+}
 
 async function show() {
   const info = await setupGuideNative.due();
   if (!info) return;
-  set(info);
+  if ('waiting' in info) return lookLater();
+  set({ ...info, failure: null });
   await showDialog({ content: <SetupGuide />, share: 0.68 });
 }
 

@@ -22,7 +22,7 @@
     "badge_pending": "Paring",
     "badge_paired": "GJØRD",
     "pair_title": "Koble sammen Telegram",
-    "pair_intro": "Generer en engangs PIN-kode, send deretter \"/par <PIN>til botten fra Telegram-appen på telefonen. PIN-koden utløper om 10 minutter.",
+    "pair_intro": "Generer en engangs-PIN, og send deretter «/pair <PIN>» til boten fra Telegram-appen på telefonen. PIN-koden utløper etter 10 minutter.",
     "pair_empty": "Angi bot token i Bot fanen først, så kom tilbake hit for å parre Telegram-kontoen din.",
     "generate_pin": "Generer PIN-kode",
     "pin_failed": "Kunne ikke generere PIN-kode",

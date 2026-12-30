@@ -84,6 +84,11 @@
     "unconfirmed_title": "Não confirmado para este carro",
     "unconfirmed_body": "As posições do banco e dos retrovisores são lidas usando endereços confirmados em um BYD Seal, e o seu carro pode usar outros. Cada valor enviado foi relido deste mesmo carro quando a posição foi capturada, e o carro precisa estar estacionado, então o pior caso provável é algo além do banco se mexer um pouco. Vale conferir os números antes: capture uma posição, mova o banco, capture outra e veja se os valores acompanham o banco.",
     "unconfirmed_confirm": "Aplicar mesmo assim",
-    "gate_state_unavailable": "Não foi possível confirmar a marcha ou a velocidade atual, então o movimento do banco está bloqueado por segurança. Salvar e renomear continuam funcionando."
+    "gate_state_unavailable": "Não foi possível confirmar a marcha ou a velocidade atual, então o movimento do banco está bloqueado por segurança. Salvar e renomear continuam funcionando.",
+    "gate_geometry_read_only": "Você pode ver e salvar posições do banco e dos espelhos. O movimento está indisponível.",
+    "unsupported": "Este carro não informa a posição do banco. Posições dos bancos precisa de um banco com memória, então as posições não podem ser salvas nem aplicadas.",
+    "car_profile_default": "Padrão",
+    "batch_mirrors": "lote 1 · espelhos",
+    "batch_seat": "lote 2 · banco"
   }
 }

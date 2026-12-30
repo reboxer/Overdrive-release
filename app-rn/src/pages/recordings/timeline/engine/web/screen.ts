@@ -51,7 +51,8 @@ export class Screen {
     const { clip } = this.p;
     const { videoWidth: w, videoHeight: h } = this.p.el.video;
     const layout: Layout | null =
-      clip && w && h
+      // One camera saved alone needs no names.
+      clip && clip.layout !== 'camera' && w && h
         ? {
             cameras: this.p.dashcam.shown
               ? 'dashcam'
