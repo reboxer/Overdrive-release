@@ -1,5 +1,5 @@
 // The car's engine has no Intl.PluralRules and no Intl.Locale: every plural must still read as in a browser.
-import i18next from 'i18next';
+import i18next, { type ResourceKey } from 'i18next';
 import { loadLanguage } from './locale.android';
 
 const LANGUAGES =
@@ -7,21 +7,21 @@ const LANGUAGES =
 const COUNTS = [...Array(131).keys(), 200, 1000, 1001, 1002, 1000000];
 const { PluralRules, Locale } = Intl;
 
-const set = (name, value) =>
+const set = (name: string, value: unknown) =>
   Object.defineProperty(Intl, name, {
     value,
     configurable: true,
     writable: true,
   });
 
-const pluralKeys = (texts, path = '') =>
+const pluralKeys = (texts: object, path = ''): string[] =>
   Object.entries(texts).flatMap(([key, text]) => {
     if (typeof text === 'object') return pluralKeys(text, `${path}${key}.`);
     const name = key.replace(/_other$/, '');
     return name !== key && `${name}_one` in texts ? [path + name] : [];
   });
 
-async function read(lang, en, own) {
+async function read(lang: string, en: ResourceKey, own: ResourceKey) {
   const i18n = i18next.createInstance();
   await i18n.init({
     lng: lang,
@@ -33,7 +33,7 @@ async function read(lang, en, own) {
     },
     interpolation: { prefix: '{', suffix: '}', escapeValue: false },
   });
-  return pluralKeys(en).flatMap(key =>
+  return pluralKeys(en as object).flatMap(key =>
     COUNTS.map(count => `${key} ${count}: ${i18n.t(key, { count })}`),
   );
 }
@@ -51,8 +51,8 @@ test.each(LANGUAGES.split(' '))('plurals in %s', async lang => {
   expect(browser.length).toBeGreaterThan(30 * COUNTS.length);
 
   jest.resetModules();
-  delete Intl.PluralRules;
-  delete Intl.Locale;
+  Reflect.deleteProperty(Intl, 'PluralRules');
+  Reflect.deleteProperty(Intl, 'Locale');
   loadLanguage(lang);
   expect(Intl.PluralRules).not.toBe(PluralRules);
   expect(await read(lang, en, own)).toEqual(browser);

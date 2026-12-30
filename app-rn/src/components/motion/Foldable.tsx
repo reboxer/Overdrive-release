@@ -2,7 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { FOLD, FOLD_MS } from './motion';
+import { FOLD, FOLD_MS, ms } from './motion';
 
 export default function Foldable({
   open,
@@ -25,7 +25,7 @@ export default function Foldable({
     const start = requestAnimationFrame(() =>
       setHeight(open ? full.current : 0),
     );
-    const end = setTimeout(() => setHeight(null), FOLD_MS);
+    const end = setTimeout(() => setHeight(null), ms(FOLD_MS));
     return () => {
       cancelAnimationFrame(start);
       clearTimeout(end);

@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   bar: { height: 4, borderRadius: 2, transformOrigin: 'left' },
-  button: { borderRadius: 20 },
+  button: { borderRadius: 20, minWidth: 88 },
   actions: {
     flexDirection: 'row',
     justifyContent: 'flex-end',

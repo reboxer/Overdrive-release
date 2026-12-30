@@ -26,6 +26,7 @@ import StatusBar from './StatusBar';
 import { closeSurround, openSurround } from './stores/surround';
 import TyreStrip from './TyreStrip';
 import { readCloud, readCloudLock, readState } from './stores/vehicleStore';
+import { usePageColors } from '@theme/colors';
 import { usePageWidth } from '@components/layout/pageSize';
 
 const STATE_MS = 3000;
@@ -48,6 +49,7 @@ export default function VehicleScreen() {
   const focused = useIsFocused();
   const navigation = useNavigation();
   const width = usePageWidth();
+  const { stage } = usePageColors();
   const threeD = useModel(s => s.threeD);
   const [tab, setTab] = useState<string | null>(null);
   const [surround, setSurround] = useState(false);
@@ -85,7 +87,7 @@ export default function VehicleScreen() {
 
   const narrow = width <= 768;
   return (
-    <View style={styles.page}>
+    <View style={[styles.page, { backgroundColor: stage }]}>
       <View style={styles.page}>
         <CarStage still={!focused} surround={surround} onState={hear} />
         <StatusBar
@@ -101,7 +103,11 @@ export default function VehicleScreen() {
           onLayout={liftToasts}
           style={[styles.bottom, narrow && styles.edge]}
         >
-          {!surround && <TyreStrip />}
+          {!surround && (
+            <View style={narrow && styles.inset}>
+              <TyreStrip />
+            </View>
+          )}
           <Dock open={tab} toEnd={toEnd} onOpen={setTab} />
         </View>
       </View>
@@ -112,5 +118,6 @@ export default function VehicleScreen() {
 const styles = StyleSheet.create({
   page: { flex: 1 },
   bottom: { position: 'absolute', left: '3%', right: '3%', bottom: 12 },
-  edge: { left: 8, right: 8, bottom: 0 },
+  edge: { left: 0, right: 0, bottom: 0 },
+  inset: { marginHorizontal: 8 },
 });

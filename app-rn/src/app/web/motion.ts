@@ -1,10 +1,8 @@
 // Browser: movement that runs on its own, as CSS. React Native's types don't know these styles.
 import type { ViewStyle } from 'react-native';
+import { moving } from '@components/motion/motion';
 
-const css = (style: object) =>
-  matchMedia('(prefers-reduced-motion: reduce)').matches
-    ? {}
-    : (style as ViewStyle);
+const css = (style: object): ViewStyle => moving(style);
 
 const animation = (
   frames: object,

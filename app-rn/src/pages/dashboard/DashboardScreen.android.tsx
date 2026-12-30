@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '@theme/colors';
 import { tr } from '@i18n/useT';
+import { useUpright } from '@components/layout/pageSize';
 import ActivityCard from './ActivityCard';
 import AiInsight from './AiInsight';
 import HeroCard, { type StatusChip } from './HeroCard';
@@ -38,6 +39,7 @@ function paintFor(m: SelectedModel | null) {
 
 export default function DashboardScreen() {
   const t = useTheme();
+  const upright = useUpright();
   const navigation = useNavigation();
   const { data, refreshVehicle } = useDashboard();
   const [vehicleDialog, setVehicleDialog] = useState(false);
@@ -96,8 +98,8 @@ export default function DashboardScreen() {
         onClose={() => setVehicleDialog(false)}
         onSaved={refreshVehicle}
       />
-      <View style={styles.columns}>
-        <View style={styles.column}>
+      <View style={[styles.columns, upright && styles.stack]}>
+        <View style={!upright && styles.column}>
           <QuickActions services={services} go={go} />
           <RemoteCard
             kind={tunnels.kind}
@@ -105,7 +107,7 @@ export default function DashboardScreen() {
             placeholder={tunnelPlaceholder(data.daemons)}
           />
         </View>
-        <View style={styles.column}>
+        <View style={!upright && styles.column}>
           {data.ai && <AiInsight insight={data.ai} />}
           <RecordingsCard
             clips={
@@ -130,5 +132,6 @@ const styles = StyleSheet.create({
     gap: 12,
     alignItems: 'flex-start',
   },
+  stack: { flexDirection: 'column', alignItems: 'stretch' },
   column: { flex: 1 },
 });

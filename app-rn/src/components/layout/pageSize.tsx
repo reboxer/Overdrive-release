@@ -2,6 +2,7 @@
 // they measure their own area; in the browser it is the window, as for the web pages' media queries.
 import React, { createContext, useContext, useState } from 'react';
 import {
+  Platform,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -18,6 +19,12 @@ const Area = createContext<Size | null>(null);
 export function usePageSize(): Size {
   const screen = useWindowDimensions();
   return useContext(Area) ?? screen;
+}
+
+/** The car's screen stands upright; classic has its own layouts for that. The browser goes by width alone. */
+export function useUpright(): boolean {
+  const { width, height } = useWindowDimensions();
+  return Platform.OS === 'android' && height >= width;
 }
 
 export const usePageWidth = () => usePageSize().width;

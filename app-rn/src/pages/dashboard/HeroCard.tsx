@@ -1,4 +1,4 @@
-// Car: the Dashboard hero (layout-land/fragment_dashboard.xml heroCard): battery, range, charging, the car picture
+// Car: the Dashboard hero (fragment_dashboard.xml heroCard): battery, range, charging, the car picture
 // and the status strip.
 import React, { useEffect, useState } from 'react';
 import {
@@ -16,6 +16,7 @@ import { useTheme, type Theme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import { tr } from '@i18n/useT';
 import { num } from '@i18n/number';
+import { useUpright } from '@components/layout/pageSize';
 import { useSpot } from '@hooks/spots';
 import { dashboardNative } from '@platform/dashboardNative';
 import {
@@ -122,6 +123,7 @@ export default function HeroCard({
   const vehicleSpot = useSpot('dashboard.vehicle');
   const chipSpot = useSpot('dashboard.chip');
   const painted = usePaintedArt(paint, night);
+  const upright = useUpright();
   const ready = vehicle.kind === 'ready' ? vehicle.vehicle : null;
   const soc = ready?.soc ?? null;
   const pct = percentParts(soc);
@@ -131,12 +133,69 @@ export default function HeroCard({
   const sub = { color: t.onSurfaceVariant };
   const barColor = soc != null && soc <= LOW_SOC_PERCENT ? t.error : t.primary;
 
+  const picture = (
+    <>
+      <Glow color={t.primary} night={night} upright={upright} />
+      <Image
+        source={{ uri: painted ?? art }}
+        resizeMode="contain"
+        style={[styles.car, upright && styles.carUpright]}
+      />
+    </>
+  );
+  const numbers = (
+    <>
+      <Lead
+        number={pct.number}
+        unit={pct.unit}
+        unitFirst={pct.unitFirst}
+        size={68}
+        unitSize={30}
+        style={styles.soc}
+      />
+      <View style={styles.rangeRow}>
+        {range?.primary ? (
+          <Lead
+            number={String(range.primary.value)}
+            unit={` ${range.primary.unit}`}
+            size={28}
+            unitSize={16}
+          />
+        ) : (
+          <Text style={[styles.rangeValue, { color: t.onSurface }]}>
+            {pending()}
+          </Text>
+        )}
+        <Text style={[styles.rangeCaption, sub]}>
+          {range?.caption ?? tr('dashboard.dash_range_caption')}
+        </Text>
+      </View>
+      {range?.secondary && (
+        <Text style={[styles.meta, styles.gap4, sub]}>
+          {range.secondary.label}{' '}
+          <Text style={[medium, { color: t.onSurface }]}>
+            {range.secondary.value}
+          </Text>
+        </Text>
+      )}
+    </>
+  );
   return (
-    <View style={[styles.card, { backgroundColor: t.surfaceContainer }]}>
+    <View
+      style={[
+        styles.card,
+        upright && styles.low,
+        { backgroundColor: t.surfaceContainer },
+      ]}
+    >
       <Image
         source={{ uri: 'dashboard_hero_ribbon' }}
-        resizeMode="cover"
-        style={[styles.ribbon, night ? styles.ribbonNight : styles.ribbonDay]}
+        resizeMode={upright ? 'stretch' : 'cover'}
+        style={[
+          styles.ribbon,
+          upright && styles.ribbonUpright,
+          night ? styles.ribbonNight : styles.ribbonDay,
+        ]}
       />
       <Pressable
         ref={vehicleSpot}
@@ -144,53 +203,23 @@ export default function HeroCard({
         accessibilityRole="button"
         accessibilityLabel={vehicleLine}
         android_ripple={t.ripple}
-        style={styles.top}
+        style={!upright && styles.top}
       >
-        <Glow color={t.primary} night={night} />
-        <Image
-          source={{ uri: painted ?? art }}
-          resizeMode="contain"
-          style={styles.car}
-        />
-        <View style={styles.text}>
+        {!upright && picture}
+        <View style={[styles.text, upright && styles.textUpright]}>
           <View style={styles.overline}>
             <Text style={[styles.overlineText, sub]} numberOfLines={1}>
               {vehicleLine}
             </Text>
             <Icon name="chevron_right" size={18} color={t.onSurfaceVariant} />
           </View>
-          <Lead
-            number={pct.number}
-            unit={pct.unit}
-            unitFirst={pct.unitFirst}
-            size={68}
-            unitSize={30}
-            style={styles.soc}
-          />
-          <View style={styles.rangeRow}>
-            {range?.primary ? (
-              <Lead
-                number={String(range.primary.value)}
-                unit={` ${range.primary.unit}`}
-                size={28}
-                unitSize={16}
-              />
-            ) : (
-              <Text style={[styles.rangeValue, { color: t.onSurface }]}>
-                {pending()}
-              </Text>
-            )}
-            <Text style={[styles.rangeCaption, sub]}>
-              {range?.caption ?? tr('dashboard.dash_range_caption')}
-            </Text>
-          </View>
-          {range?.secondary && (
-            <Text style={[styles.meta, styles.gap4, sub]}>
-              {range.secondary.label}{' '}
-              <Text style={[medium, { color: t.onSurface }]}>
-                {range.secondary.value}
-              </Text>
-            </Text>
+          {upright ? (
+            <View>
+              {picture}
+              <View style={styles.beside}>{numbers}</View>
+            </View>
+          ) : (
+            numbers
           )}
           {breakdown && (
             <Text style={[styles.meta, styles.gap4, sub]} numberOfLines={2}>
@@ -239,7 +268,7 @@ export default function HeroCard({
         </View>
       </Pressable>
       <View style={[styles.hairline, { backgroundColor: t.outlineVariant }]} />
-      <View style={styles.strip}>
+      <View style={[styles.strip, upright && styles.stripUpright]}>
         {chips.map((c, i) => (
           <View
             key={c.label}
@@ -309,9 +338,22 @@ function usePaintedArt(paint: Props['paint'], night: boolean): string | null {
 }
 
 /** dash_hero_glow and dash_hero_floor: a primary halo behind the car and a contact shadow under it. */
-function Glow({ color, night }: { color: string; night: boolean }) {
+function Glow({
+  color,
+  night,
+  upright,
+}: {
+  color: string;
+  night: boolean;
+  upright: boolean;
+}) {
   return (
-    <Svg style={[styles.glow]} width={520} height={220}>
+    <Svg
+      style={[styles.glow, upright && styles.glowUpright]}
+      width={upright ? 305 : 520}
+      height={upright ? 129 : 220}
+      viewBox="0 0 520 220"
+    >
       <Defs>
         <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={color} stopOpacity={night ? 0.16 : 0.1} />
@@ -331,8 +373,16 @@ function Glow({ color, night }: { color: string; night: boolean }) {
 const styles = StyleSheet.create({
   card: { borderRadius: 12, overflow: 'hidden', minHeight: 248 },
   ribbon: { position: 'absolute', top: 0, bottom: 0, right: -60, width: 640 },
+  ribbonUpright: {
+    top: -8,
+    bottom: 'auto',
+    right: -56,
+    width: 480,
+    height: 213,
+  },
   ribbonNight: { opacity: 0.5 },
   ribbonDay: { opacity: 0.45 },
+  low: { minHeight: 0 },
   rangeValue: { fontSize: 28 },
   top: { minHeight: 200 },
   glow: { position: 'absolute', right: -79, bottom: -12 },
@@ -343,12 +393,16 @@ const styles = StyleSheet.create({
     width: CAR_WIDTH,
     height: 169,
   },
+  glowUpright: { right: -49, bottom: -5 },
+  carUpright: { right: 0, bottom: 4, width: 176, height: 99 },
+  beside: { marginRight: 172 },
   text: {
     marginRight: 340,
     paddingLeft: 28,
     paddingTop: 12,
     paddingBottom: 12,
   },
+  textUpright: { marginRight: 0, paddingLeft: 24, paddingRight: 20 },
   overline: { flexDirection: 'row', alignItems: 'center', minHeight: 32 },
   overlineText: {
     ...medium,
@@ -383,6 +437,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     alignContent: 'center',
   },
+  stripUpright: { paddingHorizontal: 24, gap: 18 },
   chip: { flexDirection: 'row', alignItems: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4, marginRight: 10 },
   chipText: { fontSize: 14, lineHeight: 20, letterSpacing: 0.1 },

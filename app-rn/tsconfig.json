@@ -20,5 +20,5 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["**/node_modules", "**/Pods", "web", "web-dist", "src/**/*.web.ts", "src/**/*.web.test.ts", "src/**/*.web.tsx", "src/pages/*/web", "src/pages/recordings/timeline/engine/web", "src/components/*/web", "src/app/web", "src/platform/worklets"]
+  "exclude": ["**/node_modules", "tools", "src/i18n/keys.test.ts", "**/Pods", "web", "web-dist", "src/**/*.web.ts", "src/**/*.web.test.ts", "src/**/*.web.tsx", "src/pages/*/web", "src/pages/recordings/timeline/engine/web", "src/components/*/web", "src/app/web", "src/platform/worklets"]
 }

@@ -36,6 +36,7 @@ export default function Preview({
   menu,
   playhead,
   onTimeline,
+  onBack,
 }: {
   clip: Clip | null;
   full: boolean;
@@ -48,6 +49,8 @@ export default function Preview({
   playhead: React.RefObject<number | null>;
   /** Opens the timeline at the clip's start. */
   onTimeline: () => void;
+  /** The way back to the list, where it takes the list's place. */
+  onBack?: () => void;
 }) {
   const t = useTheme();
   const [details, setDetails] = useState(false);
@@ -89,6 +92,13 @@ export default function Preview({
       {!full && (
         <>
           <View style={styles.head}>
+            {onBack && (
+              <IconButton
+                icon="back"
+                label={tr('common.back')}
+                onPress={onBack}
+              />
+            )}
             <Text
               numberOfLines={1}
               style={[styles.title, medium, { color: t.onSurface }]}

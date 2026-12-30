@@ -191,7 +191,7 @@ export default function Dock({
 
   const Body = tab?.body;
   return (
-    <View style={[styles.dock, tile]}>
+    <View style={[styles.dock, width <= 768 && styles.edge, tile]}>
       {Body && (
         <ScrollView
           key={open}
@@ -278,6 +278,8 @@ export default function Dock({
 
 const styles = StyleSheet.create({
   dock: { borderRadius: 24, overflow: 'hidden' },
+  // At the screen's edge.
+  edge: { borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   panel: { paddingVertical: 14, paddingHorizontal: 12 },
   tabs: { flexGrow: 0 },
   row: {

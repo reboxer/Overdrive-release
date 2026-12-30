@@ -13,6 +13,7 @@ import { useFade } from '@hooks/useFade';
 import { tr } from '@i18n/useT';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
+import { usePageWidth, useUpright } from '@components/layout/pageSize';
 import Icon from '@components/icons/Icon';
 import Card from '@components/cards/Card';
 import M3Slider from '@components/forms/M3Slider';
@@ -300,6 +301,8 @@ export default function SettingsPanel({
 }) {
   const t = useTheme();
   const hosted = isHosted(useCluster());
+  const page = usePageWidth();
+  const width = useUpright() ? page : WIDTH;
   const [slide] = useState(() => new Animated.Value(0));
   /** Drawn while open and until it has slid away. */
   const [drawn, setDrawn] = useState(open);
@@ -317,7 +320,7 @@ export default function SettingsPanel({
   if (!drawn && !open) return null;
   const translateX = slide.interpolate({
     inputRange: [0, 1],
-    outputRange: [WIDTH, 0],
+    outputRange: [width, 0],
   });
   return (
     <View
@@ -335,6 +338,7 @@ export default function SettingsPanel({
         style={[
           styles.panel,
           {
+            width,
             backgroundColor: t.surfaceContainerHigh,
             transform: [{ translateX }],
           },
@@ -375,7 +379,6 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     end: 0,
-    width: WIDTH,
     elevation: 8,
   },
   top: {

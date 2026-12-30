@@ -331,12 +331,18 @@ function TripCard({
     </View>
   );
 
+  const parked = stay && (
+    <View style={!L.wide && styles.foot}>
+      <ParkingStrip stay={stay} onPress={() => onStay(stay)} />
+    </View>
+  );
   return (
     <Pressable
       accessibilityRole="button"
       onPress={() => onOpen(trip.id)}
       style={({ pressed }) => [
         styles.card,
+        !L.wide && styles.wrap,
         {
           ...tile,
           minHeight: L.cardMinHeight || undefined,
@@ -363,7 +369,7 @@ function TripCard({
                 {metricsBlock}
               </>
             )}
-            {stay && <ParkingStrip stay={stay} onPress={() => onStay(stay)} />}
+            {L.wide && parked}
           </View>
           <View style={[styles.actions, { width: L.actionWidth }]}>
             <TripIcon name="chevron" size={20} color={t.onSurfaceVariant} />
@@ -374,6 +380,7 @@ function TripCard({
               onPress={() => onDelete(trip.id)}
             />
           </View>
+          {!L.wide && parked}
         </>
       )}
     </Pressable>
@@ -389,8 +396,11 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
   },
+  wrap: { flexWrap: 'wrap' },
+  // Its own line, under the arrow too.
+  foot: { width: '100%' },
   pressed: { transform: [{ scale: 0.99 }] },
-  stack: { flex: 1, minWidth: 0 },
+  stack: { flex: 1, minWidth: 0, flexBasis: 0 },
   side: { flexDirection: 'row', alignItems: 'center' },
   primary: { flexDirection: 'row', alignItems: 'center', minWidth: 0 },
   badge: { alignItems: 'center', justifyContent: 'center', marginEnd: 14 },

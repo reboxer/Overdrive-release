@@ -14,7 +14,7 @@ import { medium } from '@theme/fonts';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
 import { useRead } from '@hooks/useRead';
-import { usePageWidth } from '@components/layout/pageSize';
+import { usePageWidth, useUpright } from '@components/layout/pageSize';
 
 type IconName = React.ComponentProps<typeof Icon>['name'];
 
@@ -50,7 +50,7 @@ function StateBadge({
   const ref = useSpot(spot);
   const ink = on ? t.primary : t.onSurfaceVariant;
   return (
-    <View ref={ref} style={styles.badge}>
+    <View ref={ref} collapsable={false} style={styles.badge}>
       <Pill
         text={text}
         dot={ink}
@@ -68,6 +68,7 @@ export default function IntegrationsScreen() {
   const navigation = useNavigation();
   const cloudSpot = useSpot('integrations.byd_cloud');
   const width = usePageWidth();
+  const upright = useUpright();
   const { data: setUp } = useRead(['integrations'], integrationsSetUp, {
     every: 3000,
   });
@@ -110,7 +111,7 @@ export default function IntegrationsScreen() {
                 android_ripple={t.ripple}
                 style={[styles.card, { backgroundColor: t.surfaceContainer }]}
               >
-                <View style={styles.cardHead}>
+                <View style={[styles.cardHead, upright && styles.headUpright]}>
                   <View
                     style={[
                       styles.tile,
@@ -184,6 +185,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 8,
   },
+  headUpright: { flexDirection: 'column', gap: 12 },
   tile: {
     width: 44,
     height: 44,

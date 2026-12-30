@@ -11,7 +11,7 @@ import { tr } from '@i18n/useT';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import type { IconName } from '@generated/icons';
-import { usePageWidth } from '@components/layout/pageSize';
+import { usePageWidth, useUpright } from '@components/layout/pageSize';
 import { openAppMenu } from './apps/appMenu';
 import { AppStrip, useLivePackage } from './apps/AppTiles';
 import { KEY } from './ClusterMirrorView';
@@ -47,7 +47,47 @@ export default function Dock({
     : tr('projection.cluster_layouts_title');
   const hosted = isHosted(s);
   // Beside the keys there is no room for words on the buttons.
-  const bare = usePageWidth() <= 820;
+  const upright = useUpright();
+  const bare = usePageWidth() <= 820 && !upright;
+  const middle = (
+    <>
+      {!hosted &&
+        KEYS.map(([icon, label, code]) => (
+          <SquareButton
+            key={icon}
+            icon={icon}
+            label={tr(label)}
+            box={56}
+            onPress={() => onKey(code)}
+          />
+        ))}
+      {upright && <View style={styles.push} />}
+      {!hosted && (
+        <Btn
+          label={tr(
+            s.adjusting
+              ? 'projection.done_adjusting'
+              : 'projection.adjust_bounds',
+          )}
+          icon="crop_free"
+          tonal
+          bare={bare}
+          height={56}
+          disabled={!canResize(s)}
+          onPress={() => cluster.toggleAdjust()}
+        />
+      )}
+      <SquareButton
+        icon={full ? 'fullscreen_exit' : 'fullscreen'}
+        label={tr(
+          full ? 'projection.fullscreen_exit' : 'projection.fullscreen_enter',
+        )}
+        box={56}
+        disabled={!s.casting && !full}
+        onPress={() => onFull(!full)}
+      />
+    </>
+  );
   return (
     <View
       onLayout={onLayout}
@@ -76,40 +116,7 @@ export default function Dock({
             </Text>
           </View>
         </Pressable>
-        {!hosted &&
-          KEYS.map(([icon, label, code]) => (
-            <SquareButton
-              key={icon}
-              icon={icon}
-              label={tr(label)}
-              box={56}
-              onPress={() => onKey(code)}
-            />
-          ))}
-        {!hosted && (
-          <Btn
-            label={tr(
-              s.adjusting
-                ? 'projection.done_adjusting'
-                : 'projection.adjust_bounds',
-            )}
-            icon="crop_free"
-            tonal
-            bare={bare}
-            height={56}
-            disabled={!canResize(s)}
-            onPress={() => cluster.toggleAdjust()}
-          />
-        )}
-        <SquareButton
-          icon={full ? 'fullscreen_exit' : 'fullscreen'}
-          label={tr(
-            full ? 'projection.fullscreen_exit' : 'projection.fullscreen_enter',
-          )}
-          box={56}
-          disabled={!s.casting && !full}
-          onPress={() => onFull(!full)}
-        />
+        {!upright && middle}
         <Btn
           label={tr('projection.stop')}
           icon="stop"
@@ -126,6 +133,7 @@ export default function Dock({
           onPress={onSettings}
         />
       </View>
+      {upright && <View style={[styles.row, styles.second]}>{middle}</View>}
       <View style={[styles.line, { backgroundColor: t.outlineVariant }]} />
       <View style={styles.row}>
         <View style={styles.switch}>
@@ -142,6 +150,8 @@ export default function Dock({
 const styles = StyleSheet.create({
   dock: { alignSelf: 'stretch', borderRadius: 8, padding: 12 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  second: { marginTop: 8 },
+  push: { flex: 1 },
   now: {
     flex: 1,
     flexDirection: 'row',

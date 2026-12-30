@@ -10,14 +10,30 @@ import Animated, {
   type CSSStyle,
 } from 'react-native-reanimated';
 
-/** The system's setting when the app started: a constant, not a real hook. */
-export const STILL = readReducedMotion();
+/** The system's setting: Reanimated has it from the app's start, useStill from then on. */
+export let STILL = readReducedMotion();
+export const setStill = (still: boolean) => {
+  STILL = still;
+};
 
 /** A duration for React Native's own Animated, which doesn't follow the setting. */
 export const ms = (duration: number) => (STILL ? 0 : duration);
 
-const css = <S extends ViewStyle = ViewStyle>(style: CSSStyle<S>) =>
-  (STILL ? {} : style) as CSSStyle<S>;
+/** A style that is only there while things may move, asked at every drawing: `STILL` can change. */
+export const moving = <S extends object>(style: S): S =>
+  Object.defineProperties(
+    {},
+    Object.fromEntries(
+      Object.entries(style).map(([name, value]) => [
+        name,
+        { enumerable: true, get: () => (STILL ? undefined : value) },
+      ]),
+    ),
+  ) as S;
+
+const css = <S extends ViewStyle = ViewStyle>(
+  style: CSSStyle<S>,
+): CSSStyle<S> => moving(style);
 
 const enter = (
   from: object,
@@ -90,15 +106,17 @@ const ripple = (
   [small, large]: [number, number],
   opacity: number,
   duration: number,
-): CSSStyle<ViewStyle> => ({
+): CSSStyle<ViewStyle> =>
   // Unseen when nothing moves.
-  opacity: 0,
-  ...loop(
-    { transform: [{ scale: small }], opacity },
-    { transform: [{ scale: large }], opacity: 0 },
-    duration,
-  ),
-});
+  Object.defineProperty(
+    loop(
+      { transform: [{ scale: small }], opacity },
+      { transform: [{ scale: large }], opacity: 0 },
+      duration,
+    ),
+    'opacity',
+    { enumerable: true, value: 0 },
+  );
 /** The rings that spread from the open camera, the car and you on the map, and a phone near the car. */
 export const CAMERA_RING = ripple([1, 2.5], 0.6, 1500);
 export const CAR_RING = ripple([0.5, 2.5], 1, 2000);
@@ -189,7 +207,7 @@ export const EXPAND_TURN = change('transform', 320, EXPAND);
 export const EXPAND_IN = FadeIn.duration(320);
 export const EXPAND_OUT = FadeOut.duration(160);
 /** A card that folds (app-collapse.css). */
-export const FOLD_MS = STILL ? 0 : 280;
+export const FOLD_MS = 280;
 export const FOLD = change('height', FOLD_MS, cubicBezier(0.2, 0, 0.2, 1));
 /** The mark of the chosen Settings section. */
 export const SECTION_MOVE = change('transform', 220, 'ease-in-out');

@@ -22,6 +22,8 @@ module.exports = {
   root: true,
   extends: '@react-native',
   overrides: [
+    // React Native's own list ends at .ts and .tsx.
+    { files: ['*.mts'], parser: '@typescript-eslint/parser' },
     // Inside a page the paths are relative, so "@pages" there is another page.
     forbid(
       ['src/pages/**'],

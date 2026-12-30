@@ -11,7 +11,6 @@ import WButton from '@components/buttons/WButton';
 import AxesDetails from './AxesDetails';
 import { ICON } from './icons';
 import { colourOf, hasAxes, usesLabel } from './seatModel';
-import { useTile } from '@theme/surface';
 
 export type RowAction =
   | 'apply'
@@ -46,7 +45,6 @@ export default function PositionRow({
   onAction,
 }: Props) {
   const t = usePageColors();
-  const tile = useTile();
   const compact = useCompact();
   const caption = { fontSize: 12 };
   const tiny = { fontSize: 11 };
@@ -84,7 +82,7 @@ export default function PositionRow({
         styles.row,
         compact && styles.wrap,
         {
-          ...tile,
+          backgroundColor: t.row,
           borderColor: applied ? t.primary : t.outlineVariant,
         },
       ]}

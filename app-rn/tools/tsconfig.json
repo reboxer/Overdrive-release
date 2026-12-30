@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["es2024"],
+    "module": "esnext",
+    // Node runs these as they are: it only drops the types.
+    "erasableSyntaxOnly": true,
+    "types": ["node", "jest"]
+  },
+  // The test reads the source files, which only Node can.
+  "include": ["./*.mts", "../src/i18n/keys.test.ts"],
+  "exclude": []
+}

@@ -1,6 +1,6 @@
 // Car: the Recordings page's top row: how much there is, the place search and the page's buttons; while choosing
 // clips, what to do with them.
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { LibraryStats } from '@api/endpoints/recordings';
@@ -12,6 +12,7 @@ import Icon from '@components/icons/Icon';
 import { Pill, Segments } from './parts';
 import { DayPill, LivePill } from '../timeline/Pills';
 import type { Session } from '../timeline/session';
+import { useUpright } from '@components/layout/pageSize';
 import Skeleton from '@components/feedback/Skeleton';
 import IconButton from '@components/buttons/IconButton';
 
@@ -99,13 +100,17 @@ export function TimelineHeader({
 }) {
   const t = useTheme();
   const navigation = useNavigation();
-  return (
-    <View style={styles.row}>
-      <Summary stats={stats} />
+  const upright = useUpright();
+  const view = (
+    <>
       {children}
       <View style={styles.push} />
       <DayPill session={session} />
       <LivePill onPress={onLive} />
+    </>
+  );
+  const buttons = (
+    <>
       <FactoryDvrButton />
       <IconButton
         filled={t.surfaceContainerHigh}
@@ -114,7 +119,17 @@ export function TimelineHeader({
         label={tr('recordings.recordings_action_settings')}
         onPress={() => openSettings(navigation)}
       />
-    </View>
+    </>
+  );
+  return (
+    <>
+      <View style={styles.row}>
+        <Summary stats={stats} />
+        {upright ? <View style={styles.push} /> : view}
+        {buttons}
+      </View>
+      {upright && <View style={[styles.row, styles.second]}>{view}</View>}
+    </>
   );
 }
 
@@ -138,51 +153,81 @@ export function Header({
 }) {
   const t = useTheme();
   const navigation = useNavigation();
-  return (
-    <View style={styles.row}>
-      <Summary stats={stats} />
-      {children}
-      <View
-        style={[styles.search, { backgroundColor: t.surfaceContainerHigh }]}
-      >
-        <Icon name="location_pin" size={22} color={t.onSurfaceVariant} />
-        <TextInput
-          value={search}
-          onChangeText={onSearch}
-          placeholder={tr('recordings.place_search_hint')}
-          placeholderTextColor={t.onSurfaceVariant}
-          returnKeyType="search"
-          maxLength={64}
-          style={[styles.input, { color: t.onSurface }]}
+  const upright = useUpright();
+  const [finding, setFinding] = useState(false);
+  // What narrows the list never stays out of sight.
+  const open = finding || !!search;
+  const field = (
+    <View style={[styles.search, { backgroundColor: t.surfaceContainerHigh }]}>
+      <Icon name="location_pin" size={22} color={t.onSurfaceVariant} />
+      <TextInput
+        value={search}
+        onChangeText={onSearch}
+        placeholder={tr('recordings.place_search_hint')}
+        placeholderTextColor={t.onSurfaceVariant}
+        returnKeyType="search"
+        maxLength={64}
+        autoFocus={upright && finding}
+        style={[styles.input, { color: t.onSurface }]}
+      />
+      {!!search && (
+        <IconButton
+          icon="clear"
+          size={20}
+          label={tr('recordings.recording_library_clear_search')}
+          onPress={() => onSearch('')}
         />
-        {!!search && (
-          <IconButton
-            icon="clear"
-            size={20}
-            label={tr('recordings.recording_library_clear_search')}
-            onPress={() => onSearch('')}
-          />
-        )}
-      </View>
-      <Pill
-        icon="check_circle"
-        label={tr('recordings.rec_action_select')}
-        accessibilityLabel={tr('recordings.recording_library_select')}
-        onPress={onSelect}
-      />
-      <FactoryDvrButton />
-      <IconButton
-        filled={t.surfaceContainerHigh}
-        size={22}
-        icon="settings"
-        label={tr('recordings.recordings_action_settings')}
-        onPress={() =>
-          watching
-            ? navigation.navigate('surveillance' as never)
-            : openSettings(navigation)
-        }
-      />
+      )}
     </View>
+  );
+  return (
+    <>
+      <View style={styles.row}>
+        <Summary stats={stats} />
+        {upright ? (
+          <>
+            <View style={styles.push} />
+            <IconButton
+              filled={t.surfaceContainerHigh}
+              size={22}
+              icon="nav_search"
+              label={tr('recordings.place_search_hint')}
+              onPress={() => {
+                onSearch('');
+                setFinding(!open);
+              }}
+            />
+          </>
+        ) : (
+          <>
+            {children}
+            {field}
+          </>
+        )}
+        <Pill
+          icon="check_circle"
+          label={tr('recordings.rec_action_select')}
+          accessibilityLabel={tr('recordings.recording_library_select')}
+          onPress={onSelect}
+        />
+        <FactoryDvrButton />
+        <IconButton
+          filled={t.surfaceContainerHigh}
+          size={22}
+          icon="settings"
+          label={tr('recordings.recordings_action_settings')}
+          onPress={() =>
+            watching
+              ? navigation.navigate('surveillance' as never)
+              : openSettings(navigation)
+          }
+        />
+      </View>
+      {upright && <View style={[styles.row, styles.second]}>{children}</View>}
+      {upright && open && (
+        <View style={[styles.row, styles.find]}>{field}</View>
+      )}
+    </>
   );
 }
 
@@ -276,4 +321,6 @@ const styles = StyleSheet.create({
   actionText: { fontSize: 14 },
   off: { opacity: 0.38 },
   push: { flex: 1 },
+  second: { marginTop: 4 },
+  find: { marginTop: 8 },
 });

@@ -17,12 +17,14 @@ import { GAP } from './layout';
 import ToolCard from './ToolCard';
 import { openTrafficMonitor } from './trafficMonitor';
 import VehicleSetupCard from './VehicleSetupCard';
+import { useUpright } from '@components/layout/pageSize';
 import Overline from '@components/feedback/Overline';
 
 const EVERY_MS = 5000;
 
 export default function DiagnosticsScreen() {
   const t = useTheme();
+  const upright = useUpright();
   const navigation = useNavigation();
   const { data: health } = useRead(['health'], diagnosticsNative.health, {
     every: EVERY_MS,
@@ -102,16 +104,18 @@ export default function DiagnosticsScreen() {
               onPress={go('moduleFaults')}
             />
           </View>
-          <ToolCard
-            icon="settings"
-            title="rail.settings"
-            onPress={go('settings')}
-          />
-          <ToolCard
-            icon="recording_storage"
-            title="diagnostics.section_daemon_storage"
-            onPress={showDaemonStorage}
-          />
+          <View style={upright ? styles.row : styles.cards}>
+            <ToolCard
+              icon="settings"
+              title="rail.settings"
+              onPress={go('settings')}
+            />
+            <ToolCard
+              icon="recording_storage"
+              title="diagnostics.section_daemon_storage"
+              onPress={showDaemonStorage}
+            />
+          </View>
           <VehicleSetupCard
             cameraService={health ? health.cameraService : undefined}
           />

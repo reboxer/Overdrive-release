@@ -50,6 +50,6 @@ export function stayDuration(s: ParkingSession): string {
     Math.floor(((s.endedMs || Date.now()) - s.startedMs) / MIN),
   );
   const h = Math.floor(mins / 60);
-  if (h >= 48) return `${Math.floor(h / 24)} d ${h % 24}h`;
-  return h > 0 ? `${h}h ${two(mins % 60)}m` : `${mins}m`;
+  if (h >= 48) return `${Math.floor(h / 24)} d ${h % 24} h`;
+  return h > 0 ? `${h} h ${two(mins % 60)} m` : `${mins} m`;
 }

@@ -68,8 +68,11 @@ export default function TyreStrip() {
     })),
   );
   const low = height <= 500;
+  /** Two rows of two. */
+  const half = width <= 640;
   return (
-    <View style={[styles.strip, tile]}>
+    // Drawn anew: Android keeps the old widths when the screen turns.
+    <View key={half ? 'two' : 'four'} style={[styles.strip, tile]}>
       {CORNERS.map(corner => {
         const c = tyres?.[corner];
         const [look, word] = judge(c, corner[0] === 'f', limits);
@@ -103,7 +106,7 @@ export default function TyreStrip() {
             style={[
               styles.cell,
               low && styles.low,
-              width <= 640 && styles.half,
+              half ? styles.half : styles.even,
               { backgroundColor: bg },
             ]}
           >
@@ -184,16 +187,14 @@ const styles = StyleSheet.create({
     borderRadius: 24,
   },
   cell: {
-    flexGrow: 1,
-    flexShrink: 1,
-    flexBasis: 0,
     gap: 4,
     paddingVertical: 8,
     paddingHorizontal: 12,
     borderRadius: 16,
   },
   low: { paddingVertical: 6, paddingHorizontal: 10 },
-  half: { flexBasis: '45%' },
+  even: { flex: 1 },
+  half: { flexGrow: 1, width: '45%' },
   head: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   dot: { width: 8, height: 8, borderRadius: 4 },
   name: { fontSize: sizes.fs.caption, flexShrink: 1 },

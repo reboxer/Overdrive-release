@@ -30,7 +30,7 @@ const LANGUAGES: Record<string, () => { default: ResourceKey }> = {
 
 /**
  * Hermes has no Intl.PluralRules, and i18next then only tells 1 from the rest. These languages need more than that;
- * plurals.test.js says which.
+ * plurals.test.ts says which.
  */
 const PLURALS: Record<string, () => void> = {
   'zh-CN': () => require('@formatjs/intl-pluralrules/locale-data/zh.js'),

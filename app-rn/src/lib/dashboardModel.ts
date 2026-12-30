@@ -546,6 +546,8 @@ type ActivityIcon =
 
 export interface ActivityRow {
   text: string;
+  /** The part to show in bold; without it, the numbers are. */
+  bold?: string;
   icon: ActivityIcon;
   priority: number;
 }
@@ -597,11 +599,11 @@ export function activityRows(input: {
 
   if (newestSentry != null && newestSentry > 0) {
     const age = now - newestSentry;
+    const time = carRelativeTime(newestSentry);
     if (age > 0 && age <= 7 * DAY_MS)
       rows.push({
-        text: tr('dashboard.insight_last_alert', {
-          time: carRelativeTime(newestSentry),
-        }),
+        text: tr('dashboard.insight_last_alert', { time }),
+        bold: time,
         icon: 'sentry',
         priority: 70,
       });

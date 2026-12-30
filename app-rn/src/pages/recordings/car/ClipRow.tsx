@@ -10,6 +10,7 @@ import Checkbox from '@components/forms/Checkbox';
 import Icon from '@components/icons/Icon';
 import { clock } from '@lib/clip';
 import { two } from '@lib/values';
+import { useUpright } from '@components/layout/pageSize';
 import IconButton from '@components/buttons/IconButton';
 import ClipPicture from '../ClipPicture';
 import {
@@ -57,6 +58,7 @@ function ClipRow({
   menuOf,
 }: Props) {
   const t = useTheme();
+  const upright = useUpright();
   const severity = severityOf(clip);
   const alarm = severity === 'CRITICAL' ? t.status.danger : t.status.warning;
   const place = placeOf(clip);
@@ -181,7 +183,7 @@ function ClipRow({
         </View>
       </View>
       {!selecting && (
-        <View>
+        <View style={upright && styles.line}>
           <IconButton
             icon="share"
             size={20}

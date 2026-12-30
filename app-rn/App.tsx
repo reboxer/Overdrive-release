@@ -5,6 +5,7 @@
 import React, { useEffect } from 'react';
 import { StatusBar } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { ReducedMotionConfig, ReduceMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PaperProvider } from 'react-native-paper';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -16,6 +17,7 @@ import { followLanguage } from '@i18n';
 import { useTheme } from '@theme/colors';
 import { usePaperTheme } from '@theme/paperTheme';
 import CrashGuard from '@components/layout/CrashGuard';
+import { useStill } from '@components/motion/useStill';
 import DialogHost from '@components/dialog/DialogHost';
 import ToastHost from '@components/toast/ToastHost';
 import { useColorScheme } from '@theme/scheme';
@@ -30,10 +32,14 @@ function App() {
   const { surfaceContainer } = useTheme();
   const { i18n } = useTranslation();
   const paperTheme = usePaperTheme();
+  const still = useStill();
   const clock24h = useCarSettings(s => s.clock24h);
   useEffect(followLanguage, []);
   return (
     <SafeAreaProvider>
+      <ReducedMotionConfig
+        mode={still ? ReduceMotion.Always : ReduceMotion.Never}
+      />
       {/* The car's status bar. Without its colour here, React Native keeps the one from the start. */}
       <StatusBar
         barStyle={dark ? 'light-content' : 'dark-content'}
@@ -46,8 +52,8 @@ function App() {
           <CrashGuard page>
             {/* Paper draws the dialogs (components/dialog) in its portal over every screen. */}
             <PaperProvider theme={paperTheme}>
-              {/* A new language or clock redraws every screen. */}
-              <Shell key={`${i18n.language} ${clock24h}`} />
+              {/* A new language, clock or setting for movement redraws every screen. */}
+              <Shell key={`${i18n.language} ${clock24h} ${still}`} />
               <DialogHost />
             </PaperProvider>
           </CrashGuard>

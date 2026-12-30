@@ -3,15 +3,15 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "locales": "node tools/convert-locales.js",
+    "locales": "node tools/convert-locales.mts",
     "unused": "knip --include files,exports,types,dependencies",
     "start": "react-native start",
     "lint": "eslint .",
     "test": "jest",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p web && tsc --noEmit -p web/worker",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p web && tsc --noEmit -p web/worker && tsc --noEmit -p tools",
     "web": "vite",
     "web:build": "vite build",
-    "icons": "node tools/convert-icons.js ../app/src"
+    "icons": "node tools/convert-icons.mts ../app/src"
   },
   "dependencies": {
     "@formatjs/intl-pluralrules": "^8.0.0",

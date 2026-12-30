@@ -1,5 +1,5 @@
 // Browser: the live picture. The best decoder the browser has: its own (WebCodecs, secure pages only), its video
-// element (jmuxer), or the car's own decoder on the processor (Broadway).
+// element (jmuxer), or a decoder of our own on the processor (Broadway).
 import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useLatest } from '@hooks/useLatest';
@@ -7,7 +7,7 @@ import type { LiveStreamProps } from './liveStreamTypes';
 import { hasCodecs, playCodecs } from './web/codecPlayer';
 import { show, type LiveEvents, type Play } from './web/livePlayer';
 import { loadMuxer, playMuxed } from './web/muxPlayer';
-import { loadProcessor, playOnProcessor } from './web/processorPlayer';
+import { playOnProcessor } from './web/processorPlayer';
 
 interface Decoder {
   works: () => boolean;
@@ -31,7 +31,6 @@ const MUXED: Decoder = {
 };
 const PROCESSOR: Decoder = {
   works: () => true,
-  load: loadProcessor,
   play: playOnProcessor,
 };
 

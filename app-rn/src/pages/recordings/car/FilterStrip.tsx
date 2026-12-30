@@ -14,6 +14,7 @@ import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
 import { dayStart, pickDay } from '@components/calendar/pickDay';
 import { dayFromIso, isoDay } from '@lib/day';
+import { useUpright } from '@components/layout/pageSize';
 import IconButton from '@components/buttons/IconButton';
 import { ACTOR_ICON } from './clipText';
 import {
@@ -48,6 +49,7 @@ interface Props {
 
 function DateControl({ filters, onChange }: Props) {
   const t = useTheme();
+  const upright = useUpright();
   const today = dayStart(Date.now());
   const day = filters.date ? dayFromIso(filters.date) : null;
   const go = (ms: number) => onChange({ date: isoDay(ms) });
@@ -64,7 +66,13 @@ function DateControl({ filters, onChange }: Props) {
     if (ms !== null) go(ms);
   };
   return (
-    <View style={[styles.date, { backgroundColor: t.surfaceContainerHigh }]}>
+    <View
+      style={[
+        styles.date,
+        upright && styles.grow,
+        { backgroundColor: t.surfaceContainerHigh },
+      ]}
+    >
       {day !== null && (
         <IconButton
           icon="chevron_left"
@@ -76,7 +84,11 @@ function DateControl({ filters, onChange }: Props) {
         accessibilityRole="button"
         accessibilityLabel={`${tr('recordings.pick_date')}, ${label}`}
         onPress={pick}
-        style={[styles.day, day === null && styles.dayAlone]}
+        style={[
+          styles.day,
+          upright && styles.grow,
+          day === null && styles.dayAlone,
+        ]}
       >
         <Icon name="events" size={18} color={t.onSurfaceVariant} />
         <Text
@@ -109,6 +121,7 @@ function DateControl({ filters, onChange }: Props) {
 export default function FilterStrip(props: Props) {
   const { filters: f, onChange, stats, places, onOpenSheet } = props;
   const t = useTheme();
+  const upright = useUpright();
   const counted = (name: string, count: number | undefined) =>
     count === undefined
       ? tr(`recordings.recordings_segment_${name}`)
@@ -199,23 +212,40 @@ export default function FilterStrip(props: Props) {
         onPress={() => onChange({ place: f.place === p.key ? null : p.key })}
       />,
     );
+  const sources = (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={upright ? styles.grow : styles.shrink}
+      contentContainerStyle={[styles.segments, upright && styles.fill]}
+    >
+      <Segments
+        items={segments}
+        spot="recordings.source"
+        value={f.segment}
+        fill={upright}
+        onChange={segment => onChange({ segment })}
+      />
+    </ScrollView>
+  );
+  const reset = count > 0 && (
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => onChange(CLEAR)}
+      style={styles.reset}
+    >
+      <Text style={[styles.dayText, medium, { color: t.primary }]}>
+        {tr('recordings.filter_reset')}
+      </Text>
+    </Pressable>
+  );
   return (
     <View>
+      {upright && <View style={styles.row}>{sources}</View>}
       <View style={styles.row}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.shrink}
-          contentContainerStyle={styles.segments}
-        >
-          <Segments
-            items={segments}
-            spot="recordings.source"
-            value={f.segment}
-            onChange={segment => onChange({ segment })}
-          />
-        </ScrollView>
+        {!upright && sources}
         <DateControl {...props} />
+        {upright && reset}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={tr('recordings.recording_library_open_filters')}
@@ -241,7 +271,7 @@ export default function FilterStrip(props: Props) {
           </View>
         </Pressable>
       </View>
-      {(chips.length > 0 || count > 0) && (
+      {(chips.length > 0 || (count > 0 && !upright)) && (
         <View style={styles.row}>
           <ScrollView
             horizontal
@@ -251,17 +281,7 @@ export default function FilterStrip(props: Props) {
           >
             {chips}
           </ScrollView>
-          {count > 0 && (
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => onChange(CLEAR)}
-              style={styles.reset}
-            >
-              <Text style={[styles.dayText, medium, { color: t.primary }]}>
-                {tr('recordings.filter_reset')}
-              </Text>
-            </Pressable>
-          )}
+          {!upright && reset}
         </View>
       )}
     </View>
@@ -277,7 +297,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   shrink: { flexGrow: 0, flexShrink: 1 },
+  grow: { flex: 1 },
   segments: { alignItems: 'center' },
+  fill: { flexGrow: 1 },
   date: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -39,7 +39,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   return shader;
 }
 
-/** A shader that fills the canvas from one video texture per name. Throws when WebGL isn't there. */
+/** A shader that fills the canvas from one texture per name. Throws when WebGL isn't there. */
 export class VideoShader {
   readonly gl: WebGLRenderingContext;
   private program: WebGLProgram;
@@ -123,6 +123,24 @@ export class VideoShader {
     if (!this.checked[i] && gl.getError() !== gl.NO_ERROR) return false;
     this.checked[i] = true;
     return true;
+  }
+
+  /** Takes one plane of a picture that was decoded into memory: a single value for each point. */
+  plane(i: number, values: Uint8Array, width: number, height: number) {
+    const { gl } = this;
+    gl.activeTexture(gl.TEXTURE0 + i);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(
+      gl.TEXTURE_2D,
+      0,
+      gl.LUMINANCE,
+      width,
+      height,
+      0,
+      gl.LUMINANCE,
+      gl.UNSIGNED_BYTE,
+      values,
+    );
   }
 
   draw() {

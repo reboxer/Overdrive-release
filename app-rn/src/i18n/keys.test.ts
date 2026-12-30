@@ -1,25 +1,27 @@
 // Every text the code names in full exists in English and gets the values it asks for.
-const fs = require('fs');
-const path = require('path');
-const ts = require('typescript');
-const en = require('./locales/en').default;
+import fs from 'fs';
+import path from 'path';
+import ts from 'typescript';
+import en from './locales/en';
 
 const SRC = path.join(__dirname, '..');
 
-const textOf = key => key.split('.').reduce((at, part) => at?.[part], en);
+const textOf = (key: string) =>
+  key.split('.').reduce((at: any, part) => at?.[part], en);
 
-function problemsIn(file) {
-  const problems = [];
-  const visit = node => {
+function problemsIn(file: string): string[] {
+  const problems: string[] = [];
+  const visit = (node: ts.Node): void => {
     ts.forEachChild(node, visit);
     if (!ts.isCallExpression(node) || node.expression.getText() !== 'tr')
       return;
     const [key, values] = node.arguments;
+    if (!key) return;
     // `rail.${id}`: at least one text starts like that.
     if (ts.isTemplateExpression(key) && key.head.text) {
-      const [, section, start] = key.head.text.match(/^(?:(.+)\.)?([^.]*)$/);
+      const [, section, start] = key.head.text.match(/^(?:(.+)\.)?([^.]*)$/)!;
       const names = Object.keys((section && textOf(section)) || {});
-      if (!names.some(n => n.startsWith(start)))
+      if (!names.some(n => n.startsWith(start!)))
         problems.push(`${path.relative(SRC, file)}: ${key.getText()}`);
     }
     if (!ts.isStringLiteral(key)) return;
@@ -37,7 +39,7 @@ function problemsIn(file) {
         !values.properties.some(ts.isSpreadAssignment));
     if (typeof text === 'string' && listed)
       for (const [, name] of text.matchAll(/\{(\w+)\}/g))
-        if (!given.includes(name)) problems.push(`${where} needs {${name}}`);
+        if (!given.includes(name!)) problems.push(`${where} needs {${name}}`);
   };
   visit(
     ts.createSourceFile(
@@ -52,23 +54,23 @@ function problemsIn(file) {
 }
 
 /** What native code names (core/AppText.kt): each text exists, and "a" to b gives its {a}. */
-function kotlinProblemsIn(file) {
+function kotlinProblemsIn(file: string): string[] {
   const code = fs.readFileSync(file, 'utf8');
   const named = /"((?:common|daemons|diagnostics|settings)\.\w+)"/g;
-  const problems = [];
-  for (const { 1: key, index } of code.matchAll(named)) {
+  const problems: string[] = [];
+  for (const { 1: key = '', index } of code.matchAll(named)) {
     const text = textOf(key);
     const given = [
       ...code
         .slice(index)
-        .split('AppText(')[0]
+        .split('AppText(')[0]!
         .matchAll(/"(\w+)" to/g),
     ].map(m => m[1]);
     const missing =
       typeof text !== 'string'
         ? ['']
         : [...text.matchAll(/\{(\w+)\}/g)]
-            .map(m => m[1])
+            .map(m => m[1]!)
             .filter(name => !given.includes(name));
     for (const name of missing)
       problems.push(`${path.basename(file)}: ${key} ${name}`);

@@ -18,6 +18,7 @@ import Dock from './Dock';
 
 import SettingsPanel from './SettingsPanel';
 import Stage from './Stage';
+import { useUpright } from '@components/layout/pageSize';
 import Overline from '@components/feedback/Overline';
 
 const GAP = 12;
@@ -26,10 +27,17 @@ const STAGE_MIN = 160;
 function PickerTop({ onSettings }: { onSettings: () => void }) {
   const t = useTheme();
   const { notice } = useCluster();
+  const upright = useUpright();
   return (
     <View style={styles.picker}>
       <View style={[styles.hero, { backgroundColor: t.surfaceContainer }]}>
-        <View style={[styles.cluster, { borderColor: t.outlineVariant }]}>
+        <View
+          style={[
+            styles.cluster,
+            upright && styles.small,
+            { borderColor: t.outlineVariant },
+          ]}
+        >
           <Overline text={tr('projection.cluster_label')} />
         </View>
         <View style={styles.words}>
@@ -178,6 +186,7 @@ const styles = StyleSheet.create({
     borderBottomLeftRadius: 10,
     borderBottomRightRadius: 10,
   },
+  small: { width: 160, height: 60 },
   words: { flex: 1, gap: 4 },
   title: { fontSize: 16, lineHeight: 24, ...medium },
   notice: {

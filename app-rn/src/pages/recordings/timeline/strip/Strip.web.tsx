@@ -1,4 +1,5 @@
 // Browser: the strip on a canvas, moved with a mouse, fingers, the wheel or the keys.
+import { STILL } from '@components/motion/motion';
 import React, { useEffect, useImperativeHandle, useRef } from 'react';
 import { View } from 'react-native';
 import { tr } from '@i18n/useT';
@@ -39,14 +40,11 @@ const CANVAS = {
   userSelect: 'none',
 } as const;
 
-const calm = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 type Change = (strip: StripState, at: number) => void;
 
 /** The strip and its pictures: one at a time, only while something changes. */
 function runStrip(canvas: HTMLCanvasElement, span: number, emit: Emit) {
-  const strip = createStrip(emit, calm(), span);
+  const strip = createStrip(emit, STILL, span);
   let painter: ReturnType<typeof createPainter> | null = null;
   let colours: Parameters<typeof createPainter>[1] | null = null;
   let height = HEIGHT;

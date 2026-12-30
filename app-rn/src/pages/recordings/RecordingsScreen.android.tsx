@@ -1,4 +1,5 @@
-// Car: Recordings (RecordingsFragment, layout-land): the library on the left, the chosen clip's player on the right.
+// Car: Recordings (RecordingsFragment): the library on the left, the chosen clip's player on the right. On an upright screen the
+// player takes the library's place.
 import React, {
   useCallback,
   useEffect,
@@ -38,9 +39,11 @@ import Timeline from './timeline/Timeline';
 import { keepView, timelineStart, timeOfFile } from './timelineLink';
 import { useLinkedClip } from './useLinkedClip';
 import { useClipSafeKeep } from './useClipSafeKeep';
+import { useUpright } from '@components/layout/pageSize';
 import { useLatest } from '@hooks/useLatest';
 
 const SEARCH_DELAY = 300;
+const startOf = (clip: Clip) => timeOfFile(clip.filename) ?? clip.timestamp;
 
 export default function RecordingsScreen() {
   const navigation = useNavigation();
@@ -67,6 +70,9 @@ export default function RecordingsScreen() {
     session ? 'timeline' : 'list',
   );
   const inFront = useInFront();
+  const upright = useUpright();
+  /** The player takes the whole page; the list waits behind it. */
+  const alone = full || (upright && open !== null);
   /** Where the clip in the player is, in ms, while it plays. */
   const playhead = useRef<number | null>(null);
   const library = useLibrary(filters);
@@ -122,7 +128,6 @@ export default function RecordingsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
-  const startOf = (clip: Clip) => timeOfFile(clip.filename) ?? clip.timestamp;
   const changeView = (next: RecordingsView) => {
     if (next === view) return;
     keepView(next);
@@ -144,9 +149,11 @@ export default function RecordingsScreen() {
     () => navigation.addListener('blur', () => setFull(false)),
     [navigation],
   );
-  useBackKey(full || !!selected, () =>
-    full ? setFull(false) : setSelected(null),
-  );
+  useBackKey(full || !!selected || (alone && view === 'list'), () => {
+    if (full) setFull(false);
+    else if (selected) setSelected(null);
+    else setOpen(null);
+  });
 
   const choosing = selected !== null;
   const toggle = useCallback(
@@ -181,13 +188,21 @@ export default function RecordingsScreen() {
     (clip: Clip) => void removeClips([clip]),
     [removeClips],
   );
-  // The row has its own share button.
-  const kept = useLatest(safeKeep);
+  // The row has its own share button. Upright, there is no player beside it with the way to the timeline.
+  const kept = useLatest({ safeKeep, upright, showTimeline });
   const menuOf = useCallback(
-    (clip: Clip) =>
-      menuFor(clip, kept.current, () => removeOne(clip)).filter(
-        e => e.id !== 'share',
-      ),
+    (clip: Clip) => {
+      const now = kept.current;
+      const entries = menuFor(clip, now.safeKeep, () => removeOne(clip));
+      const own = entries.filter(e => e.id !== 'share');
+      if (now.upright)
+        own.unshift({
+          id: 'timeline',
+          label: 'recordings.timeline_show_in_timeline',
+          onPress: () => now.showTimeline({ at: startOf(clip) }),
+        });
+      return own;
+    },
     [kept, removeOne],
   );
   const chosen = () => rows.filter(c => selected?.has(keyOf(c)));
@@ -222,7 +237,7 @@ export default function RecordingsScreen() {
           />
         </View>
       )}
-      <View style={(full || view === 'timeline') && styles.gone}>
+      <View style={(alone || view === 'timeline') && styles.gone}>
         {selected ? (
           <SelectionBar
             count={selected.size}
@@ -262,13 +277,13 @@ export default function RecordingsScreen() {
       >
         {/* Full screen, the list keeps its size out of sight, so it is where it was afterwards. */}
         <View
-          pointerEvents={full ? 'none' : 'auto'}
-          importantForAccessibility={full ? 'no-hide-descendants' : 'auto'}
+          pointerEvents={alone ? 'none' : 'auto'}
+          importantForAccessibility={alone ? 'no-hide-descendants' : 'auto'}
           onLayout={e => {
             const { width, height } = e.nativeEvent.layout;
-            if (!full) setLeft({ width, height });
+            if (!alone) setLeft({ width, height });
           }}
-          style={full ? [styles.kept, left] : styles.list}
+          style={alone ? [styles.kept, left] : styles.list}
         >
           <ClipList
             library={library}
@@ -289,7 +304,7 @@ export default function RecordingsScreen() {
             onClear={() => change({ ...CLEAR, date: null, segment: 'all' })}
           />
         </View>
-        <View style={styles.preview}>
+        <View style={upright && !open ? styles.gone : styles.preview}>
           <Preview
             clip={open}
             full={full}
@@ -306,6 +321,7 @@ export default function RecordingsScreen() {
             menu={open ? menuFor(open, safeKeep, () => removeOne(open)) : []}
             playhead={playhead}
             onTimeline={() => open && showTimeline({ at: startOf(open) })}
+            onBack={upright ? () => setOpen(null) : undefined}
           />
         </View>
       </View>

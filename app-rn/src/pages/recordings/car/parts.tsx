@@ -53,6 +53,7 @@ export function Segments<T extends string>({
   value,
   onChange,
   spot,
+  fill,
 }: {
   items: { id: T; label: string }[];
   /** Null when none is the current one. */
@@ -60,6 +61,8 @@ export function Segments<T extends string>({
   onChange: (id: T) => void;
   /** The guide's name for it. */
   spot?: string;
+  /** The choices share the width there is. */
+  fill?: boolean;
 }) {
   const t = useTheme();
   const ref = useSpot(spot);
@@ -67,7 +70,11 @@ export function Segments<T extends string>({
     <View
       ref={ref}
       accessibilityRole="tablist"
-      style={[styles.track, { backgroundColor: t.surfaceContainerHigh }]}
+      style={[
+        styles.track,
+        fill && styles.fill,
+        { backgroundColor: t.surfaceContainerHigh },
+      ]}
     >
       {items.map(i => {
         const on = i.id === value;
@@ -77,7 +84,7 @@ export function Segments<T extends string>({
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}
             onPress={() => onChange(i.id)}
-            style={styles.segment}
+            style={[styles.segment, fill && styles.fill]}
           >
             <View
               // Flattened away while not picked, it comes back without its corners.
@@ -260,13 +267,14 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   segment: { justifyContent: 'center' },
+  fill: { flexGrow: 1 },
   segmentFace: {
     height: 34,
     borderRadius: 17,
     paddingHorizontal: 13,
     justifyContent: 'center',
   },
-  segmentText: { fontSize: 14 },
+  segmentText: { fontSize: 14, textAlign: 'center' },
   chipTouch: { height: 48, justifyContent: 'center' },
   chip: { maxWidth: 260 },
   chipText: { marginVertical: 7 },

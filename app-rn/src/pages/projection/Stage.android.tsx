@@ -6,6 +6,7 @@ import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
+import { useUpright } from '@components/layout/pageSize';
 import Icon from '@components/icons/Icon';
 import {
   ClusterMirrorView,
@@ -87,6 +88,8 @@ export default function Stage({
     (s.casting &&
       (s.mirror === MIRROR.STOPPED || s.mirror === MIRROR.NO_PROJECTION));
   const hosted = isHosted(s);
+  const nothing = !s.casting && !s.castInFlight;
+  const low = useUpright() && nothing;
   const dots: Record<Dot, string> = {
     online: t.statusSuccess,
     starting: t.statusWarning,
@@ -99,7 +102,7 @@ export default function Stage({
         styles.stage,
         {
           width,
-          height: Math.round((width * s.panel[1]) / s.panel[0]),
+          height: low ? 180 : Math.round((width * s.panel[1]) / s.panel[0]),
           backgroundColor: t.surfaceContainerHighest,
         },
       ]}
@@ -138,9 +141,13 @@ export default function Stage({
           showToast(tr('projection.cluster_control_unavailable'), 'warn')
         }
       />
-      {!s.casting && !s.castInFlight && (
-        <View pointerEvents="none" style={styles.empty}>
-          <Icon name="projection" size={48} color={t.onSurfaceVariant} />
+      {nothing && (
+        <View pointerEvents="none" style={[styles.empty, low && styles.line]}>
+          <Icon
+            name="projection"
+            size={low ? 32 : 48}
+            color={t.onSurfaceVariant}
+          />
           <Text
             style={[
               m3.bodyMedium,
@@ -182,6 +189,7 @@ const styles = StyleSheet.create({
     gap: 12,
     padding: 24,
   },
+  line: { flexDirection: 'row' },
   centred: { textAlign: 'center' },
   pill: {
     position: 'absolute',

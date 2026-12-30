@@ -8,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  useWindowDimensions,
   View,
   type LayoutChangeEvent,
   type NativeScrollEvent,
@@ -35,6 +34,7 @@ import { STILL } from '@components/motion/motion';
 import { openMap } from '@platform/nativeScreens';
 import { useToastArea } from '@components/toast/toastArea';
 import { useImmersive } from '@hooks/immersive';
+import { useUpright } from '@components/layout/pageSize';
 import { useSpot } from '@hooks/spots';
 import { clamp } from '@lib/values';
 import RemoteRow from './RemoteRow';
@@ -353,8 +353,7 @@ export default function RailFrame({
 }) {
   const t = useTheme();
   const hidden = useImmersive();
-  const screen = useWindowDimensions();
-  const upright = screen.height >= screen.width;
+  const upright = useUpright();
   const open = state.routes[state.index].name;
   const current = RAIL_OWNER[open] ?? open;
   const [chosen, setChosen] = useState(true);

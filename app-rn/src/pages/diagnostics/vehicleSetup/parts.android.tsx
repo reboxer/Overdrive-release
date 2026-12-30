@@ -36,7 +36,7 @@ function PageAction({
       onPress={button.onPress}
       buttonColor={mode === 'contained' ? t.primary : undefined}
       textColor={mode === 'contained' ? t.onPrimary : t.primary}
-      style={styles.button}
+      style={[styles.button, mode !== 'text' && styles.wide]}
       labelStyle={[m3.labelLarge, styles.label]}
     >
       {button.label}
@@ -153,11 +153,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   button: { borderRadius: 20 },
+  // Android's buttons are never narrower.
+  wide: { minWidth: 88 },
   label: { marginHorizontal: 22 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 58,
+    minHeight: 56,
     paddingVertical: 6,
     gap: 16,
   },
@@ -167,6 +169,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: 8, height: 8, borderRadius: 4 },
+  dot: { width: 24, height: 24, borderRadius: 12 },
   detail: { marginTop: 2 },
 });
