@@ -1,4 +1,7 @@
 // Browser: how wide text comes out, without drawing it.
+import medium from '@assets/fonts/barlow-500.ttf?url';
+import semibold from '@assets/fonts/barlow-600.ttf?url';
+import bold from '@assets/fonts/barlow-700.ttf?url';
 import { table } from './types';
 
 export const FONT =
@@ -12,11 +15,12 @@ export const glassWeight = (v: number) =>
 export async function loadFaces(): Promise<boolean> {
   try {
     const faces = await Promise.all(
-      [500, 600, 700].map(weight =>
-        new FontFace('Barlow', `url(/shared/fonts/barlow-${weight}.ttf)`, {
-          weight: String(weight),
-          featureSettings: '"tnum"',
-        }).load(),
+      Object.entries({ 500: medium, 600: semibold, 700: bold }).map(
+        ([weight, file]) =>
+          new FontFace('Barlow', `url(${file})`, {
+            weight,
+            featureSettings: '"tnum"',
+          }).load(),
       ),
     );
     faces.forEach(face => document.fonts.add(face));

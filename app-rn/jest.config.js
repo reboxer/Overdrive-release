@@ -11,9 +11,9 @@ module.exports = {
   ],
   testMatch: ['<rootDir>/src/**/*.test.[jt]s?(x)'],
   moduleNameMapper: Object.fromEntries(
-    Object.keys(aliases).map(name => [
+    Object.entries(aliases).map(([name, folder]) => [
       `^${name}(/.*)?$`,
-      `<rootDir>/src/${name.slice(1)}$1`,
+      `${folder}$1`,
     ]),
   ),
 };

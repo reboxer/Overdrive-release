@@ -8,8 +8,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import logoDark from '../../../assets/app-icon-glyph-dark.webp';
-import logoLight from '../../../assets/app-icon-glyph-light.webp';
+import logoDark from '@assets/app-icon-glyph-dark.webp';
+import logoLight from '@assets/app-icon-glyph-light.webp';
 import { getDeviceId, signIn } from '@api/endpoints/auth';
 import { useColorScheme } from '@theme/scheme';
 import { usePageColors } from '@theme/colors';

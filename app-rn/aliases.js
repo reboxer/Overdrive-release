@@ -15,6 +15,9 @@ const FOLDERS = [
   'theme',
 ];
 
-module.exports = Object.fromEntries(
-  FOLDERS.map(name => [`@${name}`, path.join(__dirname, 'src', name)]),
-);
+module.exports = {
+  '@assets': path.join(__dirname, 'assets'),
+  ...Object.fromEntries(
+    FOLDERS.map(name => [`@${name}`, path.join(__dirname, 'src', name)]),
+  ),
+};

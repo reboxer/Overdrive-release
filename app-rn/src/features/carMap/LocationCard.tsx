@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
 import { useNow } from '@hooks/useNow';
 import { metres } from '@lib/geo';
-import carIcon from '../../../assets/car-icon-map.webp';
+import carIcon from '@assets/car-icon-map.webp';
 import { num } from '@i18n/number';
 import { tr } from '@i18n/useT';
 import MapView, {

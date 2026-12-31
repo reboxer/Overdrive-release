@@ -5,6 +5,7 @@
     "moduleSuffixes": [".android", ""],
     // The same list as aliases.js.
     "paths": {
+      "@assets/*": ["./assets/*"],
       "@api/*": ["./src/api/*"],
       "@app/*": ["./src/app/*"],
       "@components/*": ["./src/components/*"],

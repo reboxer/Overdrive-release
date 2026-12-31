@@ -440,7 +440,7 @@ val packWebInterface = tasks.register("packWebInterface") {
         }
         val packed = webInterfaceDir.get().asFile
         packed.deleteRecursively()
-        val text = setOf("html", "js", "css", "json", "svg", "wasm")
+        val text = setOf("html", "js", "css", "json", "svg", "wasm", "ttf")
         built.walkTopDown().filter { it.isFile }.forEach { file ->
             val name = file.relativeTo(built).invariantSeparatorsPath
             val target = File(packed, if (file.extension in text) "$name.gzip" else name)

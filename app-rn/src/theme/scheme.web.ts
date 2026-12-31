@@ -31,9 +31,8 @@ export const useColorScheme = () => useThemeChoice(resolve);
 function stamp() {
   const scheme = resolve(useThemeChoice.getState());
   document.documentElement.style.colorScheme = scheme;
-  document
-    .querySelector('link[rel="icon"]')
-    ?.setAttribute('href', `/shared/app-icon-${scheme}.webp`);
+  const icon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (icon) icon.href = icon.href.replace(/dark|light/, scheme);
 }
 
 export function setThemeChoice(choice: ThemeChoice) {

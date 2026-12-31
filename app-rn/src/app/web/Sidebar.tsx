@@ -9,8 +9,8 @@ import {
   Text,
   View,
 } from 'react-native';
-import logoDark from '../../../assets/app-icon-glyph-dark.webp';
-import logoLight from '../../../assets/app-icon-glyph-light.webp';
+import logoDark from '@assets/app-icon-glyph-dark.webp';
+import logoLight from '@assets/app-icon-glyph-light.webp';
 import LineIcon from '@components/icons/LineIcon';
 import { WEB_ICONS } from './icons';
 import NavList from './NavList';

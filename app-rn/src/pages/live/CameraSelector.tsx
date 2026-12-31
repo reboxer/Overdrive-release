@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import { clamp } from '@lib/values';
-import carIcon from '../../../assets/car-icon.webp';
+import carIcon from '@assets/car-icon.webp';
 import { VIEW, type Combined } from '@api/endpoints/streaming';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';

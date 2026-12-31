@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import logoDark from '../../../assets/app-icon-glyph-dark.webp';
-import logoLight from '../../../assets/app-icon-glyph-light.webp';
+import logoDark from '@assets/app-icon-glyph-dark.webp';
+import logoLight from '@assets/app-icon-glyph-light.webp';
 import type { RouteDef } from '@app/navigation/types';
 import { tr } from '@i18n/useT';
 import LineIcon from '@components/icons/LineIcon';

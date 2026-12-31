@@ -1,6 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  "entry": ["web/main.tsx", "web/worker/sw.ts", "tools/*.mts", "src/**/*.{android,web}.{ts,tsx}"],
+  "entry": ["web/main.tsx", "web/registerWorker.ts", "web/worker/sw.ts", "tools/*.mts", "src/**/*.{android,web}.{ts,tsx}"],
   "project": ["App.tsx", "src/**/*.{ts,tsx,js}", "web/**/*.{ts,tsx}"],
   "ignoreDependencies": [
     "@babel/preset-env",

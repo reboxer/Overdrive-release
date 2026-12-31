@@ -1,5 +1,5 @@
 // Browser: what the update dialogs hold (update-flow.js).
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import {
   Pressable,
   ScrollView,
@@ -38,6 +38,9 @@ import {
   TriangleExclamationPointIcon,
 } from '@components/icons/lucide';
 import { fullDay } from '@i18n/dateText';
+
+/** Apart, so the Markdown package isn't in every page's first load. */
+const ReleaseNotes = lazy(() => import('./ReleaseNotes'));
 
 const ICON = {
   clock: ClockIcon,
@@ -80,15 +83,24 @@ function DoneIcon() {
 
 function Notes({ text }: { text: string }) {
   const t = usePageColors();
+  const body = { ...styles.notesText, color: t.onSurfaceVariant };
   if (!text) return null;
   return (
     <ScrollView
       style={[styles.notes, { backgroundColor: t.well }]}
       nestedScrollEnabled
     >
-      <Text style={[styles.notesText, { color: t.onSurfaceVariant }]}>
-        {text}
-      </Text>
+      <Suspense fallback={<Text style={body}>{text}</Text>}>
+        <ReleaseNotes
+          text={text}
+          look={{
+            body,
+            link: t.primary,
+            code: t.wellStrong,
+            border: t.outlineVariant,
+          }}
+        />
+      </Suspense>
     </ScrollView>
   );
 }

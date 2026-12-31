@@ -127,31 +127,17 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
   });
 }
 
-const register = async () => {
-  const first = !navigator.serviceWorker.controller;
-  const reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
-  await navigator.serviceWorker.ready;
-  // What this page loaded before the worker was there, for when the car can't be reached.
-  if (first)
-    reg.active?.postMessage({
-      keep: performance
-        .getEntriesByType('resource')
-        .map(r => new URL(r.name).pathname),
-    });
-  return reg;
-};
-
-/** On start: installs the service worker (web/worker), and quietly subscribes again when the browser lost the subscription. */
-export async function startPush(): Promise<void> {
-  if (LOOPBACK || !window.isSecureContext || !navigator.serviceWorker) return;
+/** On start: quietly subscribes again when the browser lost the subscription. */
+export async function renewPush(): Promise<void> {
+  if (
+    !navigator.serviceWorker ||
+    typeof Notification === 'undefined' ||
+    Notification.permission !== 'granted'
+  )
+    return;
   try {
-    const reg = await register();
-    if (
-      typeof Notification === 'undefined' ||
-      Notification.permission !== 'granted' ||
-      (await reg.pushManager.getSubscription())
-    )
-      return;
+    const reg = await navigator.serviceWorker.ready;
+    if (await reg.pushManager.getSubscription()) return;
     await inTurn(async () => {
       const key = (await getPushMeta()).data?.vapidPublicKey;
       if (!key) return;
@@ -184,8 +170,11 @@ const text = (e: unknown) =>
 export async function enablePush(): Promise<EnableResult> {
   const allowed = await Notification.requestPermission();
   if (allowed !== 'granted') return { reason: allowed };
-  const reg = await register();
+  // Without one (web/registerWorker.ts failed), "ready" would never come.
+  if (!(await navigator.serviceWorker.getRegistration()))
+    return { reason: 'register_failed' };
   return inTurn<EnableResult>(async () => {
+    const reg = await navigator.serviceWorker.ready;
     let key: string | undefined;
     try {
       const meta = await getPushMeta();

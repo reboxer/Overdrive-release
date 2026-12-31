@@ -5,6 +5,6 @@
     // Browser build: "./Foo" resolves to Foo.web.tsx, then Foo.tsx (like vite.config.mjs).
     "moduleSuffixes": [".web", ""]
   },
-  "include": ["./**/*.d.ts", "./**/*.tsx", "../App.tsx", "../src/**/*"],
+  "include": ["./**/*.d.ts", "./*.ts", "./**/*.tsx", "../App.tsx", "../src/**/*"],
   "exclude": ["../src/i18n/keys.test.ts", "../src/**/*.android.ts", "../src/**/*.android.tsx", "../src/pages/*/car"]
 }

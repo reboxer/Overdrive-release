@@ -1,7 +1,6 @@
 // Car: the update dialogs (UpdateDialog): a new version, the archive to pick from, and the running install.
-import React, { useState, type ReactNode } from 'react';
+import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Renderer, useMarkdown } from 'react-native-marked';
 import { ProgressBar } from 'react-native-paper';
 import type { UpdateCheck, UpdateVersion } from '@api/endpoints/update';
 import { tr } from '@i18n/useT';
@@ -11,6 +10,7 @@ import { showDialog } from '@components/dialog/dialog';
 import { DialogItem } from '@components/dialog/dialogLook';
 import Icon from '@components/icons/Icon';
 import type { IconName } from '@generated/icons';
+import ReleaseNotes from './ReleaseNotes';
 
 const later = () => ({ id: 'later', label: tr('about.update_dialog_later') });
 const install = () => ({
@@ -18,51 +18,6 @@ const install = () => ({
   label: tr('about.update_dialog_install_now'),
   primary: true,
 });
-
-/** With the gap after a bullet that classic has. */
-class NotesRenderer extends Renderer {
-  listItem(children: ReactNode[]) {
-    return super.listItem(children, styles.item);
-  }
-}
-const renderer = new NotesRenderer({ selectable: false });
-
-function Notes({ text }: { text: string }) {
-  const t = useTheme();
-  const body = {
-    ...m3.bodyMedium,
-    lineHeight: 22,
-    color: t.onSurfaceVariant,
-  };
-  const heading = {
-    ...body,
-    fontWeight: 'bold' as const,
-    marginVertical: 4,
-    paddingBottom: 0,
-    borderBottomWidth: 0,
-  };
-  return useMarkdown(text, {
-    renderer,
-    theme: {
-      colors: {
-        text: t.onSurfaceVariant,
-        link: t.primary,
-        code: t.surfaceContainerHighest,
-        border: t.outlineVariant,
-      },
-    },
-    styles: {
-      text: body,
-      li: body,
-      strong: { ...body, fontWeight: 'bold' },
-      link: { ...body, fontStyle: 'normal', color: t.primary },
-      paragraph: { paddingVertical: 4 },
-      h1: { ...heading, fontSize: 17, lineHeight: 26 },
-      h2: { ...heading, fontSize: 17, lineHeight: 26 },
-      h3: { ...heading, fontSize: 15.5, lineHeight: 24 },
-    },
-  }).map((part, i) => <React.Fragment key={i}>{part}</React.Fragment>);
-}
 
 function Available({ update }: { update: UpdateCheck }) {
   const t = useTheme();
@@ -123,7 +78,15 @@ function Available({ update }: { update: UpdateCheck }) {
             {tr('about.update_dialog_whats_new')}
           </Text>
           <ScrollView style={styles.notes} nestedScrollEnabled>
-            <Notes text={notes} />
+            <ReleaseNotes
+              text={notes}
+              look={{
+                body: { ...m3.bodyMedium, lineHeight: 22, ...muted },
+                link: t.primary,
+                code: t.surfaceContainerHighest,
+                border: t.outlineVariant,
+              }}
+            />
           </ScrollView>
         </>
       )}
@@ -246,7 +209,6 @@ export function InstallProgress({ text, icon, percent, failed }: InstallStep) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   body: { padding: 24 },
-  item: { flexShrink: 1, paddingStart: 6 },
   bold: { fontWeight: 'bold' },
   header: {
     flexDirection: 'row',

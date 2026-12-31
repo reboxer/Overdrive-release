@@ -1,8 +1,8 @@
 import { AppRegistry, type RootTag } from 'react-native';
 import { i18nReady } from '@i18n';
-import { startPush } from '@platform/pushNotifications';
+import { renewPush } from '@platform/pushNotifications';
 
-startPush();
+renewPush();
 
 // The texts are downloaded first. The app is imported after they arrive (or fail),
 // so nothing is translated without them.

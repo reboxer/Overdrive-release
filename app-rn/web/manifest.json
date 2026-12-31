@@ -1,0 +1,24 @@
+{
+  "name": "OverDrive Dashboard",
+  "short_name": "OverDrive",
+  "description": "Vehicle dashboard, Sentry, and alerts for your BYD",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#00876C",
+  "icons": [
+    {
+      "src": "/app/app-icon-dark.webp",
+      "sizes": "1024x1024",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/app/app-icon.webp",
+      "sizes": "1024x1024",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ]
+}
