@@ -37,6 +37,7 @@ import {
   say,
   supports,
   switchMode,
+  withConsent,
   type AdvancedKept,
   type Draft,
   type DraftPhone,
@@ -345,7 +346,7 @@ export function edit(change: Partial<Draft> | ((d: Draft) => Partial<Draft>)) {
   set(s => {
     if (!s.draft || s.saving) return s;
     const patch = typeof change === 'function' ? change(s.draft) : change;
-    const draft = { ...s.draft, ...patch };
+    const draft = withConsent({ ...s.draft, ...patch });
     return {
       draft,
       dirty: true,

@@ -4,9 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import {
   clearChargingHistory,
   deleteChargingSession,
+  getChargingOverview,
   saveChargingCost,
   type ChargingSession,
 } from '@api/endpoints/charging';
+import { useUiMode } from '@hooks/uiMode';
 import { tr } from '@i18n/useT';
 import { showToast } from '@platform/toast';
 import { showDialog } from '@components/dialog/dialog';
@@ -58,13 +60,36 @@ export const askDeleteSession = (id: ChargingSession['id']) =>
       told(deleteChargingSession(id), 'charge.deleted', 'charge.delete_failed'),
   );
 
-export const askClearHistory = () =>
-  askDanger(
-    tr('charge.settings_clear'),
-    tr('charge.settings_clear_confirm'),
-    tr('charge.settings_clear'),
-    () => told(clearChargingHistory(), 'charge.cleared', 'charge.clear_failed'),
+/** The new interface says more of what goes and what stays. */
+const question = (id: string) =>
+  [
+    tr(`charge.simple.${id}_title`),
+    tr(`charge.simple.${id}_body`),
+    tr(`charge.simple.${id}_yes`),
+  ] as const;
+
+export function askClearHistory() {
+  const clear = tr('charge.settings_clear');
+  const [title, body, yes] = useUiMode.getState().newInterface
+    ? question('clear')
+    : [clear, tr('charge.settings_clear_confirm'), clear];
+  return askDanger(title, body, yes, () =>
+    told(clearChargingHistory(), 'charge.cleared', 'charge.clear_failed'),
   );
+}
+
+/** Before recording is turned off, which ends the record of a charge under way: the car says whether there is one. */
+export async function mayStop(): Promise<boolean> {
+  const now = await getChargingOverview({ days: 7 }).catch(() => null);
+  if (!now?.summary?.live) {
+    showToast(tr('charge.save_failed'), 'error');
+    return false;
+  }
+  return (
+    !now.summary.live.charging ||
+    askDanger(...question('stop'), async () => true)
+  );
+}
 
 function CostField({
   start,

@@ -68,6 +68,7 @@ export { default as GripVerticalIcon } from 'lucide-react-native/icons/grip-vert
 export { default as HardDriveIcon } from 'lucide-react-native/icons/hard-drive';
 export { default as HashIcon } from 'lucide-react-native/icons/hash';
 export { default as HeadphonesIcon } from 'lucide-react-native/icons/headphones';
+export { default as HeaterIcon } from 'lucide-react-native/icons/heater';
 export { default as HeartIcon } from 'lucide-react-native/icons/heart';
 export { default as HourglassIcon } from 'lucide-react-native/icons/hourglass';
 export { default as HouseIcon } from 'lucide-react-native/icons/house';
@@ -165,6 +166,7 @@ export { default as TrendingDownIcon } from 'lucide-react-native/icons/trending-
 export { default as TrendingUpIcon } from 'lucide-react-native/icons/trending-up';
 export { default as TriangleExclamationPointIcon } from 'lucide-react-native/icons/triangle-exclamation-point';
 export { default as TypeIcon } from 'lucide-react-native/icons/type';
+export { default as UnplugIcon } from 'lucide-react-native/icons/unplug';
 export { default as UploadIcon } from 'lucide-react-native/icons/upload';
 export { default as UserIcon } from 'lucide-react-native/icons/user';
 export { default as VariableIcon } from 'lucide-react-native/icons/variable';

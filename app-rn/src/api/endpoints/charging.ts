@@ -47,6 +47,15 @@ export interface ChargingSession extends EnergyTrust {
   livePowerKw?: number | null;
   /** The live power is worked out, not measured. */
   isEstimated?: boolean;
+  /** What the cost is in. */
+  currency?: string | null;
+  /** What ended it, and the battery's last readings then; absent when it wasn't recorded. */
+  stopSource?: string | null;
+  lastBmsStateName?: string | null;
+  lastBmsStateCode?: number | null;
+  lastPackVoltageV?: number | null;
+  lastPackCurrentA?: number | null;
+  lastPackPowerKw?: number | null;
 }
 
 export interface LiveCharge {
@@ -103,6 +112,7 @@ export interface ChargingConfig {
   currency?: string;
   /** 0 uses the base rate. */
   dcRate?: number;
+  isPhev?: boolean;
 }
 
 export interface SocPoint {
@@ -186,6 +196,7 @@ const tariffList = (r?: TariffsReply): TariffList | undefined =>
 export async function getChargingBootstrap(
   period: Period,
   socHours: number,
+  limit: number,
   signal?: AbortSignal,
 ): Promise<ChargingBootstrap> {
   const { bootstrap: b } = await apiGet<{
@@ -199,7 +210,7 @@ export async function getChargingBootstrap(
   }>(
     `/api/charging/bootstrap?${periodQuery(
       period,
-    )}&hours=${socHours}&points=300&limit=${CHARGING_PAGE_SIZE}`,
+    )}&hours=${socHours}&points=300&limit=${limit}`,
     signal,
   );
   return {
@@ -219,10 +230,11 @@ export interface ChargingOverview {
 /** The totals and the first page of sessions, read together so the live charge matches in both. */
 export function getChargingOverview(
   period: Period,
+  limit = CHARGING_PAGE_SIZE,
   signal?: AbortSignal,
 ): Promise<ChargingOverview> {
   return apiGet(
-    `/api/charging/overview?${periodQuery(period)}&limit=${CHARGING_PAGE_SIZE}`,
+    `/api/charging/overview?${periodQuery(period)}&limit=${limit}`,
     signal,
   );
 }

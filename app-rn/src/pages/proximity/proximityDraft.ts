@@ -66,6 +66,10 @@ export interface Draft extends AdvancedRules {
   d50fLock: boolean;
   di5Probe: boolean;
   awayFirst: boolean;
+  poweredParked: boolean;
+  poweredReturn: boolean;
+  preheat: boolean;
+  preheatCloud: boolean;
   unlockOutsideZones: boolean;
   lockOutsideZones: boolean;
   bluetoothOffInZones: boolean;
@@ -176,10 +180,15 @@ export const draftPhone = (p: PhoneProfile): DraftPhone => ({
   away: threshold(p.awayThreshold, AWAY),
 });
 
+/** Opening a car left on needs all three. Without one of them it goes off, and stays off when that comes back. */
+const canReturnUnlock = (d: Draft) => d.poweredParked && d.unlock && d.lock;
+export const withConsent = (d: Draft): Draft =>
+  d.poweredReturn && !canReturnUnlock(d) ? { ...d, poweredReturn: false } : d;
+
 export function draftOf(c: ProximityConfig): Draft {
   const fob = c.keyFobEnabled === true;
   const d50f = c.keyFobD50fExperiment === true;
-  return {
+  const draft: Draft = {
     ...advancedRules(c),
     advanced: !!c.advancedMode,
     phones: phonesOf(c).map(draftPhone),
@@ -196,6 +205,10 @@ export function draftOf(c: ProximityConfig): Draft {
     d50fLock: d50f && c.keyFobD50fLock === true,
     di5Probe: c.keyFobDi5Probe === true,
     awayFirst: c.sealion7RequireAwayBeforeDisconnect === true,
+    poweredParked: c.sealion7PoweredParked === true,
+    poweredReturn: c.poweredParkedReturnUnlock === true,
+    preheat: c.preheatPhoneUnlock === true,
+    preheatCloud: c.preheatCloudUnlock === true,
     unlockOutsideZones: c.restrictUnlockToOutsideSafeZones === true,
     lockOutsideZones: c.restrictLockToOutsideSafeZones === true,
     bluetoothOffInZones: c.parkedBluetoothSafeZoneEnabled === true,
@@ -203,6 +216,7 @@ export function draftOf(c: ProximityConfig): Draft {
     notifyPush: !!c.notifyPush,
     notifyTelegram: !!c.notifyTelegram,
   };
+  return withConsent(draft);
 }
 
 /** What Advanced mode held when it was switched off, or was saved. */
@@ -270,6 +284,10 @@ export const di5ProbeOffered = (s: ProximityStatus | null) =>
   s?.capabilities?.keyFobDi5Probe === true;
 export const awayFirstOffered = (s: ProximityStatus | null) =>
   s?.capabilities?.sealion7WalkAwaySupported === true;
+export const poweredParkedOffered = (s: ProximityStatus | null) =>
+  s?.capabilities?.sealion7PoweredParkedSupported === true;
+export const preheatOffered = (s: ProximityStatus | null) =>
+  s?.capabilities?.preheatPhoneUnlock === true;
 
 /** On a car that only detects, everything that acts is off whatever was saved. */
 export const effective = (d: Draft, s: ProximityStatus | null): Draft =>
@@ -294,6 +312,9 @@ export function controls(
   | 'lockWithKeyInside'
   | 'keyFobUnlockNear'
   | 'd50fLock'
+  | 'poweredReturn'
+  | 'preheat'
+  | 'preheatCloud'
   | 'lockOutsideZones'
   | 'unlockOutsideZones',
   boolean
@@ -315,6 +336,12 @@ export function controls(
     lockWithKeyInside: action && (fob || d.lockWithKeyInside),
     keyFobUnlockNear: action && d.advanced && d.keyFob,
     d50fLock: any && d.d50f,
+    poweredReturn: action && canReturnUnlock(d),
+    preheat: any && d.unlock,
+    preheatCloud:
+      action &&
+      (d.preheatCloud ||
+        (d.unlock && d.preheat && d.cloudFallback && d.confirmWithVehicle)),
     lockOutsideZones: action && (d.lock || fobLock || d.lockOutsideZones),
     unlockOutsideZones: action && (d.unlock || d.unlockOutsideZones),
   };
@@ -405,6 +432,7 @@ export function configOf(
     throw new DraftError(say('safe_zones_choose_required'), true);
   if (d.zoneIds.length > MAX_ZONES) fail('safe_zones_max');
 
+  const saved = s.savedConfig ?? s.config ?? {};
   const trigger = (near: boolean) => (near ? 'near' : 'away_to_near');
   return {
     enabled,
@@ -440,6 +468,21 @@ export function configOf(
     ...(di5ProbeOffered(s) && { keyFobDi5Probe: d.di5Probe }),
     ...(awayFirstOffered(s) && {
       sealion7RequireAwayBeforeDisconnect: d.awayFirst,
+    }),
+    // The two that open the car by themselves are the owner's consent: only a change of theirs is sent.
+    ...(poweredParkedOffered(s) && {
+      sealion7PoweredParked: d.poweredParked,
+      ...(!actionsLocked(s) &&
+        d.poweredReturn !== (saved.poweredParkedReturnUnlock === true) && {
+          poweredParkedReturnUnlock: d.poweredReturn,
+        }),
+    }),
+    ...(preheatOffered(s) && {
+      preheatPhoneUnlock: d.preheat,
+      ...(!actionsLocked(s) &&
+        d.preheatCloud !== (saved.preheatCloudUnlock === true) && {
+          preheatCloudUnlock: d.preheatCloud,
+        }),
     }),
     ...(d50fOffered(s) && {
       keyFobD50fExperiment: d.d50f,

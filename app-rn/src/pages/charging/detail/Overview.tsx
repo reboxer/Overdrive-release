@@ -24,6 +24,7 @@ import {
   placeOf,
   socSpan,
   socText,
+  stopText,
   tempOf,
 } from '../chargingFormat';
 import { useChargingLayout } from '../chargingLayout';
@@ -41,6 +42,7 @@ import {
   Plug2Icon,
   RouteIcon,
   ThermometerIcon,
+  UnplugIcon,
   WalletIcon,
   ZapIcon,
 } from '@components/icons/lucide';
@@ -269,6 +271,14 @@ export function Metrics({
       value: [s.tariffLabel, (rate ?? 0) > 0 && perKwh(rate!)]
         .filter(Boolean)
         .join(' · '),
+    });
+
+  const stop = stopText(s);
+  if (stop)
+    columns[1].push({
+      icon: UnplugIcon,
+      label: tr('charge.detail_how_it_ended'),
+      value: stop,
     });
 
   const head = [

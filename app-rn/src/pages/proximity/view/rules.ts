@@ -1,16 +1,34 @@
 // Shared: the rules as set, in words.
 import {
+  actionsLocked,
   awayFirstOffered,
   d50fOffered,
   di5ProbeOffered,
+  poweredParkedOffered,
+  preheatOffered,
   say,
   supports,
 } from '../proximityDraft';
 import type { Live } from './common';
 import { anyPhone } from './phones';
 
+/** What a car that can lock while left on in Park still lacks for it; '' for nothing. */
+function poweredMissing({ status }: Live): string {
+  const access = status.capabilities?.poweredCabinAccess;
+  if (!status.config?.sealion7PoweredParked || access === 'available')
+    return '';
+  return say(
+    access === 'seat_permission'
+      ? 'powered_seat_permission'
+      : access === 'door_permission'
+      ? 'powered_door_permission'
+      : 'powered_parked_unavailable',
+  );
+}
+
 /** The texts beside the rules, for what is chosen on screen. */
-export function ruleTexts({ status, draft: d }: Live) {
+export function ruleTexts(live: Live) {
+  const { status, draft: d } = live;
   const fob = d.keyFob && supports(status, 'keyFob');
   const fobLock = fob && supports(status, 'keyFobLock') && d.keyFobLock;
   const phones = anyPhone(status, d.phones);
@@ -81,5 +99,10 @@ export function ruleTexts({ status, draft: d }: Live) {
     d50f: d50fOffered(status),
     di5Probe: di5ProbeOffered(status),
     awayFirst: awayFirstOffered(status),
+    poweredParked: poweredParkedOffered(status),
+    poweredMissing: poweredMissing(live),
+    preheat: preheatOffered(status),
+    /** Not on a car that only detects. */
+    consents: !actionsLocked(status),
   };
 }

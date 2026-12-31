@@ -9,6 +9,10 @@ export interface MqttSettings {
   username: string;
   /** Never read back; left out, the stored one stays. */
   password?: string;
+  /** Cloudflare Access service token, for a wss:// broker behind it. */
+  accessClientId: string;
+  /** As the password. */
+  accessClientSecret?: string;
   clientId: string;
   qos: number;
   minIntervalSeconds: number;

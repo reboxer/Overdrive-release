@@ -8,7 +8,7 @@ import { tr } from '@i18n/useT';
 import type { Units } from '@lib/tripFormat';
 import WatchDrive from '../detail/WatchDrive';
 import { moreFigures } from './oneTrip';
-import { Cell } from './parts';
+import { Cell } from '@components/rows/DayRows';
 
 export default function MoreDetails({
   trip,

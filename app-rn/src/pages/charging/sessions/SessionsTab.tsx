@@ -3,7 +3,11 @@ import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Spinner from '@components/feedback/Spinner';
-import { FlashList, type ListRenderItem } from '@shopify/flash-list';
+import {
+  FlashList,
+  type FlashListRef,
+  type ListRenderItem,
+} from '@shopify/flash-list';
 import {
   chargingExportPath,
   type ChargingSession,
@@ -47,7 +51,15 @@ export const periodOptions = () =>
 
 type Row =
   | {
-      kind: 'range' | 'live' | 'summary' | 'title' | 'empty' | 'error' | 'more';
+      kind:
+        | 'filters'
+        | 'range'
+        | 'live'
+        | 'summary'
+        | 'title'
+        | 'empty'
+        | 'error'
+        | 'more';
     }
   | { kind: 'day'; label: string; first: boolean }
   | { kind: 'session'; session: ChargingSession; afterDay: boolean }
@@ -62,7 +74,7 @@ const rowKey = (row: Row) =>
     ? `skeleton-${row.n}`
     : row.kind;
 
-interface Props {
+export interface SessionsProps {
   data: Charging;
   period: Period;
   onPeriod: (period: Period) => void;
@@ -81,10 +93,18 @@ interface Props {
   onDelete: (id: ChargingSession['id']) => void;
 }
 
+interface Props extends SessionsProps {
+  /** Between other things, in the new interface: the filters scroll along, and what goes on now is above. */
+  onePage?: boolean;
+  listRef?: React.Ref<FlashListRef<Row>>;
+  lead?: React.ReactElement;
+  tail?: React.ReactElement;
+}
+
 export default function SessionsTab(props: Props) {
   const padH = usePagePad();
   const { data, period, place, sessions } = props;
-  const { onPeriod, onOpen, onDelete } = props;
+  const { onPeriod, onOpen, onDelete, onePage = false } = props;
   const t = usePageColors();
   const fs = sizes.fs;
   const layout = useChargingLayout();
@@ -101,11 +121,11 @@ export default function SessionsTab(props: Props) {
     [summary, data.sessions, config, units],
   );
 
-  const showLive = live !== null;
+  const showLive = live !== null && !onePage;
   const more = place === null && data.hasMore;
   const failed = status === 'error' || props.placeFailed;
   const rows = useMemo<Row[]>(() => {
-    const out: Row[] = [];
+    const out: Row[] = onePage ? [{ kind: 'filters' }] : [];
     if (custom) out.push({ kind: 'range' });
     if (showLive) out.push({ kind: 'live' });
     out.push({ kind: 'summary' }, { kind: 'title' });
@@ -124,7 +144,7 @@ export default function SessionsTab(props: Props) {
     });
     if (more) out.push({ kind: 'more' });
     return out;
-  }, [custom, status, showLive, failed, sessions, more]);
+  }, [onePage, custom, status, showLive, failed, sessions, more]);
 
   const message = (title: string, text?: string) => (
     <>
@@ -148,8 +168,35 @@ export default function SessionsTab(props: Props) {
   );
 
   const tariffs = data.tariffs?.tariffs ?? [];
+  const filters = (
+    <PeriodFilters
+      periods={periodOptions()}
+      days={!custom && 'days' in period ? period.days : null}
+      onDays={days => {
+        setCustom(false);
+        onPeriod({ days });
+      }}
+      onCustom={() => setCustom(c => !c)}
+      layout={layout}
+    >
+      {tariffs.length > 0 && (
+        <SelectField
+          chip={{ icon: MapPinIcon, height: layout.chipHeight }}
+          label={tr('charge.filter_location')}
+          options={[
+            { value: '', label: tr('charge.filter_all_locations') },
+            ...tariffs.map(x => ({ value: x.id, label: tariffName(x) })),
+          ]}
+          value={place ?? ''}
+          onChange={id => props.onPlace(id || null)}
+        />
+      )}
+    </PeriodFilters>
+  );
   const draw = (item: Row): React.ReactElement => {
     switch (item.kind) {
+      case 'filters':
+        return filters;
       case 'range':
         return <CustomRange window={period} onApply={onPeriod} />;
       case 'live':
@@ -291,8 +338,8 @@ export default function SessionsTab(props: Props) {
   };
   const renderItem: ListRenderItem<Row> = useCallback(
     ({ item }) => {
-      // The range brings its own margins.
-      const own = item.kind === 'range';
+      // These bring their own margins.
+      const own = item.kind === 'range' || item.kind === 'filters';
       return (
         <View style={!own && { paddingHorizontal: padH }}>{draw(item)}</View>
       );
@@ -315,39 +362,25 @@ export default function SessionsTab(props: Props) {
     ],
   );
 
+  const list = (
+    <FlashList
+      data={rows}
+      extraData={renderItem}
+      {...useRise(renderItem)}
+      keyExtractor={rowKey}
+      getItemType={row => row.kind}
+      ref={props.listRef}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={props.lead}
+      ListFooterComponent={props.tail}
+      contentContainerStyle={styles.content}
+    />
+  );
+  if (onePage) return list;
   return (
     <View style={styles.tab}>
-      <PeriodFilters
-        periods={periodOptions()}
-        days={!custom && 'days' in period ? period.days : null}
-        onDays={days => {
-          setCustom(false);
-          onPeriod({ days });
-        }}
-        onCustom={() => setCustom(c => !c)}
-        layout={layout}
-      >
-        {tariffs.length > 0 && (
-          <SelectField
-            chip={{ icon: MapPinIcon, height: layout.chipHeight }}
-            label={tr('charge.filter_location')}
-            options={[
-              { value: '', label: tr('charge.filter_all_locations') },
-              ...tariffs.map(x => ({ value: x.id, label: tariffName(x) })),
-            ]}
-            value={place ?? ''}
-            onChange={id => props.onPlace(id || null)}
-          />
-        )}
-      </PeriodFilters>
-      <FlashList
-        data={rows}
-        extraData={renderItem}
-        {...useRise(renderItem)}
-        keyExtractor={rowKey}
-        getItemType={row => row.kind}
-        contentContainerStyle={styles.content}
-      />
+      {filters}
+      {list}
     </View>
   );
 }

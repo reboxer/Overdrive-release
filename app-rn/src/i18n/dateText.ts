@@ -57,6 +57,10 @@ export const dayAndTime = (ms: number, timeZone?: string) =>
     timeZone,
   });
 
+/** "December 2026". */
+export const monthName = (ms: number) =>
+  format(ms, { month: 'long', year: 'numeric' });
+
 /** "3 March". */
 export const monthDay = (ms: number) =>
   format(ms, { month: 'long', day: 'numeric' });

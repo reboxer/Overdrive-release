@@ -13,7 +13,7 @@ import { usePageColors } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import { useTile } from '@theme/surface';
 import { simpleDist, tripFigures } from './figures';
-import { Cell } from './parts';
+import { Cell } from '@components/rows/DayRows';
 import { ChevronRightIcon } from '@components/icons/lucide';
 
 /** Enough for a map this small; an hour of driving has 18,000. */

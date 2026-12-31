@@ -17,12 +17,16 @@ import { SwitchRow } from '@components/rows/controlRows';
 import { SettingsIcon } from '@components/icons/lucide';
 const say = (key: string) => tr(`mqtt.${key}`);
 
-export type Draft = Omit<MqttSettings, 'port' | 'password'> & {
+export type Draft = Omit<
+  MqttSettings,
+  'port' | 'password' | 'accessClientSecret'
+> & {
   /** The connection being edited; none for a new one. */
   id?: string;
   /** As typed. */
   port: string;
   password: string;
+  accessClientSecret: string;
 };
 
 export function draftOf(c?: MqttConnection): Draft {
@@ -34,6 +38,8 @@ export function draftOf(c?: MqttConnection): Draft {
     topic: c ? c.topic ?? '' : 'overdrive/vehicle/telemetry',
     username: c?.username ?? '',
     password: '',
+    accessClientId: c?.accessClientId ?? '',
+    accessClientSecret: '',
     clientId: c?.clientId ?? '',
     qos: c?.qos ?? 0,
     minIntervalSeconds: c?.minIntervalSeconds || c?.publishIntervalSeconds || 5,
@@ -54,7 +60,8 @@ export function draftOf(c?: MqttConnection): Draft {
 
 /** What to send, or the text of what is missing. */
 export function settingsOf(d: Draft): MqttSettings | string {
-  const { id, password, ...rest } = d;
+  const { id, password, accessClientSecret, ...rest } = d;
+  const secret = accessClientSecret.trim();
   const out: MqttSettings = {
     ...rest,
     name: d.name.trim(),
@@ -62,6 +69,7 @@ export function settingsOf(d: Draft): MqttSettings | string {
     port: parseInt(d.port, 10) || 1883,
     topic: d.topic.trim(),
     username: d.username.trim(),
+    accessClientId: d.accessClientId.trim(),
     clientId: d.clientId.trim(),
     discoveryPrefix: d.discoveryPrefix.trim() || 'homeassistant',
     maxIntervalSeconds: Math.max(d.maxIntervalSeconds, d.minIntervalSeconds),
@@ -69,8 +77,9 @@ export function settingsOf(d: Draft): MqttSettings | string {
   if (!out.name) return say('err_name_required');
   if (!out.brokerUrl) return say('err_broker_required');
   if (!out.topic) return say('err_topic_required');
-  // Left empty on an existing connection, the stored password stays.
+  // Left empty on an existing connection, the stored ones stay.
   if (!id || password) out.password = password;
+  if (!id || secret) out.accessClientSecret = secret;
   return out;
 }
 
@@ -85,6 +94,8 @@ type TextKey =
   | 'topic'
   | 'username'
   | 'password'
+  | 'accessClientId'
+  | 'accessClientSecret'
   | 'clientId'
   | 'discoveryPrefix';
 
@@ -94,6 +105,8 @@ const PAIRED: TextKey[] = [
   'port',
   'username',
   'password',
+  'accessClientId',
+  'accessClientSecret',
   'clientId',
 ];
 
@@ -178,6 +191,17 @@ export default function ConnectionForm({
         {field('username', 'field_user', { ...optional, autoComplete: 'off' })}
         {field('password', 'field_pass', {
           placeholder: d.id ? '••••••••' : optional.placeholder,
+          secret: true,
+          autoComplete: 'off',
+        })}
+      </View>
+      <View style={row}>
+        {field('accessClientId', 'field_access_id', {
+          placeholder: say('access_placeholder'),
+          autoComplete: 'off',
+        })}
+        {field('accessClientSecret', 'field_access_secret', {
+          placeholder: say('access_placeholder'),
           secret: true,
           autoComplete: 'off',
         })}

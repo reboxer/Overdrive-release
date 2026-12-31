@@ -32,7 +32,7 @@ import StatsTab from '../stats/StatsTab';
 import { useTripLayout } from '../tripLayout';
 import Driving from './Driving';
 import LastTrip from './LastTrip';
-import { DayCard } from './parts';
+import { DayTrips } from './parts';
 import PeriodCard from './PeriodCard';
 
 const LOOK = { onePage: true, changed: [], revealed: false };
@@ -203,7 +203,7 @@ export default function OnePageTrips(props: Props) {
       keyExtractor={x => x.day}
       renderItem={({ item }) => (
         <View style={sides}>
-          <DayCard
+          <DayTrips
             day={item.day}
             trips={item.items}
             units={units}

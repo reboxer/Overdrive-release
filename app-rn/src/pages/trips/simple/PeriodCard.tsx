@@ -11,7 +11,7 @@ import { useTile } from '@theme/surface';
 import type { TripList } from '../list/useTripList';
 import { useTripLayout } from '../tripLayout';
 import { needsRate, periodFigures } from './figures';
-import { Cell } from './parts';
+import { Cell } from '@components/rows/DayRows';
 
 /** The periods Simple offers. */
 export const SIMPLE_DAYS = [7, 30];

@@ -1,7 +1,7 @@
 // Shared: which location tariff a charge belongs to, as the car decides it (TariffManager.resolveInCircle).
 import type { ChargingSession, Tariff } from '@api/endpoints/charging';
-import { tr } from '@i18n/useT';
 import { metres } from '@lib/geo';
+import { word } from './words';
 
 type Point = { lat: number; lng: number };
 
@@ -39,4 +39,5 @@ export function ownerOf(
   return near[0]?.t.id ?? null;
 }
 
-export const tariffName = (t: Tariff) => t.label || tr('charge.tariff_unnamed');
+export const tariffName = (t: Tariff) =>
+  t.label || word('charge.tariff_unnamed');

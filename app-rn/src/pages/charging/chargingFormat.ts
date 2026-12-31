@@ -65,7 +65,7 @@ export const isApproximate = (s: ChargingSession) =>
     s.energyIncomplete || s.energyEstimated,
     s.energySource,
   );
-const isLiveApproximate = (l: LiveCharge) =>
+export const isLiveApproximate = (l: LiveCharge) =>
   approximate(
     l.sessionKwh,
     l.sessionEnergyIncomplete || l.sessionEnergyEstimated,
@@ -120,6 +120,27 @@ export function placeOf(s: ChargingSession): string {
   if (s.placeLabel) return s.placeLabel;
   const at = pointOf(s);
   return at ? `${at.lat.toFixed(3)}, ${at.lng.toFixed(3)}` : '';
+}
+
+/** What ended it and the battery's last word, or '' when no cause was recorded: never a guess. */
+export function stopText(s: ChargingSession): string {
+  if (!s.stopSource) return '';
+  const known = (start: string, code: string) =>
+    tr(`charge.${start}_${code.replace(/-/g, '_')}`, { defaultValue: code });
+  const { lastPackVoltageV: v, lastPackCurrentA: a, lastPackPowerKw: p } = s;
+  return [
+    known('stop_source', s.stopSource),
+    s.lastBmsStateName
+      ? known('bms_state', s.lastBmsStateName)
+      : s.lastBmsStateCode != null
+      ? tr('charge.bms_code', { code: s.lastBmsStateCode })
+      : tr('charge.no_bms_code'),
+    v != null && `${num(v, 0)} V`,
+    a != null && `${num(a, 1)} A`,
+    p != null && kw(p),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export const dateTime = (ms: number) => `${shortDay(ms)} ${timeOfDay(ms)}`;

@@ -20,6 +20,9 @@ import { tariffName } from './settings/tariffMatch';
 import { useCharging } from './useCharging';
 import { useOwnTitle } from '@hooks/pageTitle';
 import { useSavedTab } from '@hooks/savedTab';
+import { isSimple, useUiMode } from '@hooks/uiMode';
+import { MONTH_LIMIT, monthPeriod, monthStart } from './simple/figures';
+import OnePageCharging from './simple/OnePageCharging';
 import { useLocationSessions } from './sessions/useLocationSessions';
 import { isoDay } from '@lib/day';
 import TabPane from '@components/layout/TabPane';
@@ -47,11 +50,21 @@ export default function ChargingScreen() {
   const padH = usePagePad();
   const link = useRoute().params as { id?: string } | undefined;
   const [tab, setTab, pressTab] = useSavedTab<TabId>('charging', TABS);
-  useOwnTitle(tr(TITLES[tab]));
-  const [period, setPeriod] = useState<Period>({ days: 7 });
-  const [order, setOrder] = useState<Order>('recent');
-  const [picked, setPicked] = useState<Tariff['id'] | null>(null);
-  const data = useCharging(period);
+  const onePage = useUiMode(s => s.newInterface);
+  /** One calendar month, newest first and every place. */
+  const simple = useUiMode(isSimple);
+  useOwnTitle(tr(TITLES[onePage ? 'sessions' : tab]));
+  const [month, setMonth] = useState(() => monthStart());
+  const [chosen, setPeriod] = useState<Period>({ days: 7 });
+  const [chosenOrder, setOrder] = useState<Order>('recent');
+  const [chosenPlace, setPicked] = useState<Tariff['id'] | null>(null);
+  const period = useMemo(
+    () => (simple ? monthPeriod(month) : chosen),
+    [simple, month, chosen],
+  );
+  const order = simple ? 'recent' : chosenOrder;
+  const picked = simple ? null : chosenPlace;
+  const data = useCharging(period, simple ? MONTH_LIMIT : undefined);
   const { status, summary, sessions, config, units, tariffs } = data;
   const { hasMore, loadingMore, loadMore, patchSession } = data;
   const { dropSession } = data;
@@ -135,37 +148,47 @@ export default function ChargingScreen() {
     );
   }, [place, totals, units, period]);
 
+  const list = {
+    data,
+    period,
+    onPeriod: setPeriod,
+    place: place?.id ?? null,
+    onPlace: setPicked,
+    order,
+    onOrder: setOrder,
+    sessions: ordered,
+    placeFailed: at.failed,
+    totals,
+    onCopy: copy,
+    onOpen: show,
+    onDelete: remove,
+  };
   return (
     <View style={styles.flex}>
-      <PageTabs<TabId>
-        tabs={[
-          { id: 'sessions', label: tr('charge.tab_sessions') },
-          { id: 'stats', label: tr('charge.tab_stats') },
-          { id: 'settings', label: tr('charge.tab_settings') },
-        ]}
-        active={tab}
-        onChange={id => {
-          show(null);
-          pressTab(id);
-        }}
-      />
+      {!onePage && (
+        <PageTabs<TabId>
+          tabs={[
+            { id: 'sessions', label: tr('charge.tab_sessions') },
+            { id: 'stats', label: tr('charge.tab_stats') },
+            { id: 'settings', label: tr('charge.tab_settings') },
+          ]}
+          active={tab}
+          onChange={id => {
+            show(null);
+            pressTab(id);
+          }}
+        />
+      )}
       <View style={styles.flex}>
-        {tab === 'sessions' ? (
-          <SessionsTab
-            data={data}
-            period={period}
-            onPeriod={setPeriod}
-            place={place?.id ?? null}
-            onPlace={setPicked}
-            order={order}
-            onOrder={setOrder}
-            sessions={ordered}
-            placeFailed={at.failed}
-            totals={totals}
-            onCopy={copy}
-            onOpen={show}
-            onDelete={remove}
+        {onePage ? (
+          <OnePageCharging
+            {...list}
+            all={all}
+            month={month}
+            onMonth={setMonth}
           />
+        ) : tab === 'sessions' ? (
+          <SessionsTab {...list} />
         ) : (
           <ScrollView
             key={tab}

@@ -467,6 +467,8 @@ const MODEL_NAMES: Record<string, string> = {
   atto3: 'BYD Atto 3',
   atto3evo: 'BYD Atto 3 Evo',
   atto2: 'BYD Atto 2',
+  atto2dmi78: 'BYD ATTO 2 DM-i Active',
+  atto2dmi18: 'BYD ATTO 2 DM-i Boost',
   atto1: 'BYD Atto 1',
   han: 'BYD Han',
   tang: 'BYD Tang',

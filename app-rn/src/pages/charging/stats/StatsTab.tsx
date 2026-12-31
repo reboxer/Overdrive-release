@@ -52,12 +52,15 @@ export default function StatsTab({
   period,
   onPeriod,
   totals,
+  onePage = false,
 }: {
   data: Charging;
   period: Period;
   onPeriod: (period: Period) => void;
   /** The whole period's. */
   totals: Totals;
+  /** Under the new interface's own cards, which say what goes on now. */
+  onePage?: boolean;
 }) {
   const t = usePageColors();
   const fs = sizes.fs;
@@ -143,23 +146,27 @@ export default function StatsTab({
 
   return (
     <View style={styles.page}>
-      <View style={styles.intro}>
-        <Text
-          style={[
-            styles.introText,
-            { color: t.onSurfaceVariant, fontSize: fs.label },
-          ]}
-        >
-          {tr('charge.stats_intro')}
-        </Text>
-        <PillTabs
-          options={periodOptions()}
-          value={'days' in period ? period.days : null}
-          onChange={days => onPeriod({ days })}
-          {...layout.filter}
-        />
-      </View>
-      <HeroCards data={data} totals={totals} />
+      {!onePage && (
+        <>
+          <View style={styles.intro}>
+            <Text
+              style={[
+                styles.introText,
+                { color: t.onSurfaceVariant, fontSize: fs.label },
+              ]}
+            >
+              {tr('charge.stats_intro')}
+            </Text>
+            <PillTabs
+              options={periodOptions()}
+              value={'days' in period ? period.days : null}
+              onChange={days => onPeriod({ days })}
+              {...layout.filter}
+            />
+          </View>
+          <HeroCards data={data} totals={totals} />
+        </>
+      )}
       {(totals.approximate ||
         totals.liveCost > 0 ||
         guessedEver ||

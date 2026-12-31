@@ -1,5 +1,5 @@
 // Shared: adding or changing a location tariff, under the list.
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {
   saveTariff,
@@ -17,6 +17,8 @@ import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { placeOf } from '../chargingFormat';
 import { pointOf } from './tariffMatch';
+import { word } from './words';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import type { Charging } from '../useCharging';
 
 /** Metres (TariffProfile.DEFAULT_RADIUS_M and its limits). */
@@ -44,14 +46,19 @@ export default function TariffEditor({
   tariff,
   data,
   onSaved,
+  onTyped,
   onCancel,
 }: {
   /** The one to change; without it a new one is added. */
   tariff?: Tariff;
   data: Charging;
   onSaved: (reply: TariffReply, radiusM: number) => void;
+  /** Whether it holds something not saved. */
+  onTyped: (typed: boolean) => void;
   onCancel: () => void;
 }) {
+  const own = useUiMode(s => s.newInterface);
+  const simple = useUiMode(isSimple);
   const t = usePageColors();
   const fs = sizes.fs;
   const { config, tariffs: list, sessions } = data;
@@ -65,6 +72,13 @@ export default function TariffEditor({
   const [pick, setPick] = useState(HERE);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+
+  const form = JSON.stringify([label, ac, dc, radius, pick]);
+  const [opened] = useState(form);
+  const typedIn = form !== opened;
+  useEffect(() => onTyped(typedIn), [typedIn, onTyped]);
+  /** Simple shows the distance only when it was changed from the usual one. */
+  const usual = !tariff?.radiusM || tariff.radiusM === RADIUS.usual;
 
   const places = useMemo(() => placesOf(sessions), [sessions]);
   const at = pointOf(tariff ?? places.get(pick) ?? list ?? {});
@@ -87,7 +101,7 @@ export default function TariffEditor({
     const dcRate = amount(dc);
     const radiusM = amount(radius) || RADIUS.usual;
     const wrong = problem(acRate, dcRate, radiusM);
-    setError(wrong && tr(`charge.tariff_err_${wrong}`));
+    setError(wrong && word(`charge.tariff_err_${wrong}`));
     if (wrong) return;
     setSaving(true);
     // Without a position the car takes its own, or says that it has none.
@@ -96,12 +110,13 @@ export default function TariffEditor({
       acRate,
       dcRate,
       radiusM,
-      currency: config?.currency || '$',
+      // The new interface keeps a place's own currency.
+      currency: (own && tariff?.currency) || config?.currency || '$',
       ...(tariff ? { id: tariff.id } : at),
     });
     setSaving(false);
     if (reply?.success || reply?.tariffSaved) onSaved(reply, radiusM);
-    else setError(reply?.error || tr('charge.tariff_err_save'));
+    else setError(reply?.error || word('charge.tariff_err_save'));
   };
 
   const number = (
@@ -128,7 +143,7 @@ export default function TariffEditor({
   return (
     <View style={[styles.editor, { borderTopColor: t.hairline }]}>
       <SettingRow
-        name={tr('charge.tariff_label')}
+        name={word('charge.tariff_label')}
         control={
           <TextInputField
             width={240}
@@ -141,28 +156,30 @@ export default function TariffEditor({
         }
       />
       <SettingRow
-        name={tr('charge.tariff_ac_rate')}
+        name={word('charge.tariff_ac_rate')}
         control={number(ac, setAc, perKwh)}
       />
       <SettingRow
-        name={tr('charge.tariff_dc_rate')}
-        desc={tr('charge.tariff_dc_rate_hint')}
+        name={word('charge.tariff_dc_rate')}
+        desc={word('charge.tariff_dc_rate_hint')}
         control={number(dc, setDc, perKwh)}
       />
-      <SettingRow
-        name={tr('charge.tariff_radius')}
-        desc={tr('charge.tariff_radius_hint')}
-        control={number(radius, setRadius, 'm')}
-      />
+      {!(simple && usual) && (
+        <SettingRow
+          name={word('charge.tariff_radius')}
+          desc={word('charge.tariff_radius_hint')}
+          control={number(radius, setRadius, 'm')}
+        />
+      )}
       <SettingRow
         last
-        name={tr('charge.tariff_location')}
+        name={word('charge.tariff_location')}
         desc={[pickable && tr('charge.tariff_loc_pick_desc')]}
         control={
           <View style={styles.place}>
             {pickable && (
               <SelectField
-                label={tr('charge.tariff_location')}
+                label={word('charge.tariff_location')}
                 width={240}
                 options={[
                   { value: HERE, label: tr('charge.tariff_loc_gps') },
@@ -179,7 +196,7 @@ export default function TariffEditor({
             <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
               {at
                 ? `${at.lat.toFixed(5)}, ${at.lng.toFixed(5)}`
-                : tr('charge.tariff_no_gps')}
+                : word('charge.tariff_no_gps')}
             </Text>
           </View>
         }
@@ -190,6 +207,11 @@ export default function TariffEditor({
           style={{ color: t.bad, fontSize: fs.label }}
         >
           {error}
+        </Text>
+      )}
+      {own && (
+        <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
+          {tr('charge.simple.place_hint')}
         </Text>
       )}
       <View style={styles.buttons}>

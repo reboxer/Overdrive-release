@@ -25,7 +25,7 @@ import { showToast } from '@platform/toast';
 import type { Period } from '@components/calendar/period';
 import { unitsFrom } from '@lib/tripFormat';
 
-const REFRESH = 15000;
+export const REFRESH = 15000;
 /** What came with the first answer isn't asked for again right after it. */
 const FRESH = 5000;
 const NOT_LIVE = { charging: false, plugged: false, full: false, fault: false };
@@ -40,14 +40,18 @@ const socKey = (hours: number) => [...ALL, 'soc', hours];
 async function readOverview(
   period: Period,
   hours: number,
+  limit: number,
   signal: AbortSignal,
 ): Promise<ChargingOverview> {
-  if (queries.getQueryData(CONFIG)) return getChargingOverview(period, signal);
-  const b = await getChargingBootstrap(period, hours, signal);
+  if (queries.getQueryData(CONFIG))
+    return getChargingOverview(period, limit, signal);
+  const b = await getChargingBootstrap(period, hours, limit, signal);
   queries.setQueryData(CONFIG, b.config);
   queries.setQueryData(TARIFFS, b.tariffs);
   queries.setQueryData(socKey(hours), b.soc);
-  return b.summary && b.sessions ? b : getChargingOverview(period, signal);
+  return b.summary && b.sessions
+    ? b
+    : getChargingOverview(period, limit, signal);
 }
 
 /** The car stopped answering: no charge may keep looking live. */
@@ -78,7 +82,9 @@ const refresh = () => readAgain(OVERVIEW);
 const patchConfig = (change: ChargingConfig) =>
   queries.setQueryData<ChargingConfig>(CONFIG, c => ({ ...c, ...change }));
 
-export function useCharging(period: Period) {
+/** `limit`: how many sessions come at once. */
+export function useCharging(period: Period, limit = CHARGING_PAGE_SIZE) {
+  const key = [...OVERVIEW, period, limit];
   const [socHours, setSocHours] = useState(168);
   const {
     data: overview,
@@ -86,11 +92,10 @@ export function useCharging(period: Period) {
     old,
     reading,
     error,
-  } = useRead(
-    [...OVERVIEW, period],
-    signal => readOverview(period, socHours, signal),
-    { every: REFRESH, keep: true },
-  );
+  } = useRead(key, signal => readOverview(period, socHours, limit, signal), {
+    every: REFRESH,
+    keep: true,
+  });
   const rest = { off: !overview && !failed, fresh: FRESH };
   const { data: config, failed: noConfig } = useRead(CONFIG, readConfig, rest);
   const { data: tariffs } = useRead(TARIFFS, getTariffs, rest);
@@ -109,7 +114,7 @@ export function useCharging(period: Period) {
   }));
   // Another period's totals stay until its own are in; its sessions go.
   const first = old ? undefined : overview?.sessions;
-  const more = (first?.length ?? 0) >= CHARGING_PAGE_SIZE;
+  const more = (first?.length ?? 0) >= limit;
   const sessions = useMemo(() => {
     if (!first) return NONE;
     // Rows the fresh page no longer has are gone.
@@ -147,7 +152,7 @@ export function useCharging(period: Period) {
     edit: (rows: ChargingSession[]) => ChargingSession[],
   ) => {
     queries.setQueryData<ChargingOverview>(
-      [...OVERVIEW, period],
+      key,
       o => o && { ...o, sessions: o.sessions && edit(o.sessions) },
     );
     setOlder(o => ({ ...o, rows: edit(o.rows) }));
@@ -178,6 +183,8 @@ export function useCharging(period: Period) {
 
   return {
     status: statusOf(!!first, reading, error),
+    /** The last read failed, whatever is still shown. */
+    failed,
     summary: summary ?? undefined,
     sessions,
     hasMore: more && older.more,

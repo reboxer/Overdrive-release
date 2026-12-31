@@ -35,6 +35,7 @@ import {
   LockOpenSmallIcon,
   LockSmallIcon,
   NoSignalIcon,
+  ParkingIcon,
 } from '@components/icons/lineIcons';
 import {
   BellIcon,
@@ -44,6 +45,7 @@ import {
   ClockIcon,
   CloudIcon,
   FlaskConicalIcon,
+  HeaterIcon,
   KeyIcon,
   LockIcon,
   LockKeyholeIcon,
@@ -95,12 +97,14 @@ export default function RulesCard({
     desc: string,
     enabled: boolean,
     onChange = (v: boolean) => edit({ [key]: v }),
+    more = '',
   ) => (
     <Rule
       mark={key}
       icon={icon}
       title={say(title)}
       desc={desc}
+      more={more}
       value={d[key]}
       disabled={!enabled}
       onChange={onChange}
@@ -153,6 +157,42 @@ export default function RulesCard({
             'sealion7_walk_away',
             say(own ? 'bluetooth_walk_away_own' : 'bluetooth_walk_away_desc'),
             can.any,
+          )}
+        {texts.poweredParked &&
+          rule(
+            'poweredParked',
+            ParkingIcon,
+            'powered_parked',
+            say('powered_parked_desc'),
+            can.any,
+            undefined,
+            texts.poweredMissing,
+          )}
+        {texts.poweredParked &&
+          texts.consents &&
+          rule(
+            'poweredReturn',
+            LockOpenIcon,
+            'powered_return_unlock',
+            say('powered_return_unlock_desc'),
+            can.poweredReturn,
+          )}
+        {texts.preheat &&
+          rule(
+            'preheat',
+            HeaterIcon,
+            'preheat_unlock',
+            say('preheat_unlock_detail'),
+            can.preheat,
+          )}
+        {texts.preheat &&
+          texts.consents &&
+          rule(
+            'preheatCloud',
+            CloudIcon,
+            'preheat_cloud_unlock',
+            say('preheat_cloud_unlock_detail'),
+            can.preheatCloud,
           )}
         {d.advanced && (
           <>

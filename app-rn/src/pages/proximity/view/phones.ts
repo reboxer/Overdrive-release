@@ -3,6 +3,7 @@ import type { PhoneSignal, ProximityStatus } from '@api/endpoints/remoteAccess';
 import { finite } from '@lib/values';
 import {
   phonesOf,
+  poweredParkedOffered,
   sameAddress,
   say,
   supports,
@@ -87,10 +88,12 @@ export const anyPhone = (
 export const savedPhonesActive = (status: ProximityStatus) =>
   anyPhone(status, phonesOf(status.config));
 
-/** Phones are only judged while the car is off. */
+/** Phones are judged while the car is off, and on some cars left on in Park or heating up for a trip. */
 export const pausedByCar = ({ status, receivedAt, now }: Live) =>
   !!status.config?.enabled &&
   status.vehicleOn === true &&
+  !(status.config.sealion7PoweredParked && poweredParkedOffered(status)) &&
+  status.preheatUnlockActive !== true &&
   savedPhonesActive(status) &&
   now - receivedAt <= (status.config.staleMs || 5000);
 

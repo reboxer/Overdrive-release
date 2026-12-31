@@ -21,6 +21,8 @@ import { askDanger } from '../chargingActions';
 import { tariffName } from './tariffMatch';
 import type { Charging } from '../useCharging';
 import TariffEditor from './TariffEditor';
+import { word } from './words';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import {
   MapPinIcon,
   PenLineIcon,
@@ -39,10 +41,10 @@ function tellResult(r: TariffReply, plain: string | null) {
   const status = r.repricingStatus;
   if (!status || status === 'complete') return;
   if (status === 'failed')
-    showToast(r.error || tr('charge.tariff_reprice_failed'), 'error');
+    showToast(r.error || word('charge.tariff_reprice_failed'), 'error');
   else
     showToast(
-      tr(
+      word(
         `charge.tariff_reprice_${
           status === 'pending' ? 'pending' : 'unconfirmed'
         }`,
@@ -70,6 +72,14 @@ export default function TariffsCard({
   const [busy, setBusy] = useState(false);
   /** None once it was deleted meanwhile. */
   const edited = tariffs.find(x => x.id === editing);
+  const own = useUiMode(s => s.newInterface);
+  const simple = useUiMode(isSimple);
+  /** Something was typed that another place, or "Add", would drop. */
+  const [typed, setTyped] = useState(false);
+  const free = () => {
+    if (own && typed) showToast(tr('charge.simple.finish_place'), 'error');
+    return !(own && typed);
+  };
 
   const done = (r: TariffReply, plain: string | null) => {
     tellResult(r, plain);
@@ -77,10 +87,12 @@ export default function TariffsCard({
     onChanged();
   };
   const close = () => {
+    setTyped(false);
     setEditing(null);
     setAdding(false);
   };
   const add = () => {
+    if (!free()) return;
     setEditing(null);
     setAdding(true);
     // It is saved for where the car is now, not where it was when the page opened.
@@ -90,18 +102,18 @@ export default function TariffsCard({
     setBusy(true);
     const r = await setDefaultTariff(id === list?.defaultTariffId ? '' : id);
     setBusy(false);
-    if (saved(r)) done(r, tr('charge.tariff_saved'));
-    else showToast(tr('charge.tariff_err_save'), 'error');
+    if (saved(r)) done(r, word('charge.tariff_saved'));
+    else showToast(word('charge.tariff_err_save'), 'error');
   };
   const remove = (id: Tariff['id']) =>
     askDanger(
-      tr('common.delete'),
-      tr('charge.tariff_confirm_delete'),
+      tr(own ? 'charge.simple.delete_price' : 'common.delete'),
+      word('charge.tariff_confirm_delete'),
       tr('common.delete'),
       async () => {
         const r = await deleteTariff(id);
-        if (saved(r)) done(r, tr('charge.tariff_deleted'));
-        else showToast(tr('charge.tariff_err_delete'), 'error');
+        if (saved(r)) done(r, word('charge.tariff_deleted'));
+        else showToast(word('charge.tariff_err_delete'), 'error');
         return saved(r);
       },
     );
@@ -148,7 +160,7 @@ export default function TariffsCard({
       .filter(([rate]) => rate > 0)
       .map(
         ([rate, key]) =>
-          `${money(rate, x.currency || units.currency)} ${tr(key)}`,
+          `${money(rate, x.currency || units.currency)} ${word(key)}`,
       );
     return (
       <View
@@ -170,12 +182,12 @@ export default function TariffsCard({
             </Text>
             {here && (
               <Pill
-                text={tr('charge.tariff_pill_here')}
+                text={word('charge.tariff_pill_here')}
                 back={t.primarySoft}
                 ink={t.primary}
               />
             )}
-            {fallback && (
+            {fallback && !simple && (
               <Pill
                 text={tr('charge.tariff_pill_default')}
                 back={t.secondaryContainer}
@@ -186,34 +198,38 @@ export default function TariffsCard({
           <Text
             style={[styles.rates, { color: t.onSurface, fontSize: fs.label }]}
           >
-            {rates.join(' · ') || tr('charge.tariff_no_rate')}
+            {rates.join(' · ') || word('charge.tariff_no_rate')}
           </Text>
-          <Text
-            style={[
-              styles.sub,
-              { color: t.onSurfaceVariant, fontSize: fs.caption },
-            ]}
-          >
-            {[
-              `${Math.round(x.radiusM)} m`,
-              (x.useCount ?? 0) > 0 &&
-                tr('charge.tariff_used_count', { count: x.useCount! }),
-              `${x.lat.toFixed(3)}, ${x.lng.toFixed(3)}`,
-            ]
-              .filter(Boolean)
-              .join(' · ')}
-          </Text>
+          {!simple && (
+            <Text
+              style={[
+                styles.sub,
+                { color: t.onSurfaceVariant, fontSize: fs.caption },
+              ]}
+            >
+              {[
+                `${Math.round(x.radiusM)} m`,
+                (x.useCount ?? 0) > 0 &&
+                  tr('charge.tariff_used_count', { count: x.useCount! }),
+                `${x.lat.toFixed(3)}, ${x.lng.toFixed(3)}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            </Text>
+          )}
         </View>
         <View style={styles.actions}>
-          {button(
-            StarIcon,
-            tr('charge.tariff_set_default'),
-            () => toggleDefault(x.id),
-            fallback
-              ? { color: t.primary, back: t.primarySoft, selected: true }
-              : undefined,
-          )}
+          {!simple &&
+            button(
+              StarIcon,
+              tr('charge.tariff_set_default'),
+              () => toggleDefault(x.id),
+              fallback
+                ? { color: t.primary, back: t.primarySoft, selected: true }
+                : undefined,
+            )}
           {button(PenLineIcon, tr('common.edit'), () => {
+            if (!free()) return;
             setAdding(false);
             setEditing(x.id);
           })}
@@ -228,30 +244,30 @@ export default function TariffsCard({
   const def = tariffs.find(x => x.id === list?.defaultTariffId);
   const fallbackNote =
     def && def.enabled !== false && def.acRate > 0
-      ? tr('charge.tariff_fallback_default', { label: tariffName(def) })
+      ? word('charge.tariff_fallback_default', { label: tariffName(def) })
       : tariffs.length > 0 && (config?.electricityRate ?? 0) > 0
-      ? tr('charge.tariff_fallback_global', {
+      ? word('charge.tariff_fallback_global', {
           rate: money(config!.electricityRate!, units.currency),
         })
       : '';
   const full = tariffs.length >= (list?.maxTariffs ?? 40);
   return (
-    <WCard icon={MapPinIcon} title={tr('charge.tariffs_title')}>
-      <Text style={[muted, styles.intro]}>{tr('charge.tariffs_desc')}</Text>
+    <WCard icon={MapPinIcon} title={word('charge.tariffs_title')}>
+      <Text style={[muted, styles.intro]}>{word('charge.tariffs_desc')}</Text>
       {tariffs.map(row)}
       {list && !tariffs.length && (
         <>
-          <Text style={muted}>{tr('charge.tariffs_empty')}</Text>
+          <Text style={muted}>{word('charge.tariffs_empty')}</Text>
           <Text style={muted}>{tr('charge.tariffs_empty_hint')}</Text>
         </>
       )}
-      {fallbackNote !== '' && (
+      {fallbackNote !== '' && !simple && (
         <Text style={[muted, styles.fallback]}>{fallbackNote}</Text>
       )}
       <View style={styles.add}>
         <WButton
           secondary
-          label={tr(full ? 'charge.tariff_limit' : 'charge.tariff_add_here')}
+          label={word(full ? 'charge.tariff_limit' : 'charge.tariff_add_here')}
           disabled={!list || full}
           onPress={add}
         />
@@ -261,12 +277,13 @@ export default function TariffsCard({
           key={edited?.id ?? 'new'}
           tariff={edited}
           data={data}
+          onTyped={setTyped}
           onCancel={close}
           onSaved={(reply, radius) => {
             close();
             if (!edited)
-              showToast(tr('charge.tariff_auto_hint', { radius }), 'success');
-            done(reply, edited ? tr('charge.tariff_saved') : null);
+              showToast(word('charge.tariff_auto_hint', { radius }), 'success');
+            done(reply, edited ? word('charge.tariff_saved') : null);
           }}
         />
       )}

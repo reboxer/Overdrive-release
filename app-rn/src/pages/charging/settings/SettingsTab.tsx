@@ -17,9 +17,12 @@ import TextInputField from '@components/forms/TextInputField';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
+import { useFold } from '@components/cards/fold';
+import { isSimple, useUiMode } from '@hooks/uiMode';
 import { SwitchRow } from '@components/rows/controlRows';
-import { askClearHistory } from '../chargingActions';
+import { askClearHistory, mayStop } from '../chargingActions';
 import TariffsCard from './TariffsCard';
+import { word } from './words';
 import type { Charging } from '../useCharging';
 import {
   TriangleExclamationPointIcon,
@@ -29,11 +32,23 @@ import {
 export default function SettingsTab({
   data,
   onHistoryChanged,
+  askRate = 0,
 }: {
   data: Charging;
   /** Charges were deleted or priced again. */
   onHistoryChanged: () => void;
+  /** Goes up each time the page is asked for the price. */
+  askRate?: number;
 }) {
+  const own = useUiMode(s => s.newInterface);
+  const simple = useUiMode(isSimple);
+  const title = word('charge.settings_title');
+  const fold = useFold(title, own);
+  const [asked, setAsked] = useState(askRate);
+  if (asked !== askRate) {
+    setAsked(askRate);
+    if (!fold.open) fold.toggle();
+  }
   const t = usePageColors();
   const { config } = data;
   /** Only what differs from the car's settings. */
@@ -53,6 +68,8 @@ export default function SettingsTab({
   const apply = async () => {
     const sent = edits;
     setApplying(true);
+    if (own && sent.enabled === false && !(await mayStop()))
+      return setApplying(false);
     const ok = await saveChargingConfig(sent);
     setApplying(false);
     showToast(
@@ -74,6 +91,9 @@ export default function SettingsTab({
   const rate = (key: 'electricityRate' | 'dcRate') => (
     <>
       <TextInputField
+        // A new one, ready to type in, each time it is asked for.
+        key={key === 'electricityRate' ? askRate : 0}
+        autoFocus={key === 'electricityRate' && askRate > 0}
         width={104}
         keyboardType="numeric"
         placeholder="0.00"
@@ -89,21 +109,21 @@ export default function SettingsTab({
   return (
     <View style={styles.page}>
       {data.configFailed && !config && <LoadFailed onRetry={data.retry} />}
-      <WCard icon={ZapIcon} title={tr('charge.settings_title')}>
+      <WCard icon={ZapIcon} title={title} fold={fold}>
         <SwitchRow
-          name={tr('charge.settings_auto_record')}
-          desc={tr('charge.settings_auto_record_desc')}
+          name={word('charge.settings_auto_record')}
+          desc={word('charge.settings_auto_record_desc')}
           value={shown.enabled === true}
           disabled={locked}
           onChange={enabled => edit({ enabled })}
         />
         <SettingRow
-          name={tr('charge.settings_rate')}
-          desc={tr('charge.settings_rate_desc')}
+          name={word('charge.settings_rate')}
+          desc={word('charge.settings_rate_desc')}
           control={
             <View style={styles.inputs}>
               <SelectField
-                label={tr('charge.settings_rate')}
+                label={word('charge.settings_rate')}
                 width={132}
                 options={currencyOptions(shown.currency || '$')}
                 value={shown.currency || '$'}
@@ -116,8 +136,8 @@ export default function SettingsTab({
         />
         <SettingRow
           last
-          name={tr('charge.settings_dc_rate')}
-          desc={tr('charge.settings_dc_rate_desc')}
+          name={word('charge.settings_dc_rate')}
+          desc={word('charge.settings_dc_rate_desc')}
           control={<View style={styles.inputs}>{rate('dcRate')}</View>}
         />
         <View style={styles.apply}>
@@ -127,35 +147,39 @@ export default function SettingsTab({
             onPress={apply}
           />
         </View>
-        <Text
-          style={[
-            styles.note,
-            { color: t.onSurfaceVariant, fontSize: sizes.fs.caption },
-          ]}
-        >
-          {tr('charge.baking_note')}
-        </Text>
+        {!own && (
+          <Text
+            style={[
+              styles.note,
+              { color: t.onSurfaceVariant, fontSize: sizes.fs.caption },
+            ]}
+          >
+            {tr('charge.baking_note')}
+          </Text>
+        )}
       </WCard>
       <TariffsCard data={data} onChanged={onHistoryChanged} />
-      <WCard
-        icon={TriangleExclamationPointIcon}
-        title={tr('charge.settings_data_title')}
-      >
-        <SettingRow
-          last
-          name={tr('charge.settings_clear')}
-          desc={tr('charge.settings_clear_desc')}
-          control={
-            <WButton
-              danger
-              label={tr('charge.settings_clear')}
-              onPress={async () => {
-                if (await askClearHistory()) data.retry();
-              }}
-            />
-          }
-        />
-      </WCard>
+      {!simple && (
+        <WCard
+          icon={TriangleExclamationPointIcon}
+          title={tr('charge.settings_data_title')}
+        >
+          <SettingRow
+            last
+            name={tr('charge.settings_clear')}
+            desc={tr('charge.settings_clear_desc')}
+            control={
+              <WButton
+                danger
+                label={tr('charge.settings_clear')}
+                onPress={async () => {
+                  if (await askClearHistory()) data.retry();
+                }}
+              />
+            }
+          />
+        </WCard>
+      )}
     </View>
   );
 }

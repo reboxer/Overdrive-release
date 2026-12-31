@@ -58,6 +58,8 @@ export const useOffline = create(() => ({
   at: null as number | null,
   connecting: false,
 }));
+/** Whether what is shown was kept from before: the car can't be reached. */
+export const useSavedCopy = () => useOffline(s => s.at !== null);
 
 let upAt = 0;
 let downAt = 0;

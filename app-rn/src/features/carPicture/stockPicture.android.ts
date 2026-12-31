@@ -27,6 +27,8 @@ const PICTURES: Record<string, string> = {
   atto3,
   atto3evo: atto3Evo,
   atto2,
+  atto2dmi78: atto2,
+  atto2dmi18: atto2,
   han,
   // No picture of their own yet: the closest body.
   qin: han,

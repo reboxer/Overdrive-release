@@ -150,6 +150,8 @@ export function liveView(live: Live) {
           ? 'master_cleanup_pending'
           : 'master_off_detail',
       )
+    : phones && runtime?.active && status.preheatUnlockActive
+    ? say('preheat_monitoring')
     : phones && !runtime?.active
     ? // Approved phones nobody listens for: never "Monitoring approved phones".
       because(reasonText(runtime?.reason || 'waiting_for_collector'))

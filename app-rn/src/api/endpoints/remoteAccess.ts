@@ -51,6 +51,12 @@ export interface ProximityConfig {
   keyFobDi5Probe?: boolean;
   /** A phone that just disconnects doesn't count as gone. */
   sealion7RequireAwayBeforeDisconnect?: boolean;
+  /** The phone also locks a car left on in Park, and opens it again on return. */
+  sealion7PoweredParked?: boolean;
+  poweredParkedReturnUnlock?: boolean;
+  /** The phone opens the car while it heats up for a trip; through the cloud when it can't itself. */
+  preheatPhoneUnlock?: boolean;
+  preheatCloudUnlock?: boolean;
   restrictLockToOutsideSafeZones?: boolean;
   restrictUnlockToOutsideSafeZones?: boolean;
   parkedBluetoothSafeZoneEnabled?: boolean;
@@ -174,6 +180,10 @@ export interface ProximityStatus {
     keyFobD50fExperiment?: boolean;
     keyFobDi5Probe?: boolean;
     sealion7WalkAwaySupported?: boolean;
+    sealion7PoweredParkedSupported?: boolean;
+    /** What it can read and do then: 'available', or what is missing. */
+    poweredCabinAccess?: string;
+    preheatPhoneUnlock?: boolean;
   };
   signals?: PhoneSignal[];
   signal?: PhoneSignal;
@@ -209,6 +219,8 @@ export interface ProximityStatus {
   /** What keeps it from working while parked, whatever is set here. */
   blockedBy?: string;
   vehicleOn?: boolean;
+  /** The car heats up for a trip and the phones are judged meanwhile. */
+  preheatUnlockActive?: boolean;
   /** Changes when the car's service restarts; sequence starts over then. */
   sessionId?: string;
   sequence?: number;
