@@ -24,7 +24,7 @@ export const CAR_RAIL: CarRailEntry[] = [
   { route: 'projection', icon: 'projection', label: 'rail.projection' },
   {
     route: 'customLayouts',
-    icon: 'custom_layouts',
+    icon: 'panels',
     label: 'rail.custom_layouts',
   },
   { route: 'charging', icon: 'charging', label: 'rail.charging' },

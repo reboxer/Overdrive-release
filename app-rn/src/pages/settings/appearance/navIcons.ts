@@ -10,7 +10,7 @@ export const NAV_ICONS: Record<string, IconName> = {
   proximity: 'overlay_mode_proximity',
   seat_positions: 'seat_positions',
   projection: 'projection',
-  custom_layouts: 'custom_layouts',
+  custom_layouts: 'panels',
   trips: 'trips',
   charging: 'charging',
   maintenance: 'maintenance',
