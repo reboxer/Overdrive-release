@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRoute } from '@react-navigation/native';
 import { remember, remembered } from '@platform/storage';
 
-const keyOf = (page: string) => `ot-active-tab-${page}.html`;
+const keyOf = (page: string) => `overdrive.tab.${page}`;
 
 /** The first tab until one was pressed. */
 export function savedTab<T extends string>(

@@ -8,7 +8,7 @@ import { m3 } from '@theme/m3type';
 import { showDialog } from '@components/dialog/dialog';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import SegmentedButtons from '@components/buttons/SegmentedButtons';
 import { openAppTools } from './appTools';
 import { canEditWindow, cluster, useCluster } from '../clusterSession';

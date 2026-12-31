@@ -10,9 +10,8 @@ import { usePageColors } from '@theme/colors';
 import type { Units } from '@lib/tripFormat';
 import { CRITERIA, criterionTip, valueOf } from './criteria';
 import { GaugeTile, GaugePill, Ring } from './Gauge';
+import { StarFilledIcon } from '@components/icons/lineIcons';
 import { LightbulbIcon, StarIcon } from '@components/icons/lucide';
-const STAR =
-  '<path d="M12 2.5l2.94 5.96 6.58.96-4.76 4.64 1.12 6.55L12 17.52l-5.88 3.09 1.12-6.55L2.48 9.42l6.58-.96z" fill="currentColor" stroke="none"/>';
 
 type Tier = 'poor' | 'average' | 'good' | 'excellent';
 
@@ -111,7 +110,7 @@ export default function ScoreCard({
     >
       <Ring share={score / 100} color={tier.color} glow={8}>
         <LineIcon
-          icon={STAR}
+          icon={StarFilledIcon}
           size={20}
           color={scored ? tier.color : t.onSurfaceVariant}
         />

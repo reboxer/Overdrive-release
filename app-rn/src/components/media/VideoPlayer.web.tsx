@@ -38,10 +38,10 @@ import { ClipPlayback, type ClipStatus } from './web/clipPlayback';
 import { markedRanges, nextMoment } from './web/markedMoments';
 import {
   CAMERAS,
-  ICON,
   KIND_COLOR,
   legendOf,
   TILE,
+  TILE_ICON,
   type Camera,
 } from './web/playerLook';
 import {
@@ -53,6 +53,23 @@ import {
 } from './web/PlayerPanels';
 import { usePullDown } from './web/usePullDown';
 import { useScrubFrame } from './web/useScrubFrame';
+import {
+  PauseFilledIcon,
+  PictureInPictureIcon,
+  PlayFilledIcon,
+} from '@components/icons/lineIcons';
+import {
+  ArrowDownToLineIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  KeyboardIcon,
+  MaximizeIcon,
+  ScissorsIcon,
+  SwitchCameraIcon,
+  Volume2Icon,
+  VolumeXIcon,
+  XIcon,
+} from '@components/icons/lucide';
 
 const HIDE_AFTER = 3000;
 const HINT_FOR = 2000;
@@ -571,9 +588,9 @@ export default function VideoPlayer({
             >
               {title}
             </Text>
-            {button(ICON.prev, tr('events.prev'), onPrevious)}
-            {button(ICON.next, tr('events.next'), onNext)}
-            {button(ICON.close, tr('common.close'), onClose)}
+            {button(ChevronLeftIcon, tr('events.prev'), onPrevious)}
+            {button(ChevronRightIcon, tr('events.next'), onNext)}
+            {button(XIcon, tr('common.close'), onClose)}
           </View>
           <View
             ref={stage}
@@ -655,7 +672,7 @@ export default function VideoPlayer({
                   }}
                   style={styles.sourceButton}
                 >
-                  <LineIcon icon={ICON.source} size={18} color="#FFFFFF" />
+                  <LineIcon icon={SwitchCameraIcon} size={18} color="#FFFFFF" />
                   <Text style={styles.white}>
                     {tr(onFront ? 'tlview.sourceOem' : 'tlview.sourceMosaic')}
                   </Text>
@@ -676,7 +693,6 @@ export default function VideoPlayer({
                 style={[styles.cameras, !bar && styles.gone]}
               >
                 {CAMERAS.map(c => {
-                  const [cx, cy, cw, ch] = TILE[layout][c];
                   return (
                     <Pressable
                       key={c}
@@ -687,13 +703,9 @@ export default function VideoPlayer({
                       style={[styles.camera, c === camera && styles.cameraOn]}
                     >
                       <LineIcon
+                        icon={TILE_ICON[layout][c]}
                         size={20}
                         color="#FFFFFF"
-                        icon={`<rect x="3" y="3" width="18" height="18" rx="1.5" stroke-width="1.2" opacity="0.6"/><rect x="${
-                          3 + cx * 18
-                        }" y="${3 + cy * 18}" width="${cw * 18}" height="${
-                          ch * 18
-                        }" fill="currentColor" stroke="none"/>`}
                       />
                     </Pressable>
                   );
@@ -739,7 +751,7 @@ export default function VideoPlayer({
           )}
           <View style={styles.controls}>
             {button(
-              playing ? ICON.pause : ICON.play,
+              playing ? PauseFilledIcon : PlayFilledIcon,
               tr('events.player_play_pause'),
               toggle,
             )}
@@ -754,7 +766,7 @@ export default function VideoPlayer({
               onPress={() => setPanel(panel === 'speed' ? null : 'speed')}
             />
             {button(
-              muted ? ICON.silent : ICON.sound,
+              muted ? VolumeXIcon : Volume2Icon,
               tr('events.player_mute'),
               () => mute(!muted),
             )}
@@ -771,17 +783,17 @@ export default function VideoPlayer({
             <View style={styles.push} />
             {!phone &&
               button(
-                ICON.keys,
+                KeyboardIcon,
                 tr('events.shortcuts_title'),
                 () => setPanel(panel === 'keys' ? null : 'keys'),
                 panel === 'keys',
               )}
             {button(
-              ICON.picture,
+              PictureInPictureIcon,
               tr('events.player_fullscreen_video_only'),
               () => fill(stage),
             )}
-            {button(ICON.full, tr('events.player_fullscreen'), () =>
+            {button(MaximizeIcon, tr('events.player_fullscreen'), () =>
               fill(windowRef),
             )}
           </View>
@@ -804,14 +816,14 @@ export default function VideoPlayer({
             {cuts && (
               <WButton
                 secondary
-                icon={ICON.excerpt}
+                icon={ScissorsIcon}
                 label={tr('events.clip_excerpt')}
                 onPress={excerpt}
               />
             )}
             <WButton
               quiet
-              icon={ICON.download}
+              icon={ArrowDownToLineIcon}
               label={tr('common.download')}
               onPress={() => downloadMedia(file.videoUrl, file.filename)}
             />

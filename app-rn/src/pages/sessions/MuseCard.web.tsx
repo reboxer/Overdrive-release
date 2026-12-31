@@ -3,10 +3,10 @@ import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
-import { SparklesIcon } from '@components/icons/lucide';
 import SettingRow from '@components/rows/SettingRow';
 import { say, summary } from '@features/muse/museText';
 import { useMuseStatus } from '@features/muse/useMuse';
+import { SparklesIcon } from '@components/icons/lucide';
 
 export default function MuseCard() {
   const navigation = useNavigation();

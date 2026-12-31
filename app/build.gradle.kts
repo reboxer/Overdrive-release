@@ -429,7 +429,7 @@ val webInterfaceDir = layout.buildDirectory.dir("generated/web-interface")
 val packWebInterface = tasks.register("packWebInterface") {
     val source = file("../app-rn")
     inputs.files(fileTree(source) {
-        include("src/**", "web/**", "assets/**", "App.tsx", "aliases.js", "vite.config.mjs", "package-lock.json")
+        include("src/**", "web/**", "assets/**", "App.tsx", "aliases.js", "vite.config.mjs", ".svgrrc", "package-lock.json")
     })
     outputs.dir(webInterfaceDir)
     doLast {

@@ -16,9 +16,10 @@ import { tr } from '@i18n/useT';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import { ROWS, type Filters, type Row } from './filters';
-import { ICON } from './icons';
+import { ACTOR_ICON } from './kindIcons';
 import { Chip } from './parts';
 import { useTile } from '@theme/surface';
+import { SearchIcon, XIcon } from '@components/icons/lucide';
 
 const SEARCH_DELAY = 250;
 const LONGEST = 64;
@@ -44,7 +45,7 @@ function choices(
       return ACTORS.map(a => ({
         value: a,
         label: tr(`events.actor_${a}`),
-        icon: ICON[a],
+        icon: ACTOR_ICON[a],
       }));
     case 'severity':
       return ['NOTICE', 'ALERT', 'CRITICAL'].map(s => ({
@@ -99,7 +100,7 @@ export function ActiveChips({ filters, places, onChange }: Props) {
         <Chip
           on
           closes
-          icon={ICON.search}
+          icon={SearchIcon}
           hint={tr('events.filter_remove')}
           label={filters.search}
           onPress={() => onChange({ search: '' })}
@@ -127,7 +128,7 @@ function PlaceSearch({
     }, wait);
   return (
     <View style={[styles.search, { backgroundColor: t.well }]}>
-      <LineIcon icon={ICON.search} size={16} color={t.onSurfaceVariant} />
+      <LineIcon icon={SearchIcon} size={16} color={t.onSurfaceVariant} />
       <TextInput
         value={text}
         maxLength={LONGEST}
@@ -161,7 +162,7 @@ function PlaceSearch({
           }}
           style={styles.clear}
         >
-          <LineIcon icon={ICON.close} size={14} color={t.onSurfaceVariant} />
+          <LineIcon icon={XIcon} size={14} color={t.onSurfaceVariant} />
         </Pressable>
       )}
     </View>

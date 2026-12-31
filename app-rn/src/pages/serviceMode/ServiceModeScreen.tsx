@@ -1,4 +1,4 @@
-// Shared: the Service mode page (service-mode.html, service-mode.js): hide chosen third-party apps and pause
+// Shared: the Service mode page: hide chosen third-party apps and pause
 // OverDrive features for a dealer visit, until a chosen date or until ended by hand. The car's Settings pane
 // shows the same page, as the classic one does.
 import FooterBar, { FOOTER_ROOM } from '@components/layout/FooterBar';
@@ -25,12 +25,6 @@ import { useCompact } from '@components/layout/layout';
 import RecHero from '@features/dashcam/RecHero';
 import { trOr } from '@lib/storageFormat';
 import { SwitchRow } from '@components/rows/controlRows';
-import {
-  CalendarIcon,
-  CirclePauseIcon,
-  LayoutGridIcon,
-  WrenchIcon,
-} from '@components/icons/lucide';
 import { dayAndTime } from '@i18n/dateText';
 import { useFold } from '@components/cards/fold';
 import { confirm } from '@components/dialog/dialog';
@@ -38,6 +32,12 @@ import HideCard from './HideCard';
 import { loadPreset, useHide } from './hideStore';
 import { message, say } from './texts';
 import VisitCard from './VisitCard';
+import {
+  CalendarIcon,
+  CirclePauseIcon,
+  LayoutGridIcon,
+  WrenchIcon,
+} from '@components/icons/lucide';
 
 function addOneDay(date: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);

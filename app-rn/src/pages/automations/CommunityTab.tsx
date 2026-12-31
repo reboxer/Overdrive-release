@@ -8,7 +8,6 @@ import { timeAgo } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import SmallChips from '@components/forms/SmallChips';
-import { PlusIcon } from '@components/icons/lucide';
 import FormField, { FormGroup } from '@components/forms/FormField';
 import SelectField from '@components/forms/SelectField';
 import { Rating } from '@components/forms/Stars';
@@ -28,6 +27,7 @@ import { Head, Waiting } from '@features/automations/shared';
 import Pill from '@components/feedback/Pill';
 import EmptyState from '@components/feedback/EmptyState';
 import { useTile } from '@theme/surface';
+import { PlusIcon } from '@components/icons/lucide';
 
 const say = (key: string) => tr(`community.${key}`);
 const ALL = ['all', ...CATEGORIES] as const;

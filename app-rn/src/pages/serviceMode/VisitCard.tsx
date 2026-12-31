@@ -5,11 +5,11 @@ import type { ServiceModeStatus } from '@api/endpoints/serviceMode';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import InfoNote from '@components/feedback/InfoNote';
-import { ClipboardListIcon } from '@components/icons/lucide';
 import SettingRow from '@components/rows/SettingRow';
 import { KeyChips, PinNote } from './ExitKeys';
 import { useHide } from './hideStore';
 import { say } from './texts';
+import { ClipboardListIcon } from '@components/icons/lucide';
 
 const HOME: Record<string, string> = {
   kept: 'kept',

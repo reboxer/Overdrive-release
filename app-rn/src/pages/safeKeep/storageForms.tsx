@@ -20,13 +20,13 @@ import Note from '@components/feedback/Note';
 import { ConnectionRow, Sub } from './parts';
 import { isNextcloud, sk } from '@features/safeKeep/safeKeepText';
 import { linkStorage, needsOn, useSafeKeep } from './safeKeepStore';
+import type { LineArt } from '@components/icons/LineIcon';
 import {
   CloudIcon,
   DatabaseIcon,
   ServerIcon,
   TerminalIcon,
 } from '@components/icons/lucide';
-import type { LineArt } from '@components/icons/LineIcon';
 const CONSOLE = 'https://console.cloud.google.com/';
 
 type Provider = StorageType | 'nextcloud';

@@ -20,11 +20,6 @@ import { confirm } from '@components/dialog/dialog';
 import Note from '@components/feedback/Note';
 import FormField from '@components/forms/FormField';
 import ModeCards from '@components/forms/ModeCards';
-import {
-  EyeIcon,
-  KeyIcon,
-  SlidersHorizontalIcon,
-} from '@components/icons/lucide';
 import { useNarrow } from '@components/layout/layout';
 import { SelectRow } from '@components/rows/controlRows';
 import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
@@ -38,6 +33,11 @@ import {
 } from '@features/muse/museText';
 import TokenRow from './TokenRow';
 import { attempt, showTokens, STATUS } from '@features/muse/useMuse';
+import {
+  EyeIcon,
+  KeyIcon,
+  SlidersHorizontalIcon,
+} from '@components/icons/lucide';
 
 const LIVES = [0, 7, 30, 90, 365];
 const ICONS = { read: EyeIcon, control: SlidersHorizontalIcon };

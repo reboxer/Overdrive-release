@@ -1,4 +1,4 @@
-// Shared: the Recording settings page (recording.html): status tile, Capture / Quality / Dashcam tabs
+// Shared: the Recording settings page: status tile, Capture / Quality / Dashcam tabs
 // with Apply in the tab bar. The car shows it in Settings → Recording and as the Recording page.
 import React, { useEffect } from 'react';
 import { useNavigation } from '@react-navigation/native';

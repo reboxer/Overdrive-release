@@ -2,12 +2,11 @@
 import { plain } from '@lib/search';
 import i18n from '@i18n';
 import { tr } from '@i18n/useT';
-import { navText } from '@app/navigation/navText';
-import { routeForHref } from '@app/navigation/routes';
-import { SEARCH_INDEX } from '@generated/searchIndex';
-import { WEB_NAV } from '@generated/webNav';
+import { routeById } from '@app/navigation/routes';
 import { isSimple, useUiMode } from '@hooks/uiMode';
 import { hiddenIn } from './hiddenPages';
+import { MENU } from './menu';
+import { SEARCH } from './searchIndex';
 import type { LineArt } from '@components/icons/LineIcon';
 
 export interface Found {
@@ -35,54 +34,60 @@ function entries(): Entry[] {
   const mode = useUiMode.getState();
   const simple = isSimple(mode);
   const hidden = hiddenIn(simple);
-  const pages = new Map(
-    WEB_NAV.filter(e => !hidden(e)).flatMap(e => {
-      const route = e.href && routeForHref(e.href);
-      return route && route.body ? [[e.href, { e, route }] as const] : [];
-    }),
-  );
-  const out: Entry[] = [...pages.values()].map(({ e, route }) => ({
-    id: route.id,
-    route: route.id,
-    setting: false,
-    label: navText(e),
-    crumb: '',
-    svg: e.svg,
-    names: [
-      [navText(e), 0],
-      [e.label ?? '', 4],
-    ],
-    bonus: 10,
-  }));
-  for (const entry of SEARCH_INDEX) {
-    const { href, tab, key, tabKey, setting = false, adv, ui } = entry;
-    const page = pages.get(href);
-    if (!page || (adv && simple)) continue;
-    if (ui && (ui === 'new') !== mode.newInterface) continue;
-    const { e, route } = page;
-    const label = tr(key);
-    const crumb = [navText(e), tabKey && tr(tabKey)]
-      .filter(Boolean)
-      .join(' › ');
-    out.push({
-      id: `${route.id}/${tab ?? ''}/${setting}/${key}`,
-      route: route.id,
-      tab,
-      setting,
-      label,
-      crumb,
-      svg: e.svg,
+  const pages: Entry[] = [];
+  const inside: Entry[] = [];
+  for (const link of MENU.flatMap(g => g.links)) {
+    const route = routeById(link.route);
+    if (!route || hidden(link)) continue;
+    const page = tr(route.navLabel);
+    const place = { route: route.id, svg: link.icon };
+    pages.push({
+      ...place,
+      id: route.id,
+      setting: false,
+      label: page,
+      crumb: '',
       names: [
-        [label, 0],
-        [english(key), 4],
-        [crumb, 12],
-        [`${e.label} ${tabKey ? english(tabKey) : ''}`, 14],
-        [keyName(key), 18],
+        [page, 0],
+        [english(route.navLabel), 4],
+        [route.webPath.replace(/-/g, ' '), 18],
       ],
-      bonus: setting ? 0 : 5,
+      bonus: 10,
     });
+    const add = (key: string, tab?: string, tabTitle?: string) => {
+      const setting = key !== tabTitle;
+      const label = tr(key);
+      const parent = setting && tabTitle;
+      const crumb = parent ? `${page} › ${tr(parent)}` : page;
+      inside.push({
+        ...place,
+        id: `${route.id}/${tab ?? ''}/${setting}/${key}`,
+        tab,
+        setting,
+        label,
+        crumb,
+        names: [
+          [label, 0],
+          [english(key), 4],
+          [crumb, 12],
+          [`${english(route.navLabel)} ${parent ? english(parent) : ''}`, 14],
+          [keyName(key), 18],
+        ],
+        bonus: setting ? 0 : 5,
+      });
+    };
+    for (const { tab, title, settings = [] } of SEARCH[route.id] ?? []) {
+      if (title) add(title, tab, title);
+      for (const s of settings) {
+        const { key, advanced, only } =
+          typeof s === 'string' ? { key: s, advanced: false, only: '' } : s;
+        if (advanced && simple) continue;
+        if (only && (only === 'new') !== mode.newInterface) continue;
+        add(key, tab, title);
+      }
+    }
   }
-  return out;
+  return [...pages, ...inside];
 }
 
 function points(query: string, text: string): number {

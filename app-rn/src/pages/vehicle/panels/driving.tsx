@@ -9,10 +9,11 @@ import SliderTrack from '@components/forms/SliderTrack';
 import { usePageColors } from '@theme/colors';
 import { askColor } from '../ColorDialog';
 import { pickAmbient, pickAmbientRgb, switchAid } from '../stores/commands';
-import { ICON } from '../icons';
 import { Tile, Tiles } from '../parts';
 import { useVehicle } from '../stores/vehicleStore';
 import { say } from './words';
+import { DrlIcon, SpeedWarningIcon } from '@components/icons/lineIcons';
+import { BabyIcon, LampCeilingIcon } from '@components/icons/lucide';
 
 const RAINBOW = ['#F00', '#FF0', '#0F0', '#0FF', '#00F', '#F0F', '#F00'];
 
@@ -33,14 +34,14 @@ export function Lights() {
     <>
       <Tiles>
         <Tile
-          icon={ICON.drl}
+          icon={DrlIcon}
           label={say('btn_drl')}
           title={say('btn_drl_title')}
           on={v.drl}
           onPress={() => switchAid('drl')}
         />
         <Tile
-          icon={ICON.cabin}
+          icon={LampCeilingIcon}
           label={say('btn_cabin_light')}
           title={say('btn_cabin_light_title')}
           on={v.cabin}
@@ -105,7 +106,7 @@ export function Adas() {
   return (
     <Tiles>
       <Tile
-        icon={ICON.slw}
+        icon={SpeedWarningIcon}
         label={say('btn_slw')}
         title={say('btn_slw_title')}
         on={slw}
@@ -113,7 +114,7 @@ export function Adas() {
         onPress={() => switchAid('slw')}
       />
       <Tile
-        icon={ICON.cpd}
+        icon={BabyIcon}
         label={say('btn_cpd')}
         title={say('btn_cpd_title')}
         on={cpd}

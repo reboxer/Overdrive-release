@@ -17,13 +17,19 @@ import { openCopy, openMine, openSection } from './actions';
 import { useBuilder } from './builderStore';
 import { SIZES } from './engine/layerTypes';
 import IconAction from './IconAction';
-import { ICON } from './icons';
 import InfoBar from './InfoBar';
 import { sizeLabel, sizeOf } from './library';
 import { isShared, loadMine, nameOf, setShown, useMine } from './mine';
 import { deleteMine, share } from './sharing';
 import { say } from './text';
 import WidgetStill from './WidgetStill';
+import { WidgetIcon } from '@components/icons/lineIcons';
+import {
+  CopyIcon,
+  PenLineIcon,
+  TrashIcon,
+  UploadIcon,
+} from '@components/icons/lucide';
 
 const REFRESH_MS = 30000;
 
@@ -80,7 +86,7 @@ function Item({ widget: w }: { widget: OwnWidget }) {
           {w.source !== 'community' && (
             <IconAction
               look="main"
-              icon={ICON.share}
+              icon={UploadIcon}
               label={say(shared ? 'share_update_named' : 'share_named', {
                 name,
               })}
@@ -88,18 +94,18 @@ function Item({ widget: w }: { widget: OwnWidget }) {
             />
           )}
           <IconAction
-            icon={ICON.edit}
+            icon={PenLineIcon}
             label={say('edit_named', { name })}
             onPress={() => openMine(w.id)}
           />
           <IconAction
-            icon={ICON.copy}
+            icon={CopyIcon}
             label={say('dup_named', { name })}
             onPress={() => openCopy(w.doc, name)}
           />
           <IconAction
             look="danger"
-            icon={ICON.trash}
+            icon={TrashIcon}
             label={say('delete_named', { name })}
             onPress={() => deleteMine(w)}
           />
@@ -153,7 +159,7 @@ export default function MineTab() {
           onPress={loadMine}
         />
       ) : (
-        <EmptyState quiet icon={ICON.widget} title={say('mine_empty')} />
+        <EmptyState quiet icon={WidgetIcon} title={say('mine_empty')} />
       )}
     </>
   );

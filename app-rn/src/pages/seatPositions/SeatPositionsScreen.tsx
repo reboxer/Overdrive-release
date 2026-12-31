@@ -11,7 +11,6 @@ import LineIcon from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import CurrentPositionCard, { type ApplyStep } from './CurrentPositionCard';
-import { ICON } from './icons';
 import PositionRow, { type RowAction } from './PositionRow';
 import { askAccount } from './accountDialog';
 import {
@@ -29,6 +28,7 @@ import { canApply, canAutomate, hasAxes, usesOf } from './seatModel';
 import { useSeatPositions } from './useSeatPositions';
 import Skeleton from '@components/feedback/Skeleton';
 import { useTile } from '@theme/surface';
+import { SeatIcon } from '@components/icons/lineIcons';
 
 export default function SeatPositionsScreen() {
   const padH = usePagePad();
@@ -170,7 +170,7 @@ export default function SeatPositionsScreen() {
             <View style={notice}>
               <View style={[styles.tile, { backgroundColor: t.well }]}>
                 <LineIcon
-                  icon={ICON.seat}
+                  icon={SeatIcon}
                   size={28}
                   color={t.onSurfaceVariant}
                 />

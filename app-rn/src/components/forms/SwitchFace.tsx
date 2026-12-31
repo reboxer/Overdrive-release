@@ -3,9 +3,9 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 import LineIcon from '@components/icons/LineIcon';
-import { CheckIcon } from '@components/icons/lucide';
 import { SWITCH } from '@components/motion/motion';
 import { isRtl } from '@theme/sides';
+import { CheckIcon } from '@components/icons/lucide';
 
 /** `on` and `off` are the thumb's sizes; it grows around its middle. */
 export const SWITCH_SIZES = {

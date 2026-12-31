@@ -1,10 +1,10 @@
 import type React from 'react';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 
 /** One screen of the app. The same screen runs in the car and in the browser. */
 export interface RouteDef {
   id: string;
-  /** Web page it replaces (without .html); also its browser URL path. */
+  /** Its address in the browser. */
   webPath: string;
   /** i18n key of the title in the browser's page header and phone header; none on pages without one. */
   webTitle?: string;
@@ -37,28 +37,3 @@ interface CarRailRow {
 
 /** section: Android string resource name of a rail header. */
 export type CarRailEntry = CarRailRow | { section: string };
-
-/** An entry of the browser menu, as app-shell.js defines it. */
-export interface WebNavEntry {
-  href?: string;
-  label?: string;
-  group?: string;
-  i18n?: string;
-  svg?: string;
-  browserOnly?: boolean;
-  /** Left out of the new interface's simple menu. */
-  advanced?: boolean;
-}
-
-/** A tab of a page, or a setting on it (with its tab's name in tabKey). */
-export interface SearchEntry {
-  href: string;
-  tab?: string;
-  key: string;
-  tabKey?: string;
-  setting?: true;
-  /** Not in the new interface's Simple mode. */
-  adv?: true;
-  /** Only in this interface. */
-  ui?: 'new' | 'classic';
-}

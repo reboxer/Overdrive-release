@@ -1,5 +1,5 @@
 // Car: the rail icon of each NavigationRailCatalog key.
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 
 export const NAV_ICONS: Record<string, IconName> = {
   assistant: 'smart_toy',

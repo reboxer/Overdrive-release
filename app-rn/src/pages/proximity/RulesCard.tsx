@@ -8,7 +8,6 @@ import { useShallow } from 'zustand/react/shallow';
 import SelectField from '@components/forms/SelectField';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
-import { ICON } from './icons';
 import KeyFobPanel from './KeyFobPanel';
 import {
   Card,
@@ -32,6 +31,27 @@ import { ruleTexts } from './view/rules';
 import SafeZones from './SafeZones';
 import { useProximityLive } from './useProximityLive';
 import type { LineArt } from '@components/icons/LineIcon';
+import {
+  LockOpenSmallIcon,
+  LockSmallIcon,
+  NoSignalIcon,
+} from '@components/icons/lineIcons';
+import {
+  BellIcon,
+  BluetoothIcon,
+  ChartLineIcon,
+  CheckIcon,
+  ClockIcon,
+  CloudIcon,
+  FlaskConicalIcon,
+  KeyIcon,
+  LockIcon,
+  LockKeyholeIcon,
+  LockOpenIcon,
+  PhoneOffIcon,
+  SendIcon,
+  SmartphoneIcon,
+} from '@components/icons/lucide';
 
 const SAVE_NOTE: Record<ProximityState['saveNote'], string> = {
   stored: 'settings_stored',
@@ -107,7 +127,7 @@ export default function RulesCard({
         >
           {rule(
             'preview',
-            ICON.chart,
+            ChartLineIcon,
             'monitor_preview',
             say('monitor_preview_desc'),
             can.any,
@@ -119,17 +139,17 @@ export default function RulesCard({
         <Pair>
           {rule(
             'unlock',
-            ICON.unlock,
+            LockOpenIcon,
             'automatic_unlock',
             texts.unlock,
             can.action,
           )}
-          {rule('lock', ICON.lock, 'automatic_lock', texts.lock, can.action)}
+          {rule('lock', LockIcon, 'automatic_lock', texts.lock, can.action)}
         </Pair>
         {texts.awayFirst &&
           rule(
             'awayFirst',
-            ICON.noSignal,
+            NoSignalIcon,
             'sealion7_walk_away',
             say(own ? 'bluetooth_walk_away_own' : 'bluetooth_walk_away_desc'),
             can.any,
@@ -153,7 +173,7 @@ export default function RulesCard({
             <Hint text={texts.trigger} />
             {rule(
               'confirmWithVehicle',
-              ICON.check,
+              CheckIcon,
               'confirm_with_vehicle',
               say('confirm_with_vehicle_desc'),
               can.action,
@@ -162,7 +182,7 @@ export default function RulesCard({
         )}
         {rule(
           'cloudFallback',
-          ICON.cloud,
+          CloudIcon,
           'cloud_fallback',
           say('cloud_fallback_desc'),
           can.any,
@@ -170,7 +190,7 @@ export default function RulesCard({
         <View style={line}>
           {rule(
             'keyFob',
-            ICON.key,
+            KeyIcon,
             'keyfob_approach',
             say('keyfob_priority_approach_desc'),
             can.keyFob,
@@ -181,14 +201,14 @@ export default function RulesCard({
           <>
             {rule(
               'd50f',
-              ICON.flask,
+              FlaskConicalIcon,
               'keyfob_d50f_experiment',
               say('keyfob_d50f_experiment_desc'),
               can.any,
             )}
             {rule(
               'd50fLock',
-              ICON.smallLock,
+              LockSmallIcon,
               'keyfob_d50f_lock',
               say('keyfob_d50f_lock_desc'),
               can.d50fLock,
@@ -198,7 +218,7 @@ export default function RulesCard({
         {texts.di5Probe &&
           rule(
             'di5Probe',
-            ICON.flask,
+            FlaskConicalIcon,
             'keyfob_di5_probe',
             say('keyfob_di5_probe_desc'),
             can.any,
@@ -206,14 +226,14 @@ export default function RulesCard({
         {d.advanced &&
           rule(
             'keyFobUnlockNear',
-            ICON.smallUnlock,
+            LockOpenSmallIcon,
             'keyfob_unlock_on_detection',
             say('keyfob_unlock_on_detection_desc'),
             can.keyFobUnlockNear,
           )}
         {rule(
           'keyFobLock',
-          ICON.smallLock,
+          LockSmallIcon,
           'keyfob_lock',
           texts.keyFobLock,
           can.keyFobLock,
@@ -221,21 +241,21 @@ export default function RulesCard({
         {d.advanced &&
           rule(
             'lockWaits',
-            ICON.clock,
+            ClockIcon,
             'lock_waits_for_key_absence',
             say('lock_waits_for_key_absence_desc'),
             can.keyFobLockDetail,
           )}
         {rule(
           'phonePriority',
-          ICON.phone,
+          SmartphoneIcon,
           'phone_priority',
           say('phone_priority_desc'),
           can.phonePriority,
         )}
         {rule(
           'lockWithKeyInside',
-          ICON.keyhole,
+          LockKeyholeIcon,
           'lock_with_key_inside',
           say('lock_with_key_inside_desc'),
           can.lockWithKeyInside,
@@ -273,7 +293,7 @@ export default function RulesCard({
         </View>
         <View style={line}>
           <Rule
-            icon={ICON.bluetooth}
+            icon={BluetoothIcon}
             title={say('bluetooth_shared')}
             desc={say('bluetooth_shared_keyfob_desc')}
             more={say('parked_bluetooth_audio_warning')}
@@ -284,7 +304,7 @@ export default function RulesCard({
         </View>
         {rule(
           'audioOnPhone',
-          ICON.callOff,
+          PhoneOffIcon,
           'parked_phone_audio_off',
           say('parked_phone_audio_off_desc'),
           can.any,
@@ -298,14 +318,14 @@ export default function RulesCard({
         <Pair>
           {rule(
             'notifyPush',
-            ICON.bell,
+            BellIcon,
             'priority_push',
             say('priority_push_desc'),
             can.action,
           )}
           {rule(
             'notifyTelegram',
-            ICON.send,
+            SendIcon,
             'priority_telegram',
             say('priority_telegram_desc'),
             can.action,

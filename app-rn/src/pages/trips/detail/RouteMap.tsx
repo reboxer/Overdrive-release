@@ -25,17 +25,19 @@ import {
   route,
   type Drive,
 } from './telemetry';
+import {
+  HeadingIcon,
+  PositionDotIcon,
+  TripEndIcon,
+  TripStartIcon,
+} from '@components/icons/lineIcons';
 import { MapIcon } from '@components/icons/lucide';
 
 function Pin({ end = false }: { end?: boolean }) {
   return (
     <View style={[styles.pin, { backgroundColor: end ? HIGH : NORMAL }]}>
       <LineIcon
-        icon={
-          end
-            ? '<rect x="7" y="7" width="10" height="10" rx="1" fill="#fff"/>'
-            : '<path d="M8 5v14l11-7z" fill="#fff"/>'
-        }
+        icon={end ? TripEndIcon : TripStartIcon}
         size={16}
         color="#FFFFFF"
       />
@@ -79,11 +81,7 @@ function DriveMap({
         <View style={[styles.car, { backgroundColor: t.primary }]}>
           <View style={{ transform: [{ rotate: `${heading ?? 0}deg` }] }}>
             <LineIcon
-              icon={
-                heading === null
-                  ? '<circle cx="12" cy="12" r="5" fill="currentColor"/>'
-                  : '<path d="M12 3l7 17-7-4-7 4z" fill="currentColor"/>'
-              }
+              icon={heading === null ? PositionDotIcon : HeadingIcon}
               size={18}
               color={t.onPrimary}
             />

@@ -5,11 +5,11 @@ import { useShallow } from 'zustand/react/shallow';
 import Hero from '@components/layout/Hero';
 import { useNarrow } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
-import { ICONS } from '@features/dashcam/recordingIcons';
 import { tr } from '@i18n/useT';
 import { formatSize } from '@lib/storageFormat';
 import { useStorage } from '../store/state';
 import { fs, Dot, Bar } from './parts';
+import { HardDriveIcon } from '@components/icons/lucide';
 
 export function StorageHero() {
   const t = usePageColors();
@@ -57,7 +57,7 @@ export function StorageHero() {
     },
   ];
   return (
-    <Hero on icon={ICONS.storage} title={tr('trip.settings.storage_usage')}>
+    <Hero on icon={HardDriveIcon} title={tr('trip.settings.storage_usage')}>
       <View style={[styles.stats, narrow && styles.statsColumn]}>
         {vols.map(vol => {
           const show = vol.known && vol.available && vol.total > 0;

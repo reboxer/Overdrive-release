@@ -32,24 +32,34 @@ import {
   socText,
 } from '../chargingFormat';
 import type { ChargingLayout } from '../chargingLayoutTypes';
-import { ICON } from '../icons';
 import { QualityNote } from '../Notes';
 import { LIVE_DOT } from '@components/motion/motion';
+import { DcChargeIcon, OdometerIcon } from '@components/icons/lineIcons';
+import {
+  BatteryIcon,
+  CalendarIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  MapPinIcon,
+  Plug2Icon,
+  WalletIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 /** Where it was, else what it cost, else how far the car had gone. */
 function context(s: ChargingSession, cost: string, units: Units): Reading {
   const place = placeOf(s);
   if (place)
     return {
-      icon: ICON.pin,
+      icon: MapPinIcon,
       value: place,
       label: tr('charge.detail_location'),
     };
   if (cost)
-    return { icon: ICON.wallet, value: cost, label: tr('charge.detail_cost') };
+    return { icon: WalletIcon, value: cost, label: tr('charge.detail_cost') };
   const odometer = s.startOdometerKm ?? 0;
   return {
-    icon: odometer > 0 ? ICON.odometer : ICON.wallet,
+    icon: odometer > 0 ? OdometerIcon : WalletIcon,
     value: odometer > 0 ? dist(odometer, units) : '--',
     label: tr('charge.detail_odometer'),
   };
@@ -59,6 +69,13 @@ const sinceCharge = ({ kmSinceLastCharge: km }: ChargingSession, u: Units) =>
   km != null && km >= 0
     ? tr('charge.since_last_charge', { distance: dist(km, u) })
     : undefined;
+
+const KIND_ICON = {
+  dc: DcChargeIcon,
+  fast: ZapIcon,
+  slow: Plug2Icon,
+  unk: ZapIcon,
+};
 
 export function LiveBadge() {
   const t = usePageColors();
@@ -105,17 +122,17 @@ function SessionCard({
   const span = socSpan(s);
   const cells: Reading[] = [
     {
-      icon: ICON.calendar,
+      icon: CalendarIcon,
       value: timeOfDay(s.startTime) || '--',
       label: tr('charge.start_time'),
     },
     {
-      icon: ICON.clock,
+      icon: ClockIcon,
       value: minutesText(s.durationMinutes),
       label: tr('charge.duration'),
     },
     {
-      icon: ICON.odometer,
+      icon: OdometerIcon,
       value: (s.rangeGained ?? 0) > 0 ? dist(s.rangeGained!, units) : '--',
       label: tr('charge.summary_range_gained'),
     },
@@ -134,7 +151,11 @@ function SessionCard({
       onPress={() => onOpen(s.id)}
       end={hovered => (
         <>
-          <LineIcon icon={ICON.chevron} size={20} color={t.onSurfaceVariant} />
+          <LineIcon
+            icon={ChevronRightIcon}
+            size={20}
+            color={t.onSurfaceVariant}
+          />
           {!s.inProgress && (
             <CardDelete
               label={tr('charge.delete_session_title')}
@@ -149,7 +170,7 @@ function SessionCard({
       <View style={L.wide && styles.primary}>
         <View style={styles.wrap}>
           <View style={[styles.chip, { backgroundColor: tone.back }]}>
-            <LineIcon icon={ICON[kind]} size={14} color={tone.ink} />
+            <LineIcon icon={KIND_ICON[kind]} size={14} color={tone.ink} />
             <Text style={[styles.kind, chip, { color: tone.ink }]}>
               {kindLabel(s).toUpperCase()}
             </Text>
@@ -188,7 +209,7 @@ function SessionCard({
           {isChargingNow(s) && <LiveBadge />}
         </View>
         <View style={styles.socRow}>
-          <LineIcon icon={ICON.battery} size={16} color={t.onSurfaceVariant} />
+          <LineIcon icon={BatteryIcon} size={16} color={t.onSurfaceVariant} />
           <Text style={{ color: t.onSurfaceVariant, fontSize: fs.label }}>
             {socText(s.startSoc, s.endSoc) ?? '--'}
           </Text>

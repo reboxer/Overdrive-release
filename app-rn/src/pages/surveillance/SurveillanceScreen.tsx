@@ -1,4 +1,4 @@
-// Shared: the Surveillance settings page (surveillance.html): status tile with the master switch,
+// Shared: the Surveillance settings page: status tile with the master switch,
 // General / Detection / Recording / Dashcam tabs with Apply in the tab bar. The car shows it in
 // Settings → Surveillance and as the Surveillance page.
 import React, { useEffect } from 'react';
@@ -20,11 +20,11 @@ import RecordingTab from './RecordingTab';
 import { tr } from '@i18n/useT';
 import { saveTab, useLinkedTab } from '@hooks/savedTab';
 import { isInert, surv, useSurv, type TabId } from './survStore';
-import { ShieldIcon } from '@components/icons/lucide';
 import TabbedPage from '@components/layout/TabbedPage';
 import Toggle from '@components/forms/Toggle';
 import { refreshSafe } from './survDetection';
 import { useRead } from '@hooks/useRead';
+import { ShieldIcon } from '@components/icons/lucide';
 
 const tabs = (): { id: TabId; label: string }[] => [
   { id: 'general', label: tr('surveillance.tab_general') },

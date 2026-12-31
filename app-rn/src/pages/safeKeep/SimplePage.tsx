@@ -5,12 +5,6 @@ import { sizeText } from '@i18n/bytes';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import InfoNote from '@components/feedback/InfoNote';
-import {
-  CloudIcon,
-  CloudUploadIcon,
-  SmartphoneIcon,
-  VideoIcon,
-} from '@components/icons/lucide';
 import AdvancedTile from '@components/rows/AdvancedTile';
 import { BigCard, BigRow, FixRow, MainRow } from '@components/rows/BigRows';
 import { addStorage } from './storageForms';
@@ -26,6 +20,12 @@ import {
   problemOf,
   snapshotsOnMobile,
 } from './simple';
+import {
+  CloudIcon,
+  CloudUploadIcon,
+  SmartphoneIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 export default function SimplePage() {
   const { status, config, busy, stale } = useSafeKeep(

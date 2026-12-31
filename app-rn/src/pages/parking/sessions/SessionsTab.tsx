@@ -17,8 +17,8 @@ import type { SessionList } from './useSessionList';
 import Skeleton from '@components/feedback/Skeleton';
 import { useRise } from '@components/motion/useRise';
 import EmptyState from '@components/feedback/EmptyState';
-import { SquareLetterPIcon } from '@components/icons/lucide';
 import { useTile } from '@theme/surface';
+import { SquareLetterPIcon } from '@components/icons/lucide';
 
 type Row =
   | { kind: 'open'; session: ParkingSession }

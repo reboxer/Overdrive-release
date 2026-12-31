@@ -2,11 +2,11 @@
 import React from 'react';
 import { useNavigation } from '@react-navigation/native';
 import { getTelegram } from '@api/endpoints/telegram';
-import { SendIcon } from '@components/icons/lucide';
 import { BigRow } from '@components/rows/BigRows';
 import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { BOT } from '../TelegramTab';
+import { SendIcon } from '@components/icons/lucide';
 
 /** `state` is null when the car didn't say. */
 export function useBot() {

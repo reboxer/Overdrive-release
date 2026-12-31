@@ -32,7 +32,7 @@ import { showToast } from '@platform/toast';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import NativeVideo, { type Progress } from './NativeVideo';
 import ScrubBar from './ScrubBar';
 import PrivateCover from '@components/privacy/PrivateCover';

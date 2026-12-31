@@ -19,12 +19,13 @@ import {
   scheduleSummary,
 } from '../survGeneral';
 import { useSurv } from '../survStore';
+import { Caption } from './parts';
+import { weekdays } from '@i18n/dateText';
 import {
+  ClockIcon,
   MoonIcon,
   TriangleExclamationPointIcon,
 } from '@components/icons/lucide';
-import { ICON, Caption } from './parts';
-import { weekdays } from '@i18n/dateText';
 
 export function ScheduleCard() {
   const t = usePageColors();
@@ -45,7 +46,7 @@ export function ScheduleCard() {
   const bad = s.enabled && s.rules.some(ruleError);
   return (
     <WCard
-      icon={ICON.clock}
+      icon={ClockIcon}
       title={tr('surveillance.schedule_title')}
       headerEnd={<StatusBadge state={badge.state} text={badge.text} />}
     >

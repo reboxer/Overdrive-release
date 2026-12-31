@@ -12,9 +12,7 @@ import ModeCards, { type ModeOption } from '@components/forms/ModeCards';
 import SettingRow from '@components/rows/SettingRow';
 import TextInputField from '@components/forms/TextInputField';
 import WCard from '@components/cards/WCard';
-import { ListIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
-import { ICONS } from '@features/dashcam/recordingIcons';
 import { useShallow } from 'zustand/react/shallow';
 import { LayoutCard } from '@features/dashcam/cards';
 import { recording } from './store/recording';
@@ -24,6 +22,16 @@ import { tr } from '@i18n/useT';
 import { usePageWidth } from '@components/layout/pageSize';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
 import type { LineArt } from '@components/icons/LineIcon';
+import { CamcorderIcon, ShieldRadarIcon } from '@components/icons/lineIcons';
+import {
+  BanIcon,
+  HardDriveIcon,
+  ListIcon,
+  MapPinIcon,
+  ShieldIcon,
+  SteeringWheelIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 const MODES: RecMode[] = [
   'NONE',
@@ -32,10 +40,10 @@ const MODES: RecMode[] = [
   'PROXIMITY_GUARD',
 ];
 const MODE_ICONS: Record<RecMode, LineArt> = {
-  NONE: ICONS.off,
-  CONTINUOUS: ICONS.camcorder,
-  DRIVE_MODE: ICONS.wheel,
-  PROXIMITY_GUARD: ICONS.shieldRadar,
+  NONE: BanIcon,
+  CONTINUOUS: CamcorderIcon,
+  DRIVE_MODE: SteeringWheelIcon,
+  PROXIMITY_GUARD: ShieldRadarIcon,
 };
 
 function ZoneIcon({ yellow }: { yellow: boolean }) {
@@ -116,7 +124,7 @@ function ModeCard() {
     icon: MODE_ICONS[m],
   }));
   return (
-    <WCard icon={ICONS.video} title={tr('recording.mode_title')}>
+    <WCard icon={VideoIcon} title={tr('recording.mode_title')}>
       <SettingRow
         name={tr('recording.select_mode')}
         desc={tr('recording.select_mode_desc')}
@@ -138,7 +146,7 @@ export function GuardCard() {
   const { recordingMode, proximityGuard: pg } = useRecording(s => s.config);
   if (recordingMode !== 'PROXIMITY_GUARD') return null;
   return (
-    <WCard icon={ICONS.shield} title={tr('recording.proximity_settings_title')}>
+    <WCard icon={ShieldIcon} title={tr('recording.proximity_settings_title')}>
       <SettingRow
         name={tr('recording.trigger_sensitivity')}
         desc={tr('recording.trigger_sensitivity_desc')}
@@ -210,7 +218,7 @@ export function LayoutSettings() {
 export function PlacesCard() {
   const geo = useRecording(s => s.geo);
   return (
-    <WCard icon={ICONS.pin} title={tr('recording.geocoding_title')}>
+    <WCard icon={MapPinIcon} title={tr('recording.geocoding_title')}>
       <SwitchRow
         name={tr('recording.geocoding_enabled_name')}
         desc={tr('recording.geocoding_enabled_desc')}
@@ -281,7 +289,7 @@ export default function CaptureTab({ onStorage }: { onStorage: () => void }) {
       <PlacesCard />
       <ListCard />
       <LinkCard
-        icon={ICONS.storage}
+        icon={HardDriveIcon}
         title={tr('recording.tab_storage')}
         desc={tr('recording.storage_location_desc')}
         onPress={onStorage}

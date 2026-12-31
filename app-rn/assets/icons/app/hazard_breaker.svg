@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <g>
+    <g transform="translate(0 24) scale(0.025 0.025)">
+      <path fill="currentColor" d="M120,-220 Q120,-470 480,-470 Q840,-470 840,-220 L840,-180 Q840,-160 820,-160 L140,-160 Q120,-160 120,-180 Z"/>
+      <path fill="currentColor" d="M330,-540 L420,-540 L375,-660 Z"/>
+      <path fill="currentColor" d="M540,-540 L630,-540 L585,-660 Z"/>
+    </g>
+  </g>
+</svg>

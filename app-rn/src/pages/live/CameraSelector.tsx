@@ -24,12 +24,11 @@ import { GLASS } from '@theme/glass';
 import Loop from '@components/motion/Loop';
 import { CAMERA_RING } from '@components/motion/motion';
 import { PLACED } from '@theme/sides';
-import { InfoIcon } from '@components/icons/lucide';
 import { useTile } from '@theme/surface';
+import { CameraLayoutIcon } from '@components/icons/lineIcons';
+import { InfoIcon } from '@components/icons/lucide';
 
 const car = sizes.button.height > 48;
-const LAYOUT =
-  '<rect x="3" y="3" width="18" height="6" rx="1.5"/><rect x="3" y="11.5" width="8" height="4" rx="1"/><rect x="13" y="11.5" width="8" height="4" rx="1"/><rect x="3" y="17.5" width="8" height="3.5" rx="1"/><rect x="13" y="17.5" width="8" height="3.5" rx="1"/>';
 const WHY: Record<string, string> = {
   unverified: 'stream.combined_view_unverified',
   single: 'stream.combined_view_single_client',
@@ -151,7 +150,7 @@ function CombinedChip({
       ]}
     >
       <LineIcon
-        icon={LAYOUT}
+        icon={CameraLayoutIcon}
         size={small ? 13 : car ? 18 : 15}
         color={ready ? GLASS.on : GLASS.text}
         strokeWidth={1.8}

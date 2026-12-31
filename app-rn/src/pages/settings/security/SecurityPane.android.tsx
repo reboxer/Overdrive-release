@@ -11,7 +11,7 @@ import { useSpot } from '@hooks/spots';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import Card from '@components/cards/Card';
 import SectionLabel from '@components/cards/SectionLabel';
 import { M3Switch } from '@components/forms/M3SwitchRow';

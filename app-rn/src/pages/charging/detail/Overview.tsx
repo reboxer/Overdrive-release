@@ -27,12 +27,23 @@ import {
   tempOf,
 } from '../chargingFormat';
 import { useChargingLayout } from '../chargingLayout';
-import { ICON } from '../icons';
 import { EstimateNote } from '../Notes';
 import { pointOf } from '../settings/tariffMatch';
 import { END } from '@theme/sides';
 import ProgressBar from '@components/feedback/ProgressBar';
 import { useTile } from '@theme/surface';
+import { BatteryUprightIcon, OdometerIcon } from '@components/icons/lineIcons';
+import {
+  ActivityIcon,
+  ClockIcon,
+  MapPinIcon,
+  PenLineIcon,
+  Plug2Icon,
+  RouteIcon,
+  ThermometerIcon,
+  WalletIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 export function Overview({ session: s }: { session: ChargingSession }) {
   const t = usePageColors();
@@ -50,7 +61,7 @@ export function Overview({ session: s }: { session: ChargingSession }) {
   );
   const items = [
     {
-      icon: ICON.clock,
+      icon: ClockIcon,
       body: (
         <>
           <Text style={caption}>
@@ -64,7 +75,7 @@ export function Overview({ session: s }: { session: ChargingSession }) {
       ),
     },
     {
-      icon: ICON.cell,
+      icon: BatteryUprightIcon,
       body: (
         <>
           <View style={styles.between}>
@@ -83,7 +94,7 @@ export function Overview({ session: s }: { session: ChargingSession }) {
   ];
   if (place)
     items.push({
-      icon: ICON.pin,
+      icon: MapPinIcon,
       body: (
         <>
           <Text style={caption}>{tr('charge.detail_location')}</Text>
@@ -183,12 +194,12 @@ export function Metrics({
   const columns: Line[][] = [
     [
       {
-        icon: ICON.cell,
+        icon: BatteryUprightIcon,
         label: tr('charge.detail_energy_added'),
         value: energyText(s),
       },
       {
-        icon: ICON.wave,
+        icon: ActivityIcon,
         label: tr(
           now ? 'charge.detail_current_power' : 'charge.detail_avg_power',
         ),
@@ -199,24 +210,24 @@ export function Metrics({
           : average,
       },
       {
-        icon: ICON.bolt,
+        icon: ZapIcon,
         label: tr('charge.detail_peak_power'),
         value: peakOf(s) > 0 ? kw(peakOf(s)) : unmeasured,
       },
       {
-        icon: ICON.pin,
+        icon: MapPinIcon,
         label: tr('charge.detail_range_gained'),
         value:
           (s.rangeGained ?? 0) > 0 ? mark + dist(s.rangeGained!, units) : '--',
       },
       {
-        icon: ICON.odometer,
+        icon: OdometerIcon,
         label: tr('charge.detail_odometer'),
         value:
           (s.startOdometerKm ?? 0) > 0 ? dist(s.startOdometerKm!, units) : '--',
       },
       {
-        icon: ICON.route,
+        icon: RouteIcon,
         label: tr('charge.detail_since_last_charge'),
         value:
           (s.kmSinceLastCharge ?? -1) >= 0
@@ -226,7 +237,7 @@ export function Metrics({
     ],
     [
       {
-        icon: ICON.wallet,
+        icon: WalletIcon,
         label: tr('charge.detail_cost'),
         value: priced ? mark + money(s.cost!, units.currency) : '--',
         note:
@@ -235,14 +246,14 @@ export function Metrics({
             : undefined,
         edit: true,
       },
-      { icon: ICON.plug, label: tr('charge.detail_type'), value: kindLabel(s) },
+      { icon: Plug2Icon, label: tr('charge.detail_type'), value: kindLabel(s) },
       {
-        icon: ICON.thermometer,
+        icon: ThermometerIcon,
         label: tr('charge.detail_temp'),
         value: temp === null ? '--' : degrees(temp),
       },
       {
-        icon: ICON.clock,
+        icon: ClockIcon,
         label: tr('charge.detail_time_to_full'),
         value:
           now && (s.timeToFullMin ?? 0) > 0
@@ -253,7 +264,7 @@ export function Metrics({
   ];
   if (s.tariffLabel)
     columns[1].push({
-      icon: ICON.pin,
+      icon: MapPinIcon,
       label: tr('charge.detail_tariff'),
       value: [s.tariffLabel, (rate ?? 0) > 0 && perKwh(rate!)]
         .filter(Boolean)
@@ -330,7 +341,7 @@ export function Metrics({
                   )}
                 </Text>
                 {x.edit && (
-                  <LineIcon icon={ICON.pencil} size={16} color={t.primary} />
+                  <LineIcon icon={PenLineIcon} size={16} color={t.primary} />
                 )}
               </Pressable>
             ))}

@@ -89,6 +89,6 @@ test('texts native code names', () => {
 test('texts', () => {
   const files = fs
     .readdirSync(SRC, { recursive: true, encoding: 'utf8' })
-    .filter(f => /\.tsx?$/.test(f) && !/locales|generated|\.test\./.test(f));
+    .filter(f => /\.tsx?$/.test(f) && !/locales|\.test\./.test(f));
   expect(files.flatMap(f => problemsIn(path.join(SRC, f)))).toEqual([]);
 });

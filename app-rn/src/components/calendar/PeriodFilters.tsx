@@ -6,8 +6,8 @@ import PillTabs from '@components/buttons/PillTabs';
 import LineIcon from '@components/icons/LineIcon';
 import { type FilterLayout } from './period';
 import { tr } from '@i18n/useT';
-import { CalendarDaysIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
+import { CalendarDaysIcon } from '@components/icons/lucide';
 
 interface Props {
   periods: { value: number; label: string }[];

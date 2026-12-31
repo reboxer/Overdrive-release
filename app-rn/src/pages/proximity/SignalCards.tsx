@@ -10,7 +10,6 @@ import LineIcon from '@components/icons/LineIcon';
 import TextInputField from '@components/forms/TextInputField';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
-import { ICON } from './icons';
 import { Card, Hint, NumberField, Pair, useWidth } from './parts';
 import {
   AWAY,
@@ -32,6 +31,7 @@ import { liveView } from './view/live';
 import { pausedByCar } from './view/phones';
 import { signalText, type Live } from './view/common';
 import { useProximityLive } from './useProximityLive';
+import { AwayIcon, NearIcon } from '@components/icons/lineIcons';
 
 const SPAN = 90000;
 
@@ -225,7 +225,7 @@ function CalibrationCard({ live }: { live: Live }) {
         ]}
       >
         <LineIcon
-          icon={side === 'near' ? ICON.near : ICON.away}
+          icon={side === 'near' ? NearIcon : AwayIcon}
           size={24}
           color={side === 'near' ? t.primary : t.tertiary}
           strokeWidth={1.7}

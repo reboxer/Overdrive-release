@@ -5,11 +5,11 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import WButton from '@components/buttons/WButton';
 import Toggle from '@components/forms/Toggle';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { ChevronDownIcon, ChevronRightIcon } from '@components/icons/lucide';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import { useTile } from '@theme/surface';
+import { ChevronDownIcon, ChevronRightIcon } from '@components/icons/lucide';
 
 const CAR = sizes.button.height > 48;
 

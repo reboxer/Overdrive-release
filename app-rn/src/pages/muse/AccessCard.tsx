@@ -6,10 +6,10 @@ import { showToast } from '@platform/toast';
 import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import InfoNote from '@components/feedback/InfoNote';
-import { ShieldIcon } from '@components/icons/lucide';
 import { SwitchRow } from '@components/rows/controlRows';
 import { canControl, say, tokensOf } from '@features/muse/museText';
 import { attempt, showStatus } from '@features/muse/useMuse';
+import { ShieldIcon } from '@components/icons/lucide';
 
 type Which = 'enabled' | 'allowControl';
 const DONE: Record<Which, string> = {

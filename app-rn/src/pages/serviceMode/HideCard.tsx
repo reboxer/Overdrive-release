@@ -4,11 +4,11 @@ import { useShallow } from 'zustand/react/shallow';
 import type { Keep } from '@api/endpoints/serviceMode';
 import WCard from '@components/cards/WCard';
 import InfoNote from '@components/feedback/InfoNote';
-import { EyeOffIcon } from '@components/icons/lucide';
 import { SwitchRow } from '@components/rows/controlRows';
 import ExitKeys from './ExitKeys';
 import { changeHide, useHide } from './hideStore';
 import { say } from './texts';
+import { EyeOffIcon } from '@components/icons/lucide';
 
 const KEPT: (keyof Keep)[] = ['dashcam', 'cabin_audio', 'alerts'];
 const SEEN = ['settings', 'recordings', 'notifications'];

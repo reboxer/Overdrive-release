@@ -2,7 +2,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import { useSpot } from '@hooks/spots';

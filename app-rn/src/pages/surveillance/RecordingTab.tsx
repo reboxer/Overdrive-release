@@ -1,4 +1,4 @@
-// Shared: the Surveillance page's Recording tab (surveillance.html data-tab="recording"): parked
+// Shared: the Surveillance page's Recording tab: parked
 // clip buffers, quality, codec, frame rate and clip length (Apply), layout, telemetry overlay,
 // status indicator and fisheye strength, and the storage link.
 import { secs } from './detection/parts';
@@ -11,7 +11,6 @@ import LinkCard from '@components/cards/LinkCard';
 import SettingRow from '@components/rows/SettingRow';
 import WCard from '@components/cards/WCard';
 import { usePageColors } from '@theme/colors';
-import { ICONS } from '@features/dashcam/recordingIcons';
 import { tr } from '@i18n/useT';
 import QualityRows from '@features/dashcam/QualityRows';
 import { FieldChips, FisheyeCard, LayoutCard } from '@features/dashcam/cards';
@@ -20,7 +19,12 @@ import { SliderRow, SwitchRow } from '@components/rows/controlRows';
 import { type Config } from './survCore';
 import { saveLayout, survRec, useSurvRec } from './survRecording';
 import { useSurv } from './survStore';
-import { EyeIcon } from '@components/icons/lucide';
+import {
+  EyeIcon,
+  HardDriveIcon,
+  PenLineIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 function Timeline({ pre, post }: { pre: number; post: number }) {
   const t = usePageColors();
@@ -102,7 +106,7 @@ export function SettingsCard() {
   const post = Number(c.postRecordSeconds) || 10;
   return (
     <WCard
-      icon={ICONS.video}
+      icon={VideoIcon}
       title={tr('surveillance.recording_settings_title')}
       headerEnd={dirty ? <Unsaved /> : undefined}
     >
@@ -167,7 +171,7 @@ export function TelemetryCard() {
   const tel = useSurvRec(s => s.tel);
   const hydrated = useSurv(s => s.hydrated);
   return (
-    <WCard icon={ICONS.pen} title={tr('recording.telemetry_overlay_title')}>
+    <WCard icon={PenLineIcon} title={tr('recording.telemetry_overlay_title')}>
       <SwitchRow
         mark="telemetry"
         name={tr('surveillance.telemetry_show_label')}
@@ -296,7 +300,7 @@ export default function RecordingTab({ onStorage }: { onStorage: () => void }) {
       <StatusOverlayCard />
       {cameraMode !== 'dilink4' && <RectifyCard />}
       <LinkCard
-        icon={ICONS.storage}
+        icon={HardDriveIcon}
         title={tr('recording.tab_storage')}
         desc={tr('surveillance.storage_location_desc')}
         onPress={onStorage}

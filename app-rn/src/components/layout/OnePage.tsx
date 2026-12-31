@@ -6,7 +6,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import WButton from '@components/buttons/WButton';
 import { PageLookContext } from '@components/cards/changed';
 import CustomNote from '@components/feedback/CustomNote';
-import { CheckIcon } from '@components/icons/lucide';
 import AdvancedTile from '@components/rows/AdvancedTile';
 import { useLinkedTab } from '@hooks/savedTab';
 import { useUiMode } from '@hooks/uiMode';
@@ -14,6 +13,7 @@ import { tr } from '@i18n/useT';
 import { usePageColors } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import TabbedPage from './TabbedPage';
+import { CheckIcon } from '@components/icons/lucide';
 
 export interface PageSection {
   id: string;

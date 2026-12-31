@@ -28,6 +28,7 @@ import PillTabs from '@components/buttons/PillTabs';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { firstLines, highlights } from './notes';
+import { fullDay } from '@i18n/dateText';
 import {
   CircleArrowDownIcon,
   CircleCheckBigIcon,
@@ -37,7 +38,6 @@ import {
   RefreshCcwIcon,
   TriangleExclamationPointIcon,
 } from '@components/icons/lucide';
-import { fullDay } from '@i18n/dateText';
 
 /** Apart, so the Markdown package isn't in every page's first load. */
 const ReleaseNotes = lazy(() => import('./ReleaseNotes'));

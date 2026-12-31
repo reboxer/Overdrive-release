@@ -12,10 +12,10 @@ import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { capacityDialog, modelTitle } from './capacityDialog';
-import { ICON } from '../icons';
 import { ChartCard } from '../parts';
 import { num, say, useSohColor } from '../perfText';
 import { readHealth, useHealth } from '../reportStore';
+import { BatteryHealthIcon } from '@components/icons/lineIcons';
 import { InfoIcon } from '@components/icons/lucide';
 /** Where the battery's size comes from, by the end of its text. */
 const SOURCES: Record<string, string> = {
@@ -137,7 +137,7 @@ export default function HealthCard({ onShown }: { onShown?: () => void }) {
 
   return (
     <ChartCard
-      icon={ICON.soh}
+      icon={BatteryHealthIcon}
       iconColor={purple}
       title={say('soh_card_title')}
       tint="168, 85, 247"

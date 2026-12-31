@@ -3,12 +3,6 @@
 import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { RecMode } from '@api/endpoints/recordingSettings';
-import {
-  CameraIcon,
-  HardDriveIcon,
-  MicIcon,
-  VideoIcon,
-} from '@components/icons/lucide';
 import OnePage from '@components/layout/OnePage';
 import { BigQuestion } from '@components/rows/BigChoices';
 import { BigCard, BigRow, MainRow } from '@components/rows/BigRows';
@@ -18,6 +12,12 @@ import OemTab from './OemTab';
 import QualityTab from './QualityTab';
 import { recording } from './store/recording';
 import { useRecording, type RecordingState } from './store/state';
+import {
+  CameraIcon,
+  HardDriveIcon,
+  MicIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 const WAITING: Partial<Record<RecMode, string>> = {
   DRIVE_MODE: 'simple_state_driving',

@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useTheme } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { useUpright } from '@components/layout/pageSize';
+import { stockPicture } from '@features/carPicture/stockPicture';
 import ActivityCard from './ActivityCard';
 import AiInsight from './AiInsight';
 import HeroCard, { type StatusChip } from './HeroCard';
@@ -16,19 +17,18 @@ import type { SelectedModel } from '@api/endpoints/dashboard';
 import {
   clipsToday,
   pending,
+  pictureModelId,
   remote,
   remoteChip,
-  selectedModelId,
   services as servicesOf,
   tunnelPlaceholder,
-  vehicleArt,
   vehicleLine,
 } from '@lib/dashboardModel';
 import { useDashboard } from './useDashboard';
 
 /** The picked model, or the platform's default while none is picked, in the owner's colours. */
 function paintFor(m: SelectedModel | null) {
-  const modelId = selectedModelId(m) ?? m?.modelId ?? null;
+  const modelId = pictureModelId(m);
   if (!modelId) return null;
   return {
     modelId,
@@ -88,7 +88,7 @@ export default function DashboardScreen() {
       <HeroCard
         vehicle={data.vehicle}
         vehicleLine={vehicleLine(data.model, data.nominalKwh)}
-        art={vehicleArt(data.model)}
+        art={stockPicture(pictureModelId(data.model))}
         paint={paintFor(data.model)}
         chips={chips}
         onVehiclePress={() => setVehicleDialog(true)}

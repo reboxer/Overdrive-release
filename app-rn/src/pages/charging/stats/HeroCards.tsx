@@ -16,9 +16,15 @@ import {
   liveRate,
   type Totals,
 } from '../chargingFormat';
-import { ICON } from '../icons';
 import type { Charging } from '../useCharging';
 import { useTile } from '@theme/surface';
+import {
+  CarFrontIcon,
+  CircleDollarSignIcon,
+  ClockIcon,
+  HeartIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 const HOUR = 3600000;
 const RADIUS = 48;
@@ -86,10 +92,10 @@ function BatteryCard({ data }: { data: Charging }) {
         </View>
       </View>
       <View style={styles.meta}>
-        <LineIcon icon={ICON.car} size={17} color={t.primary} />
+        <LineIcon icon={CarFrontIcon} size={17} color={t.primary} />
         <Text style={meta}>{range == null ? '--' : dist(range, units)}</Text>
         <View style={[styles.divider, { backgroundColor: t.outlineVariant }]} />
-        <LineIcon icon={ICON.health} size={17} color={t.primary} />
+        <LineIcon icon={HeartIcon} size={17} color={t.primary} />
         <Text style={meta}>
           {tr('charge.hero_health', {
             value: health ? `${Math.round(health)}%` : '--',
@@ -205,7 +211,7 @@ export default function HeroCards({
     <AutoGrid min={260} gap={16}>
       <BatteryCard data={data} />
       <ValueCard
-        icon={ICON.bolt}
+        icon={ZapIcon}
         label={tr('charge.hero_avg_power')}
         value={power.kw > 0 ? num(power.kw, 1) : '--'}
         unit="kW"
@@ -215,10 +221,14 @@ export default function HeroCards({
           }`,
         )}
       />
-      <ValueCard icon={ICON.coin} tertiary {...costOf(data, totals)} />
+      <ValueCard
+        icon={CircleDollarSignIcon}
+        tertiary
+        {...costOf(data, totals)}
+      />
       {completion && (
         <ValueCard
-          icon={ICON.clock}
+          icon={ClockIcon}
           label={tr('charge.metric_ttf')}
           value={completion.value}
           note={completion.at}

@@ -16,7 +16,6 @@ import WCard from '@components/cards/WCard';
 import { useBuilder } from './builderStore';
 import { mqttValue, num } from './engine/values';
 import { Chip, Chips, Heading, Seg } from './fields';
-import { ICON } from './icons';
 import {
   feed,
   goLive,
@@ -39,6 +38,7 @@ import { setupOf, SITUATIONS } from './simulation';
 import { Code, say } from './text';
 import { END } from '@theme/sides';
 import Note from '@components/feedback/Note';
+import { SlidersVerticalIcon } from '@components/icons/lucide';
 
 function Row({
   name,
@@ -292,7 +292,7 @@ export default function DataCard() {
   );
   return (
     <WCard
-      icon={ICON.data}
+      icon={SlidersVerticalIcon}
       title={say('tab_data')}
       headerEnd={
         <StatusBadge

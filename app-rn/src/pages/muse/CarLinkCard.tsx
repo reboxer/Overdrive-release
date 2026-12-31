@@ -11,7 +11,6 @@ import WCard from '@components/cards/WCard';
 import InfoNote from '@components/feedback/InfoNote';
 import Note from '@components/feedback/Note';
 import StatusBadge from '@components/feedback/StatusBadge';
-import { LinkInterlockedIcon } from '@components/icons/lucide';
 import PrivateCover from '@components/privacy/PrivateCover';
 import { SettingDesc } from '@components/rows/SettingRow';
 import {
@@ -22,6 +21,7 @@ import {
   setupText,
 } from '@features/muse/museText';
 import { copy } from '@features/muse/useMuse';
+import { LinkInterlockedIcon } from '@components/icons/lucide';
 
 /** On a patch of its own: an address or a token. */
 export function Mono({ text, large }: { text: string; large?: boolean }) {

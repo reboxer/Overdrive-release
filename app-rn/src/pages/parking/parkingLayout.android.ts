@@ -1,4 +1,4 @@
-// Car: the parking.html rules for the in-car WebView (data-android-embed), by the page's width.
+// Car: the parking page's sizes, by the page's width.
 import { sizes } from '@theme/sizes';
 import { usePageWidth } from '@components/layout/pageSize';
 import type { ParkingLayout } from './parkingLayoutTypes';

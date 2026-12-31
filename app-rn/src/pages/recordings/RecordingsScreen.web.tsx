@@ -1,4 +1,4 @@
-// Browser: Recordings (events.html): the library in numbered pages, its filters, and the player over it.
+// Browser: Recordings: the library in numbered pages, its filters, and the player over it.
 import { usePagePad } from '@components/layout/layout';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {

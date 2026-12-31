@@ -1,6 +1,5 @@
 // Shared: a date (input type="date") that opens our calendar; dates are yyyy-MM-dd.
 import LineIcon from '@components/icons/LineIcon';
-import { ChevronDownIcon } from '@components/icons/lucide';
 import { dateFormat } from '@i18n/formats';
 import React from 'react';
 import { Pressable, StyleSheet, Text, Platform } from 'react-native';
@@ -10,6 +9,7 @@ import { dayStart, pickDay } from '@components/calendar/pickDay';
 import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
+import { ChevronDownIcon } from '@components/icons/lucide';
 
 const WEB = Platform.OS === 'web';
 

@@ -3,11 +3,20 @@ import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { tr } from '@i18n/useT';
 import { moveTrunk, sendKey, switchPower } from '../stores/commands';
-import { ICON } from '../icons';
 import { navigateTo } from '../stores/navigate';
 import { Tile, Tiles } from '../parts';
 import { lacksKey, useVehicle } from '../stores/vehicleStore';
 import { say, vc } from './words';
+import { CompassFilledIcon, ProximityIcon } from '@components/icons/lineIcons';
+import {
+  DoorClosedIcon,
+  DoorOpenIcon,
+  LockIcon,
+  LockOpenIcon,
+  PowerIcon,
+  PowerOffIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 export function Security() {
   const { muted, ...v } = useVehicle(
@@ -23,7 +32,7 @@ export function Security() {
   return (
     <Tiles>
       <Tile
-        icon={ICON.lock}
+        icon={LockIcon}
         label={say('lock')}
         on={v.locked === true && whole}
         muted={muted}
@@ -31,7 +40,7 @@ export function Security() {
         onPress={() => sendKey('lock')}
       />
       <Tile
-        icon={ICON.unlock}
+        icon={LockOpenIcon}
         label={say('unlock')}
         on={v.locked === false && whole}
         muted={muted}
@@ -39,20 +48,20 @@ export function Security() {
         onPress={() => sendKey('unlock')}
       />
       <Tile
-        icon={ICON.proximity}
+        icon={ProximityIcon}
         label={say('remote_access_short')}
         title={tr('nav.remote_access')}
         onPress={() => navigateTo('proximity')}
       />
       <Tile
-        icon={ICON.flash}
+        icon={ZapIcon}
         label={say('flash')}
         muted={muted}
         pending={v.pending.flash}
         onPress={() => sendKey('flash')}
       />
       <Tile
-        icon={ICON.find}
+        icon={CompassFilledIcon}
         label={vc('find_car_label')}
         muted={muted}
         pending={v.pending.find}
@@ -62,7 +71,7 @@ export function Security() {
         (['power_on', 'power_off'] as const).map(p => (
           <Tile
             key={p}
-            icon={p === 'power_on' ? ICON.powerOn : ICON.powerOff}
+            icon={p === 'power_on' ? PowerIcon : PowerOffIcon}
             label={say(p)}
             pending={v.pending[p]}
             onPress={() => switchPower(p === 'power_on')}
@@ -77,14 +86,14 @@ export function Trunk() {
   return (
     <Tiles>
       <Tile
-        icon={ICON.trunkOpen}
+        icon={DoorOpenIcon}
         label={say('open')}
         title={tr('dashboard.cmd_trunk_open')}
         pending={pending.trunkOpen}
         onPress={() => moveTrunk(true)}
       />
       <Tile
-        icon={ICON.trunkClose}
+        icon={DoorClosedIcon}
         label={tr('common.close')}
         title={say('close_trunk')}
         pending={pending.trunkClose}

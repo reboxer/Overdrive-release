@@ -3,8 +3,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import LineIcon from '@components/icons/LineIcon';
-import { XIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
+import { XIcon } from '@components/icons/lucide';
 
 export default function SmallChips({
   options,

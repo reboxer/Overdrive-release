@@ -10,7 +10,7 @@ import {
 import { tr } from '@i18n/useT';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { usePageWidth, useUpright } from '@components/layout/pageSize';
 import { openAppMenu } from './apps/appMenu';
 import { AppStrip, useLivePackage } from './apps/AppTiles';

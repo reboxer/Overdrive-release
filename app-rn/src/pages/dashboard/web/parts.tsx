@@ -16,23 +16,12 @@ import Toggle, { type ToggleProps } from '@components/forms/Toggle';
 import Loop from '@components/motion/Loop';
 import { SOC_FILL, SOC_SWEEP, STILL } from '@components/motion/motion';
 import { clamp } from '@lib/values';
-import {
-  FuelIcon,
-  GripVerticalIcon,
-  LockIcon,
-  ZapIcon,
-} from '@components/icons/lucide';
 import { tr } from '@i18n/useT';
 import { gradient, useTile } from '@theme/surface';
 import { usePageColors } from '@theme/colors';
 import { Slack, useCell } from './CardGrid';
 import { TOUCH, useDashColors, useDashSize, type Press } from './look';
-
-export const ICON = {
-  lock: LockIcon,
-  bolt: ZapIcon,
-  fuel: FuelIcon,
-};
+import { GripVerticalIcon } from '@components/icons/lucide';
 
 /** A card of the grid. Its content says with a <Slack /> where it stretches; else it does at the bottom. */
 export function DashCard({

@@ -6,7 +6,6 @@ import LineIcon from '@components/icons/LineIcon';
 import SelectField from '@components/forms/SelectField';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
-import { ICON } from './icons';
 import { Card, Field, Hint, Note } from './parts';
 import {
   MAX_PHONES,
@@ -30,6 +29,7 @@ import type { Live } from './view/common';
 import { useProximityLive } from './useProximityLive';
 import { END } from '@theme/sides';
 import Toggle from '@components/forms/Toggle';
+import { BluetoothIcon, XIcon } from '@components/icons/lucide';
 
 const tail = (address: string) => address.slice(-5);
 
@@ -86,7 +86,7 @@ function PhoneRow({
           pressed && { backgroundColor: t.badSoft },
         ]}
       >
-        <LineIcon icon={ICON.close} size={16} color={t.outline} />
+        <LineIcon icon={XIcon} size={16} color={t.outline} />
       </Pressable>
     </View>
   );
@@ -128,7 +128,7 @@ export default function PhoneCard() {
       title={say('phone_title')}
       end={
         <LineIcon
-          icon={ICON.bluetooth}
+          icon={BluetoothIcon}
           size={30}
           color={t.tertiary}
           strokeWidth={1.8}

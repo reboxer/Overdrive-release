@@ -10,10 +10,10 @@ import { useRead } from '@hooks/useRead';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
-import { ICON } from '../icons';
 import { num, orDash, say } from '../perfText';
 import { END } from '@theme/sides';
 import ProgressBar from '@components/feedback/ProgressBar';
+import { RotateCwIcon } from '@components/icons/lucide';
 
 const MONO = { fontFamily: 'monospace' } as const;
 
@@ -188,7 +188,7 @@ export default function ProcessPanel() {
             busy && styles.off,
           ]}
         >
-          <LineIcon icon={ICON.refresh} size={18} color={t.onSurfaceVariant} />
+          <LineIcon icon={RotateCwIcon} size={18} color={t.onSurfaceVariant} />
         </Pressable>
       </View>
       <View style={[styles.summary, { backgroundColor: t.well }]}>

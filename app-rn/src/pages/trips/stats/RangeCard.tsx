@@ -9,9 +9,8 @@ import { usePageColors } from '@theme/colors';
 import { distUnit, inUnit, num, perUnit, type Units } from '@lib/tripFormat';
 import { calibrateRange, canCalibrate, isCalibrated } from './calibrateRange';
 import { GaugeTile, GaugePill, Ring } from './Gauge';
+import { BoltFilledIcon } from '@components/icons/lineIcons';
 import { SlidersHorizontalIcon, ZapIcon } from '@components/icons/lucide';
-const BOLT =
-  '<path d="M13.4 2 4.8 13.2h6.1L9.8 22l9.4-12.5h-6.1L13.4 2z" fill="currentColor" stroke="none"/>';
 const RING = '#0EA5E9';
 
 export default function RangeCard({
@@ -126,7 +125,7 @@ export default function RangeCard({
       width={width}
     >
       <Ring share={has ? predicted / (builtIn || 500) : 0} color={RING}>
-        <LineIcon icon={BOLT} size={20} color={t.tertiary} />
+        <LineIcon icon={BoltFilledIcon} size={20} color={t.tertiary} />
         <Text
           style={[
             styles.value,

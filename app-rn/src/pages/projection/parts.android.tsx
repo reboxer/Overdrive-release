@@ -5,7 +5,7 @@ import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import IconButton from '@components/buttons/IconButton';
 import CardSwitchRow from '@components/rows/CardSwitchRow';
 import { useCluster } from './clusterSession';

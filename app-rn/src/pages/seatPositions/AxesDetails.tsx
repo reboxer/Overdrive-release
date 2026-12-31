@@ -5,8 +5,8 @@ import type { Axes } from '@api/endpoints/positions';
 import { tr } from '@i18n/useT';
 import LineIcon from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
-import { ICON } from './icons';
 import { axisName, equipped } from './seatModel';
+import { ChevronDownIcon } from '@components/icons/lucide';
 
 export default function AxesDetails({ axes }: { axes?: Axes }) {
   const t = usePageColors();
@@ -48,7 +48,11 @@ export default function AxesDetails({ axes }: { axes?: Axes }) {
         ]}
       >
         <View style={open ? styles.turned : undefined}>
-          <LineIcon icon={ICON.chevron} size={14} color={t.onSurfaceVariant} />
+          <LineIcon
+            icon={ChevronDownIcon}
+            size={14}
+            color={t.onSurfaceVariant}
+          />
         </View>
         <Text style={[styles.label, { color: t.onSurfaceVariant }]}>
           {tr(open ? 'seatpos.hide_details' : 'seatpos.show_details')}

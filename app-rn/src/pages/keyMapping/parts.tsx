@@ -5,27 +5,6 @@ import { sizes } from '@theme/sizes';
 import { usePageColors } from '@theme/colors';
 import Round, { type RoundButtonProps } from '@components/buttons/RoundButton';
 import Note from '@components/feedback/Note';
-import {
-  ArrowDownIcon,
-  ArrowUpIcon,
-  KeyboardIcon,
-  PenLineIcon,
-  PlusIcon,
-  TrashIcon,
-  XIcon,
-} from '@components/icons/lucide';
-
-export const ICON = {
-  keyboard: KeyboardIcon,
-  plus: PlusIcon,
-  edit: PenLineIcon,
-  trash: TrashIcon,
-  up: ArrowUpIcon,
-  down: ArrowDownIcon,
-  close: XIcon,
-  climate:
-    '<path d="M3 12h3l2-7 4 14 2-7h7"/><path d="M4 4h16v16H4z" opacity="0.25"/>',
-};
 
 export function RoundButton({
   danger,

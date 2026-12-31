@@ -8,7 +8,7 @@ import Round, { type RoundButtonProps } from '@components/buttons/RoundButton';
 import Toggle from '@components/forms/Toggle';
 import { usePageColors } from '@theme/colors';
 import PillTabs from '@components/buttons/PillTabs';
-import { ICON } from './icons';
+import { MinusIcon, PlusIcon } from '@components/icons/lucide';
 
 /** Taps closer together than this are one: a command is never sent twice by a double tap. */
 const REPEAT_MS = 500;
@@ -251,14 +251,14 @@ export function Stepper({
       </Text>
       <View style={[styles.stepper, { backgroundColor: t.well }]}>
         <RoundButton
-          icon={ICON.minus}
+          icon={MinusIcon}
           label={less}
           disabled={disabled}
           onPress={() => onStep(-1)}
         />
         {children}
         <RoundButton
-          icon={ICON.plus}
+          icon={PlusIcon}
           label={more}
           disabled={disabled}
           onPress={() => onStep(1)}

@@ -9,9 +9,8 @@ import WCard from '@components/cards/WCard';
 import { inUnit, speedUnit, type Units } from '@lib/tripFormat';
 import { HIGH, LOW, NORMAL, type Drive } from './telemetry';
 import { END } from '@theme/sides';
+import { HistogramIcon } from '@components/icons/lineIcons';
 
-const ICON =
-  '<rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="12" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/>';
 const STEP = 10;
 /** Everything from here up shares the last bar. */
 const TOP = 140;
@@ -71,7 +70,11 @@ export default function SpeedHistogram({
   ];
   const caption = { color: t.onSurfaceVariant, fontSize: fs.caption };
   return (
-    <WCard icon={ICON} fold="never" title={tr('trip.speed_dist.title')}>
+    <WCard
+      icon={HistogramIcon}
+      fold="never"
+      title={tr('trip.speed_dist.title')}
+    >
       {data.bars.map(b => (
         <View key={b.from} style={styles.line}>
           <Text numberOfLines={1} style={[caption, styles.label]}>

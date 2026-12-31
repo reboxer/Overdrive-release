@@ -492,32 +492,7 @@ export function modelName(id: string): string {
   return MODEL_NAMES[key] ?? id.charAt(0).toUpperCase() + id.slice(1);
 }
 
-const ART: Record<string, string> = {
-  seal: 'vehicle_seal',
-  sealion7: 'vehicle_sealion7',
-  sealu: 'vehicle_seal_u',
-  sealudmi: 'vehicle_seal_u',
-  songplusev: 'vehicle_seal_u',
-  dolphin: 'vehicle_dolphin',
-  atto3: 'vehicle_atto3',
-  atto3evo: 'vehicle_atto3_evo',
-  atto2: 'vehicle_atto2',
-  han: 'vehicle_han',
-  // No picture of their own yet: the closest body.
-  qin: 'vehicle_han',
-  qinldmi: 'vehicle_han',
-  seal6ev: 'vehicle_han',
-  tang: 'vehicle_tang',
-  m6: 'vehicle_m6',
-  seagull: 'vehicle_seagull',
-  destroyer: 'vehicle_destroyer05',
-  destroyer05: 'vehicle_destroyer05',
-  king: 'vehicle_destroyer05',
-  kinggs: 'vehicle_destroyer05',
-  shark: 'vehicle_shark',
-};
-
-const normalize = (id: string | null | undefined) =>
+export const normalize = (id: string | null | undefined) =>
   (id ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 
 /** The model the owner picked; null while unset (an "unset" source is the platform default, not a choice). */
@@ -528,11 +503,9 @@ export function selectedModelId(m: SelectedModel | null): string | null {
   return m.modelId || null;
 }
 
-/** The drawable the classic VehicleArt picks; the picture for the platform's default while unset. */
-export function vehicleArt(m: SelectedModel | null): string {
-  const id = selectedModelId(m) ?? m?.modelId ?? null;
-  return ART[normalize(id)] ?? 'vehicle_fallback';
-}
+/** Whose picture to show: the platform's default while unset. */
+export const pictureModelId = (m: SelectedModel | null) =>
+  selectedModelId(m) ?? m?.modelId ?? null;
 
 /** The overline: "BYD Seal · 82.5 kWh", or "Tap to set". */
 export function vehicleLine(

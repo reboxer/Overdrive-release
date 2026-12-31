@@ -6,16 +6,19 @@ import {
   PixelRatio,
   Pressable,
   StyleSheet,
+  type ImageSourcePropType,
   Text,
   View,
   type TextStyle,
 } from 'react-native';
+import ribbon from '@assets/hero-ribbon.webp';
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from 'react-native-svg';
 import Icon from '@components/icons/Icon';
 import { useTheme, type Theme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import { tr } from '@i18n/useT';
 import { num } from '@i18n/number';
+import { image } from '@features/carMap/image';
 import { useUpright } from '@components/layout/pageSize';
 import { useSpot } from '@hooks/spots';
 import { dashboardNative } from '@platform/dashboardNative';
@@ -42,7 +45,7 @@ export interface StatusChip {
 interface Props {
   vehicle: VehicleState;
   vehicleLine: string;
-  art: string;
+  art: ImageSourcePropType;
   /** The model and colours for the picture in the owner's paint (PaintedVehicleArt); null keeps the stock one. */
   paint: {
     modelId: string;
@@ -137,7 +140,7 @@ export default function HeroCard({
     <>
       <Glow color={t.primary} night={night} upright={upright} />
       <Image
-        source={{ uri: painted ?? art }}
+        source={painted ? { uri: painted } : art}
         resizeMode="contain"
         style={[styles.car, upright && styles.carUpright]}
       />
@@ -189,7 +192,7 @@ export default function HeroCard({
       ]}
     >
       <Image
-        source={{ uri: 'dashboard_hero_ribbon' }}
+        source={image(ribbon)}
         resizeMode={upright ? 'stretch' : 'cover'}
         style={[
           styles.ribbon,
@@ -372,7 +375,15 @@ function Glow({
 
 const styles = StyleSheet.create({
   card: { borderRadius: 12, overflow: 'hidden', minHeight: 248 },
-  ribbon: { position: 'absolute', top: 0, bottom: 0, right: -60, width: 640 },
+  ribbon: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    right: -60,
+    width: 640,
+    // As high as the card; an imported picture takes its own height otherwise.
+    height: 'auto',
+  },
   ribbonUpright: {
     top: -8,
     bottom: 'auto',

@@ -22,7 +22,6 @@ import { saveAndTell } from '@hooks/saveAndTell';
 import WButton from '@components/buttons/WButton';
 import { liveTile, totalsText, type Totals } from '../chargingFormat';
 import { useChargingLayout } from '../chargingLayout';
-import { ICON } from '../icons';
 import LiveTile from '../LiveTile';
 import { EstimateNote } from '../Notes';
 import SessionCard from './SessionCard';
@@ -31,6 +30,11 @@ import { tariffName } from '../settings/tariffMatch';
 import type { Charging } from '../useCharging';
 import Skeleton from '@components/feedback/Skeleton';
 import { useRise } from '@components/motion/useRise';
+import {
+  ArrowDownWideNarrowIcon,
+  MapPinIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 export type Order = 'recent' | 'oldest';
 
@@ -124,12 +128,7 @@ export default function SessionsTab(props: Props) {
 
   const message = (title: string, text?: string) => (
     <>
-      <LineIcon
-        icon={ICON.bolt}
-        size={48}
-        color={t.outline}
-        strokeWidth={1.6}
-      />
+      <LineIcon icon={ZapIcon} size={48} color={t.outline} strokeWidth={1.6} />
       <Text
         style={[styles.emptyTitle, { color: t.onSurface, fontSize: fs.title }]}
       >
@@ -204,7 +203,10 @@ export default function SessionsTab(props: Props) {
               {tr('charge.sessions_title')}
             </Text>
             <SelectField<Order>
-              chip={{ icon: ICON.sort, height: layout.chipHeight }}
+              chip={{
+                icon: ArrowDownWideNarrowIcon,
+                height: layout.chipHeight,
+              }}
               label={tr('charge.sort_recent')}
               options={[
                 { value: 'recent', label: tr('charge.sort_recent') },
@@ -327,7 +329,7 @@ export default function SessionsTab(props: Props) {
       >
         {tariffs.length > 0 && (
           <SelectField
-            chip={{ icon: ICON.pin, height: layout.chipHeight }}
+            chip={{ icon: MapPinIcon, height: layout.chipHeight }}
             label={tr('charge.filter_location')}
             options={[
               { value: '', label: tr('charge.filter_all_locations') },

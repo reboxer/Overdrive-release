@@ -34,12 +34,9 @@ import {
   useSafeKeep,
 } from './safeKeepStore';
 import { addStorage } from './storageForms';
-import { ActivityIcon, ShieldIcon } from '@components/icons/lucide';
 import { timeOfDay } from '@i18n/dateText';
-const CLOUD_CHECK =
-  '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><path d="m9 14 2.5 2.5L16 12"/>';
-const CLOUD_PLUS =
-  '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/><path d="M12 11v6M9 14h6"/>';
+import { CloudCheckIcon, CloudPlusIcon } from '@components/icons/lineIcons';
+import { ActivityIcon, ShieldIcon } from '@components/icons/lucide';
 const COUNTED: LaneId[] = ['evidence', 'archive', 'trips', 'settings'];
 const PAUSES = [
   { value: 60, label: 'pause_1h' },
@@ -217,7 +214,7 @@ export default function OverviewTab() {
           <View
             style={[styles.heroIcon, { backgroundColor: t.primaryContainer }]}
           >
-            <LineIcon icon={CLOUD_CHECK} size={26} color={t.primary} />
+            <LineIcon icon={CloudCheckIcon} size={26} color={t.primary} />
           </View>
           <View style={styles.flex}>
             <Text style={[styles.heroTitle, { color: t.onSurface }]}>
@@ -244,7 +241,7 @@ export default function OverviewTab() {
           <WCard>
             <View style={styles.empty}>
               <LineIcon
-                icon={CLOUD_PLUS}
+                icon={CloudPlusIcon}
                 size={40}
                 color={t.onSurfaceVariant}
               />

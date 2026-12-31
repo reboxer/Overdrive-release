@@ -1,4 +1,5 @@
 // Shared: one trip in the list (trips.js createTripCard).
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import React, { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import CardDelete from '@components/buttons/CardDelete';
@@ -7,7 +8,6 @@ import type { Trip } from '@api/endpoints/trip';
 import { sizes } from '@theme/sizes';
 import { KM_TO_MI } from '@lib/units';
 import ParkingStrip from './ParkingStrip';
-import TripIcon, { type TripIconName } from './TripIcon';
 import {
   avgScore,
   costSplit,
@@ -27,20 +27,35 @@ import { timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import { useTile } from '@theme/surface';
 import { usePageColors } from '@theme/colors';
+import { OdometerIcon } from '@components/icons/lineIcons';
+import {
+  BatteryIcon,
+  ChevronRightIcon,
+  ClockIcon,
+  FuelIcon,
+  MapPinIcon,
+  MountainIcon,
+  RoadIcon,
+  RotateCcwIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+  WalletIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 interface Metric {
   key: string;
-  icon: TripIconName;
+  icon: LineArt;
   value: string;
   label: string;
   split?: React.ReactNode;
 }
 
-const GRAD_ICONS: Record<string, TripIconName> = {
-  FLAT: 'FLAT',
-  HILLY: 'HILLY',
-  MOUNTAIN_CLIMB: 'MOUNTAIN_CLIMB',
-  MOUNTAIN_DESCENT: 'MOUNTAIN_DESCENT',
+const GRAD_ICONS: Record<string, LineArt> = {
+  FLAT: RoadIcon,
+  HILLY: MountainIcon,
+  MOUNTAIN_CLIMB: TrendingUpIcon,
+  MOUNTAIN_DESCENT: TrendingDownIcon,
 };
 
 function metrics(
@@ -52,7 +67,7 @@ function metrics(
   const out: Metric[] = [
     {
       key: 'dur',
-      icon: 'clock',
+      icon: ClockIcon,
       value: duration(t.durationSeconds),
       label: tr('trip.detail.duration'),
     },
@@ -65,7 +80,7 @@ function metrics(
     const eff = num(u.mi ? effRaw / KM_TO_MI : effRaw, 2);
     out.push({
       key: 'energy',
-      icon: 'bolt',
+      icon: ZapIcon,
       value:
         shown !== 0 ? `${num(shown, 2)} kWh` : `${eff} %/${u.mi ? 'mi' : 'km'}`,
       label: tr('trip.detail.energy'),
@@ -74,7 +89,7 @@ function metrics(
   if (hasSocPair(t)) {
     out.push({
       key: 'soc',
-      icon: 'battery',
+      icon: BatteryIcon,
       value: `${num(t.socStart!, 2)} → ${num(t.socEnd!, 2)}%`,
       label: tr('trip.timeline.soc'),
     });
@@ -84,7 +99,7 @@ function metrics(
   if (odoS > 0 && odoE > 0) {
     out.push({
       key: 'odo',
-      icon: 'gauge',
+      icon: OdometerIcon,
       value: `${dist(odoS, u)} → ${dist(odoE, u)}`,
       label: tr('charge.detail_odometer'),
     });
@@ -94,7 +109,7 @@ function metrics(
   if (fs >= 0 && fe >= 0) {
     out.push({
       key: 'fuel',
-      icon: 'fuel',
+      icon: FuelIcon,
       value: `${num(fs, 2)} → ${num(fe, 2)}%`,
       label: tr('trip.cost_petrol_label'),
     });
@@ -103,7 +118,7 @@ function metrics(
   if (elev > 0) {
     out.push({
       key: 'elev',
-      icon: GRAD_ICONS[t.gradientProfile || ''] || 'HILLY',
+      icon: GRAD_ICONS[t.gradientProfile || ''] || MountainIcon,
       value: `+${Math.round(elev)}m`,
       label: tr('trip.detail.elev_up'),
     });
@@ -112,7 +127,7 @@ function metrics(
   if (cost)
     out.push({
       key: 'cost',
-      icon: 'wallet',
+      icon: WalletIcon,
       value: cost,
       label: tr('trip.detail.cost'),
       split,
@@ -120,7 +135,7 @@ function metrics(
   if (!recovered && t.rateSource === 'charge' && t.rateLabel) {
     out.push({
       key: 'rate',
-      icon: 'pin',
+      icon: MapPinIcon,
       value: t.rateLabel,
       label: tr('charge.detail_tariff'),
     });
@@ -171,7 +186,7 @@ function TripCard({
     <View style={styles.split}>
       {legs.electric && (
         <>
-          <TripIcon name="bolt" size={12} color={t.onSurfaceVariant} />
+          <LineIcon icon={ZapIcon} size={12} color={t.onSurfaceVariant} />
           <Text
             style={[
               styles.splitText,
@@ -182,7 +197,7 @@ function TripCard({
           </Text>
         </>
       )}
-      <TripIcon name="fuel" size={12} color={t.onSurfaceVariant} />
+      <LineIcon icon={FuelIcon} size={12} color={t.onSurfaceVariant} />
       <Text
         style={[
           styles.splitText,
@@ -215,7 +230,7 @@ function TripCard({
         ]}
       >
         {noScore ? (
-          <TripIcon name="noScore" size={18} color={t.onSurfaceVariant} />
+          <LineIcon icon={RotateCcwIcon} size={18} color={t.onSurfaceVariant} />
         ) : (
           <Text
             style={[
@@ -288,8 +303,8 @@ function TripCard({
             m ? (
               <View key={m.key} style={styles.capsule}>
                 <View style={{ marginEnd: L.iconGap }}>
-                  <TripIcon
-                    name={m.icon}
+                  <LineIcon
+                    icon={m.icon}
                     size={16}
                     color={t.onSurfaceVariant}
                   />
@@ -372,7 +387,11 @@ function TripCard({
             {L.wide && parked}
           </View>
           <View style={[styles.actions, { width: L.actionWidth }]}>
-            <TripIcon name="chevron" size={20} color={t.onSurfaceVariant} />
+            <LineIcon
+              icon={ChevronRightIcon}
+              size={20}
+              color={t.onSurfaceVariant}
+            />
             <CardDelete
               label={tr('trip.delete_trip_title')}
               size={L.deleteSize}

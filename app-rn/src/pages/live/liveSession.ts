@@ -1,5 +1,5 @@
-// Shared: the live camera: which view is on, starting it, changing it, and going on after a break (stream.js and
-// live-view.html). The picture itself is LiveStream; it is on the page while `player` is set.
+// Shared: the live camera: which view is on, starting it, changing it, and going on after a break.
+// The picture itself is LiveStream; it is on the page while `player` is set.
 import { create } from 'zustand';
 import {
   disableStream,

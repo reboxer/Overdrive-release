@@ -17,9 +17,10 @@ import { carRange } from '@pages/dashboard/web/range';
 import { useModel } from '@pages/vehicle/stores/modelStore';
 import LineIcon from '@components/icons/LineIcon';
 import { clamp } from '@lib/values';
-import { WEB_ICONS } from './icons';
 import { sweep, transition } from './motion';
 import { PageColors, usePageColors } from '@theme/colors';
+import { RangeIcon } from '@components/icons/lineIcons';
+import { FuelIcon, ZapIcon } from '@components/icons/lucide';
 
 /** Without a range from the car: about this far on one percent. */
 const KM_PER_PERCENT = 4;
@@ -104,7 +105,7 @@ function Stage({
           { transform: [{ scale: charging ? 1 : 0 }] },
         ]}
       >
-        <LineIcon icon={WEB_ICONS.bolt} size={14} color={t.onPrimary} />
+        <LineIcon icon={ZapIcon} size={14} color={t.onPrimary} />
       </View>
     </View>
   );
@@ -128,7 +129,7 @@ function Line({
         {icons.map(name => (
           <LineIcon
             key={name}
-            icon={WEB_ICONS[name]}
+            icon={name === 'bolt' ? ZapIcon : FuelIcon}
             size={13}
             color={name === 'bolt' ? t.primary : t.warning}
           />
@@ -159,7 +160,7 @@ function FuelCard({
     <View style={[styles.card, { backgroundColor: t.warningSoft }]}>
       <View style={styles.line}>
         <View style={styles.lineLabel}>
-          <LineIcon icon={WEB_ICONS.pump} size={18} color={t.warning} />
+          <LineIcon icon={FuelIcon} size={18} color={t.warning} />
           <Text style={[styles.title, { color: t.onSurfaceVariant }]}>
             {tr('vehicle.fuel')}
           </Text>
@@ -245,7 +246,7 @@ export default function VehicleCard() {
         />
         <View style={styles.line}>
           <View style={styles.lineLabel}>
-            <LineIcon icon={WEB_ICONS.range} size={14} color={t.outline} />
+            <LineIcon icon={RangeIcon} size={14} color={t.outline} />
             <Text
               style={[
                 styles.text,

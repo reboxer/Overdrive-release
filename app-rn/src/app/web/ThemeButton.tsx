@@ -8,14 +8,15 @@ import { useThemeChoice } from '@theme/scheme.web';
 import DropMenu from '@components/buttons/DropMenu';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { pickTheme } from './appearance';
-import { WEB_ICONS } from './icons';
 import { usePageColors } from '@theme/colors';
+import { HalfSunIcon } from '@components/icons/lineIcons';
+import { MoonIcon, SunIcon } from '@components/icons/lucide';
 
 const WIDTH = 180;
 const CHOICES: { id: ThemeChoice; icon: LineArt }[] = [
-  { id: 'dark', icon: WEB_ICONS.moon },
-  { id: 'light', icon: WEB_ICONS.sun },
-  { id: 'auto', icon: WEB_ICONS.halfSun },
+  { id: 'dark', icon: MoonIcon },
+  { id: 'light', icon: SunIcon },
+  { id: 'auto', icon: HalfSunIcon },
 ];
 
 export default function ThemeButton({ plain = false }: { plain?: boolean }) {
@@ -36,7 +37,7 @@ export default function ThemeButton({ plain = false }: { plain?: boolean }) {
           onPress={open}
           style={[styles.button, !plain && { backgroundColor: t.well }]}
         >
-          <LineIcon icon={WEB_ICONS.sun} size={20} color={t.onSurface} />
+          <LineIcon icon={SunIcon} size={20} color={t.onSurface} />
         </Pressable>
       )}
     >

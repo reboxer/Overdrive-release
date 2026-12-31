@@ -11,7 +11,7 @@ import { m3 } from '@theme/m3type';
 import { openDialog, showDialog } from '@components/dialog/dialog';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import Spinner from '@components/feedback/Spinner';
 
 const nameOf = (id: string) => tr(`daemons.car_name_${id}`);

@@ -9,7 +9,6 @@ import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
 import Divider from '@components/rows/Divider';
-import { SquarePlayIcon } from '@components/icons/lucide';
 import Note from '@components/feedback/Note';
 import CustomRule from './CustomRule';
 import {
@@ -23,6 +22,7 @@ import {
 import { Sub } from './parts';
 import { signsInOnline, sk } from '@features/safeKeep/safeKeepText';
 import { saveLanes, setLane, switchLane, useSafeKeep } from './safeKeepStore';
+import { SquarePlayIcon } from '@components/icons/lucide';
 const INCLUDES = [
   ['includeSentry', 'inc_sentry'],
   ['includeSentryThumbnails', 'inc_sentry_thumbnails'],

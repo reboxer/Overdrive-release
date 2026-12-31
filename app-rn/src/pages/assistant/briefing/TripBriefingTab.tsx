@@ -26,13 +26,13 @@ import {
   useBriefing,
 } from './briefingStore';
 import { appName, bt, navApp } from './briefingText';
+import { AiButton } from '../parts';
 import {
   NavigationIcon,
   RouteIcon,
   SlidersHorizontalIcon,
   WifiOffIcon,
 } from '@components/icons/lucide';
-import { AiButton } from '../parts';
 
 type Stage =
   | 'loading'

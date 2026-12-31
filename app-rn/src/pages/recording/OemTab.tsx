@@ -4,12 +4,12 @@ import LinkCard from '@components/cards/LinkCard';
 import SettingRow from '@components/rows/SettingRow';
 import { NativeDvrCard, OemCard } from '@features/dashcam/cards';
 import { OverlayFields } from './QualityTab';
-import { ICONS } from '@features/dashcam/recordingIcons';
 import { useShallow } from 'zustand/react/shallow';
 import { recording } from './store/recording';
 import { useRecording } from './store/state';
 import { tr } from '@i18n/useT';
 import { ChoiceRow, SwitchRow } from '@components/rows/controlRows';
+import { HardDriveIcon } from '@components/icons/lucide';
 
 export default function OemTab({
   onStorage,
@@ -114,7 +114,7 @@ export default function OemTab({
 
       {onStorage && (
         <LinkCard
-          icon={ICONS.storage}
+          icon={HardDriveIcon}
           title={tr('recording.tab_storage')}
           desc={tr('recording.cdr_reserved')}
           onPress={onStorage}

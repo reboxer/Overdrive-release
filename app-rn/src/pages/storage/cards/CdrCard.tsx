@@ -14,7 +14,7 @@ import { fmtMb, relativeTime } from '@lib/storageFormat';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
 import { storage } from '../store/storage';
 import { useStorage } from '../store/state';
-import { ICON } from './parts';
+import { TrashIcon } from '@components/icons/lucide';
 
 export function CdrCard() {
   const t = usePageColors();
@@ -72,7 +72,7 @@ export function CdrCard() {
   const onePage = useUiMode(s => s.newInterface);
   return (
     <WCard
-      icon={ICON.trash}
+      icon={TrashIcon}
       title={tr('recording.cdr_title')}
       titleBadge={
         <StatusBadge

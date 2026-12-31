@@ -1,5 +1,5 @@
 import type { LineArt } from '@components/icons/LineIcon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 
 export interface ActionRowProps {
   /** The car draws the app's vector drawable; the browser the web page's line icon. */

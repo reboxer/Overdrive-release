@@ -6,7 +6,6 @@ import { distText, useCarUnits } from '@hooks/useCarUnits';
 import AutoGrid from '@components/cards/AutoGrid';
 import { usePageColors, type PageColors } from '@theme/colors';
 import HealthCard from './HealthCard';
-import { ICON } from '../icons';
 import LineChart, {
   NoChart,
   NoChartText,
@@ -28,6 +27,12 @@ import {
 import { LINE, num, orDash, say, useSohColor } from '../perfText';
 import { useBattery, useCells, useRanges, useSoc } from '../reportStore';
 import type { BatteryReport, SocHistory } from '@api/endpoints/performance';
+import {
+  Battery12vIcon,
+  BatteryCellsIcon,
+  EvBatteryIcon,
+} from '@components/icons/lineIcons';
+import { ActivityIcon } from '@components/icons/lucide';
 
 const LOW_VOLTS = 11.5;
 
@@ -104,7 +109,7 @@ function SocCard() {
   const whole = (v?: number) => orDash(v, '%');
   return (
     <ChartCard
-      icon={ICON.cell}
+      icon={Battery12vIcon}
       iconColor={t.online}
       title={say('soc_history')}
       tint="0, 212, 170"
@@ -188,7 +193,7 @@ function VoltageCard() {
   const volts = (v?: number) => orDash(v || null, ' V', 2);
   return (
     <ChartCard
-      icon={ICON.cell}
+      icon={Battery12vIcon}
       iconColor={LINE.volt}
       title={say('batt12v_history')}
       tint="0, 212, 170"
@@ -271,7 +276,7 @@ function ThermalCard() {
   const state = c.thermalStatus ? THERMAL[c.thermalStatus] : undefined;
   return (
     <ChartCard
-      icon={ICON.pulse}
+      icon={ActivityIcon}
       iconColor={purple}
       title={say('battery_health')}
       tint="0, 212, 170"
@@ -352,7 +357,7 @@ function PackCard() {
       : [t.bad, t.badSoft];
   return (
     <MetricCard
-      icon={ICON.evBattery}
+      icon={EvBatteryIcon}
       title={say('card_ev_battery')}
       value={orDash(now)}
       unit={`%${
@@ -404,7 +409,7 @@ function CellsCard() {
   const gap = lo != null && hi != null && hi >= lo ? (hi - lo) * 1000 : null;
   return (
     <MetricCard
-      icon={ICON.cells}
+      icon={BatteryCellsIcon}
       title={say('card_cells')}
       value={orDash(gap)}
       unit="mV"

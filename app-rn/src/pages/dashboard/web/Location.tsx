@@ -6,12 +6,12 @@ import { tr } from '@i18n/useT';
 import { directions, FollowMap } from '@features/carMap/LocationCard';
 import { useCarMap } from '@features/carMap/useCarMap';
 import WButton from '@components/buttons/WButton';
-import { SendIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
 import { Slack } from './CardGrid';
 import { statusForMap, useDash } from './dashStore';
 import { useDashSize } from './look';
 import { CardHead, DashCard, Grip } from './parts';
+import { SendIcon } from '@components/icons/lucide';
 
 /** The least height of the card where the map stands beside the words. */
 export const MAP_ROOM = 270;

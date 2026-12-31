@@ -8,7 +8,7 @@ import { tr } from '@i18n/useT';
 import { SwitchRow } from '@components/rows/controlRows';
 import { geocoding } from '../survGeneral';
 import { useSurv } from '../survStore';
-import { ICON } from './parts';
+import { MapPinIcon } from '@components/icons/lucide';
 
 export function GeoCard() {
   const { geo, hydrated } = useSurv(
@@ -16,7 +16,7 @@ export function GeoCard() {
   );
   const locked = !hydrated || geo.busy;
   return (
-    <WCard icon={ICON.pin} title={tr('surveillance.geocoding_title')}>
+    <WCard icon={MapPinIcon} title={tr('surveillance.geocoding_title')}>
       <SwitchRow
         mark="geo.enabled"
         name={tr('surveillance.geocoding_enabled_name')}

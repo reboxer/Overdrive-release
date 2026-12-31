@@ -12,9 +12,9 @@ import { tr } from '@i18n/useT';
 import { showDialog } from '@components/dialog/dialog';
 import { useDialogControl } from '@components/dialog/DialogHost';
 import LineIcon from '@components/icons/LineIcon';
-import { WEB_ICONS } from './icons';
 import { searcher, type Found } from './searchPages';
 import { usePageColors } from '@theme/colors';
+import { SearchIcon, XIcon } from '@components/icons/lucide';
 
 const LIST = 'search-results';
 const optionId = (at: number) => `${LIST}-${at}`;
@@ -92,7 +92,7 @@ function Palette({ onOpen }: { onOpen: (found: Found) => void }) {
   return (
     <>
       <View style={[styles.head, { borderBottomColor: t.hairline }]}>
-        <LineIcon icon={WEB_ICONS.search} size={20} color={t.outline} />
+        <LineIcon icon={SearchIcon} size={20} color={t.outline} />
         <TextInput
           ref={field}
           autoFocus
@@ -115,7 +115,7 @@ function Palette({ onOpen }: { onOpen: (found: Found) => void }) {
             }}
             style={styles.clear}
           >
-            <LineIcon icon={WEB_ICONS.close} size={16} color={t.outline} />
+            <LineIcon icon={XIcon} size={16} color={t.outline} />
           </Pressable>
         )}
       </View>

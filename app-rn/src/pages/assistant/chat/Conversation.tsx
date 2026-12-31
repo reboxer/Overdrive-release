@@ -11,9 +11,9 @@ import { useChat, type ChatMessage } from './chatStore';
 import { Meta } from '../parts';
 import RichText from './RichText';
 import { usePageSize } from '@components/layout/pageSize';
-import { MessageSquareIcon } from '@components/icons/lucide';
 import Dot from '@components/feedback/Dot';
 import { LIVE_DOT } from '@components/motion/motion';
+import { MessageSquareIcon } from '@components/icons/lucide';
 
 // Providers name the same counts differently.
 const INPUT = [

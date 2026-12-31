@@ -7,7 +7,7 @@ import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { RADIUS } from './layout';
 
 export default function ToolCard({

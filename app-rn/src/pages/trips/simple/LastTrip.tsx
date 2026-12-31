@@ -3,7 +3,6 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { getTripGps, type Trip } from '@api/endpoints/trip';
 import LineIcon from '@components/icons/LineIcon';
-import { ChevronRightIcon } from '@components/icons/lucide';
 import { useCompact } from '@components/layout/layout';
 import MapView, { type LatLon, type MapMarker } from '@components/map/MapView';
 import { useRead } from '@hooks/useRead';
@@ -15,6 +14,7 @@ import { sizes } from '@theme/sizes';
 import { useTile } from '@theme/surface';
 import { simpleDist, tripFigures } from './figures';
 import { Cell } from './parts';
+import { ChevronRightIcon } from '@components/icons/lucide';
 
 /** Enough for a map this small; an hour of driving has 18,000. */
 const POINTS = 400;

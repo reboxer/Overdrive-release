@@ -2,12 +2,12 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import LineIcon from '@components/icons/LineIcon';
-import { WEB_ICONS } from './icons';
 import NavList from './NavList';
 import { Brand } from './Sidebar';
 import SidebarStatus from './SidebarStatus';
 import { tr } from '@i18n/useT';
 import { usePageColors } from '@theme/colors';
+import { XIcon } from '@components/icons/lucide';
 
 interface Props {
   current: string;
@@ -36,7 +36,7 @@ export default function MenuSheet({ current, onOpen, onClose }: Props) {
             onPress={onClose}
             style={styles.close}
           >
-            <LineIcon icon={WEB_ICONS.close} size={22} color={t.onSurface} />
+            <LineIcon icon={XIcon} size={22} color={t.onSurface} />
           </Pressable>
         </View>
         <ScrollView>

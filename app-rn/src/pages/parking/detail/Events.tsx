@@ -10,9 +10,16 @@ import LineIcon from '@components/icons/LineIcon';
 import AuthImage from '@components/media/AuthImage';
 import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
-import { ICON } from '@features/parking/icons';
 import { useParkingLayout } from '../parkingLayout';
 import { Tag } from '../sessions/Tags';
+import {
+  CarFrontIcon,
+  ChevronRightIcon,
+  PawPrintIcon,
+  PersonCyclingIcon,
+  UserIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 const SEVERITIES = ['CRITICAL', 'ALERT', 'NOTICE'];
 
@@ -33,10 +40,10 @@ function EventRow({
   const picture = e.heroThumbnailUrl || e.thumbnailUrl;
   const counts = (
     [
-      ['person', 'person', e.personCount],
-      ['car', 'vehicle', e.vehicleCount],
-      ['bike', 'bike', e.bikeCount],
-      ['paw', 'animal', e.animalCount],
+      [UserIcon, 'person', e.personCount],
+      [CarFrontIcon, 'vehicle', e.vehicleCount],
+      [PersonCyclingIcon, 'bike', e.bikeCount],
+      [PawPrintIcon, 'animal', e.animalCount],
     ] as const
   ).filter(([, , n]) => !!n);
   const cameras = (
@@ -78,23 +85,19 @@ function EventRow({
         <View style={styles.line}>
           {counts.map(([icon, label, n]) => (
             <View
-              key={icon}
+              key={label}
               accessible
               accessibilityLabel={`${tr(`parking.${label}`)}: ${n}`}
               style={styles.count}
             >
-              <LineIcon
-                icon={ICON[icon]}
-                size={14}
-                color={t.onSurfaceVariant}
-              />
+              <LineIcon icon={icon} size={14} color={t.onSurfaceVariant} />
               <Text style={small}>{n}</Text>
             </View>
           ))}
           {cameras !== '' && <Text style={small}>{cameras}</Text>}
         </View>
       </View>
-      <LineIcon icon={ICON.chevron} size={18} color={t.onSurfaceVariant} />
+      <LineIcon icon={ChevronRightIcon} size={18} color={t.onSurfaceVariant} />
     </Pressable>
   );
 }
@@ -119,7 +122,7 @@ export default function EventsTop({ count }: { count: number }) {
   return (
     <WCard
       part={count ? 'top' : undefined}
-      icon={ICON.video}
+      icon={VideoIcon}
       title={tr('parking.events')}
       headerEnd={
         count > 0 ? <Tag text={String(count)} tone="good" /> : undefined

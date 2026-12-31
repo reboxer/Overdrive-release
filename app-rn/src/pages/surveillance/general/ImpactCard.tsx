@@ -9,7 +9,8 @@ import { tr } from '@i18n/useT';
 import { SelectRow, SwitchRow } from '@components/rows/controlRows';
 import { deterrent } from '../survGeneral';
 import { useSurv } from '../survStore';
-import { type GeneralLink, ICON, LinkText, CloudWarning } from './parts';
+import { type GeneralLink, LinkText, CloudWarning } from './parts';
+import { LoaderIcon } from '@components/icons/lucide';
 
 export function ImpactCard({ onOpen }: { onOpen: (l: GeneralLink) => void }) {
   const t = usePageColors();
@@ -19,7 +20,7 @@ export function ImpactCard({ onOpen }: { onOpen: (l: GeneralLink) => void }) {
   const on = c.impactDetection === true;
   const action = c.impactDeterrentAction || 'silent';
   return (
-    <WCard icon={ICON.impact} title={tr('surveillance.impact_title')}>
+    <WCard icon={LoaderIcon} title={tr('surveillance.impact_title')}>
       <SwitchRow
         last
         mark="impactDetection"

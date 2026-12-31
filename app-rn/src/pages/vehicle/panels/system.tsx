@@ -10,16 +10,23 @@ import {
   switchEngine,
   useSound,
 } from '../stores/commands';
-import { ICON } from '../icons';
 import { Note, Readout, RoundButton, Tile, Tiles } from '../parts';
 import { useVehicle } from '../stores/vehicleStore';
 import { say } from './words';
+import { BeepsIcon, EngineIcon, StopIcon } from '@components/icons/lineIcons';
+import {
+  BellIcon,
+  MinusIcon,
+  MusicIcon,
+  PlusIcon,
+  RotateCwIcon,
+} from '@components/icons/lucide';
 
 const TONES = [
-  [0, 'dingDong', 'avas_ding_dong'],
-  [2, 'beeps', 'avas_triple_beep'],
-  [4, 'chime', 'avas_chime'],
-  [6, 'alarm', 'avas_alarm'],
+  [0, BellIcon, 'avas_ding_dong'],
+  [2, BeepsIcon, 'avas_triple_beep'],
+  [4, MusicIcon, 'avas_chime'],
+  [6, BellIcon, 'avas_alarm'],
 ] as const;
 
 export function Sound() {
@@ -37,31 +44,31 @@ export function Sound() {
         {TONES.map(([pattern, icon, text]) => (
           <Tile
             key={text}
-            icon={ICON[icon]}
+            icon={icon}
             label={say(text)}
             onPress={() => playTone(pattern)}
           />
         ))}
-        <Tile icon={ICON.stop} label={say('avas_stop')} onPress={stopTone} />
+        <Tile icon={StopIcon} label={say('avas_stop')} onPress={stopTone} />
       </Tiles>
       {s.engine && (
         <View style={styles.engine}>
           <Tile
-            icon={ICON.engine}
+            icon={EngineIcon}
             label={say('engine_sound')}
             on={s.on}
             onPress={switchEngine}
           />
           <RoundButton
             fill
-            icon={ICON.minus}
+            icon={MinusIcon}
             label={say('engine_prev_preset')}
             onPress={() => stepEngine(-1)}
           />
           <Readout text={String(s.preset)} />
           <RoundButton
             fill
-            icon={ICON.plus}
+            icon={PlusIcon}
             label={say('engine_next_preset')}
             onPress={() => stepEngine(1)}
           />
@@ -77,7 +84,7 @@ export function System() {
   return (
     <Tiles>
       <Tile
-        icon={ICON.reboot}
+        icon={RotateCwIcon}
         tone="danger"
         label={say('ivi_reboot')}
         title={say('ivi_reboot_title')}

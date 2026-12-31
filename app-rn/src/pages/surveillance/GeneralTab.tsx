@@ -1,4 +1,4 @@
-// Shared: the Surveillance page's General tab (surveillance.html data-tab="general"): operating and
+// Shared: the Surveillance page's General tab: operating and
 // arm modes, ACC-OFF mode, parked power and keep-alive switches, assist-off profile, battery cutoff.
 import React, { useContext } from 'react';
 import { StyleSheet, View } from 'react-native';

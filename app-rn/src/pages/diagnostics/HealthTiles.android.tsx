@@ -10,7 +10,7 @@ import type { ClipStorage, Health } from '@platform/diagnosticsNative';
 import { useTheme, type Theme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { healthPercent } from './batteryLook';
 import { GAP, RADIUS } from './layout';
 

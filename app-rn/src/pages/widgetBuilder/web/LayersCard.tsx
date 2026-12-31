@@ -24,9 +24,20 @@ import type { BuiltLayer } from './engine/layer';
 import { MAX_OBJECTS } from './engine/checks';
 import { Heading } from './fields';
 import IconAction from './IconAction';
-import { ICON, layerIcon } from './icons';
+import { layerIcon } from './layerIcon';
 import { LIBRARY, typeLabel } from './library';
 import { say } from './text';
+import { WidgetIcon } from '@components/icons/lineIcons';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CopyIcon,
+  EyeIcon,
+  EyeOffIcon,
+  LayersIcon,
+  PlusIcon,
+  TrashIcon,
+} from '@components/icons/lucide';
 
 function Row({
   icon,
@@ -131,13 +142,13 @@ function LayerRow({ index }: { index: number }) {
   const actions = [
     {
       id: hidden ? 'act_show' : 'act_hide',
-      icon: hidden ? ICON.eyeOff : ICON.eye,
+      icon: hidden ? EyeOffIcon : EyeIcon,
       run: () => toggleHidden(key),
     },
-    { id: 'act_up', icon: ICON.up, run: () => moveLayer(index, 1) },
-    { id: 'act_down', icon: ICON.down, run: () => moveLayer(index, -1) },
-    { id: 'act_dup', icon: ICON.copy, run: () => duplicateLayer(index) },
-    { id: 'act_del', icon: ICON.trash, run: () => deleteLayer(index) },
+    { id: 'act_up', icon: ArrowUpIcon, run: () => moveLayer(index, 1) },
+    { id: 'act_down', icon: ArrowDownIcon, run: () => moveLayer(index, -1) },
+    { id: 'act_dup', icon: CopyIcon, run: () => duplicateLayer(index) },
+    { id: 'act_del', icon: TrashIcon, run: () => deleteLayer(index) },
   ];
   return (
     <View
@@ -183,7 +194,7 @@ function AddMenu() {
         <WButton
           secondary
           height={36}
-          icon={ICON.plus}
+          icon={PlusIcon}
           label={say('add')}
           onPress={open}
         />
@@ -259,7 +270,7 @@ export default function LayersCard() {
   const t = usePageColors();
   return (
     <WCard
-      icon={ICON.layers}
+      icon={LayersIcon}
       title={say('layers')}
       headerEnd={
         <View style={styles.end}>
@@ -273,7 +284,7 @@ export default function LayersCard() {
         >
           <Row
             widget
-            icon={ICON.widget}
+            icon={WidgetIcon}
             name={
               <>
                 {name || say('untitled')}

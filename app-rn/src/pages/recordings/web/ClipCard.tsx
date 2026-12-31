@@ -7,7 +7,6 @@ import { tr } from '@i18n/useT';
 import Animated from 'react-native-reanimated';
 import { savedGlow } from '@components/motion/motion';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { ClockIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
 import { actorsOf, clock } from '@lib/clip';
 import ClipPicture from '../ClipPicture';
@@ -15,7 +14,7 @@ import type { SafeKeep } from '../useClipSafeKeep';
 import { isEvent, keptState, sizeOf, videosOf } from '../events';
 import { evidencePack } from './actions';
 import { download } from './downloadEvent';
-import { ICON } from './icons';
+import { ACTOR_ICON, STORAGE_ICON } from './kindIcons';
 import { badgeText, openSafeKeep, partlyText } from './safeKeepSheet';
 import {
   bytesText,
@@ -30,6 +29,20 @@ import {
 } from './text';
 import type { Join } from './useJoin';
 import { useNear } from './useNear';
+import {
+  AsteriskIcon,
+  DotIcon,
+  JoinIcon,
+  PlayFilledIcon,
+} from '@components/icons/lineIcons';
+import {
+  ArrowDownToLineIcon,
+  CheckIcon,
+  ClockIcon,
+  LockIcon,
+  MapPinIcon,
+  TrashIcon,
+} from '@components/icons/lucide';
 
 export default function ClipCard({
   clip,
@@ -180,7 +193,7 @@ export default function ClipCard({
           )}
         </View>
         <View pointerEvents="none" style={styles.play}>
-          <LineIcon icon={ICON.play} size={18} color="#FFFFFF" />
+          <LineIcon icon={PlayFilledIcon} size={18} color="#FFFFFF" />
         </View>
         <View pointerEvents="none" style={[styles.over, styles.type]}>
           <View
@@ -210,7 +223,7 @@ export default function ClipCard({
           >
             {selected && (
               <LineIcon
-                icon={ICON.check}
+                icon={CheckIcon}
                 size={16}
                 color={t.onPrimary}
                 strokeWidth={3}
@@ -236,7 +249,7 @@ export default function ClipCard({
             ]}
           >
             {(kept.locked || kept.partly) && (
-              <LineIcon icon={ICON.lock} size={12} color="#FFFFFF" />
+              <LineIcon icon={LockIcon} size={12} color="#FFFFFF" />
             )}
             <Text style={styles.overText}>{badgeText(kept)}</Text>
           </Pressable>
@@ -260,7 +273,7 @@ export default function ClipCard({
           ]}
         >
           <LineIcon
-            icon={clip.watched ? ICON.check : ICON.dot}
+            icon={clip.watched ? CheckIcon : DotIcon}
             size={14}
             color={clip.watched ? t.onSurfaceVariant : t.onPrimary}
           />
@@ -279,14 +292,14 @@ export default function ClipCard({
             pill(
               'storage',
               storage,
-              ICON[clip.storage as keyof typeof ICON],
+              STORAGE_ICON[clip.storage as keyof typeof STORAGE_ICON],
               storageColors[clip.storage ?? ''],
             )}
         </View>
         {!!where && (
           <View pointerEvents="none" style={styles.line}>
             <LineIcon
-              icon={clip.pairPending ? ClockIcon : ICON.place}
+              icon={clip.pairPending ? ClockIcon : MapPinIcon}
               size={14}
               color={t.onSurfaceVariant}
             />
@@ -300,7 +313,7 @@ export default function ClipCard({
             pill(
               a.kind,
               String(a.count),
-              ICON[a.kind],
+              ACTOR_ICON[a.kind],
               undefined,
               tr(`events.actor_${a.kind}`),
             ),
@@ -341,21 +354,21 @@ export default function ClipCard({
             <>
               {joining &&
                 action(
-                  ICON.join,
+                  JoinIcon,
                   joining.hint,
                   () => join.press(clip),
                   joining.ready ? t.primary : undefined,
                   joining.text,
                 )}
               {!!clip.id &&
-                action(ICON.pack, tr('events.pack_create_title'), () =>
+                action(AsteriskIcon, tr('events.pack_create_title'), () =>
                   evidencePack(clip),
                 )}
-              {action(ICON.download, tr('common.download'), () =>
+              {action(ArrowDownToLineIcon, tr('common.download'), () =>
                 download(clip),
               )}
               {action(
-                ICON.bin,
+                TrashIcon,
                 tr(event ? 'events.delete_event_confirm' : 'common.delete'),
                 onDelete,
               )}

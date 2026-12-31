@@ -135,7 +135,7 @@ function PhoneSetup() {
     daemonsNative.dashboardUrl().catch(() => null),
   );
   if (reading) return null;
-  const url = base && `${base}/wireguard.html`;
+  const url = base && `${base}/wireguard`;
   const small = [m3.bodySmall, styles.centred, { color: t.onSurfaceVariant }];
   return (
     <View style={styles.phone}>

@@ -1,4 +1,4 @@
-// Browser: the Dashboard (index.html): the car at a glance, then cards the user can put in another order.
+// Browser: the Dashboard: the car at a glance, then cards the user can put in another order.
 // The car's own Dashboard is another page: DashboardScreen.android.tsx.
 import React, { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';

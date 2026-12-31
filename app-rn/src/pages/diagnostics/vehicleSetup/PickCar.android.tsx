@@ -13,7 +13,7 @@ import type { Car, HeadUnit } from '@platform/vehicleSetupNative';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
-import { vehicleArt } from '@lib/dashboardModel';
+import { stockPicture } from '@features/carPicture/stockPicture';
 import { modelLabel, say } from '../vehicleSetupText';
 import { Page } from './parts';
 
@@ -49,7 +49,7 @@ function Tile({
       ]}
     >
       <Image
-        source={{ uri: vehicleArt({ modelId: id ?? undefined }) }}
+        source={stockPicture(id)}
         resizeMode="contain"
         style={styles.art}
       />
@@ -138,7 +138,8 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { padding: 6 },
   tile: { padding: 12, borderWidth: 1, borderRadius: 8, overflow: 'hidden' },
-  art: { height: 84 },
+  // Without a width, an imported picture takes its own.
+  art: { width: '100%', height: 84 },
   name: { marginTop: 8, textAlign: 'center' },
   badge: { marginTop: 2, textAlign: 'center' },
   check: { position: 'absolute', top: 8, end: 8 },

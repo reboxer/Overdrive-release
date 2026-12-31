@@ -6,14 +6,6 @@ import Svg, { Path } from 'react-native-svg';
 import { sizes } from '@theme/sizes';
 import { usePageColors } from '@theme/colors';
 import ProgressBar from '@components/feedback/ProgressBar';
-import { RotateCcwIcon, RouteIcon, TrashIcon } from '@components/icons/lucide';
-
-export const ICON = {
-  trip: RouteIcon,
-  trash: TrashIcon,
-  recover: RotateCcwIcon,
-  sd: '<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M9 6v3M12 6v3M15 7v2"/>',
-};
 
 export const fs = () => sizes.fs;
 

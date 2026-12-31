@@ -1,4 +1,4 @@
-// Browser: the trips.html media queries, by window width.
+// Browser: the trips page's sizes, by window width.
 import { useWindowDimensions } from 'react-native';
 import { sizes } from '@theme/sizes';
 import type { TripLayout } from './tripLayoutTypes';

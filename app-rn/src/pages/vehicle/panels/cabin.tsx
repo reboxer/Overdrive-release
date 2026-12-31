@@ -15,11 +15,18 @@ import {
   stepSeat,
   switchWheelHeat,
 } from '../stores/commands';
-import { ICON } from '../icons';
 import { HoldTile, Note, Segments, Tile, Tiles } from '../parts';
 import { useVehicle } from '../stores/vehicleStore';
 import { usePageWidth } from '@components/layout/pageSize';
 import { say } from './words';
+import {
+  SeatCool1Icon,
+  SeatCool2Icon,
+  SeatFilledIcon,
+  SeatHeat1Icon,
+  SeatHeat2Icon,
+} from '@components/icons/lineIcons';
+import { SteeringWheelIcon } from '@components/icons/lucide';
 
 export function Seats() {
   const v = useVehicle(
@@ -45,11 +52,11 @@ export function Seats() {
           icon={
             onLeft(i, v.rhd)
               ? kind === 'heat'
-                ? ICON.seatHeat1
-                : ICON.seatCool1
+                ? SeatHeat1Icon
+                : SeatCool1Icon
               : kind === 'heat'
-              ? ICON.seatHeat2
-              : ICON.seatCool2
+              ? SeatHeat2Icon
+              : SeatCool2Icon
           }
           tone={kind}
           label={say(`${side}_${kind}`)}
@@ -67,7 +74,7 @@ export function Seats() {
         {seat(v.rhd ? 1 : 0)}
         {seat(v.rhd ? 0 : 1)}
         <Tile
-          icon={ICON.wheel}
+          icon={SteeringWheelIcon}
           tone="heat"
           label={say('steering_heat_short')}
           title={say(
@@ -80,7 +87,7 @@ export function Seats() {
         {[1, 2].map(pos => (
           <HoldTile
             key={pos}
-            icon={ICON.memory}
+            icon={SeatFilledIcon}
             label={say(`seat_pos_${pos}`)}
             title={say(
               v.memoryMissing

@@ -1,4 +1,4 @@
-// Browser: the charging.html media queries, by window width.
+// Browser: the charging page's sizes, by window width.
 import { useWindowDimensions } from 'react-native';
 import { sizes } from '@theme/sizes';
 import type { ChargingLayout } from './chargingLayoutTypes';

@@ -7,8 +7,8 @@ import { BigRow } from '@components/rows/BigRows';
 import { tr } from '@i18n/useT';
 import { usePageColors } from '@theme/colors';
 import { safe, useSafe } from '../survDetection';
-import { ICON } from './parts';
 import { addHere } from './SafeLocationsCard';
+import { TrashIcon } from '@components/icons/lucide';
 
 export default function SafePlaces() {
   const t = usePageColors();
@@ -36,7 +36,7 @@ export default function SafePlaces() {
             onPress={() => safe.deleteZone(z.id)}
             style={styles.delete}
           >
-            <LineIcon icon={ICON.trash} size={22} color={t.bad} />
+            <LineIcon icon={TrashIcon} size={22} color={t.bad} />
           </Pressable>
         </BigRow>
       ))}

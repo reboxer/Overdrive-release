@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 import LineIcon from '@components/icons/LineIcon';
-import { TrashIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
+import { TrashIcon } from '@components/icons/lucide';
 
 const page = globalThis as unknown as {
   matchMedia: (query: string) => { matches: boolean };

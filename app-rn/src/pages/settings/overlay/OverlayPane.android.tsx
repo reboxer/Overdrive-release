@@ -15,7 +15,7 @@ import {
 } from '@platform/overlayNative';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import Card from '@components/cards/Card';
 import M3Slider from '@components/forms/M3Slider';
 import CardSwitchRow from '@components/rows/CardSwitchRow';

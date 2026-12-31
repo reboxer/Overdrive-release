@@ -3,7 +3,7 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { DialogView } from './DialogHost';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 

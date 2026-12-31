@@ -36,12 +36,18 @@ import {
   TemperatureChart,
   warmthOf,
 } from './SampleCharts';
-import { ICON } from '../icons';
 import { QualityNote } from '../Notes';
 import { LiveBadge } from '../sessions/SessionCard';
 import Spinner from '@components/feedback/Spinner';
 import DetailHeader from '@components/layout/DetailHeader';
 import LoadState from '@components/feedback/LoadState';
+import { BatteryUprightIcon } from '@components/icons/lineIcons';
+import {
+  ClockIcon,
+  ThermometerIcon,
+  TrashIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 type Stat = { icon: LineArt; value: string; label: string };
 
@@ -230,7 +236,7 @@ export default function SessionDetail({
                 </View>
                 {!s.inProgress && (
                   <HeaderButton
-                    icon={ICON.trash}
+                    icon={TrashIcon}
                     label={tr('charge.delete_session_title')}
                     onPress={() => onDelete(id)}
                   />
@@ -244,17 +250,17 @@ export default function SessionDetail({
                   title={tr('charge.chart_power_title')}
                   stats={[
                     {
-                      icon: ICON.bolt,
+                      icon: ZapIcon,
                       value: peakOf(s) > 0 ? kw(peakOf(s)) : '--',
                       label: tr('charge.detail_peak_power'),
                     },
                     {
-                      icon: ICON.clock,
+                      icon: ClockIcon,
                       value: minutesText(s.durationMinutes),
                       label: tr('charge.detail_duration'),
                     },
                     {
-                      icon: ICON.cell,
+                      icon: BatteryUprightIcon,
                       value: socText(s.startSoc, s.endSoc) ?? '--',
                       label: socCaption(s),
                     },
@@ -268,17 +274,17 @@ export default function SessionDetail({
                   title={tr('charge.chart_temp_title')}
                   stats={[
                     {
-                      icon: ICON.thermometer,
+                      icon: ThermometerIcon,
                       value: temps.high,
                       label: tr('charge.detail_highest'),
                     },
                     {
-                      icon: ICON.thermometer,
+                      icon: ThermometerIcon,
                       value: temps.low,
                       label: tr('charge.detail_lowest'),
                     },
                     {
-                      icon: ICON.thermometer,
+                      icon: ThermometerIcon,
                       value: temps.average,
                       label: tr('charge.detail_average'),
                     },

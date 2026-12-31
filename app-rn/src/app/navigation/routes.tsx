@@ -128,7 +128,7 @@ export const ROUTES: RouteDef[] = [
     carWeb: true,
     body: lazyPage(() => import('@pages/widgets/WidgetsScreen')),
     webBadges: () =>
-      routeForHref('dashboard-builder')?.body && <DashboardBuilderLink />,
+      routeById('dashboardBuilder')?.body && <DashboardBuilderLink />,
   },
   {
     id: 'automations',
@@ -180,6 +180,7 @@ export const ROUTES: RouteDef[] = [
   {
     id: 'customLayouts',
     webPath: 'custom-layouts',
+    carOnly: true,
     navLabel: 'nav.custom_layouts',
   },
   {
@@ -191,6 +192,7 @@ export const ROUTES: RouteDef[] = [
   {
     id: 'diagnostics',
     webPath: 'diagnostics',
+    carOnly: true,
     navLabel: 'nav.diagnostics_group',
     body: lazyPage(() => import('@pages/diagnostics/DiagnosticsScreen')),
   },
@@ -296,6 +298,7 @@ export const ROUTES: RouteDef[] = [
   {
     id: 'adbConsole',
     webPath: 'adb-console',
+    carOnly: true,
     navLabel: 'nav.diagnostics_group',
     carTitle: 'diagnostics.section_adb_console',
     body: lazyPage(() => import('@pages/diagnostics/AdbConsoleScreen')),
@@ -370,8 +373,4 @@ export const ROUTES: RouteDef[] = [
   },
 ];
 
-/** The route a web page href (e.g. "remote-access.html") opens. */
-export function routeForHref(href: string): RouteDef | undefined {
-  const path = href.replace(/\.html$/, '');
-  return ROUTES.find(r => r.webPath === path);
-}
+export const routeById = (id: string) => ROUTES.find(r => r.id === id);

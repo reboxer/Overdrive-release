@@ -5,10 +5,10 @@ import { useShallow } from 'zustand/react/shallow';
 import { isSimple, useUiMode } from '@hooks/uiMode';
 import { useTheme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
-import { ICON } from './icons';
 import { say } from './proximityDraft';
 import { useProximity } from './proximityStore';
 import { radioView } from './view/radio';
+import { BluetoothIcon } from '@components/icons/lucide';
 
 export default function BluetoothBadge() {
   const simple = useUiMode(isSimple);
@@ -44,7 +44,7 @@ export default function BluetoothBadge() {
       style={[styles.badge, { backgroundColor: look.back }]}
     >
       <LineIcon
-        icon={ICON.bluetooth}
+        icon={BluetoothIcon}
         size={16}
         color={look.color}
         strokeWidth={1.8}

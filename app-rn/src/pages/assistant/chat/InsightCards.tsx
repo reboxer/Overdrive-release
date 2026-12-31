@@ -19,9 +19,9 @@ import {
   useGenAi,
 } from '../genAiStore';
 import { AiButton, Actions, InlineNote } from '../parts';
+import { AsteriskIcon } from '@components/icons/lineIcons';
 import { ClockIcon } from '@components/icons/lucide';
 
-const SPARK = '<path d="M12 3v18M3 12h18"/><path d="m5 5 14 14"/>';
 const DAYS = [
   'monday',
   'tuesday',
@@ -54,7 +54,7 @@ function NowCard() {
     })),
   );
   return (
-    <WCard insight icon={SPARK} title={gt('generate_insight')}>
+    <WCard insight icon={AsteriskIcon} title={gt('generate_insight')}>
       <Pair>
         <FormSelect
           label={gt('insight_type')}

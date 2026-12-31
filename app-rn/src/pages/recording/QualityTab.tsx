@@ -2,7 +2,6 @@
 import React from 'react';
 import SettingRow from '@components/rows/SettingRow';
 import WCard from '@components/cards/WCard';
-import { ICONS } from '@features/dashcam/recordingIcons';
 import { useShallow } from 'zustand/react/shallow';
 import QualityRows from '@features/dashcam/QualityRows';
 import { FieldChips, FisheyeCard } from '@features/dashcam/cards';
@@ -11,6 +10,7 @@ import { useRecording, WIDTHS } from './store/state';
 import { tr } from '@i18n/useT';
 import { useUiMode } from '@hooks/uiMode';
 import { ChoiceRow, SwitchRow } from '@components/rows/controlRows';
+import { MicIcon, PenLineIcon, VideoIcon } from '@components/icons/lucide';
 
 /** What the overlay of one kind of recording shows. */
 export function OverlayFields({ flow }: { flow: string }) {
@@ -56,7 +56,7 @@ export default function QualityTab() {
   const tel = s.telemetry;
   return (
     <>
-      <WCard icon={ICONS.video} title={tr('recording.video_quality_title')}>
+      <WCard icon={VideoIcon} title={tr('recording.video_quality_title')}>
         <QualityRows
           words={{
             tier: tr('recording.recording_quality'),
@@ -132,7 +132,7 @@ export default function QualityTab() {
         />
       )}
 
-      <WCard icon={ICONS.pen} title={tr('recording.telemetry_overlay_title')}>
+      <WCard icon={PenLineIcon} title={tr('recording.telemetry_overlay_title')}>
         <SwitchRow
           name={tr('recording.telemetry_show_label')}
           desc={tr('recording.telemetry_show_desc')}
@@ -152,7 +152,7 @@ export default function QualityTab() {
         )}
       </WCard>
 
-      <WCard icon={ICONS.mic} title={tr('recording.audio_title')}>
+      <WCard icon={MicIcon} title={tr('recording.audio_title')}>
         {!onePage && (
           <SwitchRow
             name={tr('recording.audio_label')}

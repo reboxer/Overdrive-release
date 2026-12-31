@@ -16,7 +16,7 @@ import {
 import { useTheme, type Theme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { showDialog } from '@components/dialog/dialog';
 import Card from '@components/cards/Card';
 import { M3Switch } from '@components/forms/M3SwitchRow';

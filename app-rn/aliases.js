@@ -6,7 +6,6 @@ const FOLDERS = [
   'app',
   'components',
   'features',
-  'generated',
   'hooks',
   'i18n',
   'lib',

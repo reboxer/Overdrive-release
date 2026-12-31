@@ -23,8 +23,8 @@ import {
 } from './keymapStore';
 import Skeleton from '@components/feedback/Skeleton';
 import TabbedPage from '@components/layout/TabbedPage';
-import { KeyboardIcon } from '@components/icons/lucide';
 import { useRead } from '@hooks/useRead';
+import { KeyboardIcon } from '@components/icons/lucide';
 
 const CHECK_EVERY = 5500;
 /** About 44 seconds: the service can take that long after the car starts. */

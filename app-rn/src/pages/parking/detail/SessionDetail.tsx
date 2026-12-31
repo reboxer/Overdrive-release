@@ -18,7 +18,6 @@ import EventsTop, { eventRows } from './Events';
 import Neighbours from './Neighbours';
 import Signs from './Signs';
 import Stills from './Stills';
-import { ICON } from '@features/parking/icons';
 import {
   energyLabel,
   energyText,
@@ -34,6 +33,12 @@ import DetailHeader from '@components/layout/DetailHeader';
 import LoadState from '@components/feedback/LoadState';
 import DeleteButton from '@components/buttons/DeleteButton';
 import { useParkingLayout } from '../parkingLayout';
+import {
+  ClockIcon,
+  MapIcon,
+  TrashIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 const CLIP = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,250}\.mp4$/i;
 
@@ -176,7 +181,7 @@ export default function SessionDetail({
           >
             {maps && (
               <HeaderButton
-                icon={ICON.map}
+                icon={MapIcon}
                 label={tr('parking.map')}
                 onPress={() => openUrl(maps)}
               />
@@ -184,14 +189,14 @@ export default function SessionDetail({
             {session && (
               <>
                 <HeaderButton
-                  icon={ICON.video}
+                  icon={VideoIcon}
                   label={tr('parking.open_events')}
                   onPress={() =>
                     recordings({ filter: 'sentry', parkingSessionId: id })
                   }
                 />
                 <HeaderButton
-                  icon={ICON.clock}
+                  icon={ClockIcon}
                   label={tr('tlview.watchSession')}
                   onPress={() =>
                     recordings({
@@ -246,7 +251,7 @@ export default function SessionDetail({
         {events.length > 0 && <WCard part="bottom">{null}</WCard>}
         {detail && !detail.session.open && (
           <DeleteButton
-            icon={ICON.trash}
+            icon={TrashIcon}
             label={tr('parking.delete')}
             onPress={() => onDelete(id)}
           />

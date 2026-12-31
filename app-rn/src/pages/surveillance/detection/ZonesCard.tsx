@@ -27,7 +27,7 @@ import {
 } from '../survDetection';
 import { PLACED } from '@theme/sides';
 import { SwitchRow } from '@components/rows/controlRows';
-import { ICON } from './parts';
+import { Grid3x3Icon } from '@components/icons/lucide';
 
 /** Rows are 32 px of a 240 px frame, so the eighth is half height. */
 const ROW_FRACTIONS = Array.from(
@@ -159,7 +159,7 @@ export function ZonesCard() {
     : tr('roi.full_frame_off', { cam: camNames()[s.q] });
   return (
     <WCard
-      icon={ICON.grid}
+      icon={Grid3x3Icon}
       title={tr('surveillance.detection_zones_title')}
       headerEnd={dirty ? <Unsaved /> : undefined}
     >

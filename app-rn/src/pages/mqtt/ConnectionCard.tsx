@@ -10,10 +10,10 @@ import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import AutoGrid from '@components/cards/AutoGrid';
 import Toggle from '@components/forms/Toggle';
 import { usePageColors } from '@theme/colors';
-import { PenLineIcon, TrashIcon } from '@components/icons/lucide';
 import { useTile } from '@theme/surface';
 import Dot from '@components/feedback/Dot';
 import { STATUS_DOT } from '@components/motion/motion';
+import { PenLineIcon, TrashIcon } from '@components/icons/lucide';
 const say = (key: string) => tr(`mqtt.${key}`);
 const pair = (label: string, value: string | number) =>
   tr('common.label_value', { label, value });

@@ -19,8 +19,8 @@ import {
 } from '@lib/parkingFormat';
 import { useParkingLayout } from '../parkingLayout';
 import { LiveTag } from './Tags';
-import { SquareLetterPIcon } from '@components/icons/lucide';
 import { useTile } from '@theme/surface';
+import { SquareLetterPIcon } from '@components/icons/lucide';
 
 export default function OpenSession({
   session: s,

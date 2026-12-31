@@ -13,7 +13,8 @@ import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { km } from './actionText';
 import { saveQuick, useKeymap } from './keymapStore';
-import { Hint, ICON } from './parts';
+import { Hint } from './parts';
+import { ClimatePulseIcon } from '@components/icons/lineIcons';
 import { CheckIcon } from '@components/icons/lucide';
 
 const PATH = '/api/vehicle/climate-preset';
@@ -139,7 +140,7 @@ export default function ClimatePreset({
   const heat = [keep, ...Object.entries(HEAT)];
   return (
     <WCard
-      icon={ICON.climate}
+      icon={ClimatePulseIcon}
       title={km(editing ? 'climate_preset_edit' : 'climate_preset_title')}
     >
       <Hint text={km('climate_preset_desc')} />

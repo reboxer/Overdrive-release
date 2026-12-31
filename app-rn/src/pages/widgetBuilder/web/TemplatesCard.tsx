@@ -7,17 +7,17 @@ import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { openTemplate } from './actions';
 import { useBuilder } from './builderStore';
-import { ICON } from './icons';
 import { sizeLabel, templates } from './library';
 import { say } from './text';
 import WidgetStill from './WidgetStill';
+import { LayoutGridIcon } from '@components/icons/lucide';
 
 export default function TemplatesCard() {
   const t = usePageColors();
   const current = useBuilder(s => s.template);
   const list = React.useMemo(templates, []);
   return (
-    <WCard icon={ICON.templates} title={say('start_from')}>
+    <WCard icon={LayoutGridIcon} title={say('start_from')}>
       <AutoGrid min={112} gap={8}>
         {list.map(({ id, doc }) => {
           const on = id === current;

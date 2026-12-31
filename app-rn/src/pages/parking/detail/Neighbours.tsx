@@ -14,9 +14,9 @@ import AuthImage from '@components/media/AuthImage';
 import AutoGrid from '@components/cards/AutoGrid';
 import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
-import { ICON } from '@features/parking/icons';
 import { useParkingLayout } from '../parkingLayout';
 import { Tag, type Tone } from '../sessions/Tags';
+import { CarFrontIcon } from '@components/icons/lucide';
 
 const TONES: Record<string, Tone> = {
   departed: 'warn',
@@ -158,7 +158,7 @@ export default function Neighbours({
   })).filter(lane => lane.rows.length > 0);
   return (
     <WCard
-      icon={ICON.car}
+      icon={CarFrontIcon}
       fold="never"
       title={tr('parking.neighbours')}
       headerEnd={

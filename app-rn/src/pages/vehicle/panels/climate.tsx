@@ -22,7 +22,6 @@ import {
   TEMP,
   useBooking,
 } from '../stores/climateStore';
-import { ICON } from '../icons';
 import {
   Block,
   Note,
@@ -35,6 +34,7 @@ import {
 import { askBatteryHeat, lacksCloud, useVehicle } from '../stores/vehicleStore';
 import { vc, say } from './words';
 import { Labelled } from './charging';
+import { BanIcon, LoaderIcon } from '@components/icons/lucide';
 
 const ITEM = 44;
 
@@ -291,14 +291,14 @@ export function Climate() {
     <>
       <View style={styles.climate}>
         <Tile
-          icon={ICON.acOn}
+          icon={LoaderIcon}
           label={say('ac_on')}
           on={acOn}
           pending={pending.acOn}
           onPress={() => switchAc(true)}
         />
         <Tile
-          icon={ICON.acOff}
+          icon={BanIcon}
           label={say('ac_off')}
           on={!acOn}
           pending={pending.acOff}

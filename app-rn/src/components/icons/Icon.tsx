@@ -1,8 +1,9 @@
+// Shared: draws one of the car app's own icons (appIcons.ts), in a single colour.
 import React from 'react';
 import { isRtl } from '@theme/sides';
-import Svg, { G, Path } from 'react-native-svg';
-import icons, { type IconName } from '@generated/icons';
-import type { IconNode } from './iconTypes';
+import * as icons from './appIcons';
+
+export type IconName = keyof typeof icons;
 
 interface Props {
   name: IconName;
@@ -14,37 +15,7 @@ interface Props {
   placed?: boolean;
 }
 
-function renderNodes(
-  nodes: IconNode[],
-  color: string,
-  keyPrefix: string,
-): React.ReactNode[] {
-  return nodes.map((n, i) => {
-    const key = keyPrefix + i;
-    if ('nodes' in n) {
-      return (
-        <G key={key} transform={n.g || undefined}>
-          {renderNodes(n.nodes, color, key + '.')}
-        </G>
-      );
-    }
-    return (
-      <Path
-        key={key}
-        d={n.d}
-        fill={n.fill ? color : 'none'}
-        fillOpacity={n.fa}
-        fillRule={n.evenOdd ? 'evenodd' : 'nonzero'}
-        stroke={n.stroke ? color : undefined}
-        strokeWidth={n.sw}
-        strokeLinecap={n.cap}
-        strokeLinejoin={n.join}
-      />
-    );
-  });
-}
-
-/** They point along the line, so they turn around in Arabic and Hebrew (android:autoMirrored). */
+/** They point along the line, so they turn around in Arabic and Hebrew. */
 const MIRRORED: IconName[] = [
   'arrow_outward',
   'back',
@@ -53,24 +24,22 @@ const MIRRORED: IconName[] = [
 ];
 const TURNED = [{ transform: [{ scaleX: -1 }] }];
 
-/** One of the app's vector drawables, tinted with a single colour like android:tint. */
 export default function Icon({
   name,
   size = 24,
-  width,
-  height,
+  width = size,
+  height = size,
   color,
   placed,
 }: Props) {
-  const icon = icons[name];
+  const Art = icons[name];
+  const turned = !placed && isRtl() && MIRRORED.includes(name);
   return (
-    <Svg
-      width={width ?? size}
-      height={height ?? size}
-      style={!placed && isRtl() && MIRRORED.includes(name) ? TURNED : undefined}
-      viewBox={`0 0 ${icon.vw} ${icon.vh}`}
-    >
-      {renderNodes(icon.nodes, color, '')}
-    </Svg>
+    <Art
+      width={width}
+      height={height}
+      color={color}
+      style={turned ? TURNED : undefined}
+    />
   );
 }

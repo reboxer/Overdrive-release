@@ -1,4 +1,5 @@
 // Shared: the Trips tab: period filters, Period Summary, then the trips grouped by day.
+import LineIcon from '@components/icons/LineIcon';
 import { usePagePad } from '@components/layout/layout';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -26,7 +27,6 @@ import WButton from '@components/buttons/WButton';
 import { useParkingStays } from './parkingStays';
 import PeriodSummary from './PeriodSummary';
 import TripCard from './TripCard';
-import TripIcon from './TripIcon';
 import { summaryTiles, type Units } from '@lib/tripFormat';
 import { useTripLayout } from '../tripLayout';
 import type { TripList } from './useTripList';
@@ -35,6 +35,7 @@ import { tr } from '@i18n/useT';
 import Skeleton from '@components/feedback/Skeleton';
 import { useRise } from '@components/motion/useRise';
 import { usePageColors } from '@theme/colors';
+import { RouteIcon } from '@components/icons/lucide';
 
 const PERIODS = [7, 14, 30].map(value => ({
   value,
@@ -231,8 +232,8 @@ export default function TripsTab({
         case 'empty':
           return (
             <View style={[styles.empty, pad]}>
-              <TripIcon
-                name="route"
+              <LineIcon
+                icon={RouteIcon}
                 size={48}
                 color={t.outline}
                 strokeWidth={1.5}

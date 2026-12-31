@@ -13,8 +13,8 @@ import WCard from '@components/cards/WCard';
 import { learn, turnOnBriefing, useBriefing } from './briefingStore';
 import { bt, number } from './briefingText';
 import { AiButton, Detail, Meta } from '../parts';
-import { RotateCcwClockIcon } from '@components/icons/lucide';
 import { shortWhen } from '@i18n/dateText';
+import { RotateCcwClockIcon } from '@components/icons/lucide';
 
 function Result({ test }: { test: NonNullable<Briefing['selfTest']> }) {
   const t = usePageColors();

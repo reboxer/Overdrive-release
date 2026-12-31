@@ -28,10 +28,10 @@ import {
 import {
   BatteryIcon,
   BellIcon,
+  LinkInterlockedIcon,
   LockIcon,
   SmartphoneIcon,
   WifiIcon,
-  LinkInterlockedIcon,
   XIcon,
 } from '@components/icons/lucide';
 const PARKED = [

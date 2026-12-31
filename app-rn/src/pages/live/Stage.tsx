@@ -17,11 +17,11 @@ import { useShallow } from 'zustand/react/shallow';
 import Loop from '@components/motion/Loop';
 import { LOADER_OUT, STATUS_DOT, STATUS_WAIT } from '@components/motion/motion';
 import Spinner from '@components/feedback/Spinner';
+import PrivateCover from '@components/privacy/PrivateCover';
 import {
   TriangleExclamationPointIcon,
   VideoIcon,
 } from '@components/icons/lucide';
-import PrivateCover from '@components/privacy/PrivateCover';
 const NAMES: Record<number, string> = {
   [VIEW.all]: 'pip.title_all_cameras',
   [VIEW.front]: 'pip.title_front_camera',

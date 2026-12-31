@@ -33,8 +33,8 @@ import {
   setMuted,
   usePush,
 } from './pushStore.web';
-import { BellIcon, FunnelIcon, TagIcon } from '@components/icons/lucide';
 import Hero from '@components/layout/Hero';
+import { BellIcon, FunnelIcon, TagIcon } from '@components/icons/lucide';
 
 /** Replaced by the three surveillance tiers; the car keeps it for old devices. */
 const HIDDEN = 'surveillance.motion';

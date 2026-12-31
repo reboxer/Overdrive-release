@@ -1,4 +1,4 @@
-// Browser: the doors, windows, tyres and climate as the Dashboard shows them (index.html glance).
+// Browser: the doors, windows, tyres and climate as the Dashboard shows them.
 import type { CarState } from '@api/endpoints/browserDashboard.web';
 import {
   CORNERS,

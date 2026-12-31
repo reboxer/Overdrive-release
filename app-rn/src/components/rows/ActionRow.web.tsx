@@ -1,11 +1,11 @@
-// Browser: a link card (about.html .tier-card): line icon, title, one line under it, chevron.
+// Browser: a link card: line icon, title, one line under it, chevron.
 // With href it is an <a> opening a new tab; without, a button.
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import LineIcon from '@components/icons/LineIcon';
 import type { ActionRowProps } from './actionRowTypes';
-import { ChevronRightIcon } from '@components/icons/lucide';
 import { usePageColors } from '@theme/colors';
+import { ChevronRightIcon } from '@components/icons/lucide';
 
 export default function ActionRow({
   icon,

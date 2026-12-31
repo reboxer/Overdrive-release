@@ -1,4 +1,4 @@
-// Shared: supporter tiers (about.html / SettingsAboutFragment): order, names and colours.
+// Shared: supporter tiers: order, names and colours.
 import { tr } from '@i18n/useT';
 export type Medal =
   | 'halloffame'

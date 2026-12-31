@@ -1,9 +1,9 @@
 // Browser: sends this phone a test alert, once it gets them.
 import React from 'react';
-import { CircleCheckBigIcon } from '@components/icons/lucide';
 import { BigRow } from '@components/rows/BigRows';
 import { tr } from '@i18n/useT';
 import { sendTest, usePush } from '../push/pushStore.web';
+import { CircleCheckBigIcon } from '@components/icons/lucide';
 
 export default function TestRow() {
   const live = usePush(s => s.permission === 'granted' && !!s.me);

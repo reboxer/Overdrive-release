@@ -3,6 +3,6 @@ import { useEffect } from 'react';
 
 export const classicPage = (page: string) =>
   function ClassicPage() {
-    useEffect(() => window.location.replace(`/${page}.html`), []);
+    useEffect(() => window.location.replace(`/${page}`), []);
     return null;
   };

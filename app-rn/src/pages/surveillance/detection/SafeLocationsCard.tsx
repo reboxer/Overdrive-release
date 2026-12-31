@@ -26,7 +26,11 @@ import {
   type SafeZone,
 } from '../survDetection';
 import { SliderRow, SwitchRow } from '@components/rows/controlRows';
-import { ICON } from './parts';
+import {
+  PenLineIcon,
+  ShieldCheckIcon,
+  TrashIcon,
+} from '@components/icons/lucide';
 
 interface ZoneDraft {
   name: string;
@@ -153,7 +157,7 @@ function ZoneRow({ z, busy }: { z: SafeZone; busy: boolean }) {
         onPress={() => askZone(z.radiusM, z)}
         style={styles.iconBtn}
       >
-        <LineIcon icon={ICON.edit} size={22} color={t.onSurfaceVariant} />
+        <LineIcon icon={PenLineIcon} size={22} color={t.onSurfaceVariant} />
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -161,7 +165,7 @@ function ZoneRow({ z, busy }: { z: SafeZone; busy: boolean }) {
         onPress={() => safe.deleteZone(z.id)}
         style={styles.iconBtn}
       >
-        <LineIcon icon={ICON.trash} size={22} color={t.bad} />
+        <LineIcon icon={TrashIcon} size={22} color={t.bad} />
       </Pressable>
     </View>
   );
@@ -191,7 +195,7 @@ export function SafeLocationsCard() {
       : t.onSurfaceVariant;
   return (
     <WCard
-      icon={ICON.shield}
+      icon={ShieldCheckIcon}
       title={tr('surveillance.safe_locations')}
       headerEnd={
         <StatusBadge

@@ -24,14 +24,14 @@ import {
 } from './handsFreeStore';
 import { AiButton, Actions, Facts, InlineNote } from '../parts';
 import VoiceTraining from './VoiceTraining';
+import type { LineArt } from '@components/icons/LineIcon';
+import { shortWhen } from '@i18n/dateText';
 import {
   CpuIcon,
   MicIcon,
   SparkleIcon,
   SplitIcon,
 } from '@components/icons/lucide';
-import type { LineArt } from '@components/icons/LineIcon';
-import { shortWhen } from '@i18n/dateText';
 const MODES: { value: VoiceMode; icon: LineArt }[] = [
   {
     value: 'local',

@@ -16,8 +16,18 @@ import { SliderRow, SwitchRow } from '@components/rows/controlRows';
 import LayoutTiles from './LayoutTiles';
 import type { OemState } from './oemDashcam';
 import { strengthText } from './quality';
-import { ICONS } from './recordingIcons';
 import type { LineArt } from '@components/icons/LineIcon';
+import {
+  CamcorderIcon,
+  CarSideIcon,
+  DvrIcon,
+  SmartIcon,
+} from '@components/icons/lineIcons';
+import {
+  BanIcon,
+  GlobeIcon,
+  PanelsTopLeftIcon,
+} from '@components/icons/lucide';
 
 /** How the four cameras share the picture. */
 export function LayoutCard({
@@ -43,7 +53,7 @@ export function LayoutCard({
   const { layout, useWindshield, windshieldAvailable, pending } = value;
   const dashcam = layout === 'dashcam';
   return (
-    <WCard icon={ICONS.layout} title={tr('recording.layout_title')}>
+    <WCard icon={PanelsTopLeftIcon} title={tr('recording.layout_title')}>
       <SettingRow
         stack
         mark="layout"
@@ -120,7 +130,7 @@ export function FisheyeCard({
 }) {
   return (
     <WCard
-      icon={ICONS.globe}
+      icon={GlobeIcon}
       title={tr('recording.rectify_title')}
       titleBadge={badge && <StatusBadge state="inactive" text={badge} />}
     >
@@ -142,9 +152,9 @@ export function FisheyeCard({
 }
 
 const MODES: { value: OemMode; icon: LineArt }[] = [
-  { value: 'off', icon: ICONS.off },
-  { value: 'continuous', icon: ICONS.camcorder },
-  { value: 'smart', icon: ICONS.smart },
+  { value: 'off', icon: BanIcon },
+  { value: 'continuous', icon: CamcorderIcon },
+  { value: 'smart', icon: SmartIcon },
 ];
 
 /** When the car's own dashcam records; `children` are more of its settings. */
@@ -168,7 +178,7 @@ export function OemCard({
   const unset = oem.idUnset === true;
   return (
     <WCard
-      icon={ICONS.car}
+      icon={CarSideIcon}
       title={tr('oem_dashcam.title')}
       headerEnd={!unset && oem.badge && <StatusBadge {...oem.badge} />}
     >
@@ -218,7 +228,7 @@ export function NativeDvrCard({
   const t = usePageColors();
   const off = state === 'disabled';
   return (
-    <WCard icon={ICONS.dvr} title={tr('oem_dashcam.native_dvr_title')}>
+    <WCard icon={DvrIcon} title={tr('oem_dashcam.native_dvr_title')}>
       <SettingRow
         last
         mark="nativeDvr"

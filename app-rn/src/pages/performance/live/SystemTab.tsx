@@ -9,13 +9,16 @@ import AutoGrid from '@components/cards/AutoGrid';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import { gpuHealth } from './gpuHealth';
-import { ICON } from '../icons';
 import { useMonitor } from './liveStore';
 import { Bar, Details, MetricCard, StateBadge, Subtitle } from '../parts';
 import { labelled, levelOf, orDash, say } from '../perfText';
 import ProcessPanel from './ProcessPanel';
 import {
   CheckIcon,
+  CpuIcon,
+  GpuIcon,
+  LayersIcon,
+  MemoryStickIcon,
   TriangleExclamationPointIcon,
 } from '@components/icons/lucide';
 
@@ -27,7 +30,7 @@ function CpuCard() {
   const level = levelOf(c.system ?? 0);
   return (
     <MetricCard
-      icon={ICON.cpu}
+      icon={CpuIcon}
       title={say('card_system_cpu')}
       value={one(c.system)}
       unit="%"
@@ -86,7 +89,7 @@ function RamCard() {
   ] as const;
   return (
     <MetricCard
-      icon={ICON.ram}
+      icon={MemoryStickIcon}
       title={say('card_system_ram')}
       value={one(m.usagePercent)}
       unit="%"
@@ -155,7 +158,7 @@ function GpuCard() {
       : [t.primary, t.primarySoft];
   return (
     <MetricCard
-      icon={ICON.gpu}
+      icon={GpuIcon}
       title={say('card_gpu')}
       value={g ? one(usage) : '--'}
       unit="%"
@@ -214,7 +217,7 @@ function AppCard() {
   const a = useMonitor(s => s.now?.app) ?? {};
   return (
     <MetricCard
-      icon={ICON.layers}
+      icon={LayersIcon}
       title={say('card_app_stats')}
       value={orDash(a.threads)}
       unit={say('unit_threads')}

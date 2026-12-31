@@ -6,7 +6,7 @@ import LineIcon from '@components/icons/LineIcon';
 import { tr } from '@i18n/useT';
 import { usePageColors } from '@theme/colors';
 import { useTile } from '@theme/surface';
-import { ICON } from './icons';
+import { VideoIcon } from '@components/icons/lucide';
 
 export default function ListNotice({
   why,
@@ -19,7 +19,7 @@ export default function ListNotice({
   const tile = useTile();
   return (
     <View style={[styles.notice, tile]}>
-      <LineIcon icon={ICON.camera} size={40} color={t.onSurfaceVariant} />
+      <LineIcon icon={VideoIcon} size={40} color={t.onSurfaceVariant} />
       <Text style={[styles.title, { color: t.onSurface }]}>
         {tr(`events.empty_${why}_title`)}
       </Text>

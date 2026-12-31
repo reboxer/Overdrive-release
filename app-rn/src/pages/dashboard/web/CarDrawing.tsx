@@ -1,4 +1,4 @@
-// Browser: the car from above, with its doors, tyres, lock and lights (index.html glance car).
+// Browser: the car from above, with its doors, tyres, lock and lights.
 import React, { useEffect, useId, useState } from 'react';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {

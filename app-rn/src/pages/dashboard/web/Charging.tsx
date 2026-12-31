@@ -6,23 +6,14 @@ import { tr } from '@i18n/useT';
 import { finite } from '@lib/values';
 import Loop from '@components/motion/Loop';
 import { CHARGING_DOT } from '@components/motion/motion';
-import { ArrowRightIcon } from '@components/icons/lucide';
 import LineIcon from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import { Slack } from './CardGrid';
 import { useDash } from './dashStore';
 import { above, chargePower, duration, percent, sessionEnergy } from './format';
 import { useDashSize } from './look';
-import {
-  Bar,
-  CardHead,
-  DashCard,
-  Figure,
-  Grip,
-  ICON,
-  Link,
-  Rows,
-} from './parts';
+import { Bar, CardHead, DashCard, Figure, Grip, Link, Rows } from './parts';
+import { ArrowRightIcon, ZapIcon } from '@components/icons/lucide';
 
 export default function Charging({ slim }: { slim: boolean }) {
   const t = usePageColors();
@@ -59,7 +50,7 @@ export default function Charging({ slim }: { slim: boolean }) {
         title={tr('charge.card_title')}
         start={
           <View style={[styles.icon, { backgroundColor: t.primarySoft }]}>
-            <LineIcon icon={ICON.bolt} size={20} color={t.primary} />
+            <LineIcon icon={ZapIcon} size={20} color={t.primary} />
           </View>
         }
         end={<Grip />}

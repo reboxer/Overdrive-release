@@ -17,7 +17,7 @@ import { setPrivacy } from '@hooks/carSettings';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import Card from '@components/cards/Card';
 import SectionLabel from '@components/cards/SectionLabel';
 import SegmentedButtons from '@components/buttons/SegmentedButtons';

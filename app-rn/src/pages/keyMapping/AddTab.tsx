@@ -22,8 +22,16 @@ import {
   saveFormAsQuick,
   useKeymap,
 } from './keymapStore';
-import { Hint, ICON, RoundButton, Tile, TileText } from './parts';
-import { CheckIcon, PlusIcon } from '@components/icons/lucide';
+import { Hint, RoundButton, Tile, TileText } from './parts';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  CheckIcon,
+  PenLineIcon,
+  PlusIcon,
+  TrashIcon,
+  XIcon,
+} from '@components/icons/lucide';
 
 /** What runs, in order, before the action chosen above. */
 function Steps() {
@@ -48,13 +56,13 @@ function Steps() {
           {steps.length > 1 && (
             <>
               <RoundButton
-                icon={ICON.up}
+                icon={ArrowUpIcon}
                 label={km('move_up')}
                 disabled={i === 0}
                 onPress={() => move(i, i - 1)}
               />
               <RoundButton
-                icon={ICON.down}
+                icon={ArrowDownIcon}
                 label={km('move_down')}
                 disabled={i === steps.length - 1}
                 onPress={() => move(i, i + 1)}
@@ -63,7 +71,7 @@ function Steps() {
           )}
           <RoundButton
             danger
-            icon={ICON.close}
+            icon={XIcon}
             label={km('delete')}
             onPress={() =>
               editForm(f => ({ ...f, steps: f.steps.filter(x => x !== s) }))
@@ -116,7 +124,7 @@ function QuickControls({
             />
             {isClimatePreset(q.action) && (
               <RoundButton
-                icon={ICON.edit}
+                icon={PenLineIcon}
                 label={tr('common.edit')}
                 disabled={busy}
                 onPress={() => onEditPreset(q)}
@@ -124,7 +132,7 @@ function QuickControls({
             )}
             <RoundButton
               danger
-              icon={ICON.trash}
+              icon={TrashIcon}
               label={km('qc_delete')}
               disabled={busy}
               onPress={() => removeQuick(q.id)}
@@ -154,7 +162,7 @@ export default function AddTab({
   return (
     <>
       <WCard
-        icon={editing ? ICON.edit : ICON.plus}
+        icon={editing ? PenLineIcon : PlusIcon}
         title={km(editing ? 'edit_title' : 'add_title')}
       >
         <KeyPicker />

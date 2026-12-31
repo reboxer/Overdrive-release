@@ -8,8 +8,8 @@ import { sizes } from '@theme/sizes';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
-import { ChevronDownIcon } from '@components/icons/lucide';
 import { useChanged } from '@components/cards/changed';
+import { ChevronDownIcon } from '@components/icons/lucide';
 
 export interface SettingRowProps {
   name?: string;

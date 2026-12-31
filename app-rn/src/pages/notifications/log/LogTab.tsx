@@ -19,12 +19,12 @@ import {
   useNotifLog,
 } from './notifLogStore';
 import Skeleton from '@components/feedback/Skeleton';
+import { useTile } from '@theme/surface';
 import {
   BellIcon,
   SquareCheckBigIcon,
   TrashIcon,
 } from '@components/icons/lucide';
-import { useTile } from '@theme/surface';
 
 const car = sizes.button.height > 48;
 

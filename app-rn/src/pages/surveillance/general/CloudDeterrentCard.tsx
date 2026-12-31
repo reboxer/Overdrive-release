@@ -12,13 +12,13 @@ import { deterrent } from '../survGeneral';
 import { useSurv } from '../survStore';
 import {
   type GeneralLink,
-  ICON,
   actionBadge,
   actions,
   deterrentZones,
   triggers,
   CloudWarning,
 } from './parts';
+import { SirenIcon } from '@components/icons/lucide';
 
 export function CloudDeterrentCard({
   onOpen,
@@ -36,7 +36,7 @@ export function CloudDeterrentCard({
     : 360;
   return (
     <WCard
-      icon={ICON.siren}
+      icon={SirenIcon}
       title={tr('surveillance.deterrent_title')}
       headerEnd={
         <StatusBadge

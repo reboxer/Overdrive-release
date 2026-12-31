@@ -9,8 +9,15 @@ import MenuButton, { type MenuItem } from './MenuButton';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import AxesDetails from './AxesDetails';
-import { ICON } from './icons';
 import { colourOf, hasAxes, usesLabel } from './seatModel';
+import { SeatIcon } from '@components/icons/lineIcons';
+import {
+  LinkInterlockedIcon,
+  PenLineIcon,
+  RotateCcwIcon,
+  TrashIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 export type RowAction =
   | 'apply'
@@ -61,16 +68,17 @@ export default function PositionRow({
     icon: LineArt,
     more?: Partial<MenuItem>,
   ) => menu.push({ id, label: tr(label), icon, onPress: act(id), ...more });
-  if (canAutomate) add('automate', 'seatpos.use_in_automation', ICON.link);
-  if (p.ambient) add('colour', 'seatpos.change_colour', ICON.pencil);
-  add('account', 'seatpos.google_account', ICON.pencil);
+  if (canAutomate)
+    add('automate', 'seatpos.use_in_automation', LinkInterlockedIcon);
+  if (p.ambient) add('colour', 'seatpos.change_colour', PenLineIcon);
+  add('account', 'seatpos.google_account', PenLineIcon);
   const divider = true;
   if (mine) {
-    add('rename', 'seatpos.rename', ICON.pencil, { divider });
-    add('delete', 'seatpos.delete', ICON.trash, { danger: true });
+    add('rename', 'seatpos.rename', PenLineIcon, { divider });
+    add('delete', 'seatpos.delete', TrashIcon, { danger: true });
   } else {
-    add('alias', 'seatpos.set_alias', ICON.pencil, { divider });
-    if (p.carName) add('clearAlias', 'seatpos.clear_alias', ICON.undo);
+    add('alias', 'seatpos.set_alias', PenLineIcon, { divider });
+    if (p.carName) add('clearAlias', 'seatpos.clear_alias', RotateCcwIcon);
   }
 
   const chip = (text: string, color: string) => (
@@ -89,7 +97,7 @@ export default function PositionRow({
         },
       ]}
     >
-      <LineIcon icon={ICON.seat} size={44} color={t.onSurfaceVariant} />
+      <LineIcon icon={SeatIcon} size={44} color={t.onSurfaceVariant} />
       <View style={styles.main}>
         <View style={styles.nameLine}>
           <Text style={[styles.name, { color: t.onSurface, fontSize: 15 }]}>
@@ -112,7 +120,7 @@ export default function PositionRow({
                 { borderColor: t.outlineVariant },
               ]}
             >
-              <LineIcon icon={ICON.bolt} size={12} color={t.onSurfaceVariant} />
+              <LineIcon icon={ZapIcon} size={12} color={t.onSurfaceVariant} />
               <Text
                 style={[styles.chipText, tiny, { color: t.onSurfaceVariant }]}
               >

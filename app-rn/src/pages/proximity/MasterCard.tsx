@@ -4,12 +4,12 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '@theme/colors';
 import LineIcon from '@components/icons/LineIcon';
 import Toggle from '@components/forms/Toggle';
-import { ICON } from './icons';
 import { useWidth } from './parts';
 import { say } from './proximityDraft';
 import { useProximity } from './proximityStore';
 import { liveView } from './view/live';
 import { useProximityLive } from './useProximityLive';
+import { PowerIcon } from '@components/icons/lucide';
 
 export default function MasterCard({
   onChange,
@@ -34,7 +34,7 @@ export default function MasterCard({
       {!phone && (
         <View style={[styles.icon, { backgroundColor: t.wellStrong }]}>
           <LineIcon
-            icon={ICON.power}
+            icon={PowerIcon}
             size={25}
             color={t.onSurfaceVariant}
             strokeWidth={1.7}

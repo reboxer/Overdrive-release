@@ -26,13 +26,13 @@ import {
 } from './communityStore';
 import Facts from './Facts';
 import { Chip, Chips } from './fields';
-import { ICON } from './icons';
 import InfoBar from './InfoBar';
 import { chooseToShare } from './sharing';
 import { openShared } from './sharedDialog';
 import { say } from './text';
 import WidgetStill from './WidgetStill';
 import { useTile } from '@theme/surface';
+import { WidgetIcon } from '@components/icons/lineIcons';
 
 const SEARCH_DELAY = 350;
 const CARD_MIN = 280;
@@ -201,9 +201,9 @@ export default function CommunityTab() {
       )}
       {none &&
         (search.text || search.category ? (
-          <EmptyState quiet icon={ICON.widget} title={say('cm_none_match')} />
+          <EmptyState quiet icon={WidgetIcon} title={say('cm_none_match')} />
         ) : (
-          <EmptyState quiet icon={ICON.widget} title={say('cm_none_yet')}>
+          <EmptyState quiet icon={WidgetIcon} title={say('cm_none_yet')}>
             <Share />
           </EmptyState>
         ))}

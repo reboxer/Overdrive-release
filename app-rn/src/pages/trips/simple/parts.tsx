@@ -3,7 +3,6 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Trip } from '@api/endpoints/trip';
 import LineIcon from '@components/icons/LineIcon';
-import { ChevronRightIcon } from '@components/icons/lucide';
 import { useCompact } from '@components/layout/layout';
 import { timeOfDay } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
@@ -12,6 +11,7 @@ import { usePageColors } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import { useTile } from '@theme/surface';
 import { costOf, energyOf, petrolOf, simpleDist, type Figure } from './figures';
+import { ChevronRightIcon } from '@components/icons/lucide';
 
 export function Cell({
   figure: { value, unit, label },

@@ -6,7 +6,6 @@ import type { FaultModule } from '@api/endpoints/moduleFaults';
 import { ago } from '@i18n/dateText';
 import { tr } from '@i18n/useT';
 import LineIcon from '@components/icons/LineIcon';
-import { BotIcon, ChevronDownIcon } from '@components/icons/lucide';
 import { Turn } from '@components/motion/Expand';
 import { usePageColors } from '@theme/colors';
 import { gradient, useTile } from '@theme/surface';
@@ -14,6 +13,7 @@ import { hint } from '@platform/hint';
 import { type Press } from './look';
 import { CardHead, DashCard, Link } from './parts';
 import type { Insight } from './reads';
+import { BotIcon, ChevronDownIcon } from '@components/icons/lucide';
 
 /** Four lines; a click shows it all. */
 export function InsightCard({ insight }: { insight: Insight }) {

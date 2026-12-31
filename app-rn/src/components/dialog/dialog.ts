@@ -1,7 +1,7 @@
 // Shared: every dialog in the app goes through showDialog(). One <DialogHost /> at the app root draws them;
 // the frame and buttons follow each platform's look (dialogLook), the caller only says what the dialog holds.
 import type React from 'react';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 
 export interface DialogAction {
   id: string;

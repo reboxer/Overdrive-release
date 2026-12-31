@@ -12,7 +12,6 @@ import WCard from '@components/cards/WCard';
 import { money, num } from '@lib/tripFormat';
 import { isApproximate, kindOf, type Totals } from '../chargingFormat';
 import { useChargingLayout } from '../chargingLayout';
-import { ICON } from '../icons';
 import { EstimateNote } from '../Notes';
 import { periodOptions } from '../sessions/SessionsTab';
 import BarChart, { type Bar } from './BarChart';
@@ -20,6 +19,14 @@ import HealthChart from './HealthChart';
 import HeroCards from './HeroCards';
 import SocChart from './SocChart';
 import type { Charging } from '../useCharging';
+import { ChainLinkIcon } from '@components/icons/lineIcons';
+import {
+  CircleDollarSignIcon,
+  ClockIcon,
+  HeartIcon,
+  WalletIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 /** Whole from 10 up, else one decimal when there is one. */
 const plain = (v: number) =>
@@ -118,13 +125,17 @@ export default function StatsTab({
   const caption = { color: t.onSurfaceVariant, fontSize: fs.caption };
   const lifetime: [LineArt, string, string][] = [
     [
-      ICON.bolt,
+      ZapIcon,
       'charge.lifetime_energy',
       s?.lifetimeEnergyKwh ? `${mark}${num(s.lifetimeEnergyKwh, 0)} kWh` : '--',
     ],
-    [ICON.link, 'charge.lifetime_sessions', String(s?.lifetimeSessions ?? 0)],
     [
-      ICON.coin,
+      ChainLinkIcon,
+      'charge.lifetime_sessions',
+      String(s?.lifetimeSessions ?? 0),
+    ],
+    [
+      CircleDollarSignIcon,
       'charge.lifetime_cost',
       s?.lifetimeCost ? mark + money(s.lifetimeCost, currency) : '--',
     ],
@@ -161,7 +172,7 @@ export default function StatsTab({
       <Pair row={layout.twoCols}>
         {energy.length > 0 && (
           <WCard
-            icon={ICON.bolt}
+            icon={ZapIcon}
             fold="never"
             title={tr('charge.chart_energy_title')}
           >
@@ -190,7 +201,7 @@ export default function StatsTab({
         )}
         {ever && (
           <WCard
-            icon={ICON.clock}
+            icon={ClockIcon}
             fold="never"
             title={tr('charge.lifetime_stats_title')}
             style={layout.twoCols && styles.fill}
@@ -228,7 +239,7 @@ export default function StatsTab({
       <Pair row={layout.twoCols}>
         {trend.length > 1 && (
           <WCard
-            icon={ICON.health}
+            icon={HeartIcon}
             fold="never"
             title={tr('charge.chart_soh_title')}
           >
@@ -237,7 +248,7 @@ export default function StatsTab({
         )}
         {hasCosts && (
           <WCard
-            icon={ICON.wallet}
+            icon={WalletIcon}
             fold="never"
             title={tr('charge.chart_cost_title')}
           >
@@ -254,7 +265,7 @@ export default function StatsTab({
       {data.status === 'ready' && nothing && (
         <View style={styles.empty}>
           <LineIcon
-            icon={ICON.bolt}
+            icon={ZapIcon}
             size={48}
             color={t.outline}
             strokeWidth={1.6}

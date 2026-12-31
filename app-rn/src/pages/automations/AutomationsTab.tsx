@@ -39,11 +39,11 @@ import { LastRun } from './LastRun';
 import RuleCard from './RuleCard';
 import { Head, useNames, Waiting } from '@features/automations/shared';
 import { SwitchRow } from '@components/rows/controlRows';
-import { DownloadIcon, PlusIcon, UploadIcon } from '@components/icons/lucide';
 import { useCompact } from '@components/layout/layout';
 import EmptyState from '@components/feedback/EmptyState';
 import Dot from '@components/feedback/Dot';
 import { CALM_DOT } from '@components/motion/motion';
+import { DownloadIcon, PlusIcon, UploadIcon } from '@components/icons/lucide';
 
 const SORT_TEXTS = { enabled: 'enabled_first', disabled: 'disabled_first' };
 const sortText = (s: (typeof SORTS)[number]) =>

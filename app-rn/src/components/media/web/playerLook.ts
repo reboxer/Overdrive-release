@@ -1,19 +1,18 @@
 // Browser: what the player draws from: its icons, where each camera is, and the colours of what happened.
 import type { Sidecar } from '@api/endpoints/recordings';
 import { tr } from '@i18n/useT';
-import {
-  ArrowDownToLineIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  KeyboardIcon,
-  MaximizeIcon,
-  ScissorsIcon,
-  SwitchCameraIcon,
-  Volume2Icon,
-  VolumeXIcon,
-  XIcon,
-} from '@components/icons/lucide';
 import type { Mark } from '../ScrubBar';
+import {
+  CameraAllIcon,
+  CameraDashcamFrontIcon,
+  CameraDashcamLeftIcon,
+  CameraDashcamRearIcon,
+  CameraDashcamRightIcon,
+  CameraGridFrontIcon,
+  CameraGridLeftIcon,
+  CameraGridRearIcon,
+  CameraGridRightIcon,
+} from '@components/icons/lineIcons';
 
 export const CAMERAS = ['all', 'front', 'right', 'rear', 'left'] as const;
 export type Camera = (typeof CAMERAS)[number];
@@ -36,22 +35,22 @@ export const TILE: Record<'standard' | 'dashcam', Record<Camera, number[]>> = {
   },
 };
 
-export const ICON = {
-  prev: ChevronLeftIcon,
-  next: ChevronRightIcon,
-  close: XIcon,
-  play: '<path d="M7 4v16l13-8z" fill="currentColor" stroke="none"/>',
-  pause:
-    '<path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" stroke="none"/>',
-  sound: Volume2Icon,
-  silent: VolumeXIcon,
-  full: MaximizeIcon,
-  picture:
-    '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 9V8h2M17 9V8h-2M7 15v1h2M17 15v1h-2"/>',
-  download: ArrowDownToLineIcon,
-  keys: KeyboardIcon,
-  source: SwitchCameraIcon,
-  excerpt: ScissorsIcon,
+/** The same as pictures, for the buttons that choose a camera. */
+export const TILE_ICON = {
+  standard: {
+    all: CameraAllIcon,
+    front: CameraGridFrontIcon,
+    right: CameraGridRightIcon,
+    rear: CameraGridRearIcon,
+    left: CameraGridLeftIcon,
+  },
+  dashcam: {
+    all: CameraAllIcon,
+    front: CameraDashcamFrontIcon,
+    right: CameraDashcamRightIcon,
+    rear: CameraDashcamRearIcon,
+    left: CameraDashcamLeftIcon,
+  },
 };
 
 const LEGEND = [

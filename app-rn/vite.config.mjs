@@ -1,6 +1,7 @@
 // Browser build of the same app through React Native Web.
 import { defineConfig, transformWithOxc } from 'vite';
 import react from '@vitejs/plugin-react';
+import svgr from 'vite-plugin-svgr';
 import { fileURLToPath } from 'node:url';
 import aliases from './aliases.js';
 
@@ -62,7 +63,7 @@ export default defineConfig(({ command }) => ({
   root: 'web',
   // Where the car serves the build's files from (WebApp.java); the page itself opens at every address.
   base: command === 'build' ? '/app/' : '/',
-  plugins: [qrCode, react(), fileList],
+  plugins: [svgr({ include: '**/*.svg' }), qrCode, react(), fileList],
   resolve: {
     alias: {
       ...aliases,

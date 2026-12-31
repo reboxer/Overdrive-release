@@ -9,10 +9,10 @@ import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import { SwitchRow } from '@components/rows/controlRows';
-import { ICON } from './icons';
 import { ChartCard } from './parts';
 import { labelled, say } from './perfText';
 import { readHealth } from './reportStore';
+import { TrashIcon } from '@components/icons/lucide';
 
 /** The daemon's name, its text, and the longer label some rows have. */
 const CATEGORIES: [ResetCategory, string, string?][] = [
@@ -85,7 +85,7 @@ export default function ResetTab() {
 
   return (
     <ChartCard
-      icon={ICON.trash}
+      icon={TrashIcon}
       iconColor={t.bad}
       title={say('reset_data_title')}
     >

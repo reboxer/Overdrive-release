@@ -23,7 +23,7 @@ import {
   subscribeDialogs,
 } from '@components/dialog/dialog';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { guideRunning, navigation, useGuide } from './guide/guide';
 import { usePinLock } from './pinLock/usePinLock';
 

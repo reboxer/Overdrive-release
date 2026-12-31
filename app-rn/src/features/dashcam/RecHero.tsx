@@ -8,15 +8,13 @@ import Hero from '@components/layout/Hero';
 import { sizes } from '@theme/sizes';
 import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
+import { RecordIcon } from '@components/icons/lineIcons';
 
 export interface HeroView {
   off: boolean;
   badge: { state: BadgeState; text: string };
   state: string;
 }
-
-const REC_ICON =
-  '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4" fill="currentColor"/>';
 
 function Stat({
   label,
@@ -58,7 +56,7 @@ export default function RecHero({
   today,
   onToday,
   title = tr('recording.status_title'),
-  icon = REC_ICON,
+  icon = RecordIcon,
   stateLabel = tr('recording.current_state'),
   todayLabel = tr('recording.recordings_today'),
   stateColor,

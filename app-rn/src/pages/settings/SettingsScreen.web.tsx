@@ -3,34 +3,29 @@
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { routeForHref } from '@app/navigation/routes';
-import { navText } from '@app/navigation/navText';
-import { WEB_NAV } from '@generated/webNav';
+import { routeById } from '@app/navigation/routes';
+import { MENU } from '@app/web/menu';
 import { tr } from '@i18n/useT';
 import ActionRow from '@components/rows/ActionRow';
 
-const start = WEB_NAV.findIndex(e => e.i18n === 'nav.settings_group');
-const end = WEB_NAV.findIndex((e, i) => i > start && e.group !== undefined);
-const LINKS = WEB_NAV.slice(start + 1, end).filter(e => e.href && e.svg);
+const { links } = MENU.find(g => g.title === 'nav.settings_group')!;
 
 export default function SettingsScreen() {
   const navigation = useNavigation();
   return (
     <ScrollView>
       <View style={styles.list}>
-        {LINKS.map(e => {
-          const route = routeForHref(e.href!);
+        {links.map(({ route, icon }) => {
+          const { navLabel, webTitle } = routeById(route)!;
+          const label = tr(navLabel);
+          const title = webTitle && tr(webTitle);
           return (
             <ActionRow
-              key={e.href}
-              icon={{ car: 'settings', web: e.svg! }}
-              title={navText(e)}
-              value={
-                route?.webTitle && tr(route.webTitle) !== navText(e)
-                  ? tr(route.webTitle)
-                  : ''
-              }
-              onPress={() => route && navigation.navigate(route.id as never)}
+              key={route}
+              icon={{ car: 'settings', web: icon }}
+              title={label}
+              value={title && title !== label ? title : ''}
+              onPress={() => navigation.navigate(route as never)}
             />
           );
         })}

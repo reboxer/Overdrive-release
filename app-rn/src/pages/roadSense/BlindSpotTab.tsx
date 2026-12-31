@@ -31,7 +31,6 @@ import {
   type FramingKey,
   type Side,
 } from './config';
-import { VIEWS } from './icons';
 import { Buttons, layoutOptions, percent, SavedSliderRow } from './parts';
 import {
   applyBlend,
@@ -54,11 +53,22 @@ import {
   useRoadSense,
 } from './roadSenseStore';
 import {
+  ViewBothIcon,
+  ViewRearIcon,
+  ViewSideIcon,
+} from '@components/icons/lineIcons';
+import {
   ClockIcon,
   EyeIcon,
   PanelsTopLeftIcon,
   VideoIcon,
 } from '@components/icons/lucide';
+
+const VIEWS = {
+  both: ViewBothIcon,
+  side: ViewSideIcon,
+  rear: ViewRearIcon,
+};
 
 const IN_CAR = Platform.OS !== 'web';
 const CAMERAS: Cameras[] = ['both', 'side', 'rear'];

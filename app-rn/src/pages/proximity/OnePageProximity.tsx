@@ -3,7 +3,6 @@ import React, { useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import WCard from '@components/cards/WCard';
-import { ActivityIcon, RadioIcon } from '@components/icons/lucide';
 import OnePage, { type PageSection } from '@components/layout/OnePage';
 import ActivityCard from './ActivityCard';
 import BleProbeCard from './BleProbeCard';
@@ -17,6 +16,7 @@ import RulesCard from './RulesCard';
 import { ChartCard, SignalSettings } from './SignalCards';
 import { changedOf, factsOf } from './simple/facts';
 import SimpleCards from './simple/SimpleCards';
+import { ActivityIcon, RadioIcon } from '@components/icons/lucide';
 
 const HOLDS = [
   'cloudFallback',

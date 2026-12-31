@@ -12,7 +12,6 @@ import {
 import logoDark from '@assets/app-icon-glyph-dark.webp';
 import logoLight from '@assets/app-icon-glyph-light.webp';
 import LineIcon from '@components/icons/LineIcon';
-import { WEB_ICONS } from './icons';
 import NavList from './NavList';
 import SidebarStatus from './SidebarStatus';
 import { useWebChrome } from './WebChrome';
@@ -21,6 +20,7 @@ import { tr } from '@i18n/useT';
 import { useColorScheme } from '@theme/scheme';
 import { ONLINE } from './motion';
 import { usePageColors } from '@theme/colors';
+import { SearchIcon } from '@components/icons/lucide';
 
 interface Props {
   current: string;
@@ -88,7 +88,7 @@ function Search({ compact }: { compact: boolean }) {
         { backgroundColor: t.well, borderColor: t.hairline },
       ]}
     >
-      <LineIcon icon={WEB_ICONS.search} size={16} color={t.outline} />
+      <LineIcon icon={SearchIcon} size={16} color={t.outline} />
       {!compact && (
         <>
           <Text style={[styles.searchLabel, { color: t.outline }]}>

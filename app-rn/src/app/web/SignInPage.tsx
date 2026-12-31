@@ -1,4 +1,4 @@
-// Browser: asks for the car's access code (login.html).
+// Browser: asks for the car's access code.
 import React, { useEffect, useState } from 'react';
 import {
   Image,

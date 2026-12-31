@@ -1,4 +1,4 @@
-// Browser: the Network & Hotspot page (network.html, network.js) on its three tabs (Hotspot, Devices,
+// Browser: the Network & Hotspot page on its three tabs (Hotspot, Devices,
 // Limits). It only renders /api/hotspot and posts intent: the status every 5 s, the uptime every second.
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -27,6 +27,7 @@ import { carSizeText } from '@i18n/bytes';
 import { copyText } from '@platform/clipboard';
 import { END } from '@theme/sides';
 import { SwitchRow } from '@components/rows/controlRows';
+import TabbedPage from '@components/layout/TabbedPage';
 import {
   ActivityIcon,
   ClockIcon,
@@ -35,7 +36,6 @@ import {
   SettingsIcon,
   WifiIcon,
 } from '@components/icons/lucide';
-import TabbedPage from '@components/layout/TabbedPage';
 
 type TabId = 'hotspot' | 'devices' | 'limits';
 type SwitchKey = keyof Omit<HotspotSettings, 'dataCapMb' | 'warnAck'>;

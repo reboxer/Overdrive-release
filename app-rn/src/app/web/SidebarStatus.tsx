@@ -11,21 +11,22 @@ import {
 } from '@pages/dashboard/web/dashStore';
 import { num } from '@pages/dashboard/web/format';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { WEB_ICONS } from './icons';
 import LanguageMenu from './LanguageMenu';
 import { PULSE } from './motion';
 import VehicleCard from './VehicleCard';
 import PrivateCover from '@components/privacy/PrivateCover';
 import { usePageColors } from '@theme/colors';
+import { Battery12vIcon, SignalBarsIcon } from '@components/icons/lineIcons';
+import { HouseIcon, WifiIcon, WifiOffIcon } from '@components/icons/lucide';
 
 const NETWORKS: Record<string, [label: string, icon: LineArt]> = {
-  wifi: ['status.wifi', WEB_ICONS.net],
-  cellular: ['status.mobile_data', WEB_ICONS.cell],
+  wifi: ['status.wifi', WifiIcon],
+  cellular: ['status.mobile_data', SignalBarsIcon],
 };
 
 function network(n?: NetworkStatus): [string, LineArt] {
-  if (!n) return ['status.network', WEB_ICONS.net];
-  return NETWORKS[n.type ?? ''] ?? ['status.no_network', WEB_ICONS.netOff];
+  if (!n) return ['status.network', WifiIcon];
+  return NETWORKS[n.type ?? ''] ?? ['status.no_network', WifiOffIcon];
 }
 
 function Tile({
@@ -147,7 +148,7 @@ export default function SidebarStatus({ carFirst }: { carFirst?: boolean }) {
           {...(status ? onOff(status.acc) : { value: '--' })}
         />
         <Tile
-          icon={WEB_ICONS.battery12v}
+          icon={Battery12vIcon}
           label={tr('status.battery_12v')}
           value={voltsKnown ? `${num(volts, 1)}V` : '--'}
         />
@@ -156,7 +157,7 @@ export default function SidebarStatus({ carFirst }: { carFirst?: boolean }) {
           {...(safe
             ? {
                 value: tr('status.safe'),
-                valueIcon: WEB_ICONS.home,
+                valueIcon: HouseIcon,
                 color: t.tertiary,
               }
             : onOff(status?.gpuSurveillance))}

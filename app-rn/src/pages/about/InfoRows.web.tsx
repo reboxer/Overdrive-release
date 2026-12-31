@@ -1,4 +1,4 @@
-// Browser: a card of label / value rows (about.html .vehicle-info-card); one column at 520px and under.
+// Browser: a card of label / value rows; one column at 520px and under.
 import React from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import type { InfoRow } from './infoRowTypes';

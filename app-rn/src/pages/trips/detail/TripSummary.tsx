@@ -1,4 +1,5 @@
 // Shared: the trip's numbers (the detail summary tiles), its terrain and, on a plug-in hybrid, what it cost.
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Trip } from '@api/endpoints/trip';
@@ -24,11 +25,18 @@ import {
   speedUnit,
   type Units,
 } from '@lib/tripFormat';
-import TripIcon, { type TripIconName } from '../list/TripIcon';
 import { costOf, energyOf } from '../simple/figures';
 import { mainFigures, type Usual } from '../simple/oneTrip';
 import StatGrid, { type Stat } from './StatGrid';
 import WatchDrive from './WatchDrive';
+import {
+  FuelIcon,
+  MountainIcon,
+  RoadIcon,
+  TrendingDownIcon,
+  TrendingUpIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 const DASH = '--';
 
@@ -189,11 +197,11 @@ function tiles(t: Trip, u: Units): Stat[] {
   return out;
 }
 
-const TERRAIN: Record<string, { name: string; icon: TripIconName }> = {
-  FLAT: { name: 'flat', icon: 'FLAT' },
-  HILLY: { name: 'hilly', icon: 'HILLY' },
-  MOUNTAIN_CLIMB: { name: 'climb', icon: 'MOUNTAIN_CLIMB' },
-  MOUNTAIN_DESCENT: { name: 'descent', icon: 'MOUNTAIN_DESCENT' },
+const TERRAIN: Record<string, { name: string; icon: LineArt }> = {
+  FLAT: { name: 'flat', icon: RoadIcon },
+  HILLY: { name: 'hilly', icon: MountainIcon },
+  MOUNTAIN_CLIMB: { name: 'climb', icon: TrendingUpIcon },
+  MOUNTAIN_DESCENT: { name: 'descent', icon: TrendingDownIcon },
 };
 
 /** How much of a hybrid's trip the engine drove. Distance and percent round apart, so each shows only when real. */
@@ -241,7 +249,7 @@ function CostBreakdown({
       : null,
     engineShare(trip, units),
   ].filter(Boolean);
-  const line = (icon: TripIconName | null, label: string, value: string) => (
+  const line = (icon: LineArt | null, label: string, value: string) => (
     <View
       style={[
         styles.costRow,
@@ -249,7 +257,7 @@ function CostBreakdown({
       ]}
     >
       <View style={styles.costLabel}>
-        {icon && <TripIcon name={icon} size={16} color={t.onSurfaceVariant} />}
+        {icon && <LineIcon icon={icon} size={16} color={t.onSurfaceVariant} />}
         <Text
           style={[
             { fontSize: fs.label, color: t.onSurfaceVariant },
@@ -278,7 +286,7 @@ function CostBreakdown({
       </Text>
       {electric > 0 &&
         line(
-          'bolt',
+          ZapIcon,
           tr('trip.cost_electric_line', {
             kwh: num(trip.energyUsedKwh || 0, 1),
             rate: money(trip.electricityRate || 0, sym),
@@ -287,7 +295,7 @@ function CostBreakdown({
         )}
       {fuel > 0 &&
         line(
-          'fuel',
+          FuelIcon,
           tr('trip.cost_petrol_line', {
             litres: num(litres, 2),
             rate: money(trip.fuelPricePerL || 0, sym),
@@ -363,7 +371,7 @@ function Terrain({ profile }: { profile: string }) {
       : [t.primarySoft, t.primary];
   return (
     <View style={[styles.pill, { backgroundColor: soft }]}>
-      {terrain && <TripIcon name={terrain.icon} size={14} color={ink} />}
+      {terrain && <LineIcon icon={terrain.icon} size={14} color={ink} />}
       <Text style={[styles.bold, { color: ink, fontSize: sizes.fs.caption }]}>
         {terrain ? tr(`trip.grad_profile.${terrain.name}`) : profile}
       </Text>

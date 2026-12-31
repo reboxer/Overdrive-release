@@ -31,10 +31,11 @@ import {
   toggleBinding,
   useKeymap,
 } from './keymapStore';
-import { ICON, RoundButton, Tile } from './parts';
+import { RoundButton, Tile } from './parts';
 import { usePageWidth } from '@components/layout/pageSize';
 import { SelectRow, SliderRow, SwitchRow } from '@components/rows/controlRows';
 import EmptyState from '@components/feedback/EmptyState';
+import { KeyboardIcon, PenLineIcon, TrashIcon } from '@components/icons/lucide';
 
 /** Bindings do nothing until the accessibility service runs. */
 function ServiceNote() {
@@ -170,14 +171,14 @@ function BindingTile({ b }: { b: KeyBinding }) {
         onChange={on => toggleBinding(b, on)}
       />
       <RoundButton
-        icon={ICON.edit}
+        icon={PenLineIcon}
         label={km('edit')}
         disabled={saving}
         onPress={() => editBinding(b)}
       />
       <RoundButton
         danger
-        icon={ICON.trash}
+        icon={TrashIcon}
         label={km('delete')}
         disabled={saving}
         onPress={() => removeBinding(b)}
@@ -204,7 +205,7 @@ function BindingTile({ b }: { b: KeyBinding }) {
 
 const Empty = () => (
   <EmptyState
-    icon={ICON.keyboard}
+    icon={KeyboardIcon}
     title={km('empty_p')}
     text={km('empty_hint')}
     style={styles.empty}
@@ -276,7 +277,7 @@ export default function BindingsTab() {
         />
         <ClusterSize />
       </WCard>
-      <WCard icon={ICON.keyboard} title={km('list_title')}>
+      <WCard icon={KeyboardIcon} title={km('list_title')}>
         {config.bindings.length ? (
           <View style={styles.list}>
             {config.bindings.map(b => (

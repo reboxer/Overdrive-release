@@ -16,11 +16,13 @@ import { SIZES, TYPES } from './engine/layerTypes';
 import { MAX_ABOUT, MAX_NAME } from './engine/checks';
 import { Section, Seg } from './fields';
 import FilePane from './FilePane';
-import { ICON, layerIcon } from './icons';
+import { layerIcon } from './layerIcon';
 import { sizeLabel, sizeOf, typeLabel } from './library';
 import { signalLabel, signalOf, usedSignals } from './signals';
 import SimpleEditor from './SimpleEditor';
 import { Code, say } from './text';
+import { WidgetIcon } from '@components/icons/lineIcons';
+import { PenLineIcon } from '@components/icons/lucide';
 
 function Head({
   icon,
@@ -101,7 +103,7 @@ function WidgetSettings() {
     <>
       <Head
         widget
-        icon={ICON.widget}
+        icon={WidgetIcon}
         name={name}
         label={say('widget_name')}
         placeholder={say('untitled')}
@@ -192,7 +194,7 @@ export default function EditCard() {
   const tab = useBuilder(s => s.editTab);
   const { checks, issues } = useChecks();
   return (
-    <WCard icon={ICON.edit} title={say('tab_edit')}>
+    <WCard icon={PenLineIcon} title={say('tab_edit')}>
       <Seg
         stretch
         options={[

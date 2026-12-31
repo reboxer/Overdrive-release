@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useTheme } from '@theme/colors';
 import { m3 } from '@theme/m3type';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import Icon from '@components/icons/Icon';
 import { M3Switch } from '@components/forms/M3SwitchRow';
 

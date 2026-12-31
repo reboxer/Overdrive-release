@@ -1,4 +1,4 @@
-// Shared: vehicle control: the car, its tyres, and everything that can be told to it (vehicle-control.html).
+// Shared: vehicle control: the car, its tyres, and everything that can be told to it.
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import {

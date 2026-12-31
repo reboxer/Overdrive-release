@@ -27,6 +27,7 @@ import {
   RUN_SWEEP,
   runStep,
 } from '@components/motion/motion';
+import { useTile } from '@theme/surface';
 import {
   CopyIcon,
   PenLineIcon,
@@ -35,7 +36,6 @@ import {
   UploadIcon,
   XIcon,
 } from '@components/icons/lucide';
-import { useTile } from '@theme/surface';
 
 type RunState = 'idle' | 'running' | 'done' | 'failed';
 

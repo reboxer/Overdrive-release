@@ -13,8 +13,8 @@ import { sizes } from '@theme/sizes';
 import AuthImage from '@components/media/AuthImage';
 import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
-import { ICON } from '@features/parking/icons';
 import { useParkingLayout } from '../parkingLayout';
+import { CameraIcon } from '@components/icons/lucide';
 
 function StillGroup({
   label,
@@ -81,7 +81,7 @@ export default function Stills({
   const { phone } = useParkingLayout();
   const { arrived, returned } = assets ?? {};
   return (
-    <WCard icon={ICON.camera} fold="never" title={tr('parking.stills')}>
+    <WCard icon={CameraIcon} fold="never" title={tr('parking.stills')}>
       {!arrived && !returned ? (
         <Text style={{ color: t.onSurfaceVariant, fontSize: sizes.fs.label }}>
           {tr('parking.no_stills')}

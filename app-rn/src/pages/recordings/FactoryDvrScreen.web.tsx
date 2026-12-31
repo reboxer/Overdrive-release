@@ -1,4 +1,4 @@
-// Browser: BYD's own dashcam clips on the car's microSD card (factory-dvr.html). Read-only.
+// Browser: BYD's own dashcam clips on the car's microSD card. Read-only.
 import { usePagePad } from '@components/layout/layout';
 import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';

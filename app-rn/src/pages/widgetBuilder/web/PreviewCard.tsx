@@ -10,12 +10,16 @@ import { isSaved, openPanel, save, setLook } from './actions';
 import { useBuilder, useWidget } from './builderStore';
 import { Seg } from './fields';
 import IconAction from './IconAction';
-import { ICON } from './icons';
 import { useMine } from './mine';
 import { isDriving, isStale } from './readings';
 import { shareOpen } from './sharing';
 import Stage from './stage/Stage';
 import { say } from './text';
+import {
+  DownloadIcon,
+  MonitorIcon,
+  UploadIcon,
+} from '@components/icons/lucide';
 
 const StagePill = (pill: { text: string; dot?: string }) => (
   <Pill {...pill} style={styles.pill} textStyle={styles.pillText} />
@@ -121,7 +125,7 @@ export default function PreviewCard() {
     <View style={styles.row}>
       <IconAction
         size={40}
-        icon={ICON.share}
+        icon={UploadIcon}
         label={say('share_title')}
         disabled={saving}
         onPress={shareOpen}
@@ -129,7 +133,7 @@ export default function PreviewCard() {
       <WButton
         secondary
         height={40}
-        icon={ICON.save}
+        icon={DownloadIcon}
         label={say(narrow ? 'save_short' : 'save')}
         disabled={saving}
         onPress={save}
@@ -167,7 +171,7 @@ export default function PreviewCard() {
     );
   return (
     <WCard
-      icon={ICON.preview}
+      icon={MonitorIcon}
       fold="never"
       title={say('preview_title')}
       headerEnd={buttons}

@@ -8,7 +8,7 @@ import { alert } from '@components/dialog/dialog';
 import LineIcon from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import { isPoisoned } from './chargingFormat';
-import { ICON } from './icons';
+import { InfoIcon } from '@components/icons/lucide';
 
 /** "Estimated values", opened by a tap. */
 export function EstimateNote() {
@@ -93,7 +93,7 @@ export function QualityNote({
           }
           style={[styles.info, { width: size, height: size }]}
         >
-          <LineIcon icon={ICON.info} size={18} color={t.onWarningSoft} />
+          <LineIcon icon={InfoIcon} size={18} color={t.onWarningSoft} />
         </Pressable>
       )}
     </View>

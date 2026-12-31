@@ -1,4 +1,4 @@
-// Car: the trips.html rules for the in-car WebView (data-android-embed, touch), by the page's width.
+// Car: the trips page's sizes, by the page's width.
 import { sizes } from '@theme/sizes';
 import { usePageWidth } from '@components/layout/pageSize';
 import type { TripLayout } from './tripLayoutTypes';

@@ -2,12 +2,6 @@
 // it while parked shows with the button that fixes it. The rest waits behind "Show advanced options".
 import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import {
-  HardDriveIcon,
-  MapPinIcon,
-  ShieldIcon,
-  VideoIcon,
-} from '@components/icons/lucide';
 import OnePage from '@components/layout/OnePage';
 import { BigQuestion } from '@components/rows/BigChoices';
 import {
@@ -45,6 +39,12 @@ import type { Config, DeterrentAction, SurvState } from './survCore';
 import { safe, useSafe } from './survDetection';
 import { deterrent } from './survGeneral';
 import { surv, useSurv } from './survStore';
+import {
+  HardDriveIcon,
+  MapPinIcon,
+  ShieldIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 const t = (key: string, vars?: Record<string, unknown>) =>
   tr(`surveillance.simple_${key}`, vars ?? {});

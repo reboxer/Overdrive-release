@@ -15,7 +15,7 @@ import { medium } from '@theme/fonts';
 import { m3 } from '@theme/m3type';
 import { showDialog } from '@components/dialog/dialog';
 import Icon from '@components/icons/Icon';
-import { vehicleArt } from '@lib/dashboardModel';
+import { stockPicture } from '@features/carPicture/stockPicture';
 import { StatusDot } from './HealthTiles';
 import { GAP, RADIUS } from './layout';
 import { openVehicleSetup } from './vehicleSetup';
@@ -139,7 +139,7 @@ export default function VehicleSetupCard({
       </View>
       {art && (
         <Image
-          source={{ uri: vehicleArt({ modelId: art }) }}
+          source={stockPicture(art)}
           resizeMode="contain"
           style={styles.art}
         />

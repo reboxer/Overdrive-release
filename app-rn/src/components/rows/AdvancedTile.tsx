@@ -1,9 +1,9 @@
 // Shared: "Show advanced options" on a simplified page: the menu's own switch, where the hidden settings are missed.
 import React from 'react';
 import { tr } from '@i18n/useT';
-import { SlidersHorizontalIcon } from '@components/icons/lucide';
 import { setUiMode, useUiMode } from '@hooks/uiMode';
 import { BigCard, BigRow } from './BigRows';
+import { SlidersHorizontalIcon } from '@components/icons/lucide';
 
 /** Nothing in the classic interface. */
 export default function AdvancedTile({

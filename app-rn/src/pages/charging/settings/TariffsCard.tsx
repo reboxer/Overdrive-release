@@ -18,10 +18,15 @@ import WCard from '@components/cards/WCard';
 import { money } from '@lib/tripFormat';
 import Pill from '@components/feedback/Pill';
 import { askDanger } from '../chargingActions';
-import { ICON } from '../icons';
 import { tariffName } from './tariffMatch';
 import type { Charging } from '../useCharging';
 import TariffEditor from './TariffEditor';
+import {
+  MapPinIcon,
+  PenLineIcon,
+  StarIcon,
+  TrashIcon,
+} from '@components/icons/lucide';
 
 const saved = (r: TariffReply | null): r is TariffReply =>
   !!(r?.success || r?.tariffSaved);
@@ -201,18 +206,18 @@ export default function TariffsCard({
         </View>
         <View style={styles.actions}>
           {button(
-            ICON.star,
+            StarIcon,
             tr('charge.tariff_set_default'),
             () => toggleDefault(x.id),
             fallback
               ? { color: t.primary, back: t.primarySoft, selected: true }
               : undefined,
           )}
-          {button(ICON.pencil, tr('common.edit'), () => {
+          {button(PenLineIcon, tr('common.edit'), () => {
             setAdding(false);
             setEditing(x.id);
           })}
-          {button(ICON.trash, tr('common.delete'), () => remove(x.id), {
+          {button(TrashIcon, tr('common.delete'), () => remove(x.id), {
             color: t.bad,
           })}
         </View>
@@ -231,7 +236,7 @@ export default function TariffsCard({
       : '';
   const full = tariffs.length >= (list?.maxTariffs ?? 40);
   return (
-    <WCard icon={ICON.pin} title={tr('charge.tariffs_title')}>
+    <WCard icon={MapPinIcon} title={tr('charge.tariffs_title')}>
       <Text style={[muted, styles.intro]}>{tr('charge.tariffs_desc')}</Text>
       {tariffs.map(row)}
       {list && !tariffs.length && (

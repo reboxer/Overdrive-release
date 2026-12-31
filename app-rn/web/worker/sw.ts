@@ -17,6 +17,7 @@ const ANSWERS = 'overdrive-offline-v1';
 const PAGE = '/';
 const PAGE_WAIT_S = 15;
 /** Addresses that look like a page but aren't this app's. */
+// .html, here and below: only while the classic pages exist (navigation/webLink.ts).
 const OTHERS = /^\/(status|ws|dashboard-builder)(\.html)?$/;
 
 const fromCar = (r: Response) => r.headers.get('X-OverDrive') === '1';

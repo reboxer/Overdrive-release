@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
-import { ChevronDownIcon } from '@components/icons/lucide';
 import { useCompact } from '@components/layout/layout';
 import { SettingDesc } from '@components/rows/SettingRow';
 import Foldable from '@components/motion/Foldable';
@@ -19,6 +18,7 @@ import { useTile } from '@theme/surface';
 import { usePageColors } from '@theme/colors';
 import { PageLookContext } from './changed';
 import { useFold, type Fold } from './fold';
+import { ChevronDownIcon } from '@components/icons/lucide';
 
 interface Props {
   /** Card title icon (24-grid markup). */

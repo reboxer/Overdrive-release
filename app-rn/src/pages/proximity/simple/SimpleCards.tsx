@@ -1,13 +1,6 @@
 // Shared: Proximity's Simple page: one switch with what it is doing, who opens the car, and what happens then.
 import React, { useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import {
-  KeyIcon,
-  LockIcon,
-  LockOpenIcon,
-  PlusIcon,
-  SmartphoneIcon,
-} from '@components/icons/lucide';
 import { BigCard, BigRow, FixRow, MainRow } from '@components/rows/BigRows';
 import { useUiMode } from '@hooks/uiMode';
 import { MAX_PHONES, sameAddress, say, supports } from '../proximityDraft';
@@ -23,6 +16,13 @@ import {
 } from './actions';
 import { factsOf, lockNote, phoneLabel, savedPhones } from './facts';
 import { simpleState } from './state';
+import {
+  KeyIcon,
+  LockIcon,
+  LockOpenIcon,
+  PlusIcon,
+  SmartphoneIcon,
+} from '@components/icons/lucide';
 
 function AddPhone({ locked, first }: { locked: boolean; first: boolean }) {
   const [open, setOpen] = useState(false);

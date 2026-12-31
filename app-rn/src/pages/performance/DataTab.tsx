@@ -9,12 +9,12 @@ import Chart, { type Plot } from '@components/charts/Chart';
 import Toggle from '@components/forms/Toggle';
 import { usePageColors } from '@theme/colors';
 import { clamp } from '@lib/values';
-import { ICON } from './icons';
 import { NoChart, NoChartText } from './LineChart';
 import { ChartCard, Legend, Ranges, StatsRow } from './parts';
 import { labelled, LINE, say } from './perfText';
 import { setUsageEnabled, useRanges, useUsage } from './reportStore';
 import { dateFormat } from '@i18n/formats';
+import { ChartColumnIcon } from '@components/icons/lucide';
 
 const HEIGHT = 250;
 
@@ -115,7 +115,7 @@ export default function DataTab() {
       : 'data_usage_collecting';
   return (
     <ChartCard
-      icon={ICON.bars}
+      icon={ChartColumnIcon}
       iconColor={t.tertiary}
       title={say('data_usage_title')}
       tint="0, 212, 170"

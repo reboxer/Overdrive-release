@@ -29,9 +29,9 @@ import LineIcon from '@components/icons/LineIcon';
 import { useColorScheme } from '@theme/scheme';
 import { PLACED } from '@theme/sides';
 import { clamp } from '@lib/values';
-import { MinusIcon, PlusIcon } from '@components/icons/lucide';
 import PrivateCover from '@components/privacy/PrivateCover';
 import { usePageColors } from '@theme/colors';
+import { MinusIcon, PlusIcon } from '@components/icons/lucide';
 
 export type LatLon = [number, number];
 

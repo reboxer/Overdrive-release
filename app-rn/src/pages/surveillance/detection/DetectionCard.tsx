@@ -20,7 +20,8 @@ import {
   SliderRow,
   SwitchRow,
 } from '@components/rows/controlRows';
-import { ICON, pick, sensLabel, zones, secs } from './parts';
+import { pick, sensLabel, zones, secs } from './parts';
+import { CodeIcon, TargetIcon } from '@components/icons/lucide';
 
 export function DetectionCard() {
   const { c, dirty, hydrated } = useSurv(
@@ -58,7 +59,7 @@ export function DetectionCard() {
     : 2;
   return (
     <WCard
-      icon={ICON.target}
+      icon={TargetIcon}
       title={tr('surveillance.detection_settings')}
       headerEnd={dirty ? <Unsaved /> : undefined}
     >
@@ -268,7 +269,7 @@ export function DeveloperCard() {
     useShallow(s => ({ c: s.config, hydrated: s.hydrated })),
   );
   return (
-    <WCard icon={ICON.code} title={tr('surveillance.developer')}>
+    <WCard icon={CodeIcon} title={tr('surveillance.developer')}>
       <SwitchRow
         mark="motionHeatmap"
         name={tr('surveillance.motion_heatmap')}

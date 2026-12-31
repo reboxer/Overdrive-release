@@ -1,4 +1,4 @@
-// Browser: the Daemons page (daemons.html): service status, the Wi-Fi radio, running tunnels and the
+// Browser: the Daemons page: service status, the Wi-Fi radio, running tunnels and the
 // Cloudflared token. Start, stop and setup stay in the car's own Background services screen.
 import { useNavigation } from '@react-navigation/native';
 import Note from '@components/feedback/Note';

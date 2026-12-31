@@ -10,7 +10,6 @@ import { sizes } from '@theme/sizes';
 import AutoGrid from '@components/cards/AutoGrid';
 import LinkCard from '@components/cards/LinkCard';
 import LoadFailed from '@components/feedback/LoadFailed';
-import { FileTextIcon, SparklesIcon } from '@components/icons/lucide';
 import Hero from '@components/layout/Hero';
 import TabbedPage from '@components/layout/TabbedPage';
 import AccessCard from './AccessCard';
@@ -26,6 +25,7 @@ import {
 import TokensCard from './TokensCard';
 import ToolsCard from './ToolsCard';
 import { useMuseStatus } from '@features/muse/useMuse';
+import { FileTextIcon, SparklesIcon } from '@components/icons/lucide';
 
 function Numbers({ status }: { status: MuseStatus }) {
   const t = usePageColors();

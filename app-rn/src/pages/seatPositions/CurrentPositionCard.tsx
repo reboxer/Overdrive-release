@@ -8,12 +8,12 @@ import { useNarrow } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import WButton from '@components/buttons/WButton';
 import AxesDetails from './AxesDetails';
-import { ICON } from './icons';
 import { gateLine, matching } from './seatModel';
 import type { SeatPositions } from './useSeatPositions';
 import { useTile } from '@theme/surface';
 import Dot from '@components/feedback/Dot';
 import { BUSY_DOT } from '@components/motion/motion';
+import { SeatIcon } from '@components/icons/lineIcons';
 
 /** The car takes a position in two steps: mirrors, then seat. */
 export type ApplyStep = 'running' | 'done' | null;
@@ -70,7 +70,7 @@ export default function CurrentPositionCard({
     <View style={[styles.card, tile]}>
       <View style={[styles.body, narrow && styles.wrap]}>
         {data.axes && (
-          <LineIcon icon={ICON.seat} size={64} color={t.onSurfaceVariant} />
+          <LineIcon icon={SeatIcon} size={64} color={t.onSurfaceVariant} />
         )}
         <View style={styles.main}>
           <Text style={[styles.eyebrow, { color: t.outline, fontSize: 12 }]}>

@@ -13,6 +13,7 @@ import { tr } from '@i18n/useT';
 import type { AutoStart, CarStatus } from '@api/endpoints/browserDashboard.web';
 import { clockAt } from '@lib/clip';
 import type { Health } from './dashStore';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import {
   ClockIcon,
   EthernetPortIcon,
@@ -22,21 +23,20 @@ import {
   ShieldIcon,
   ShieldOffIcon,
   SignalIcon,
+  WifiHighIcon,
+  WifiIcon,
+  WifiLowIcon,
+  WifiOffIcon,
+  WifiZeroIcon,
 } from '@components/icons/lucide';
-import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 
-const WIFI = '<path d="M12 20h.01"/>';
-const BARS = [
-  '<path d="M8.5 16.43a5 5 0 0 1 7 0"/>',
-  '<path d="M5 12.86a10 10 0 0 1 14 0"/>',
-  '<path d="M2 8.82a15 15 0 0 1 20 0"/>',
-];
+const WIFI = [WifiZeroIcon, WifiLowIcon, WifiHighIcon, WifiIcon];
 const ICONS = {
   shieldOff: ShieldOffIcon,
   home: HouseIcon,
   nav: NavigationIcon,
   navOff: NavigationOffIcon,
-  wifiOff: `${WIFI}${BARS[0]}<path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2.01-1.52"/><path d="M2 8.82a15 15 0 0 1 4.18-2.64"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/>`,
+  wifiOff: WifiOffIcon,
   signal: SignalIcon,
   ethernet: EthernetPortIcon,
   position: ClockIcon,
@@ -150,7 +150,7 @@ function connection(s: CarStatus, health: Health): ChipLook {
     const bars = strength >= 67 ? 3 : strength >= 34 ? 2 : 1;
     return {
       text: n.ssid ? say('chip_wifi', { ssid: n.ssid }) : tr('status.wifi'),
-      icon: WIFI + BARS.slice(0, bars).join(''),
+      icon: WIFI[bars],
     };
   }
   if (n.type === 'cellular')
@@ -212,7 +212,7 @@ export default function Chips({
         <Chip text={say('chip_gps_pending')} icon={ICONS.nav} />
         <Chip
           {...(health === 'live'
-            ? { text: say('chip_network_pending'), icon: WIFI + BARS.join('') }
+            ? { text: say('chip_network_pending'), icon: WifiIcon }
             : connection({}, health))}
           to="network"
         />

@@ -1,4 +1,4 @@
-// Shared: one trip (trips.html tripDetailView): its numbers, map, charts, scores and the route's other trips.
+// Shared: one trip: its numbers, map, charts, scores and the route's other trips.
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import {

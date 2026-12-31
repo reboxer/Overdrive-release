@@ -4,7 +4,6 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { StorageType } from '@api/endpoints/externalStorage';
-import { HardDriveIcon, TrashIcon, VideoIcon } from '@components/icons/lucide';
 import { BigChoiceRow } from '@components/rows/BigChoices';
 import { BigCard, BigRow, FixRow, MainRow } from '@components/rows/BigRows';
 import { useUiMode } from '@hooks/uiMode';
@@ -27,7 +26,8 @@ import {
   useStorage,
   type StorageState,
 } from './store/state';
-import { ICON } from './cards/parts';
+import { SdCardSlimIcon } from '@components/icons/lineIcons';
+import { HardDriveIcon, TrashIcon, VideoIcon } from '@components/icons/lucide';
 
 const t = (key: string, vars?: Record<string, unknown>) =>
   tr(`storage.simple_${key}`, vars ?? {});
@@ -153,7 +153,7 @@ export default function SimplePage() {
     <>
       <BigCard on={!!(now.ok || now.fault || now.strip)}>
         <MainRow
-          icon={ICON.sd}
+          icon={SdCardSlimIcon}
           name={now.title}
           state={now.text ?? ''}
           on={!!(now.ok || now.fault || now.strip)}

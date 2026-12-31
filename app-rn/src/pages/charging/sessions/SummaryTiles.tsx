@@ -7,8 +7,9 @@ import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import type { totalsText } from '../chargingFormat';
 import type { ChargingLayout } from '../chargingLayoutTypes';
-import { ICON } from '../icons';
 import { useTile } from '@theme/surface';
+import { ChainLinkIcon, SocketIcon } from '@components/icons/lineIcons';
+import { MapPinIcon, WalletIcon, ZapIcon } from '@components/icons/lucide';
 
 type Texts = ReturnType<typeof totalsText>;
 
@@ -20,31 +21,31 @@ const TILES: {
 }[] = [
   {
     value: 'sessions',
-    icon: ICON.link,
+    icon: ChainLinkIcon,
     key: 'summary_sessions',
     desc: 'summary_sessions_desc',
   },
   {
     value: 'energy',
-    icon: ICON.bolt,
+    icon: ZapIcon,
     key: 'summary_energy',
     desc: 'summary_energy_desc',
   },
   {
     value: 'cost',
-    icon: ICON.wallet,
+    icon: WalletIcon,
     key: 'summary_cost',
     desc: 'summary_cost_desc',
   },
   {
     value: 'kinds',
-    icon: ICON.socket,
+    icon: SocketIcon,
     key: 'summary_dc_ac',
     desc: 'summary_dc_ac_desc',
   },
   {
     value: 'range',
-    icon: ICON.range,
+    icon: MapPinIcon,
     key: 'summary_range_gained',
     desc: 'summary_range_desc',
   },

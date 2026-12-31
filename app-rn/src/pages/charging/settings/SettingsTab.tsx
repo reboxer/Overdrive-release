@@ -19,9 +19,12 @@ import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { SwitchRow } from '@components/rows/controlRows';
 import { askClearHistory } from '../chargingActions';
-import { ICON } from '../icons';
 import TariffsCard from './TariffsCard';
 import type { Charging } from '../useCharging';
+import {
+  TriangleExclamationPointIcon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 export default function SettingsTab({
   data,
@@ -86,7 +89,7 @@ export default function SettingsTab({
   return (
     <View style={styles.page}>
       {data.configFailed && !config && <LoadFailed onRetry={data.retry} />}
-      <WCard icon={ICON.bolt} title={tr('charge.settings_title')}>
+      <WCard icon={ZapIcon} title={tr('charge.settings_title')}>
         <SwitchRow
           name={tr('charge.settings_auto_record')}
           desc={tr('charge.settings_auto_record_desc')}
@@ -134,7 +137,10 @@ export default function SettingsTab({
         </Text>
       </WCard>
       <TariffsCard data={data} onChanged={onHistoryChanged} />
-      <WCard icon={ICON.warning} title={tr('charge.settings_data_title')}>
+      <WCard
+        icon={TriangleExclamationPointIcon}
+        title={tr('charge.settings_data_title')}
+      >
         <SettingRow
           last
           name={tr('charge.settings_clear')}

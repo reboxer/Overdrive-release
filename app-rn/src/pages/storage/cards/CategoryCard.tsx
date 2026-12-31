@@ -9,7 +9,6 @@ import SettingRow, { SettingDesc } from '@components/rows/SettingRow';
 import Slider from '@components/forms/Slider';
 import WCard from '@components/cards/WCard';
 import { usePageColors } from '@theme/colors';
-import { ICONS } from '@features/dashcam/recordingIcons';
 import { tr } from '@i18n/useT';
 import {
   budgetMessage,
@@ -28,26 +27,27 @@ import {
   type Section,
 } from '../store/state';
 import { storage } from '../store/storage';
-import { ICON, Banner, fs, Bar, CheckRow } from './parts';
+import { Banner, fs, Bar, CheckRow } from './parts';
+import { RouteIcon, ShieldIcon, VideoIcon } from '@components/icons/lucide';
 
 const CARD: Record<
   Section,
   { icon: LineArt; title: string; locationDesc: string; limitName: string }
 > = {
   surveillance: {
-    icon: ICONS.shield,
+    icon: ShieldIcon,
     title: 'surveillance.storage_title',
     locationDesc: 'surveillance.storage_location_desc',
     limitName: 'recording.storage_limit',
   },
   recordings: {
-    icon: ICONS.video,
+    icon: VideoIcon,
     title: 'recording.storage_title',
     locationDesc: 'recording.storage_location_desc',
     limitName: 'recording.storage_limit',
   },
   trips: {
-    icon: ICON.trip,
+    icon: RouteIcon,
     title: 'trip.settings.trip_storage_title',
     locationDesc: 'trip.settings.storage_location_desc',
     limitName: 'trip.settings.storage_limit',

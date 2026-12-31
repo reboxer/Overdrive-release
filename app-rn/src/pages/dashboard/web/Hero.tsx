@@ -45,25 +45,18 @@ import {
   speedUnit,
   type Units,
 } from './format';
-import {
-  Bar,
-  DashCard,
-  Figure,
-  ICON,
-  Link,
-  MiniToggle,
-  Rows,
-  tinted,
-} from './parts';
+import { Bar, DashCard, Figure, Link, MiniToggle, Rows, tinted } from './parts';
 import type { CarRange, LearnedRange } from './range';
 import { useClip } from './useClip';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import {
   CircleDotIcon,
+  FuelIcon,
+  LockIcon,
   Rows2Icon,
   ShieldIcon,
   SnowflakeIcon,
 } from '@components/icons/lucide';
-import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 
 const ROW_ICON = {
   climate: SnowflakeIcon,
@@ -233,7 +226,7 @@ function Fuel({ percent, km }: { percent: number; km: string }) {
   const color = percent <= 15 ? t.bad : percent <= 30 ? t.warning : t.primary;
   return (
     <View style={[styles.fuel, { backgroundColor: t.well }]}>
-      <LineIcon icon={ICON.fuel} size={16} color={t.onSurface} />
+      <LineIcon icon={FuelIcon} size={16} color={t.onSurface} />
       <Bar
         percent={percent}
         height={6}
@@ -439,7 +432,7 @@ export default function Hero({
         <Rows of={folded ? [3, 2] : [5]} gap={8}>
           {[
             <Row
-              icon={ICON.lock}
+              icon={LockIcon}
               label={tr('dashboard.metric_lock')}
               fact={doorsFact(car)}
             />,

@@ -18,9 +18,9 @@ import WButton from '@components/buttons/WButton';
 import WCard from '@components/cards/WCard';
 import { tunnelStatus } from '@lib/tunnelStatus';
 import { SwitchRow } from '@components/rows/controlRows';
-import { LinkInterlockedIcon } from '@components/icons/lucide';
 import Dot from '@components/feedback/Dot';
 import { STATUS_DOT } from '@components/motion/motion';
+import { LinkInterlockedIcon } from '@components/icons/lucide';
 const KEY = ['wireguard'];
 const MAX_BYTES = 16 * 1024;
 const say = (key: string, vars: Record<string, string | number> = {}) =>

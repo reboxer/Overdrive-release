@@ -1,4 +1,4 @@
-// Shared: the Storage page (storage.html): free space per volume, a card per category with its location
+// Shared: the Storage page: free space per volume, a card per category with its location
 // and limit, SD card format, factory dashcam clean-up and trip recovery; Apply in the bottom bar.
 import FooterBar, { FOOTER_ROOM } from '@components/layout/FooterBar';
 import React, { useEffect } from 'react';

@@ -1,4 +1,4 @@
-// Browser: a bordered card capped at about six rows that scrolls inside (about.html .credits-card).
+// Browser: a bordered card capped at about six rows that scrolls inside.
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';

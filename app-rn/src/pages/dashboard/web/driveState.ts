@@ -1,4 +1,4 @@
-// Browser: what the car is doing, from its status (index.html resolveDriveState).
+// Browser: what the car is doing, from its status.
 import type { CarStatus } from '@api/endpoints/browserDashboard.web';
 import { tr } from '@i18n/useT';
 import { finite } from '@lib/values';

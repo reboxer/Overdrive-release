@@ -3,7 +3,6 @@ import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';
 import type { Severity } from '@api/endpoints/notification';
-import { BellIcon } from '@components/icons/lucide';
 import { BigQuestion } from '@components/rows/BigChoices';
 import { BigCard, MainRow } from '@components/rows/BigRows';
 import { tr } from '@i18n/useT';
@@ -17,6 +16,7 @@ import {
   setMinSeverity,
   usePush,
 } from '../push/pushStore.web';
+import { BellIcon } from '@components/icons/lucide';
 
 const STATE: Record<Exclude<PushPermission, 'granted'>, string> = {
   zrok_required: 'secure',

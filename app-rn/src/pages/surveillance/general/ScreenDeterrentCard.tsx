@@ -18,14 +18,8 @@ import { SelectRow, SliderRow, SwitchRow } from '@components/rows/controlRows';
 import { secs } from '../detection/parts';
 import { deterrent, uploadBlob, type ScreenLimit } from '../survGeneral';
 import { useSurv } from '../survStore';
-import {
-  Caption,
-  deterrentZones,
-  ICON,
-  THEMES,
-  THEME_BASE,
-  triggers,
-} from './parts';
+import { Caption, deterrentZones, THEMES, THEME_BASE, triggers } from './parts';
+import { MonitorIcon } from '@components/icons/lucide';
 
 function AssetPreview() {
   const t = usePageColors();
@@ -105,7 +99,7 @@ export function ScreenDeterrentCard() {
   };
   return (
     <WCard
-      icon={ICON.monitor}
+      icon={MonitorIcon}
       title={tr('surveillance.screen_deterrent_title')}
       headerEnd={
         <StatusBadge

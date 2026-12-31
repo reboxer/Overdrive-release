@@ -23,8 +23,8 @@ import ProviderTab from './provider/ProviderTab';
 import TripBriefingTab from './briefing/TripBriefingTab';
 import { saveTab, savedTab } from '@hooks/savedTab';
 import { stopVoice } from './chat/voiceSession';
-import { BotIcon } from '@components/icons/lucide';
 import { AiButton } from './parts';
+import { BotIcon } from '@components/icons/lucide';
 const TABS: AssistantTab[] = ['assistant', 'briefing', 'provider', 'privacy'];
 const isTab = (id: unknown): id is AssistantTab =>
   TABS.includes(id as AssistantTab);

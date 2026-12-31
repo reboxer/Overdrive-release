@@ -13,7 +13,7 @@ import Spinner from '@components/feedback/Spinner';
 import Icon from '@components/icons/Icon';
 import VolumeSlider from '@components/media/VolumeSlider';
 import PrivateCover from '@components/privacy/PrivateCover';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { useFade } from '@hooks/useFade';
 import { tr } from '@i18n/useT';
 import { medium } from '@theme/fonts';

@@ -9,8 +9,8 @@ import WButton from '@components/buttons/WButton';
 import LineIcon from '@components/icons/LineIcon';
 import { type Period } from './period';
 import { dayStart, pickDay, type DayMarks } from './pickDay';
-import { CalendarDaysIcon } from '@components/icons/lucide';
 import { fullDay } from '@i18n/dateText';
+import { CalendarDaysIcon } from '@components/icons/lucide';
 
 export default function CustomRange({
   window,

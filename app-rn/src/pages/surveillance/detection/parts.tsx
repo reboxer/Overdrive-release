@@ -3,23 +3,6 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { tr } from '@i18n/useT';
 import type { DetectionZone } from '../survCore';
-import {
-  CodeIcon,
-  Grid3x3Icon,
-  PenLineIcon,
-  ShieldCheckIcon,
-  TargetIcon,
-  TrashIcon,
-} from '@components/icons/lucide';
-
-export const ICON = {
-  shield: ShieldCheckIcon,
-  target: TargetIcon,
-  code: CodeIcon,
-  grid: Grid3x3Icon,
-  edit: PenLineIcon,
-  trash: TrashIcon,
-};
 
 export const secs = (n: number) => tr('recording.unit_seconds', { n });
 

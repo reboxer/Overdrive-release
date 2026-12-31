@@ -20,14 +20,14 @@ import {
   useCloudStatus,
 } from './bydCloudStore';
 import { countryOf, countryOptions, regionName } from './countries';
+import { Chevron } from '@components/motion/Expand';
+import LineIcon from '@components/icons/LineIcon';
 import {
   CloudIcon,
   LightbulbIcon,
-  ZapIcon,
   SaveIcon,
+  ZapIcon,
 } from '@components/icons/lucide';
-import { Chevron } from '@components/motion/Expand';
-import LineIcon from '@components/icons/LineIcon';
 
 const say = (key: string) => tr(`surveillance.${key}`);
 const STEPS = [1, 2, 3, 4, 5, 6, 7, 8];

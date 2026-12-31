@@ -9,7 +9,7 @@ import { m3 } from '@theme/m3type';
 import { showDialog } from '@components/dialog/dialog';
 import { DialogItem } from '@components/dialog/dialogLook';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import ReleaseNotes from './ReleaseNotes';
 
 const later = () => ({ id: 'later', label: tr('about.update_dialog_later') });

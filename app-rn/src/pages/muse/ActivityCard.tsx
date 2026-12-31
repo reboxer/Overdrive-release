@@ -14,7 +14,6 @@ import LoadFailed from '@components/feedback/LoadFailed';
 import Note from '@components/feedback/Note';
 import StatusBadge from '@components/feedback/StatusBadge';
 import SmallChips from '@components/forms/SmallChips';
-import { ActivityIcon, RefreshCwIcon } from '@components/icons/lucide';
 import {
   callLine,
   callTitle,
@@ -29,6 +28,7 @@ import {
   useMuseCalls,
   useMuseTools,
 } from '@features/muse/useMuse';
+import { ActivityIcon, RefreshCwIcon } from '@components/icons/lucide';
 
 const MORE = 30;
 

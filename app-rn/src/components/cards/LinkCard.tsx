@@ -4,8 +4,8 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { sizes } from '@theme/sizes';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
-import { ChevronRightIcon } from '@components/icons/lucide';
 import { useTile } from '@theme/surface';
+import { ChevronRightIcon } from '@components/icons/lucide';
 
 export default function LinkCard({
   icon,

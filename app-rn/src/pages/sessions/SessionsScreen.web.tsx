@@ -17,13 +17,13 @@ import TabbedPage from '@components/layout/TabbedPage';
 import { browserLabel, when } from './sessionText';
 import MuseCard from './MuseCard.web';
 import ShortcutTokensCard from './ShortcutTokensCard';
+import { ScreensIcon } from '@components/icons/lineIcons';
 import { MonitorIcon } from '@components/icons/lucide';
 
 const KEY = ['sessions'];
 const ICON = {
   screen: MonitorIcon,
-  screens:
-    '<rect x="2" y="3" width="14" height="10" rx="2"/><rect x="8" y="11" width="14" height="10" rx="2"/>',
+  screens: ScreensIcon,
 };
 
 const say = (key: string, args: Record<string, unknown> = {}) =>

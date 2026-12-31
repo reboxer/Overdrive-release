@@ -28,7 +28,7 @@ import type { CarRailEntry } from '@app/navigation/types';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { STILL } from '@components/motion/motion';
 import { openMap } from '@platform/nativeScreens';
 import { useToastArea } from '@components/toast/toastArea';

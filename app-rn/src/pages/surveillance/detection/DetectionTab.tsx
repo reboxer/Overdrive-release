@@ -1,4 +1,4 @@
-// Shared: the Surveillance page's Detection tab (surveillance.html data-tab="detection"): Safe
+// Shared: the Surveillance page's Detection tab: Safe
 // Locations, Detection Settings (Apply), Developer (Apply) and the per-camera detection-zone grid.
 import React from 'react';
 import { useSurv } from '../survStore';

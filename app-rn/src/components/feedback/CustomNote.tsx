@@ -4,11 +4,11 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import WButton from '@components/buttons/WButton';
 import LineIcon from '@components/icons/LineIcon';
-import { InfoIcon } from '@components/icons/lucide';
 import { isSimple, useUiMode } from '@hooks/uiMode';
 import { tr } from '@i18n/useT';
 import { usePageColors } from '@theme/colors';
 import { sizes } from '@theme/sizes';
+import { InfoIcon } from '@components/icons/lucide';
 
 export default function CustomNote({
   count,

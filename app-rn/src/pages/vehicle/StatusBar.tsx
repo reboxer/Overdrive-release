@@ -9,7 +9,6 @@ import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import Popover from '@components/buttons/Popover';
 import { askColor } from './ColorDialog';
-import { ICON } from './icons';
 import MenuButton from './MenuButton';
 import {
   INTERIORS,
@@ -22,6 +21,13 @@ import {
 } from './stores/modelStore';
 import { SURROUND } from './stores/surround';
 import { askForCloud, useVehicle } from './stores/vehicleStore';
+import { SeatSideIcon } from '@components/icons/lineIcons';
+import {
+  BoxIcon,
+  ChevronDownIcon,
+  GlobeIcon,
+  PlusIcon,
+} from '@components/icons/lucide';
 
 const say = (key: string) => tr(`vehicle.${key}`);
 const car = sizes.button.height > 48;
@@ -160,7 +166,7 @@ function Swatches() {
             !known && { backgroundColor: color },
           ]}
         >
-          <LineIcon icon={ICON.plus} size={16} color={t.onSurfaceVariant} />
+          <LineIcon icon={PlusIcon} size={16} color={t.onSurfaceVariant} />
         </View>
       </Pressable>
       <Pressable
@@ -190,7 +196,7 @@ function Swatches() {
           ]}
         >
           <LineIcon
-            icon={ICON.interior}
+            icon={SeatSideIcon}
             size={16}
             color={interior ? '#FFFFFF' : t.onSurfaceVariant}
           />
@@ -228,7 +234,11 @@ function ModelMenu() {
           {stale && (
             <View style={[styles.dot, { backgroundColor: t.warning }]} />
           )}
-          <LineIcon icon={ICON.down} size={16} color={t.onSurfaceVariant} />
+          <LineIcon
+            icon={ChevronDownIcon}
+            size={16}
+            color={t.onSurfaceVariant}
+          />
         </>
       }
     >
@@ -311,7 +321,7 @@ export default function StatusBar({
       {threeD && <ModelMenu />}
       {threeD && SURROUND && (
         <Chip
-          icon={ICON.surround}
+          icon={GlobeIcon}
           text={say('view_mode_3d')}
           label={say('surround_view_toggle')}
           on={surround}
@@ -319,7 +329,7 @@ export default function StatusBar({
         />
       )}
       <Chip
-        icon={ICON.cube}
+        icon={BoxIcon}
         text={say(threeD ? 'view_mode_lite' : 'view_mode_3d')}
         label={say(threeD ? 'view_mode_lite' : 'view_mode_3d')}
         onPress={() => setThreeD(!threeD)}

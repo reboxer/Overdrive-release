@@ -7,14 +7,7 @@ import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { zones } from '../detection/parts';
 import type { DeterrentAction } from '../survStore';
-import {
-  ClockIcon,
-  LoaderIcon,
-  MapPinIcon,
-  MonitorIcon,
-  SirenIcon,
-  TriangleExclamationPointIcon,
-} from '@components/icons/lucide';
+import { TriangleExclamationPointIcon } from '@components/icons/lucide';
 
 export type SurvLink = 'storage' | 'events' | GeneralLink;
 
@@ -23,14 +16,6 @@ export type GeneralLink =
   | 'bydCloud'
   | 'recordings'
   | 'notifications';
-
-export const ICON = {
-  clock: ClockIcon,
-  monitor: MonitorIcon,
-  siren: SirenIcon,
-  impact: LoaderIcon,
-  pin: MapPinIcon,
-};
 
 export const THEMES = [
   { name: 'Sentry 1', file: 'sentry1.gif' },

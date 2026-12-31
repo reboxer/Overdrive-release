@@ -23,6 +23,7 @@ import { useSavedTab } from '@hooks/savedTab';
 import { SwitchRow } from '@components/rows/controlRows';
 import ProgressBar from '@components/feedback/ProgressBar';
 import { useAbrp, type Abrp } from './useAbrp';
+import LineIcon from '@components/icons/LineIcon';
 import {
   ActivityIcon,
   CarIcon,
@@ -31,7 +32,6 @@ import {
   SettingsIcon,
   ZapIcon,
 } from '@components/icons/lucide';
-import LineIcon from '@components/icons/LineIcon';
 
 const say = (key: string, vars: Record<string, string | number> = {}) =>
   tr(`abrp.${key}`, vars);

@@ -16,12 +16,16 @@ import { usePageColors } from '@theme/colors';
 import { dayFromIso, isoDay } from '@lib/day';
 import ProgressBar from '@components/feedback/ProgressBar';
 import { ROWS, TYPES, type Filters, type TypeFilter } from './filters';
-import { ICON } from './icons';
 import PillTabs from '@components/buttons/PillTabs';
 import WButton from '@components/buttons/WButton';
 import { useCompact } from '@components/layout/layout';
 import { ToolButton } from './parts';
 import { bytesText } from './text';
+import {
+  CalendarIcon,
+  SquareCheckBigIcon,
+  XIcon,
+} from '@components/icons/lucide';
 
 const LABEL: Record<TypeFilter, string> = {
   all: 'events.all',
@@ -107,7 +111,7 @@ export default function Toolbar({
     <View style={styles.bar}>
       {children}
       <ToolButton
-        icon={ICON.calendar}
+        icon={CalendarIcon}
         iconColor={t.primary}
         hint={tr('events.select_date')}
         label={day === null ? tr('events.select_date') : fullDay(day)}
@@ -116,7 +120,7 @@ export default function Toolbar({
       />
       {day !== null && (
         <ToolButton
-          icon={ICON.close}
+          icon={XIcon}
           hint={tr('common.clear')}
           onPress={() => onChange({ date: null })}
         />
@@ -148,7 +152,7 @@ export default function Toolbar({
           onPress={() => navigation.navigate('factoryDvr')}
         />
         <ToolButton
-          icon={ICON.select}
+          icon={SquareCheckBigIcon}
           hint={tr('events.select_multiple')}
           on={choosing}
           onPress={onChoose}

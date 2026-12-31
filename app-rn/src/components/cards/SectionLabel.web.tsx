@@ -1,4 +1,4 @@
-// Browser: an uppercase section heading with an optional line under it (about.html h2 / .about-subhead).
+// Browser: an uppercase section heading with an optional line under it.
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { SectionLabelProps } from './sectionLabelTypes';

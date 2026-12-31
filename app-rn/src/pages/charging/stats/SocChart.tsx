@@ -12,7 +12,7 @@ import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { useCompact } from '@components/layout/layout';
 import { dateTime } from '../chargingFormat';
-import { ICON } from '../icons';
+import { BatteryUprightIcon } from '@components/icons/lineIcons';
 
 const CAR = sizes.button.height > 48;
 const TICKS = [0, 25, 50, 75, 100].map(v => ({ at: v / 100, label: `${v}%` }));
@@ -115,7 +115,7 @@ export default function SocChart({
   );
   return (
     <WCard
-      icon={ICON.cell}
+      icon={BatteryUprightIcon}
       fold="never"
       title={tr('charge.chart_soc_title')}
       headerEnd={compact ? undefined : tabs}

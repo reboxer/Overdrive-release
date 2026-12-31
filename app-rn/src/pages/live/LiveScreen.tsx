@@ -1,4 +1,4 @@
-// Shared: Live: the cameras, and where the car is (live-view.html).
+// Shared: Live: the cameras, and where the car is.
 import React, { useState } from 'react';
 import { AppState, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';

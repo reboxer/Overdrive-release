@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { useTheme } from '@theme/colors';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 
 export default function IconButton({
   icon,

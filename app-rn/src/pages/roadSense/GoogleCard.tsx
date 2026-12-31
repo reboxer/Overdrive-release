@@ -38,8 +38,8 @@ import {
   toCents,
   useGoogle,
 } from './useGoogle';
-import { MapPinIcon } from '@components/icons/lucide';
 import { timeOfDay } from '@i18n/dateText';
+import { MapPinIcon } from '@components/icons/lucide';
 
 const CONSOLE = 'https://console.cloud.google.com/';
 const PAGES = {

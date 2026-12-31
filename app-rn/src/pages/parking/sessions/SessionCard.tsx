@@ -7,7 +7,6 @@ import { tr } from '@i18n/useT';
 import { sizes } from '@theme/sizes';
 import LineIcon from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
-import { ICON, type ParkingIcon } from '@features/parking/icons';
 import {
   energyLabel,
   energyText,
@@ -20,11 +19,22 @@ import {
 } from '@lib/parkingFormat';
 import { Readings, SessionFrame } from '@features/sessions/SessionFrame';
 import type { ParkingLayout } from '../parkingLayoutTypes';
+import type { LineArt } from '@components/icons/LineIcon';
 import { LiveTag } from './Tags';
-import { SquareLetterPIcon } from '@components/icons/lucide';
+import {
+  BatteryIcon,
+  CalendarIcon,
+  CarFrontIcon,
+  ChevronRightIcon,
+  MapPinIcon,
+  RadioIcon,
+  ShieldIcon,
+  SquareLetterPIcon,
+  VideoIcon,
+} from '@components/icons/lucide';
 
 interface Metric {
-  icon: ParkingIcon;
+  icon: LineArt;
   value: string;
   label: string;
   tone?: 'warn' | 'bad' | 'good' | 'muted';
@@ -43,18 +53,18 @@ function metrics(s: ParkingSession): Metric[] {
   const gps = gpsQuality(s);
   const out: Metric[] = [
     {
-      icon: 'calendar',
+      icon: CalendarIcon,
       value: timeOfDay(s.startedMs),
       label: tr('parking.started'),
     },
     {
-      icon: 'video',
+      icon: VideoIcon,
       value: String(events),
       label: tr('parking.events'),
       tone: eventTone(events),
     },
     {
-      icon: 'car',
+      icon: CarFrontIcon,
       value: String(neighbours),
       label: tr('parking.neighbours'),
       tone: neighbours === 0 ? 'muted' : undefined,
@@ -62,13 +72,13 @@ function metrics(s: ParkingSession): Metric[] {
   ];
   if (energy)
     out.push({
-      icon: 'battery',
+      icon: BatteryIcon,
       value: energy,
       label: energyLabel(s),
       tone: s.energy?.charged ? 'good' : undefined,
     });
   out.push({
-    icon: 'satellite',
+    icon: RadioIcon,
     value: gpsShortRadius(s),
     label: tr('parking.gps_label'),
     tone: gps === 'STALE' ? 'warn' : gps === 'UNKNOWN' ? 'muted' : undefined,
@@ -98,7 +108,7 @@ function SentryChip({
       ]}
     >
       <LineIcon
-        icon={ICON.shield}
+        icon={ShieldIcon}
         size={14}
         color={armed ? t.primary : warn ? t.warning : t.onSurfaceVariant}
       />
@@ -145,7 +155,11 @@ function SessionCard({ session: s, current, layout: L, onOpen }: Props) {
       border={current ? t.primary : 'transparent'}
       onPress={() => onOpen(s.sessionId)}
       end={
-        <LineIcon icon={ICON.chevron} size={20} color={t.onSurfaceVariant} />
+        <LineIcon
+          icon={ChevronRightIcon}
+          size={20}
+          color={t.onSurfaceVariant}
+        />
       }
     >
       <View style={L.wide && styles.primary}>
@@ -190,7 +204,7 @@ function SessionCard({ session: s, current, layout: L, onOpen }: Props) {
           {current && <LiveTag />}
         </View>
         <View style={styles.place}>
-          <LineIcon icon={ICON.pin} size={16} color={t.onSurfaceVariant} />
+          <LineIcon icon={MapPinIcon} size={16} color={t.onSurfaceVariant} />
           <Text
             numberOfLines={2}
             style={[
@@ -210,7 +224,6 @@ function SessionCard({ session: s, current, layout: L, onOpen }: Props) {
         <Readings
           items={metrics(s).map(m => ({
             ...m,
-            icon: ICON[m.icon],
             color: tones[m.tone ?? 'plain'].value,
             iconColor: tones[m.tone ?? 'plain'].icon,
           }))}

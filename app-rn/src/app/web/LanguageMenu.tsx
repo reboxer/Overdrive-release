@@ -9,8 +9,8 @@ import { useDialogControl } from '@components/dialog/DialogHost';
 import LineIcon from '@components/icons/LineIcon';
 import TextInputField from '@components/forms/TextInputField';
 import { pickLanguage } from './appearance';
-import { WEB_ICONS } from './icons';
 import { usePageColors } from '@theme/colors';
+import { CheckIcon, GlobeIcon } from '@components/icons/lucide';
 
 const AUTO = 'auto';
 /** Where the first two letters say little. */
@@ -52,7 +52,7 @@ function Row({ tag, name, code }: { tag: string; name: string; code: string }) {
       <Text style={[styles.code, { color: t.outline }]}>{code}</Text>
       {current && (
         <LineIcon
-          icon={WEB_ICONS.check}
+          icon={CheckIcon}
           size={18}
           strokeWidth={3}
           color={t.primary}
@@ -115,7 +115,7 @@ export default function LanguageMenu() {
         { backgroundColor: t.well, borderColor: t.hairline },
       ]}
     >
-      <LineIcon icon={WEB_ICONS.globe} size={16} color={t.onSurfaceVariant} />
+      <LineIcon icon={GlobeIcon} size={16} color={t.onSurfaceVariant} />
       <Text style={[styles.chipText, { color: t.onSurfaceVariant }]}>
         {SHORT[lang] ?? lang.slice(0, 2).toUpperCase()}
       </Text>

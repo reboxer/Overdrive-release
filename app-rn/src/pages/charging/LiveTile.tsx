@@ -9,8 +9,8 @@ import { usePageColors } from '@theme/colors';
 import ProgressBar from '@components/feedback/ProgressBar';
 import type { liveTile } from './chargingFormat';
 import type { ChargingLayout } from './chargingLayoutTypes';
-import { ICON } from './icons';
 import { useTile } from '@theme/surface';
+import { ZapIcon } from '@components/icons/lucide';
 
 const CAR = sizes.button.height > 48;
 
@@ -41,7 +41,7 @@ export default function LiveTile({
             },
           ]}
         >
-          <LineIcon icon={ICON.bolt} size={glyph} color={ink} />
+          <LineIcon icon={ZapIcon} size={glyph} color={ink} />
         </View>
         <View style={styles.text}>
           <Text

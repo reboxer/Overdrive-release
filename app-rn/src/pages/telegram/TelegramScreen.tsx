@@ -34,14 +34,14 @@ import {
   useTelegramStatus,
 } from './telegramStore';
 import {
+  CheckIcon,
   CircleCheckBigIcon,
   ClockIcon,
   LockIcon,
   SendIcon,
+  TrashIcon,
   UserIcon,
   XIcon,
-  CheckIcon,
-  TrashIcon,
 } from '@components/icons/lucide';
 
 const say = (key: string, vars: Record<string, string | number> = {}) =>

@@ -3,11 +3,11 @@
 import React from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import LinkCard from '@components/cards/LinkCard';
-import { ICONS } from '@features/dashcam/recordingIcons';
 import { tr } from '@i18n/useT';
 import { NativeDvrCard, OemCard } from '@features/dashcam/cards';
 import { survRec, useSurvRec } from './survRecording';
 import { useSurv } from './survStore';
+import { HardDriveIcon } from '@components/icons/lucide';
 
 export function ParkedDashcam() {
   const mode = useSurv(s => s.config.oemSurveillanceMode);
@@ -43,7 +43,7 @@ export default function DashcamTab({ onStorage }: { onStorage: () => void }) {
       <ParkedDashcam />
       <ParkedDvr />
       <LinkCard
-        icon={ICONS.storage}
+        icon={HardDriveIcon}
         title={tr('recording.tab_storage')}
         desc={tr('recording.cdr_reserved')}
         onPress={onStorage}

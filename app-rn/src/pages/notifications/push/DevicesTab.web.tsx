@@ -10,8 +10,8 @@ import WButton from '@components/buttons/WButton';
 import { useCardFold } from '@components/cards/fold';
 import WCard from '@components/cards/WCard';
 import { loadPush, removeDevice, usePush } from './pushStore.web';
-import { TabletIcon } from '@components/icons/lucide';
 import { dayAndTime } from '@i18n/dateText';
+import { TabletIcon } from '@components/icons/lucide';
 
 export default function DevicesTab() {
   const fold = useCardFold('never');

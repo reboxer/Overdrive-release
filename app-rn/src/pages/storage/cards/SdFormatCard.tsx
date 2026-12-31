@@ -10,7 +10,8 @@ import { usePageColors } from '@theme/colors';
 import { tr } from '@i18n/useT';
 import { storage } from '../store/storage';
 import { useStorage } from '../store/state';
-import { ICON, CheckRow, fs } from './parts';
+import { CheckRow, fs } from './parts';
+import { SdCardSlimIcon } from '@components/icons/lineIcons';
 
 export function SdFormatCard() {
   const t = usePageColors();
@@ -23,7 +24,7 @@ export function SdFormatCard() {
   if (!known) return null;
   const locked = !sd.eligible || sd.checking || sd.polling;
   return (
-    <WCard icon={ICON.sd} title={tr('storage.sd_format_title')}>
+    <WCard icon={SdCardSlimIcon} title={tr('storage.sd_format_title')}>
       <SettingRow
         name={tr('storage.sd_format_name')}
         desc={[tr('storage.sd_format_desc'), tr('storage.sd_format_mmc_only')]}

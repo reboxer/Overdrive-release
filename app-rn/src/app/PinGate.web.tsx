@@ -1,4 +1,4 @@
-// Browser: the car's access code instead of its PIN (login.html). Nothing of the app is loaded before there is a
+// Browser: the car's access code instead of its PIN. Nothing of the app is loaded before there is a
 // session. When it ends later, the sign-in lies over the app, so that everything is where it was afterwards.
 import React, { useEffect, useState } from 'react';
 import { Modal } from 'react-native';
@@ -9,6 +9,7 @@ import SignInPage from './web/SignInPage';
 /** At the sign-in's own address: where it was opened from, always a page of this car. */
 function signInFor(): string | null {
   const { pathname, search, origin } = window.location;
+  // .html: only while the classic pages exist (navigation/webLink.ts).
   if (!/^\/login(\.html)?$/.test(pathname)) return null;
   const to = new URL(
     new URLSearchParams(search).get('redirect') ?? '/',

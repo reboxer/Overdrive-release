@@ -10,10 +10,18 @@ import { confirmDialog } from '@components/dialog/ConfirmDialog';
 import { send, useDash } from './dashStore';
 import { hint } from '@platform/hint';
 import { useDashColors, useDashSize, type Press } from './look';
-import { CardHead, DashCard, Grip, ICON, Rows } from './parts';
+import { CardHead, DashCard, Grip, Rows } from './parts';
 import Spinner from '@components/feedback/Spinner';
 import WButton from '@components/buttons/WButton';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import {
+  FindCarIcon,
+  LiveCastIcon,
+  TrunkCloseIcon,
+  TrunkOpenIcon,
+} from '@components/icons/lineIcons';
+import {
+  LockIcon,
   LockOpenIcon,
   PowerIcon,
   PowerOffIcon,
@@ -23,10 +31,7 @@ import {
   VideoIcon,
   ZapIcon,
 } from '@components/icons/lucide';
-import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 
-const TRUNK =
-  '<path d="M21 16V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/>';
 interface Key {
   id: string;
   icon: LineArt;
@@ -34,7 +39,7 @@ interface Key {
   body?: object;
 }
 const KEYS: Key[] = [
-  { id: 'lock', icon: ICON.lock, path: '/api/vehicle/lock' },
+  { id: 'lock', icon: LockIcon, path: '/api/vehicle/lock' },
   {
     id: 'flash',
     icon: ZapIcon,
@@ -42,7 +47,7 @@ const KEYS: Key[] = [
   },
   {
     id: 'find',
-    icon: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M11 8v3l2 2"/>',
+    icon: FindCarIcon,
     path: '/api/vehicle/find-car',
   },
   {
@@ -52,13 +57,13 @@ const KEYS: Key[] = [
   },
   {
     id: 'trunk_open',
-    icon: `${TRUNK}<path d="M12 14V9"/><path d="m9 11 3-3 3 3"/>`,
+    icon: TrunkOpenIcon,
     path: '/api/vehicle/trunk',
     body: { action: 'open' },
   },
   {
     id: 'trunk_close',
-    icon: `${TRUNK}<path d="M12 9v5"/><path d="m9 12 3 3 3-3"/>`,
+    icon: TrunkCloseIcon,
     path: '/api/vehicle/trunk',
     body: { action: 'close' },
   },
@@ -70,7 +75,7 @@ const POWER = {
 const PAGES = [
   {
     route: 'live',
-    icon: '<path d="M2 8V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6"/><path d="M2 12a9 9 0 0 0 8 8"/><circle cx="2" cy="12" r="2"/>',
+    icon: LiveCastIcon,
   },
   {
     route: 'recordings',

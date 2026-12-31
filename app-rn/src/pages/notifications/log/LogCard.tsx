@@ -14,8 +14,8 @@ import Pill from '@components/feedback/Pill';
 import { GROUP_ICON } from '../icons';
 import { removeOne, toggleSelected } from './notifLogStore';
 import { groupLabel, notifTime } from '../notifText';
-import { BellIcon, TrashIcon, VideoIcon } from '@components/icons/lucide';
 import { useTile } from '@theme/surface';
+import { BellIcon, TrashIcon, VideoIcon } from '@components/icons/lucide';
 
 export const LogPill = (pill: { text: string; back: string; ink: string }) => (
   <Pill {...pill} style={styles.pill} />

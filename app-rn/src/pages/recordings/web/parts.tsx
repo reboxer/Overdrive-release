@@ -6,8 +6,8 @@ import { tr } from '@i18n/useT';
 import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import { usePageColors } from '@theme/colors';
 import PillTabs from '@components/buttons/PillTabs';
-import { CheckIcon, XIcon } from '@components/icons/lucide';
 import type { ListGroup } from '../useListGroup';
+import { CheckIcon, XIcon } from '@components/icons/lucide';
 
 /** A choice (.filter-chip): tinted with a check once picked. */
 export function Chip({

@@ -10,6 +10,7 @@ import { usePageColors } from '@theme/colors';
 import WCard from '@components/cards/WCard';
 import { END } from '@theme/sides';
 import ProgressBar from '@components/feedback/ProgressBar';
+import { WavesIcon } from '@components/icons/lineIcons';
 import {
   EyeIcon,
   LightbulbIcon,
@@ -35,7 +36,7 @@ const ROWS: {
     field: 'smoothnessScore',
     name: 'smoothness',
     text: 'smoothness',
-    icon: '<path d="M2 9c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6 0"/><path d="M2 15c2.5-2.5 4.5-2.5 7 0s4.5 2.5 7 0 4.5-2.5 6 0"/>',
+    icon: WavesIcon,
   },
   {
     field: 'speedDisciplineScore',

@@ -1,4 +1,4 @@
-// Browser: about.html.
+// Browser: the About page.
 import { usePagePad } from '@components/layout/layout';
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';

@@ -5,12 +5,12 @@ import logoLight from '@assets/app-icon-glyph-light.webp';
 import type { RouteDef } from '@app/navigation/types';
 import { tr } from '@i18n/useT';
 import LineIcon from '@components/icons/LineIcon';
-import { WEB_ICONS } from './icons';
 import { usePageTitle } from '@hooks/pageTitle';
 import ThemeButton from './ThemeButton';
 import { useWebChrome } from './WebChrome';
 import { useColorScheme } from '@theme/scheme';
 import { usePageColors } from '@theme/colors';
+import { ArrowLeftIcon, MenuIcon, SearchIcon } from '@components/icons/lucide';
 
 interface Props {
   route: RouteDef;
@@ -34,7 +34,7 @@ export default function MobileHeader({ route, lead, onBack }: Props) {
       onPress={openSearch}
       style={styles.search}
     >
-      <LineIcon icon={WEB_ICONS.search} size={22} color={t.onSurface} />
+      <LineIcon icon={SearchIcon} size={22} color={t.onSurface} />
     </Pressable>
   );
   return (
@@ -55,7 +55,11 @@ export default function MobileHeader({ route, lead, onBack }: Props) {
         {lead === 'mark' ? (
           <Image source={{ uri: logo }} style={styles.mark} />
         ) : (
-          <LineIcon icon={WEB_ICONS[lead]} size={24} color={t.onSurface} />
+          <LineIcon
+            icon={menu ? MenuIcon : ArrowLeftIcon}
+            size={24}
+            color={t.onSurface}
+          />
         )}
       </Pressable>
       <Text numberOfLines={1} style={[styles.title, { color: t.onSurface }]}>

@@ -7,7 +7,7 @@ import { useSpot } from '@hooks/spots';
 import { useTheme } from '@theme/colors';
 import { medium } from '@theme/fonts';
 import Icon from '@components/icons/Icon';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import CarMenu, { type CarMenuItem } from '@components/buttons/CarMenu';
 import IconButton from '@components/buttons/IconButton';
 

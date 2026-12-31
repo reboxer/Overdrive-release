@@ -1,4 +1,4 @@
-// Shared: RoadSense settings (road-sense.html).
+// Shared: RoadSense settings.
 import React, { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { useShallow } from 'zustand/react/shallow';

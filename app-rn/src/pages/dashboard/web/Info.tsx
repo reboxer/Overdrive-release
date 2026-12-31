@@ -13,23 +13,26 @@ import { driveState } from './driveState';
 import { above, dist, num, odometer, percent, type Units } from './format';
 import { hint } from '@platform/hint';
 
-import { CardHead, DashCard, Figure, Grip, ICON, MiniToggle } from './parts';
+import { CardHead, DashCard, Figure, Grip, MiniToggle } from './parts';
 import AutoGrid from '@components/cards/AutoGrid';
 import { useCompact } from '@components/layout/layout';
 import { usePageColors } from '@theme/colors';
 import type { CarRange, LearnedRange } from './range';
 import { useWifi } from './wifi';
 import WifiPicker from './WifiPicker';
+import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 import {
   BatteryIcon,
   BluetoothIcon,
+  FuelIcon,
   GaugeIcon,
   InfoIcon,
+  LockIcon,
   Plug2Icon,
   RouteIcon,
   SignalIcon,
+  ZapIcon,
 } from '@components/icons/lucide';
-import LineIcon, { type LineArt } from '@components/icons/LineIcon';
 
 const ICONS = {
   battery: BatteryIcon,
@@ -298,7 +301,7 @@ export default function Info({
         </Metric>
         {fuel > 0 && (
           <Metric
-            icon={ICON.fuel}
+            icon={FuelIcon}
             label={tr('vehicle.fuel')}
             text={`${Math.round(fuel)}%${
               own.fuelKm > 0 ? ` · ${dist(own.fuelKm, units)}` : ''
@@ -311,7 +314,7 @@ export default function Info({
           text={voltsKnown ? `${num(volts, 1)}V` : '--'}
         />
         <Metric
-          icon={ICON.bolt}
+          icon={ZapIcon}
           label={tr('dashboard.metric_power')}
           text={status ? onOff(driveState(status).on) : '--'}
         />
@@ -325,7 +328,7 @@ export default function Info({
           {bluetooth.detail && <Detail>{bluetooth.detail}</Detail>}
         </Metric>
         <Metric
-          icon={ICON.lock}
+          icon={LockIcon}
           label={tr('dashboard.metric_lock')}
           text={lockFact(car).text}
         />

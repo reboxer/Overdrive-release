@@ -5,12 +5,12 @@ import { SwitchRow } from '@components/rows/controlRows';
 import { tr } from '@i18n/useT';
 import { useStorage } from '../store/state';
 import { storage } from '../store/storage';
-import { ICON } from './parts';
+import { RotateCcwIcon } from '@components/icons/lucide';
 
 export function SdRestartCard() {
   const { on, pending } = useStorage(s => s.sdRestart);
   return (
-    <WCard icon={ICON.recover} title={tr('storage.sd_restart_title')}>
+    <WCard icon={RotateCcwIcon} title={tr('storage.sd_restart_title')}>
       <SwitchRow
         mark="sdRestart"
         name={tr('storage.sd_restart_name')}

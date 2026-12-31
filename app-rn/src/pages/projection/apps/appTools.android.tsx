@@ -8,7 +8,7 @@ import { showToast } from '@platform/toast';
 import { showDialog } from '@components/dialog/dialog';
 import OutlinedField from '@components/forms/OutlinedField';
 import { useDialogControl } from '@components/dialog/DialogHost';
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 import { cluster } from '../clusterSession';
 import { Body, Btn, OpenRow, SwitchLine, Title, ToolCard } from '../parts';
 

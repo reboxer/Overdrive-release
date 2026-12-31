@@ -1,4 +1,4 @@
-// Shared: the glass widgets that float over the car's screen: which ones, where and how they look (widgets.html).
+// Shared: the glass widgets that float over the car's screen: which ones, where and how they look.
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -33,6 +33,7 @@ import {
   useWidgets,
   type WidgetsConfig,
 } from './widgetsStore';
+import { PlaceIcon, ShortcutsIcon } from '@components/icons/lineIcons';
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -46,9 +47,8 @@ const ICON = {
   widgets: LayoutDashboardIcon,
   screen: MonitorIcon,
   list: SquareCheckBigIcon,
-  shortcuts:
-    '<circle cx="12" cy="12" r="9"/><path d="M12 7.5c.5 2.6 1.4 3.5 4 4-2.6.5-3.5 1.4-4 4-.5-2.6-1.4-3.5-4-4 2.6-.5 3.5-1.4 4-4z"/>',
-  place: '<path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="4"/>',
+  shortcuts: ShortcutsIcon,
+  place: PlaceIcon,
   car: CarIcon,
   up: ArrowUpIcon,
   down: ArrowDownIcon,

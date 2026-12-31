@@ -1,5 +1,5 @@
 // Car: the Settings sub-rail, in SettingsFragment.Section order.
-import type { IconName } from '@generated/icons';
+import type { IconName } from '@components/icons/Icon';
 
 export type SectionKey =
   | 'appearance'

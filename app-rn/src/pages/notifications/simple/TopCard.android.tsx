@@ -3,12 +3,12 @@ import React from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { getPushDevices } from '@api/endpoints/notification';
 import { BigCard, MainRow } from '@components/rows/BigRows';
-import { BellIcon } from '@components/icons/lucide';
 import { useRead } from '@hooks/useRead';
 import { tr } from '@i18n/useT';
 import { usePageColors } from '@theme/colors';
 import { sizes } from '@theme/sizes';
 import { useBot } from './TelegramRow';
+import { BellIcon } from '@components/icons/lucide';
 
 export default function TopCard() {
   const t = usePageColors();

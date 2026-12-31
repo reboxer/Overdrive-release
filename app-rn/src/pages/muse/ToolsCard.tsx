@@ -9,9 +9,9 @@ import AutoGrid from '@components/cards/AutoGrid';
 import WCard from '@components/cards/WCard';
 import LoadFailed from '@components/feedback/LoadFailed';
 import Note from '@components/feedback/Note';
-import { WrenchIcon } from '@components/icons/lucide';
 import { say, toolDesc, toolTitle } from '@features/muse/museText';
 import { useMuseTools } from '@features/muse/useMuse';
+import { WrenchIcon } from '@components/icons/lucide';
 
 function Tools({
   scope,

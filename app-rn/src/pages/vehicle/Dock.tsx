@@ -32,7 +32,6 @@ import { HOLDER, useCustoms, useRevealed } from './stores/customStore';
 import { readBooking } from './stores/climateStore';
 import { readSound } from './stores/commands';
 import { readDiag, useDiag } from './stores/diagStore';
-import { ICON } from './icons';
 import { Adas, Lights } from './panels/driving';
 import { Charging } from './panels/charging';
 import { Climate } from './panels/climate';
@@ -44,6 +43,19 @@ import { readStepUp } from './stores/stepUpStore';
 import { useVehicle } from './stores/vehicleStore';
 import { usePageSize } from '@components/layout/pageSize';
 import { useTile } from '@theme/surface';
+import { SeatFilledIcon, WindowsIcon } from '@components/icons/lineIcons';
+import {
+  CircleLetterPIcon,
+  DoorOpenIcon,
+  LightbulbIcon,
+  LockIcon,
+  RotateCwIcon,
+  ShieldCheckIcon,
+  SlidersVerticalIcon,
+  ThermometerIcon,
+  Volume2Icon,
+  ZapIcon,
+} from '@components/icons/lucide';
 
 const car = sizes.button.height > 48;
 
@@ -74,48 +86,53 @@ interface TabDef {
 const TABS: TabDef[] = [
   {
     id: 'security',
-    icon: ICON.lock,
+    icon: LockIcon,
     label: 'vehicle.tab_security',
     body: Security,
   },
   {
     id: 'trunk',
-    icon: ICON.trunkOpen,
+    icon: DoorOpenIcon,
     label: 'vehicle.tab_trunk',
     body: Trunk,
   },
   {
     id: 'climate',
-    icon: ICON.climate,
+    icon: ThermometerIcon,
     label: 'vehicle.tab_climate',
     body: Climate,
     tall: true,
     read: readBooking,
   },
-  { id: 'seats', icon: ICON.memory, label: 'vehicle.tab_seats', body: Seats },
+  {
+    id: 'seats',
+    icon: SeatFilledIcon,
+    label: 'vehicle.tab_seats',
+    body: Seats,
+  },
   {
     id: 'windows',
-    icon: ICON.windows,
+    icon: WindowsIcon,
     label: 'vehicle.tab_windows',
     body: Windows,
     tall: true,
   },
   {
     id: 'lights',
-    icon: ICON.lights,
+    icon: LightbulbIcon,
     label: 'vehicle.tab_lights',
     body: Lights,
   },
   {
     id: 'adas',
-    icon: ICON.adas,
+    icon: ShieldCheckIcon,
     label: 'vehicle.tab_adas',
     body: Adas,
     advanced: true,
   },
   {
     id: 'charging',
-    icon: ICON.charging,
+    icon: ZapIcon,
     label: 'vehicle_control.charging_tab',
     body: ChargingTab,
     tall: true,
@@ -123,7 +140,7 @@ const TABS: TabDef[] = [
   },
   {
     id: 'sound',
-    icon: ICON.sound,
+    icon: Volume2Icon,
     label: 'vehicle.tab_sound',
     body: Sound,
     advanced: true,
@@ -131,14 +148,14 @@ const TABS: TabDef[] = [
   },
   {
     id: 'system',
-    icon: ICON.reboot,
+    icon: RotateCwIcon,
     label: 'vehicle.tab_system',
     body: System,
     advanced: true,
   },
   {
     id: 'safety',
-    icon: ICON.safety,
+    icon: CircleLetterPIcon,
     label: 'automation.tab_safety',
     body: Safety,
     tall: true,
@@ -146,7 +163,7 @@ const TABS: TabDef[] = [
   },
   {
     id: 'diagnostics',
-    icon: ICON.diag,
+    icon: SlidersVerticalIcon,
     label: 'vehicle.tab_remote_key_diag',
     body: Diagnostics,
     advanced: true,
